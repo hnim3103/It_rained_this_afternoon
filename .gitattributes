@@ -1,0 +1,64 @@
+# LF in the repository and the working tree; Unity writes LF on every platform.
+* text=auto eol=lf
+
+# Unity YAML (Force Text serialization). Merged with UnityYAMLMerge once the driver is configured
+# (Docs/CONTRIBUTING.md, "Merging scenes and prefabs"); without it git falls back to a text merge.
+*.unity              merge=unityyamlmerge
+*.prefab             merge=unityyamlmerge
+*.asset              merge=unityyamlmerge
+*.mat                merge=unityyamlmerge
+*.anim               merge=unityyamlmerge
+*.controller         merge=unityyamlmerge
+*.overrideController merge=unityyamlmerge
+*.physicMaterial     merge=unityyamlmerge
+*.physicsMaterial2D  merge=unityyamlmerge
+*.playable           merge=unityyamlmerge
+*.mask               merge=unityyamlmerge
+*.mixer              merge=unityyamlmerge
+*.renderTexture      merge=unityyamlmerge
+*.lighting           merge=unityyamlmerge
+*.preset             merge=unityyamlmerge
+*.spriteatlas        merge=unityyamlmerge
+*.spriteatlasv2      merge=unityyamlmerge
+*.terrainlayer       merge=unityyamlmerge
+*.shadervariants     merge=unityyamlmerge
+*.flare              merge=unityyamlmerge
+*.cubemap            merge=unityyamlmerge
+*.fontsettings       merge=unityyamlmerge
+*.guiskin            merge=unityyamlmerge
+*.giparams           merge=unityyamlmerge
+*.meta               merge=unityyamlmerge
+
+# Binary files: no diff, no line-ending conversion, no text merge.
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.tga          binary
+*.tif          binary
+*.tiff         binary
+*.psd          binary
+*.exr          binary
+*.hdr          binary
+*.fbx          binary
+*.FBX          binary
+*.glb          binary
+*.blend        binary
+*.wav          binary
+*.mp3          binary
+*.ogg          binary
+*.aif          binary
+*.aiff         binary
+*.ttf          binary
+*.otf          binary
+*.mp4          binary
+*.webm         binary
+*.zip          binary
+*.dll          binary
+*.so           binary
+*.a            binary
+*.bytes        binary
+*.unitypackage binary
+LightingData.asset binary
+
+# Source files (Blender, Photoshop, audio masters) live outside Assets/ and are stored with Git LFS.
+RawAssets/** filter=lfs diff=lfs merge=lfs -text
