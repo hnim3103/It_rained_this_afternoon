@@ -95,6 +95,13 @@ namespace ItRained.Core
         public BikeTuning Bike { get; }
         public StatusTuning Status { get; }
         public RaincoatTuning Raincoat { get; }
+        public StarTuning Stars { get; }
+    }
+
+    [Serializable] public sealed class StarTuning
+    {
+        public float TimeShare { get; }                 // 0.2 — the second star needs at least 20 % of the time left
+        public float StatShare { get; }                 // 0.5 — the third star needs both stats below half their limits
     }
 
     [CreateAssetMenu(menuName = "It Rained/Level Config", fileName = "Level")]
@@ -320,6 +327,14 @@ namespace ItRained.Tests
         }
 
         [Test]
+        public void StarTuning_DefaultsMatchTheGdd()
+        {
+            var stars = new StarTuning();
+            Assert.That(stars.TimeShare, Is.EqualTo(0.2f));
+            Assert.That(stars.StatShare, Is.EqualTo(0.5f));
+        }
+
+        [Test]
         public void FloatRange_RollsInsideTheRange_AndRepeatsWithTheSameSeed()
         {
             var range = new FloatRange(10f, 20f);
@@ -349,7 +364,7 @@ Expected: non-zero exit; the Editor log shows `error CS0246` for `BikeTuning`, `
 
 - [ ] **Step 5: Implement the data types** with the signatures above
 
-All values are `[SerializeField] private` fields initialised to the defaults in the Interfaces comments and exposed read-only. Rate tables are arrays indexed by `(int)WeatherLevel`: base wetness `{ 0f, 1.5f, 4f, 9f }`, embarrassment under the coat `{ 3f, 0.4f, 0f, 0f }`; lane speeds `{ 7f, 11f, 16f }`. `WetPerSecond = base × (1 + SpeedFactor × speed) × (coatOn ? 1 − CoatBlock : 1)`; `EmbarrassmentPerSecond = coatOn ? table : 0`. `WeatherSettings()` defaults: clear 15–25 s, rain 15–25 s, warning 4 s, false alarms 0.1, intensity change 0.15, weights 1 / 1 / 1, clouds linger 6 s, no fixed seed, seed 0. `GameTuning` holds `new BikeTuning()`, `new StatusTuning()`, `new RaincoatTuning()` in serialized fields. `LevelConfig.Configure` assigns every field and is only for the editor seeder.
+All values are `[SerializeField] private` fields initialised to the defaults in the Interfaces comments and exposed read-only. Rate tables are arrays indexed by `(int)WeatherLevel`: base wetness `{ 0f, 1.5f, 4f, 9f }`, embarrassment under the coat `{ 3f, 0.4f, 0f, 0f }`; lane speeds `{ 7f, 11f, 16f }`. `WetPerSecond = base × (1 + SpeedFactor × speed) × (coatOn ? 1 − CoatBlock : 1)`; `EmbarrassmentPerSecond = coatOn ? table : 0`. `WeatherSettings()` defaults: clear 15–25 s, rain 15–25 s, warning 4 s, false alarms 0.1, intensity change 0.15, weights 1 / 1 / 1, clouds linger 6 s, no fixed seed, seed 0. `GameTuning` holds `new BikeTuning()`, `new StatusTuning()`, `new RaincoatTuning()`, `new StarTuning()` in serialized fields. No value in this plan may become a C# constant: every default lives in a serialized field of one of these settings classes (development plan §3.1). `LevelConfig.Configure` assigns every field and is only for the editor seeder.
 
 - [ ] **Step 6: Run the tests to verify they pass**
 
@@ -1251,12 +1266,12 @@ namespace ItRained.Core
     public static class StarRating
     {
         public static int Count(float timeLeft, float timeLimit, float wetness, float wetLimit,
-            float embarrassment, float embarrassmentLimit);
+            float embarrassment, float embarrassmentLimit, StarTuning stars);
     }
 
     public sealed class LevelRun
     {
-        public LevelRun(float distance, float timeLimit);
+        public LevelRun(float distance, float timeLimit, StarTuning stars);
         public float TimeLeft { get; }
         public float DistanceLeft { get; }
         public RunOutcome Outcome { get; }
@@ -1300,7 +1315,7 @@ namespace ItRained.Tests
         [Test]
         public void ReachingTheDistanceInTime_Wins()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(60f, 800f, Dry());
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Won));
             Assert.That(run.TimeLeft, Is.EqualTo(60f));
@@ -1309,7 +1324,7 @@ namespace ItRained.Tests
         [Test]
         public void RunningOutOfTime_IsLate()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(120f, 799f, Dry());
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Late));
         }
@@ -1317,7 +1332,7 @@ namespace ItRained.Tests
         [Test]
         public void ALimitReachedOnTheFinishLine_StillLoses()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(60f, 800f, Soaked());
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Soaked));
         }
@@ -1325,7 +1340,7 @@ namespace ItRained.Tests
         [Test]
         public void WetnessIsCheckedBeforeEmbarrassment()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(1f, 10f, SoakedAndEmbarrassed());
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Soaked));
         }
@@ -1333,7 +1348,7 @@ namespace ItRained.Tests
         [Test]
         public void FinishingAsTheTimeRunsOut_Wins()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(120f, 800f, Dry());
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Won));
         }
@@ -1341,7 +1356,7 @@ namespace ItRained.Tests
         [Test]
         public void TheOutcomeIsFinal()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(120f, 100f, Dry());
             run.Tick(1f, 800f, Dry());
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Late));
@@ -1350,7 +1365,7 @@ namespace ItRained.Tests
         [Test]
         public void Stars_AreZeroUntilWon_ThenCounted()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(10f, 100f, Dry());
             Assert.That(run.Stars, Is.EqualTo(0));
             run.Tick(50f, 800f, Dry());
@@ -1360,7 +1375,7 @@ namespace ItRained.Tests
         [Test]
         public void TickZero_ChangesNothing()
         {
-            var run = new LevelRun(800f, 120f);
+            var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(0f, 0f, Dry());
             Assert.That(run.TimeLeft, Is.EqualTo(120f));
             Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Playing));
@@ -1374,7 +1389,7 @@ namespace ItRained.Tests
         [TestCase(10f, 50f, 40f, 1)]
         public void StarRating_FollowsGddSection5_6(float timeLeft, float wetness, float embarrassment, int stars)
         {
-            Assert.That(StarRating.Count(timeLeft, 120f, wetness, 70f, embarrassment, 60f), Is.EqualTo(stars));
+            Assert.That(StarRating.Count(timeLeft, 120f, wetness, 70f, embarrassment, 60f, new StarTuning()), Is.EqualTo(stars));
         }
     }
 }
@@ -1387,7 +1402,7 @@ Expected: non-zero exit; `error CS0246` for `LevelRun`, `RunOutcome`, `StarRatin
 
 - [ ] **Step 4: Implement `RunOutcome`, `StarRating`, `LevelRun`**
 
-`LevelRun.Tick` does nothing once `Outcome` is not `Playing`. Otherwise: `TimeLeft = max(0, TimeLeft − dt)`, `DistanceLeft = max(0, distance − distanceTravelled)`, then the first match wins: `status.IsSoaked` → `Soaked`; `status.IsEmbarrassed` → `Embarrassed`; `DistanceLeft == 0` → `Won` and `Stars = StarRating.Count(…)`; `TimeLeft == 0` → `Late`. `StarRating.Count` = 1 + (`timeLeft + 1e-4f >= 0.2f × timeLimit` ? 1 : 0) + (`wetness < 0.5 × wetLimit && embarrassment < 0.5 × embarrassmentLimit` ? 1 : 0); the 1e-4 tolerance keeps exactly 20 % from failing on float rounding.
+`LevelRun.Tick` does nothing once `Outcome` is not `Playing`. Otherwise: `TimeLeft = max(0, TimeLeft − dt)`, `DistanceLeft = max(0, distance − distanceTravelled)`, then the first match wins: `status.IsSoaked` → `Soaked`; `status.IsEmbarrassed` → `Embarrassed`; `DistanceLeft == 0` → `Won` and `Stars = StarRating.Count(…)`; `TimeLeft == 0` → `Late`. `StarRating.Count` = 1 + (`timeLeft + 1e-4f >= stars.TimeShare × timeLimit` ? 1 : 0) + (`wetness < stars.StatShare × wetLimit && embarrassment < stars.StatShare × embarrassmentLimit` ? 1 : 0); the 1e-4 tolerance keeps exactly 20 % from failing on float rounding.
 
 - [ ] **Step 5: Run the tests to verify they pass**
 
@@ -1697,7 +1712,7 @@ Expected: non-zero exit; `error CS0246` for `BalanceSim` and `RiderPolicies`.
 
 - [ ] **Step 4: Implement the simulator and the policies**
 
-`BalanceSim.Run` builds `BikeMotion(tuning.Bike)` in lane 0, `WeatherMachine(level.Weather, level.Weather.FixedSeed ? level.Weather.Seed : seed)`, `RaincoatChange(tuning.Raincoat)`, `StatusMeter(tuning.Status, ignoreLimits ? float.MaxValue : level.WetLimit, ignoreLimits ? float.MaxValue : level.EmbarrassmentLimit)` and `LevelRun(level.Distance, level.TimeLimit)`, then repeats until the outcome is decided, in this order:
+`BalanceSim.Run` builds `BikeMotion(tuning.Bike)` in lane 0, `WeatherMachine(level.Weather, level.Weather.FixedSeed ? level.Weather.Seed : seed)`, `RaincoatChange(tuning.Raincoat)`, `StatusMeter(tuning.Status, ignoreLimits ? float.MaxValue : level.WetLimit, ignoreLimits ? float.MaxValue : level.EmbarrassmentLimit)` and `LevelRun(level.Distance, level.TimeLimit, tuning.Stars)`, then repeats until the outcome is decided, in this order:
 
 ```text
 input = policy.Decide(bike, weather, raincoat)

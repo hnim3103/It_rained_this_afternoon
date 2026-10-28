@@ -14,6 +14,7 @@
 
 - Starts after Gate 2 is passed and tagged `v0.2.0-slice`.
 - Every screen works from the keyboard alone (arrow keys / W-S to move, Enter to confirm, Esc to go back), with the first button focused when it opens (skill `game-ui-ux`).
+- New numbers in this phase (curb riders, horns, lighting, screen timings, default settings) go into the settings assets of development plan §3.1 — `TrafficTuning`, `LightingPreset`, `GameTuning`, `GameTextTable` — never into C# constants.
 - Saves: one key, `"progress.v1"`, JSON; `PlayerPrefs.Save()` after every write; unreadable or newer data falls back to defaults without throwing (skill `save-systems`).
 - Unlock rule (GDD §5.6): winning level N unlocks level N + 1; the best star count per level is kept.
 - New player-facing copy goes into `GameText`, Vietnamese, marked `// draft` until approved.
@@ -142,7 +143,7 @@ namespace ItRained.Save
 ### Task 5: Final traffic and street life — branch `feat/traffic-content`
 
 - [ ] **Step 1: Vehicles** — final motorbike (3 colour variants, some riders in ride-hailing green raincoats when it rains), taxi/car, bus models in the palette style (≤ 3 k, 5 k, 8 k triangles), replacing the greybox prefabs in place.
-- [ ] **Step 2: Curb riders** (`CurbStopper`, GDD §8): when rain starts, each lane-0 motorbike within 80 m ahead pulls over with probability 0.3, stops 5–8 s to put a raincoat on, then rejoins — they are real obstacles in lane 0. Test: `CurbStopperTests.PullsOverOnlyWhenRainStarts`, `StopsBetween5And8Seconds`.
+- [ ] **Step 2: Curb riders** (`CurbStopper`, GDD §8; the numbers are new `TrafficTuning` fields, development plan §3.1): when rain starts, each lane-0 motorbike within 80 m ahead pulls over with probability 0.3, stops 5–8 s to put a raincoat on, then rejoins — they are real obstacles in lane 0. Test: `CurbStopperTests.PullsOverOnlyWhenRainStarts`, `StopsBetween5And8Seconds`.
 - [ ] **Step 3: Horns** when a vehicle closes in on the player faster than 3 m/s within 8 m; at most one horn per vehicle per 4 s.
 - [ ] **Step 4: Street life** (`SidewalkLife`): people under awnings (more when raining), café stools, carts — instanced, on the `Decoration` layer, ≤ 30 animated figures visible.
 - [ ] **Step 5:** Commit and PR — `feat(traffic): final vehicles, curb riders, horns and street life`.

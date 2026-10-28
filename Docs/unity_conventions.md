@@ -201,8 +201,12 @@ namespace ItRained.Audio
   through properties. No public fields on MonoBehaviours or ScriptableObjects.
 - **Wiring:** references are assigned in the Inspector or passed in by `GameManager`. No singletons, no
   `FindObjectOfType` / `GameObject.Find` at runtime.
-- **Data:** every gameplay number lives in a `LevelConfig` (per level) or `GameTuning` (global) asset under
-  `Assets/Data/`. Runtime state never writes to a ScriptableObject asset.
+- **Data:** every number a designer might tune — speeds, rates, traffic density and mix, rain amounts, spell
+  lengths, distances, camera, audio volumes, quality, hint thresholds — and every player-facing line lives in a
+  ScriptableObject asset under `Assets/Data/`, listed in [`development_plan.md`](development_plan.md) §3.1. No `const`
+  or literal for such a value in C#: rule classes receive the settings object, MonoBehaviours hold a
+  `[SerializeField]` reference to the asset. Adding a new knob means adding a field to the right asset (with its
+  default) and to the §3.1 table. Runtime state never writes to a ScriptableObject asset.
 - **Rules vs. scene:** game rules (bike motion, weather, wetness and embarrassment, raincoat, level outcome, stars)
   are plain C# classes advanced by `Tick(float dt)` and covered by EditMode tests. MonoBehaviours read input, call
   `Tick(Time.deltaTime)` and show the result.

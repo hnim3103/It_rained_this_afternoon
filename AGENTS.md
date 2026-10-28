@@ -24,8 +24,9 @@ They are a summary — the linked docs are the full source and win on conflict, 
   `Assets/Data/`, prefabs → `Assets/Prefabs/<group>/`, tests → `Assets/Tests/`, source art → `RawAssets/`).
 - C#: one type per file named after it, namespace `ItRained.<Area>`, `[SerializeField] private` fields named
   `_camelCase`. Naming and member order exactly as in the conventions doc.
-- Gameplay numbers live in ScriptableObjects (`LevelConfig`, `GameTuning`), never hard-coded. The GDD's numbers are
-  starting values, not final.
+- Every tunable number (speeds, rates, traffic density and mix, rain amounts, camera, audio, quality, hints) and every
+  player-facing line lives in a ScriptableObject under `Assets/Data/` (list in `Docs/development_plan.md` §3.1), never
+  in C#. The GDD's numbers are starting values, not final.
 - Game rules are plain C# classes advanced by `Tick(dt)` and covered by EditMode tests; MonoBehaviours only connect
   them to the scene.
 - Web build: no threads, no `System.IO` saves (use `PlayerPrefs`), no blocking waits; every player-facing string uses

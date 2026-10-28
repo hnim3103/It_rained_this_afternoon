@@ -18,7 +18,8 @@
 - World layout: the player rides along +Z from z = 0; lane centres sit at x = 3 × (1 − lane), so lane 0 (curb) is at x = +3, lane 1 at 0, lane 2 at −3; the curb edge is at x = +4.6; eye height 1.3 m.
 - Frame order (identical to `BalanceSim`): read input → raincoat → bike lock → bike → weather → traffic → crash check → status → run → views (camera, HUD, visuals). Systems expose `Begin(…)` and `Tick(float dt, …)`; none has its own `Update`.
 - Placeholder art only: Unity primitives with flat URP Lit materials. No audio beyond one thunder placeholder.
-- Player-facing text comes from `GameText` (task 5) and renders with the Phase 0 Vietnamese font.
+- Player-facing text comes from the `GameTextTable` asset (task 5) and renders with the Phase 0 Vietnamese font.
+- No tunable value is a C# constant (development plan §3.1): each task below creates or extends its settings asset — `GameTuning` (road, session), `CameraTuning`, `WeatherLook`, `TrafficTuning`, `VehicleType`, `GameTextTable` — through `LevelSeeder.CreateMissingAssets` (new assets get the defaults, existing ones are never overwritten), and tests build the settings with `ScriptableObject.CreateInstance` or `new` and their defaults.
 - PlayMode tests live in `Assets/Tests/PlayMode/` (assembly `ItRained.Tests.PlayMode`, created in task 1).
 
 ## Review Focus
@@ -42,7 +43,8 @@
 | `Runtime/Player/BikeController.cs` | Owns `BikeMotion`, places the bike transform from lane position and distance |
 | `Runtime/Player/PlayerStatus.cs`, `RaincoatController.cs` | Own `StatusMeter`, `RaincoatChange`; raise events |
 | `Runtime/Core/LaneLayout.cs` | Lane ↔ world X |
-| `Runtime/Core/GameText.cs` | Player-facing Vietnamese copy fixed by the GDD |
+| `Runtime/Core/GameTextTable.cs`, `Data/Text/GameText.asset` | Every player-facing line, GDD copy verbatim |
+| `Runtime/Cameras/CameraTuning.cs`, `Runtime/Weather/WeatherLook.cs`, `Runtime/Traffic/TrafficTuning.cs`, `Runtime/Traffic/VehicleType.cs` and their assets in `Data/` | Settings designers tune without code (development plan §3.1) |
 | `Runtime/Core/SessionFlow.cs`, `SessionState.cs` | Intro → countdown → playing ⇄ paused → result |
 | `Runtime/Core/GameManager.cs` | Composition root: the only `Update`, frame order, restart |
 | `Runtime/Cameras/CameraFeel.cs`, `FirstPersonCamera.cs` | FOV and tilt rules; applies them to the camera |
@@ -150,21 +152,36 @@ Remove the template's `Player` map; keep its `UI` map (the EventSystem uses it).
 ```csharp
 namespace ItRained.Core
 {
+    [Serializable] public sealed class RoadTuning   // in GameTuning as `Road`
+    {
+        public float LaneWidth { get; }               // 3 m
+        public float CurbX { get; }                   // 4.6 m
+    }
+
     public static class LaneLayout
     {
-        public const float LaneWidth = 3f;            // m
-        public const float CurbX = 4.6f;              // m
-        public static float X(float lanePosition);    // 3 × (1 − lanePosition)
+        public static float X(float lanePosition, RoadTuning road);   // LaneWidth × (1 − lanePosition)
     }
 }
 namespace ItRained.Cameras
 {
+    [CreateAssetMenu(menuName = "It Rained/Camera Tuning")]
+    public sealed class CameraTuning : ScriptableObject   // Data/Tuning/CameraTuning.asset
+    {
+        public float EyeHeight { get; }               // 1.3 m
+        public float RestFov { get; }                 // 60°
+        public float FastFov { get; }                 // 72° at the outer lane's top speed
+        public float MaxRoll { get; }                 // 8°
+        public float Smoothing { get; }               // 0.15 s
+        public float ThrottleTwist { get; }           // 25° (Phase 2 hands)
+    }
+
     public static class CameraFeel
     {
-        public static float Fov(float speed, float maxSpeed);            // 60° at 0 → 72° at maxSpeed (16 m/s), clamped
-        public static float Roll(float lateralSpeed, float maxRoll = 8f); // BikeMotion.LateralSpeed (lanes/s) → degrees, ±8° at the full steering rate (1 lane/s); leans into the turn
+        public static float Fov(float speed, float maxSpeed, CameraTuning camera);             // RestFov at 0 → FastFov at maxSpeed, clamped
+        public static float Roll(float lateralSpeed, float maxSteerRate, CameraTuning camera); // ±MaxRoll at the full steering rate; leans into the turn
     }
-    public sealed class FirstPersonCamera : MonoBehaviour { public void Apply(BikeMotion bike, float dt); }   // eases FOV and roll (smoothing time 0.15 s)
+    public sealed class FirstPersonCamera : MonoBehaviour { public void Apply(BikeMotion bike, float dt); }   // eases FOV and roll over Smoothing
 }
 namespace ItRained.Environment
 {
@@ -192,14 +209,14 @@ namespace ItRained.Player
 ```csharp
 // LaneLayoutTests
 [TestCase(0f, 3f)] [TestCase(1f, 0f)] [TestCase(2f, -3f)] [TestCase(0.5f, 1.5f)]
-public void X_PlacesLanesFromTheCurbOutward(float lanePosition, float x) => Assert.That(LaneLayout.X(lanePosition), Is.EqualTo(x).Within(1e-5f));
-[Test] public void TheCurbIsRightOfLane0() => Assert.That(LaneLayout.CurbX, Is.GreaterThan(LaneLayout.X(0f)));
+public void X_PlacesLanesFromTheCurbOutward(float lanePosition, float x) => Assert.That(LaneLayout.X(lanePosition, new RoadTuning()), Is.EqualTo(x).Within(1e-5f));
+[Test] public void TheCurbIsRightOfLane0() => Assert.That(new RoadTuning().CurbX, Is.GreaterThan(LaneLayout.X(0f, new RoadTuning())));
 
 // CameraFeelTests
-[Test] public void Fov_Is60AtRest_And72AtTheOuterLaneMax()       // Fov(0,16)==60, Fov(16,16)==72, Fov(20,16)==72
+[Test] public void Fov_Is60AtRest_And72AtTheOuterLaneMax()       // default CameraTuning: Fov(0,16)==60, Fov(16,16)==72, Fov(20,16)==72
 [Test] public void Fov_GrowsWithSpeed()                           // Fov(8,16)==66
 [Test] public void Roll_NeverExceeds8Degrees()                    // |Roll(±10)| == 8
-[Test] public void Roll_IsZeroWhenNotChangingLane()               // Roll(0) == 0
+[Test] public void Roll_IsZeroWhenGoingStraight()                 // Roll(0) == 0
 
 // SegmentRecyclerTests
 [Test] public void StartsWithSegmentsEndToEndFromZero()           // Positions == {0, 50, 100, 150}
@@ -237,12 +254,15 @@ namespace ItRained.Weather
 
     public struct WeatherLookValues { public float SunIntensity; public float AmbientScale; public float FogDensity; public float RainPerSecond; }
 
-    public static class WeatherLook
+    [CreateAssetMenu(menuName = "It Rained/Weather Look")]
+    public sealed class WeatherLook : ScriptableObject   // Data/Weather/WeatherLook.asset
     {
-        public const int MaxRainParticles = 3000;                    // GDD §9
-        public static WeatherLookValues Evaluate(float darkness, WeatherLevel level);
-        // sun 1.0 → 0.25 and ambient 1.0 → 0.45 as darkness 0 → 1; fog 0.002 → 0.02;
-        // rain per second: Clear 0, Drizzle 300, Rain 900, Downpour 2500
+        public int MaxRainParticles { get; }                         // 3000 (GDD §9)
+        public float RainPerSecond(WeatherLevel level);              // Clear 0, Drizzle 300, Rain 900, Downpour 2500
+        public float DarkSun { get; }                                // 0.25 — sun intensity at full darkness (1 when clear)
+        public float DarkAmbient { get; }                            // 0.45
+        public FloatRange Fog { get; }                               // 0.002 → 0.02
+        public WeatherLookValues Evaluate(float darkness, WeatherLevel level);
     }
 
     public sealed class WeatherGreybox : MonoBehaviour { public void Apply(WeatherMachine machine); }   // light, RenderSettings, particle emission, thunder on a thundering warning
@@ -313,7 +333,7 @@ namespace ItRained.Player
 
 ### Task 5: Session flow, debug HUD and restart — branch `feat/game-loop`
 
-**Files:** create `GameText.cs`, `SessionState.cs`, `SessionFlow.cs`, `DebugHud.cs`; finish `GameManager.cs`; `DebugHud.prefab`; tests `GameTextTests.cs`, `SessionFlowTests.cs` (EditMode), `GameSessionTests.cs` (PlayMode).
+**Files:** create `GameTextTable.cs`, `SessionState.cs`, `SessionFlow.cs`, `DebugHud.cs`; finish `GameManager.cs`; `DebugHud.prefab`; tests `GameTextTests.cs`, `SessionFlowTests.cs` (EditMode), `GameSessionTests.cs` (PlayMode).
 
 **Interfaces:**
 - Consumes: `LevelRun`, `RunOutcome`, `StarRating` (core rules); every system above.
@@ -322,20 +342,27 @@ namespace ItRained.Player
 ```csharp
 namespace ItRained.Core
 {
-    public static class GameText
+    [CreateAssetMenu(menuName = "It Rained/Game Text")]
+    public sealed class GameTextTable : ScriptableObject   // Data/Text/GameText.asset — every player-facing line
     {
-        public const string Soaked = "Ướt như chuột lột!";                  // GDD §3
-        public const string Embarrassed = "Quê độ!";                        // GDD §3
-        public const string Late = "Trễ giờ! Sếp đang gọi điện...";        // GDD §3
-        public const string PullOverHint = "Mưa rồi! Tấp vào lề (D)";      // GDD §7
-        public static string ForOutcome(RunOutcome outcome);               // the three above; "" for Playing and Won
+        public string Soaked { get; }               // "Ướt như chuột lột!" (GDD §3)
+        public string Embarrassed { get; }          // "Quê độ!" (GDD §3)
+        public string Late { get; }                 // "Trễ giờ! Sếp đang gọi điện..." (GDD §3)
+        public string PullOverHint { get; }         // "Mưa rồi! Tấp vào lề (D)" (GDD §7)
+        public string ForOutcome(RunOutcome outcome);   // the three above; "" for Playing and Won
+    }
+
+    [Serializable] public sealed class SessionTuning   // in GameTuning as `Session`
+    {
+        public float CountdownTime { get; }         // 3 s ("3-2-1", GDD §7)
+        public float TimeWarning { get; }           // 15 s — the timer turns red below it (GDD §7)
     }
 
     public enum SessionState { Intro, Countdown, Playing, Paused, Result }
 
     public sealed class SessionFlow
     {
-        public const float CountdownTime = 3f;                              // "3-2-1", GDD §7
+        public SessionFlow(SessionTuning session);
         public SessionState State { get; }
         public float CountdownLeft { get; }
         public void Start();                                                // Intro → Countdown
@@ -357,7 +384,7 @@ namespace ItRained.Core
 - [ ] **Step 2: Write the failing tests**
 
 ```csharp
-// GameTextTests — exact copy from the GDD
+// GameTextTests — the seeded Data/Text/GameText.asset holds the GDD copy verbatim
 [Test] public void LossMessages_MatchTheGdd()   // ForOutcome(Soaked) == "Ướt như chuột lột!", Embarrassed == "Quê độ!", Late == "Trễ giờ! Sếp đang gọi điện..."
 
 // SessionFlowTests
@@ -397,6 +424,7 @@ namespace ItRained.Traffic
         public FloatRange BehindSpeed { get; }      // 1.05–1.25 × lane max
         public FloatRange CutInInterval { get; }    // 2–5 s
         public float CutInChance { get; }           // 0.15
+        public float MixWeight(VehicleKind kind);   // motorbike 6 : car 3 : bus 1 by default, per level
     }
 
     public readonly struct LaneBody
@@ -410,10 +438,31 @@ namespace ItRained.Traffic
         public static bool Overlaps(LaneBody a, LaneBody b);   // |Δlane| < (wa + wb) / 2 and the Z extents [z − length, z] intersect
     }
 
+    [CreateAssetMenu(menuName = "It Rained/Traffic Tuning")]
+    public sealed class TrafficTuning : ScriptableObject   // Data/Traffic/TrafficTuning.asset
+    {
+        public float AheadDistance { get; }         // 120 m in front of the player
+        public float BehindDistance { get; }        // 40 m behind the player
+        public float SafetyGap { get; }             // 8 m clear around a spawn point
+        public float FollowGap { get; }             // 6 m
+        public float HornDistance { get; }          // 8 m
+        public float HornClosingSpeed { get; }      // 3 m/s
+        public float HornCooldown { get; }          // 4 s
+        public int PoolWarmUp { get; }              // 20 per vehicle type
+    }
+
+    [CreateAssetMenu(menuName = "It Rained/Vehicle Type")]
+    public sealed class VehicleType : ScriptableObject   // Data/Traffic/Motorbike, Car, Bus.asset
+    {
+        public VehicleKind Kind { get; }
+        public TrafficVehicle Prefab { get; }
+        public float Length { get; }                // 2 / 4.5 / 10 m
+        public float Width { get; }                 // 0.3 / 0.6 / 0.8 lane
+    }
+
     public static class CarFollowing
     {
-        public const float SafeGap = 6f;                                          // m
-        public static float Speed(float desired, float gap, float leaderSpeed);  // desired when gap ≥ 2 × SafeGap; leaderSpeed at SafeGap; 0 below 2 m
+        public static float Speed(float desired, float gap, float leaderSpeed, float followGap);  // desired when gap ≥ 2 × followGap; leaderSpeed at followGap; 0 below 2 m
     }
 
     public struct SpawnOrder { public float Delay; public bool FromBehind; public int Lane; public float Speed; public VehicleKind Kind; }
@@ -421,11 +470,8 @@ namespace ItRained.Traffic
 
     public sealed class SpawnPlanner
     {
-        public const float AheadDistance = 120f;    // m in front of the player
-        public const float BehindDistance = 40f;    // m behind the player
-        public const float SafetyGap = 8f;          // m clear around a spawn point
-        public SpawnPlanner(TrafficSettings settings, Func<int, float> laneMax, int seed);
-        public SpawnOrder Next(float playerZ, IReadOnlyList<LaneBody> occupied);   // Delay drawn as −ln(U) / Density; a blocked lane is skipped; kind weights 6 : 3 : 1
+        public SpawnPlanner(TrafficSettings settings, TrafficTuning tuning, Func<int, float> laneMax, int seed);
+        public SpawnOrder Next(float playerZ, IReadOnlyList<LaneBody> occupied);   // Delay drawn as −ln(U) / Density; a blocked lane is skipped; kind drawn from settings.MixWeight
     }
 
     public sealed class Pool<T> where T : Component
