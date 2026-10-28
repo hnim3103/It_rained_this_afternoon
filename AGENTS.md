@@ -55,6 +55,12 @@ Unity Test Framework: EditMode tests in `Assets/Tests/EditMode/` (rules and data
 
 ## Skills
 
+**Check the skills before every answer or change about code or Unity.** Before you answer a question, plan, write or
+review code, or touch a scene, prefab, asset, package, build or setting, find the matching rows in the table below
+and read those skills' `SKILL.md` (and the `references/` they point to when the task needs that depth). Not sure which
+applies: read `router` first. Follow them unless this file or a linked doc says otherwise, and say in your answer which
+skills you used. If no skill covers the topic, say so and use the official Unity docs instead of memory.
+
 Project skills live in `.agents/skills/` (Codex) with an identical copy in `.claude/skills/` (Claude Code; copies,
 not symlinks, because Git on Windows does not create symlinks by default). After adding or updating a skill, sync
 both folders in the same commit. Skills written for Unity 6.3 LTS apply to this 6000.4 project; check the Unity docs
