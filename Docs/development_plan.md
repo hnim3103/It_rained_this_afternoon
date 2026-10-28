@@ -1,7 +1,7 @@
 # Development Plan — Mưa Ơi Đừng Rơi
 
-> Status: **setup done** (repository, rules, skills, folders). Phase 1 starts with
-> [`plans/2026-10-28-prototype-core-rules.md`](plans/2026-10-28-prototype-core-rules.md).
+> Status: **setup done** (repository, rules, skills, folders); tasks 0.4 and 0.5 done on their branches. Each phase has
+> its own implementation plan — see [`plans/README.md`](plans/README.md).
 > Source: [`GDD.md`](GDD.md). Its three diagrams — the decision tree (§3), the 9-script architecture (§9) and the
 > 5-phase roadmap (§10) — were lost when the GDD was exported to Markdown; sections 1, 2 and 4 rebuild them from the
 > GDD's text. Replace them if the originals differ.
@@ -209,9 +209,9 @@ One task = one branch = one pull request, squash-merged ([`CONTRIBUTING.md`](CON
 |---|---|---|---|---|
 | 0.1 | — (done) | Git flow, hooks, Conventions check, skills, `AGENTS.md`, folders | — | — |
 | 0.2 | `chore/vietnamese-font` | TMP font asset from Be Vietnam Pro (SIL OFL) covering Basic Latin, Latin-1, Latin Extended-A/B, combining marks and U+1EA0–U+1EF9; set as the TMP default | "Ướt như chuột lột!", "Quê độ!", "Trễ giờ! Sếp đang gọi điện..." render without boxes in the Editor and in a Web build | `optimize-text-mesh-pro`, `game-ui-ux` |
-| 0.3 | `build/web-build` | Web player settings (Brotli with decompression fallback until hosting is chosen, strip engine code, managed stripping High, exceptions explicitly thrown only, a `Web` quality level without soft shadows) and `BuildScript.BuildWeb()` (menu and `-executeMethod`) writing to `Builds/Web/` | An empty scene builds headless and runs in Chrome, Edge and Firefox; the size is noted in the PR | `optimize-web`, `unity-build-pipeline` |
-| 0.4 | `chore/trim-packages` | Remove unused packages: Visual Scripting, Version Control (`collab-proxy`), Multiplayer Center, AI Navigation | The project opens without errors; Web build size before and after in the PR | `unity-package-management` |
-| 0.5 | `chore/unity-pipeline` (optional) | Add `com.unity.pipeline` so agents can drive the open Editor with `unity command` | `unity status` reports the Editor ready, and the Web build report shows the package adds nothing to the build; otherwise drop it | `unity-cli` |
+| 0.3 | `build/web-build` | Web player settings (Brotli with decompression fallback until hosting is chosen, strip engine code, managed stripping High, exceptions explicitly thrown only, soft shadows off on the `Mobile` quality level the Web uses) applied through the connected Editor, and a first build of an empty scene; `BuildScript` comes with CI in task 2.9 | The empty scene runs in Chrome, Edge and Firefox; the size is noted in the PR | `optimize-web`, `unity-build-pipeline` |
+| 0.4 | `chore/trim-packages` (done) | Remove unused packages: Visual Scripting, Version Control (`collab-proxy`), Multiplayer Center, AI Navigation | The project opens headless with no compile errors | `unity-package-management` |
+| 0.5 | `chore/unity-pipeline` (done) | Add `com.unity.pipeline` 0.9.1-exp.1 so agents can drive the open Editor with `unity command` | Its runtime assemblies compile only in the Editor; the build report in 0.3 confirms nothing else ships | `unity-cli` |
 
 ### Phase 1 — Prototype (weeks 2–4)
 

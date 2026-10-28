@@ -43,7 +43,7 @@ They are a summary — the linked docs are the full source and win on conflict, 
 |---|---|
 | Game design: rules, numbers, levels, HUD, art, audio | [`Docs/GDD.md`](Docs/GDD.md) (Vietnamese) |
 | Roadmap, architecture, phases and gates, balance findings, open questions | [`Docs/development_plan.md`](Docs/development_plan.md) |
-| The implementation plan being executed (bite-sized TDD tasks) | the newest file in [`Docs/plans/`](Docs/plans/) |
+| The implementation plan of each phase (bite-sized tasks, one PR each) | [`Docs/plans/README.md`](Docs/plans/README.md) — the plan being executed is the first unfinished one |
 
 ## Tests
 
