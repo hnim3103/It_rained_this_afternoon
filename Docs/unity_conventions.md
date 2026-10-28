@@ -101,7 +101,7 @@ Runtime script areas — folder `Assets/Scripts/Runtime/<Area>/`, namespace `ItR
 | C# file names | `PascalCase`, same as the type | `WeatherMachine.cs` |
 | Classes, structs, enums, delegates | `PascalCase` | `LevelConfig` |
 | Interfaces | `I` + `PascalCase` | `IRiderPolicy` |
-| Methods, properties, events | `PascalCase` | `RequestLaneChange()`, `Speed`, `CoatChanged` |
+| Methods, properties, events | `PascalCase` | `Crash()`, `Speed`, `CoatChanged` |
 | Private fields, including `[SerializeField]` | `_camelCase` | `_warningTime` |
 | Parameters, locals | `camelCase` | `deltaTime` |
 | Constants, `static readonly` fields | `PascalCase` | `MaxValue` |
@@ -115,7 +115,7 @@ Notes:
   `Wetness`, độ quê → `Embarrassment`, áo mưa → `Raincoat`, làn → `Lane` (0 = curb, 2 = outer), tạnh / lất phất /
   mưa vừa / mưa rào → `Clear` / `Drizzle` / `Rain` / `Downpour`, báo trước → warning, báo động giả → false alarm,
   màn → level, sao → stars.
-- Units are metres, seconds and m/s; say which in a trailing comment when a name doesn't (`_laneChangeTime; // s`).
+- Units are metres, seconds and m/s; say which in a trailing comment when a name doesn't (`_coatOnTime; // s`).
 
 ### 3.2 Code order
 
@@ -226,7 +226,7 @@ From [`GDD.md`](GDD.md) §9:
 - Saves go through `PlayerPrefs` (IndexedDB in the browser), followed by `PlayerPrefs.Save()`; no `System.IO`.
 - Audio starts only after the first click or key press on the title screen. The Web player has no audio effects:
   fades and ducking are done in code by setting `AudioSource` volumes.
-- Budgets: at most 3,000 rain particles, a 320×160 RenderTexture for the rear mirror with a reduced culling mask,
+- Budgets: at most 3,000 rain particles, one 320×160 RenderTexture shared by the two side mirrors, rendered by one rear camera with a reduced culling mask,
   pooled vehicles, no soft shadows, a download of 30 MB at most.
 - Check Web-only behaviour in a Web build, not only in the Editor.
 

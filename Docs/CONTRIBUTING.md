@@ -107,7 +107,7 @@ The scope is optional. Write the description in English, in the imperative, star
 Examples:
 
 ```text
-feat(bike): add discrete lane changes
+feat(bike): add free steering across lanes
 
 feat(weather): darken the sky before rain
 
@@ -425,7 +425,7 @@ Work in Unity, then commit the scripts, assets and their `.meta` files:
 
 ```bash
 git add Assets/Scripts/Runtime/Player/ Assets/Tests/EditMode/
-git commit -m "feat(bike): add discrete lane changes"
+git commit -m "feat(bike): add free steering across lanes"
 ```
 
 Push:
@@ -437,7 +437,7 @@ git push -u origin feat/bike-lanes
 Create a Pull Request:
 
 ```text
-feat(bike): add discrete lane changes
+feat(bike): add free steering across lanes
 ```
 
 After review and successful checks, use **Squash and merge**, then delete the feature branch.

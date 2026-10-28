@@ -41,7 +41,7 @@ They are a summary — the linked docs are the full source and win on conflict, 
 
 | Topic | Read |
 |---|---|
-| Game design: rules, numbers, levels, HUD, art, audio | [`Docs/GDD.md`](Docs/GDD.md) (Vietnamese) |
+| Game design: rules, numbers, levels, HUD, art, audio | [`Docs/GDD.md`](Docs/GDD.md) (Vietnamese), with the later decisions in [`Docs/development_plan.md`](Docs/development_plan.md) §0 winning over it (free steering, two side mirrors, throttle animation) |
 | Roadmap, architecture, phases and gates, balance findings, open questions | [`Docs/development_plan.md`](Docs/development_plan.md) |
 | The implementation plan of each phase (bite-sized tasks, one PR each) | [`Docs/plans/README.md`](Docs/plans/README.md) — the plan being executed is the first unfinished one |
 

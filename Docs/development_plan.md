@@ -8,6 +8,16 @@
 > Estimates assume one part-time developer (about 12 hours a week). The GDD's numbers are starting values; section 8
 > lists every rule this plan had to assume.
 
+## 0. Changes to the GDD
+
+Decided with the designer after the GDD was written; where the GDD says otherwise, these win.
+
+| Topic | GDD | Now |
+|---|---|---|
+| Steering (§4) | Discrete: each press of A or D moves exactly one lane | **Free steering:** holding A or D drifts the bike sideways continuously; the lane under the bike's centre sets the top speed (7 / 11 / 16 m/s), and entering a slower lane still slows the bike at 6 m/s² |
+| Mirrors (§4, §7, §9) | One mirror on the handlebar at the top edge of the screen | **Two side mirrors** on stalks at both ends of the handlebar, like a real motorbike: the left one shows the outer lanes behind, the right one the curb side; one rear camera and one 320×160 RenderTexture feed both |
+| Hands (§4) | Two hands holding the throttle | Kept, with the speedometer; **holding W twists the right-hand throttle grip back toward the rider**, and it springs back on release |
+
 ## 1. Summary
 
 The game ships in about 14 part-time weeks: five phases, two go/no-go gates (GDD §10), then release.
@@ -59,7 +69,7 @@ rules to a plain C# class (in brackets) so the rules can be tested in EditMode a
 |---|---|---|---|---|
 | 1 | `LevelConfig` (ScriptableObject) | One asset per level: distance, time limit, wet and embarrassment limits, traffic density, weather settings, title, intro line | — | Numbers for every system |
 | 2 | `GameManager` (`LevelRun`, `StarRating`) | Level flow: intro → 3-2-1 → play → result; restart, next level, pause | `LevelConfig`, every system | Begin and reset calls, outcome, stars |
-| 3 | `BikeController` (`BikeMotion`) | Throttle, brake, discrete lane changes, lane speed caps, crash penalty; locked while the raincoat changes | Input, `GameTuning` | Speed, lane, distance |
+| 3 | `BikeController` (`BikeMotion`) | Throttle, brake, free steering, a top speed set by the lane under the bike, crash penalty; locked while the raincoat changes | Input, `GameTuning` | Speed, lane, distance |
 | 4 | `WeatherSystem` (`WeatherMachine`) | Clear → warning → rain, with false alarms, intensity changes and rain that stops without warning | `LevelConfig` weather | Weather level, warning, thunder, darkness |
 | 5 | `PlayerStatus` (`StatusMeter`) | Wetness and embarrassment from weather, speed and raincoat | Weather level, speed, raincoat | Both stats, limit reached |
 | 6 | `RaincoatController` (`RaincoatChange`) | Hold E at the curb, stopped: 4 s to put on, 2 s to take off | Input, lane, speed | Coat worn, progress, bike lock |
@@ -121,14 +131,14 @@ select, intro, results, pause), `ProgressStore` (stars and unlocks), `GameText` 
 3. **Street treadmill.** Three or four reusable 50 m segments leapfrog ahead of the player, who really moves along +Z
    (1,800 m at most, far from floating-point trouble).
 4. **Traffic collisions in lane space** (lane position and Z extents), not PhysX: deterministic, cheap on the Web,
-   testable, and enough for three discrete lanes.
+   testable, and enough for a straight three-lane road with free steering.
 5. **Seeded `System.Random` per system;** levels 1–2 use fixed seeds (GDD §10).
 6. **uGUI + TextMeshPro** for the HUD and menus: the GDD names TextMeshPro, and uGUI is the safe Web choice.
-7. **Input System project-wide actions:** a `Ride` map (Throttle, Brake, LaneOut, LaneIn, Raincoat, Pause) and a
-   `Ui` map (Restart, Next).
+7. **Input System project-wide actions:** a `Ride` map (Throttle, Brake, Steer axis, Raincoat) and a
+   `Session` map (Pause, Restart, Next).
 8. **Audio mix in code** (`AudioDirector` sets `AudioSource` volumes): the Web player has no audio effects.
-9. **Rear mirror:** a second camera renders to a 320×160 RenderTexture shown on the mirror mesh with a flipped U, and
-   skips the decoration layer (GDD §9).
+9. **Two side mirrors (§0):** one rear camera renders a 320×160 RenderTexture (the GDD §9 budget) without the decoration
+   layer; each mirror on the handlebar shows its half with a flipped U, so one render serves both.
 
 ## 3. Rules and numbers
 
@@ -138,7 +148,7 @@ Where each GDD rule lives in code. Values in *italics* are not in the GDD; this 
 |---|---|---|
 | Lane max speed (curb, middle, outer) | 7 / 11 / 16 m/s | `GameTuning` bike |
 | Slowing when moving into a slower lane | 6 m/s² | `GameTuning` bike |
-| Throttle, brake, coast, lane-change time | *3 m/s², 8 m/s², 1 m/s², 0.3 s* — outer lane → curb → coat on takes 6.3 s, inside the GDD's 6–7 s | `GameTuning` bike |
+| Throttle, brake, coast, steering | *3 m/s², 8 m/s², 1 m/s²; steering up to 1 lane/s (0.1 lane/s per m/s, none when stopped)* — outer lane → curb → coat on takes about 7 s, the top of the GDD's 6–7 s | `GameTuning` bike |
 | Raincoat | 4 s on, 2 s off, curb lane only, below 0.5 m/s, released key resets | `GameTuning` raincoat |
 | Wetness per second (clear, drizzle, rain, downpour) | 0 / 1.5 / 4.0 / 9.0, +4 % per m/s, raincoat blocks 92 % | `GameTuning` status |
 | Embarrassment per second with the raincoat | 3.0 / 0.4 / 0 / 0 | `GameTuning` status |
@@ -148,7 +158,7 @@ Where each GDD rule lives in code. Values in *italics* are not in the GDD; this 
 | Clear and rain spell lengths, rain mix, intensity changes | *section 4.3* | `LevelConfig` weather |
 | Traffic speed | ahead 30–80 %, behind 105–125 % of the lane max; a random lane change 15 % every 2–5 s | `LevelConfig` traffic (task 1.7) |
 | Vehicle lengths | motorbike 2 m, car 4.5 m, bus 10 m | vehicle type assets |
-| Camera | eye at 1.3 m, FOV 60° → 72° with speed, tilt up to 8° on lane changes | `FirstPersonCamera` |
+| Camera | eye at 1.3 m, FOV 60° → 72° with speed, tilt up to 8° while steering | `FirstPersonCamera` |
 
 ## 4. Weather
 
@@ -220,8 +230,8 @@ Goal: answer "is it fun?" (`prototype-fast`) with greybox shapes — the read-th
 | # | Branch | Deliverable | Done when | Skills |
 |---|---|---|---|---|
 | 1.1 | 8 branches, see the plan | Rules and data in plain C#: `GameTuning`, `LevelConfig` × 7, `BikeMotion`, `WeatherMachine`, `StatusMeter`, `RaincoatChange`, `LevelRun`, `StarRating`, balance simulator — [`plans/2026-10-28-prototype-core-rules.md`](plans/2026-10-28-prototype-core-rules.md) | All EditMode tests pass; the balance report is in `Logs/balance-report.md` and its findings are in section 6 | `unity-csharp-scripting`, `unity-scriptableobjects`, `game-ai`, `procedural-gen` |
-| 1.2 | `feat/ride-input` | `Ride` and `Ui` action maps: W/↑ throttle; S/↓/Space brake; A/← lane out; D/→ lane in; hold E raincoat; Esc pause; R restart; Enter next | Every GDD §4 key works in a test scene | `unity-input-system`, `input-systems` |
-| 1.3 | `feat/greybox-ride` | `Main.unity` greybox: three lanes and a curb, recycled 50 m segments, `BikeController`, `FirstPersonCamera` (eye 1.3 m, FOV 60° → 72°, tilt up to 8°) | A level's distance can be ridden at 60 FPS in the Editor; lane changes read as discrete | `camera-systems`, `physics-tuning`, `level-design` |
+| 1.2 | `feat/ride-input` | `Ride` and `Ui` action maps: W/↑ throttle; S/↓/Space brake; A/← steer outward; D/→ steer toward the curb (held); hold E raincoat; Esc pause; R restart; Enter next | Every GDD §4 key works in a test scene | `unity-input-system`, `input-systems` |
+| 1.3 | `feat/greybox-ride` | `Main.unity` greybox: three lanes and a curb, recycled 50 m segments, `BikeController`, `FirstPersonCamera` (eye 1.3 m, FOV 60° → 72°, tilt up to 8°) | A level's distance can be ridden at 60 FPS in the Editor; steering drifts smoothly and the top speed follows the lane under the bike | `camera-systems`, `physics-tuning`, `level-design` |
 | 1.4 | `feat/weather-greybox` | `WeatherSystem` with placeholder visuals: darker sky and fog, rain particles, a thunder sound, lingering clouds | Testers tell warning, rain and clear apart without the debug HUD | `game-ai`, `audio-design` |
 | 1.5 | `feat/status-and-raincoat` | `PlayerStatus`, `RaincoatController` (hold E, progress bar), bike lock during the change | The debug HUD shows both stats rising at the GDD §3 rates | `unity-csharp-scripting` |
 | 1.6 | `feat/game-loop` | `GameManager`: 3-2-1, timer, distance, win and lose with the GDD messages, stars, R restart, Enter next, Esc pause; debug HUD | A level plays start → result → restart with one key | `game-ui-ux` |
@@ -240,12 +250,12 @@ Goal: level 1 at final quality, running on the Web.
 |---|---|---|---|---|
 | 2.1 | `docs/art-direction` | Style brief: low-poly flat colours, sky palette from clear to dark, Saigon references (tube houses, Vietnamese signs, awnings, power lines), triangle and texture budgets, asset list with sources and licences | Brief approved in `Docs/` | `create-game-assets` |
 | 2.2 | `feat/street-segments` | 3–4 modular 50 m street segments (houses, signs, awnings, wires, sidewalk cafés) with the decoration on a layer the mirror skips | A level's street shows no repeated seams at 16 m/s | `level-design`, `create-game-assets`, `performance-optimization` |
-| 2.3 | `feat/first-person-bike` | Handlebar, hands, speedometer (km/h, distance left), mirror mesh with the RenderTexture, blue or yellow raincoat sleeves, hand animations for throttle and raincoat | Matches GDD §4; the mirror is readable at 16 m/s | `unity-animation`, `camera-systems` |
+| 2.3 | `feat/first-person-bike` | Handlebar, hands, speedometer (km/h, distance left), two side mirrors, blue or yellow raincoat sleeves, hand animations: the right hand twists the throttle while W is held, plus raincoat on and off | Matches GDD §4 and §0; both mirrors readable at 16 m/s | `unity-animation`, `camera-systems` |
 | 2.4 | `feat/weather-visuals` | Rain streaks (at most 3,000 particles), visor droplets overlay, fog and light following the darkness, wet road, lightning, lingering clouds | The weather reads at a glance; the Low quality level halves particles and drops the droplets | `shader-programming`, `shader-graph-create-custom-node`, `urp-postprocessing`, `performance-optimization` |
 | 2.5 | `feat/hud` | HUD per GDD §7: positions, timer red under 15 s, blinking storm icon, threshold markers, raincoat icon, hint line, raincoat progress, 3-2-1 | Every GDD §7 element present; no per-frame allocations | `game-ui-ux`, `ui-ugui`, `optimize-text-mesh-pro` |
 | 2.6 | `feat/audio-core` | Rain loop by intensity, thunder, traffic bed by density, horns, crash, raincoat rustle, music that fades under heavy rain; audio starts on the first click | The mix works in a Web build | `audio-design`, `optimize-audio` |
 | 2.7 | `feat/game-feel` | Crash shake and red flash, eased FOV and tilt, raincoat progress feedback | Testers call it smooth and nobody reports motion sickness | `game-feel`, `camera-systems` |
-| 2.8 | `feat/tutorial-hints` | Level 1 hints: throttle → lane change → "Mưa rồi! Tấp vào lề (D)" → hold E | New players finish level 1 without outside help | `game-ui-ux` |
+| 2.8 | `feat/tutorial-hints` | Level 1 hints: throttle → steer out → "Mưa rồi! Tấp vào lề (D)" → hold E | New players finish level 1 without outside help | `game-ui-ux` |
 | 2.9 | `ci/unity-tests` | GitHub Actions running EditMode tests on every PR (GameCI or `unity test`, Unity licence as a repository secret) | A red test blocks the merge | `unity-cli`, `unity-build-pipeline` |
 | 2.10 | `perf/web-slice` | Web development build profiled on a mid-range laptop with integrated graphics; fixes | Gate 2's numbers are met | `optimize-web`, `performance-optimization` |
 
@@ -323,21 +333,24 @@ the first thing to adjust.
 
 ### 6.3 A downpour caught away from the curb
 
-From the outer lane at 16 m/s, a rider needs 0.3 s to react, about 2 s to brake into the curb lane and 4 s to put the
-raincoat on: 6.3 s from the first sign of rain.
+From the outer lane at 16 m/s, a rider needs 0.3 s to react, about 1.5 s to steer into the curb lane (steering needs
+speed, so they steer first), about 1.2 s to brake to a stop and 4 s to put the raincoat on: about 7 s from the first sign
+of rain, the top of the GDD's 6–7 s.
 
 | Warning (levels) | Rain before covered | Wetness from rain (4/s) | From a downpour (9/s) | Lowest wet limit among those levels |
 |---|---|---|---|---|
-| 5 s (1) | 1.3 s | 5 | 12 | 70 |
-| 4 s (2, 3, 4) | 2.3 s | 9 | 21 | 40 (level 2) |
-| 3 s (6) | 3.3 s | 13 | 30 | 45 |
-| 2 s (5, 7) | 4.3 s | 17 | 39 | 50 (level 5) |
+| 5 s (1) | 2.0 s | 8 | 18 | 70 |
+| 4 s (2, 3, 4) | 3.0 s | 12 | 27 | 40 (level 2) |
+| 3 s (6) | 4.0 s | 16 | 36 | 45 |
+| 2 s (5, 7) | 5.0 s | 20 | 45 | 50 (level 5) |
 
-**Finding:** on levels 5 and 7, one downpour caught away from the curb costs 70–77 % of the wet limit, and riders
+Figures use the standstill rate; the seconds still spent riding make them a little higher.
+
+**Finding:** on levels 5 and 7, one downpour caught away from the curb costs 82–90 % of the wet limit, and riders
 stopping at the curb to put their own raincoats on (GDD §8) can make it worse. Test it at Gate 1; the levers are a
 2.5–3 s warning, a lower downpour rate, or fewer downpours. The reverse trap is milder: rain stopping while the rider
-is coated in the outer lane costs about 15 embarrassment (1 s to notice, 2 s to pull over, 2 s to take the coat off),
-60 % of level 3's limit of 25.
+is coated in the outer lane costs about 17 embarrassment (1 s to notice, 2.7 s to steer in and stop, 2 s to take the coat off),
+66 % of level 3's limit of 25. A faster steering rate (section 3) is the cheapest lever for both.
 
 ## 7. Risks added by this plan
 
@@ -364,7 +377,7 @@ The GDD's own risks (§10) stand; these come from the implementation.
 | 6 | Do vehicles from behind run into a slower player in their lane? | No: they brake and honk; crashes happen when someone changes lane into a gap that is too small (GDD §4 mirror rule) | Task 1.7 |
 | 7 | "Speed drops to 15 %" — of what? | 15 % of the speed at impact | Task 1.1 |
 | 8 | A limit reached, the finish crossed or time running out on the same frame | Limits win (wet before embarrassed), then the finish, then the clock | Task 1.1 |
-| 9 | Throttle, brake, coast and lane-change values | Section 3 | Gate 1 |
+| 9 | Throttle, brake, coast and steering values | Section 3 | Gate 1 |
 | 10 | Weather spells, rain mix and intensity changes per level | Section 4.3 | Task 3.3 |
 | 11 | Levels 3–4 time limits versus the GDD §6 rule | Unchanged until the simulator runs (section 6.1) | Task 1.1 |
 | 12 | Final name of the game (GDD open question) | Working title *Mưa Ơi Đừng Rơi*; code and repo names stay neutral | Task 5.1 |

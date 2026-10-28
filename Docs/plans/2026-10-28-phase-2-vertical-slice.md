@@ -37,7 +37,7 @@
 | `Docs/art_direction.md` | Style brief, palette, budgets, asset list with sources and licences |
 | `Assets/Art/Textures/Palette.png` | The 256 × 256 colour palette every prop samples |
 | `Assets/Art/Models/Street/*`, `Prefabs/Environment/Segment{A,B,C,D}.prefab` | Four modular 50 m street segments |
-| `Assets/Art/Models/Bike/*`, `Prefabs/Player/Bike.prefab` | Handlebar, hands, speedometer, mirror mesh, raincoat sleeves |
+| `Assets/Art/Models/Bike/*`, `Prefabs/Player/Bike.prefab` | Handlebar, hands, speedometer, two side mirrors, raincoat sleeves |
 | `Assets/Art/Shaders/WetRoad.shadergraph`, `VisorDrops.shadergraph` | Wet road; droplets overlay |
 | `Assets/Art/VFX/Rain.prefab`, `Splash.prefab`, `Lightning.prefab` | Weather effects |
 | `Runtime/Weather/WeatherVisuals.cs` | Replaces `WeatherGreybox`: applies `WeatherLook` to final visuals |
@@ -68,8 +68,8 @@
 ### Task 3: First-person bike — branch `feat/first-person-bike`
 
 - [ ] **Step 1:** Model the handlebar, two hands in gloves, a round speedometer, a mirror on a stalk and raincoat sleeves (blue and yellow variants) → `RawAssets/Bike/`, export to `Assets/Art/Models/Bike/`.
-- [ ] **Step 2:** Animate with an Animator (skill `unity-animation`): `Idle`, `Throttle` (right wrist twist, blend by throttle 0–1), `Brake`, `CoatOn` (4 s) and `CoatOff` (2 s) driven by `RaincoatChange.Progress` through a `Progress` float parameter, so the animation always matches the bar.
-- [ ] **Step 3:** Speedometer: needle angle = km/h × 3.6° (0–70 km/h dial), a small TMP label with metres left. Mirror mesh shows `MirrorRT` with U flipped.
+- [ ] **Step 2:** Animate with an Animator (skill `unity-animation`): `Idle`, `Throttle` (development plan §0: while W is held the right hand and the throttle grip twist back toward the rider, up to 25°, easing in over 0.15 s and springing back over 0.1 s on release; blend by throttle 0–1), `Brake`, `CoatOn` (4 s) and `CoatOff` (2 s) driven by `RaincoatChange.Progress` through a `Progress` float parameter, so the animation always matches the bar.
+- [ ] **Step 3:** Speedometer: needle angle = km/h × 3.6° (0–70 km/h dial), a small TMP label with metres left. Two side mirrors on stalks at the handlebar ends (development plan §0): each mirror mesh samples its half of `MirrorRT` with U flipped — left half outer lanes, right half curb side.
 - [ ] **Step 4:** Sleeves visible exactly when `RaincoatChange.IsWorn` (blend in over the last 0.5 s of `CoatOn`).
 - [ ] **Step 5:** Check: the mirror is readable at 16 m/s (a bus behind is recognisable); hands never clip the camera at FOV 72°.
 - [ ] **Step 6:** Commit and PR — `feat(bike): add the first-person handlebar, hands, mirror and raincoat sleeves`.
@@ -110,7 +110,6 @@ Layout (GDD §7; anchors for a 16:9 reference 1920 × 1080, `CanvasScaler` scale
 
 | Anchor | Element |
 |---|---|
-| Top centre | Rear-view mirror image (Phase 1 task 6) |
 | Top left | Level title; time left (red under 15 s) |
 | Top right | Weather icon (clear / drizzle / rain / downpour); storm icon blinking 2 Hz during a warning |
 | Bottom left | Wetness and embarrassment bars with a red mark at each level limit; raincoat icon next to embarrassment when worn |
@@ -183,10 +182,10 @@ Steps and copy (GDD §7; lines other than PullOver are drafts):
 | Step | Shown when | Text | Done when |
 |---|---|---|---|
 | Throttle | level start | "Giữ W để chạy" | speed > 3 m/s |
-| ChangeLane | after Throttle | "Bấm A để ra làn ngoài, nhanh hơn" | lane ≥ 1 |
+| ChangeLane | after Throttle | "Giữ A để ra làn ngoài, nhanh hơn" | lane ≥ 1 |
 | PullOver | first warning or rain | "Mưa rồi! Tấp vào lề (D)" | at the curb and stopped |
 | HoldRaincoat | at the curb, stopped, coat off | "Giữ E để mặc áo mưa" | coat worn |
-| BackToSpeed | coat worn | "Nhìn gương trước khi ra làn ngoài" | lane ≥ 1 |
+| BackToSpeed | coat worn | "Nhìn gương trái trước khi ra làn ngoài" | lane ≥ 1 |
 
 - [ ] **Step 1: Write the failing tests** — `HintSequencerTests`: one test per row (shown when, done when), `ADoneStepIsNeverShownAgain`, `DoingTheActionEarly_SkipsTheStep` (already in lane 1 before the ChangeLane hint).
 - [ ] **Step 2:** Implement; `HintBar` fades text in 0.2 s; hints run only on level 1.
