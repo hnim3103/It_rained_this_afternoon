@@ -1,0 +1,24 @@
+name: Conventions
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+jobs:
+  conventions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # Squash merge turns the PR title into the commit on master, so it follows the commit-msg rule.
+      - name: PR title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title"
+          sh .githooks/commit-msg "$RUNNER_TEMP/title"
+
+      # The checkout is a detached merge commit, so only the .meta check of the hook applies.
+      - name: Every asset has its .meta
+        run: sh .githooks/pre-commit

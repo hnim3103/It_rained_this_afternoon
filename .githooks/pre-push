@@ -1,0 +1,22 @@
+#!/bin/sh
+# Blocks pushes to master and badly named branches (see Docs/CONTRIBUTING.md), then lets Git LFS upload
+# RawAssets/. The push that first creates master on an empty remote is the only push to master allowed.
+refs=$(cat)
+pattern='^(feat|fix|refactor|docs|test|chore|ci|build|perf)/[a-z0-9]+(-[a-z0-9]+)*$'
+printf '%s\n' "$refs" | while read -r local_ref local_sha remote_ref remote_sha; do
+  branch=${remote_ref#refs/heads/}
+  [ "$branch" = "$remote_ref" ] && continue  # tags etc.
+  if [ "$branch" = "master" ]; then
+    case "$remote_sha" in *[!0]*) ;; *) continue ;; esac  # master does not exist on the remote yet
+    echo "pre-push: direct pushes to master are not allowed. Open a Pull Request instead." >&2
+    exit 1
+  fi
+  if ! printf '%s\n' "$branch" | grep -Eq "$pattern"; then
+    echo "pre-push: branch '$branch' must look like '<type>/<kebab-case>', e.g. 'feat/bike-lanes'." >&2
+    exit 1
+  fi
+done || exit 1
+
+if [ -n "$refs" ] && command -v git-lfs >/dev/null 2>&1; then
+  printf '%s\n' "$refs" | git lfs pre-push "$@"
+fi

@@ -1,0 +1,38 @@
+#!/bin/sh
+# Blocks commits on master and Unity assets committed without their .meta (see Docs/CONTRIBUTING.md).
+# The first commit of a new repository is the only commit allowed on master.
+if [ "$(git symbolic-ref --short -q HEAD)" = "master" ] && git rev-parse -q --verify HEAD >/dev/null; then
+  echo "pre-commit: committing on master is not allowed. Create a branch first, e.g.:" >&2
+  echo "  git switch -c feat/<short-description>" >&2
+  exit 1
+fi
+
+# Unity regenerates a missing .meta with a new GUID, which silently breaks every reference to the asset on
+# other machines, so the index must hold each asset under Assets/ together with its .meta and vice versa.
+# Unity ignores hidden names (.gitkeep), names ending in '~' (Samples~) and *.tmp, so those need none.
+problems=$(git -c core.quotepath=off ls-files -- Assets | awk '
+  function ignored(p) { return ("/" p) ~ /\/\.|~\/|~$|\.tmp$/ }
+  {
+    present[$0] = 1
+    paths[++n] = $0
+    dir = $0
+    while (sub(/\/[^\/]*$/, "", dir) && dir != "Assets") folder[dir] = 1
+  }
+  END {
+    for (i = 1; i <= n; i++) {
+      p = paths[i]
+      if (ignored(p)) continue
+      if (p ~ /\.meta$/) {
+        asset = substr(p, 1, length(p) - 5)
+        if (!(asset in present) && !(asset in folder)) print "  .meta without its asset: " p
+      } else if (!((p ".meta") in present)) print "  missing .meta:           " p ".meta"
+    }
+    for (d in folder) if (!ignored(d) && !((d ".meta") in present)) print "  missing folder .meta:    " d ".meta"
+  }')
+if [ -n "$problems" ]; then
+  echo "pre-commit: Unity .meta files are out of sync with their assets:" >&2
+  printf '%s\n' "$problems" >&2
+  echo "  Let Unity import the change so it writes the .meta, then stage the asset and its .meta together" >&2
+  echo "  (delete them together too). Keep an empty folder with a .gitkeep. See Docs/CONTRIBUTING.md." >&2
+  exit 1
+fi
