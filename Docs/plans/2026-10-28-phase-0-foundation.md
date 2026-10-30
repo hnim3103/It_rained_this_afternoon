@@ -73,7 +73,7 @@ Expected: three files, each larger than 1 KB (`ls -l`). Delete `Assets/Fonts/.gi
 - [ ] **Step 3: Write `Assets/Fonts/BeVietnamPro/VietnameseCharset.txt`** — UTF-8 without BOM, one line, exactly:
 
 ```text
- !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ…–—‘’“”•★·×°%
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹ…–—‘’“”•·×°%
 ```
 
 followed by the five combining marks U+0300 U+0301 U+0303 U+0309 U+0323 (write them with `printf '̣̀́̃̉' >> …` in Git Bash, no newline at the end).
@@ -95,7 +95,7 @@ unity command eval --timeout 300 --code '
 var name = "BeVietnamPro-Regular";
 var font = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Font>("Assets/Fonts/BeVietnamPro/" + name + ".ttf");
 var chars = System.IO.File.ReadAllText("Assets/Fonts/BeVietnamPro/VietnameseCharset.txt");
-var asset = TMPro.TMP_FontAsset.CreateFontAsset(font, 48, 5, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024, TMPro.AtlasPopulationMode.Dynamic, false);
+var asset = TMPro.TMP_FontAsset.CreateFontAsset(font, 72, 7, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 1024, TMPro.AtlasPopulationMode.Dynamic, false);
 string missing;
 asset.TryAddCharacters(chars, out missing);
 asset.atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
@@ -110,7 +110,7 @@ UnityEditor.AssetDatabase.SaveAssets();
 return "missing=[" + missing + "]";'
 ```
 
-Expected: `missing=[]`. If not empty, delete the asset and rerun with a 2048 × 1024 atlas (`2048, 1024`); if still missing, those glyphs are absent from the font — report them.
+Expected: `missing=[]`. Sampling size 72 with padding 7 (10 %) follows `optimize-text-mesh-pro` (Latin 70–90); at that size the ~245 glyphs need the 2048 × 1024 atlas (1024 × 1024 overflows at `Ự`). A glyph still missing is absent from the font itself — Be Vietnam Pro has no `★`, so stars are sprite icons.
 
 - [ ] **Step 6: Verify from disk**
 
