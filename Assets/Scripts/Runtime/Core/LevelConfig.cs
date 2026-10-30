@@ -1,0 +1,42 @@
+using ItRained.Weather;
+using UnityEngine;
+
+namespace ItRained.Core {
+    /// <summary>One level's numbers (GDD §6); one asset per level in Data/Levels.</summary>
+    [CreateAssetMenu(menuName = "It Rained/Level Config", fileName = "Level")]
+    public sealed class LevelConfig : ScriptableObject {
+        [SerializeField, Range(1, 7)] private int _number = 1;
+        [SerializeField] private string _title = "";
+        [SerializeField, TextArea] private string _intro = "";
+        [SerializeField, Min(1f), Tooltip("m")] private float _distance = 800f;
+        [SerializeField, Min(1f), Tooltip("s")] private float _timeLimit = 120f;
+        [SerializeField, Range(1f, 100f)] private float _wetLimit = 70f;
+        [SerializeField, Range(1f, 100f)] private float _embarrassmentLimit = 60f;
+        [SerializeField, Min(0f), Tooltip("vehicles per second")] private float _trafficDensity = 0.8f;
+        [SerializeField] private WeatherSettings _weather = new WeatherSettings();
+
+        public int Number => _number;
+        public string Title => _title;
+        public string Intro => _intro;
+        public float Distance => _distance;
+        public float TimeLimit => _timeLimit;
+        public float WetLimit => _wetLimit;
+        public float EmbarrassmentLimit => _embarrassmentLimit;
+        public float TrafficDensity => _trafficDensity;
+        public WeatherSettings Weather => _weather;
+
+        // Only the editor seeder fills assets from the GDD tables.
+        internal void Configure(int number, string title, string intro, float distance, float timeLimit,
+            float wetLimit, float embarrassmentLimit, float trafficDensity, WeatherSettings weather) {
+            _number = number;
+            _title = title;
+            _intro = intro;
+            _distance = distance;
+            _timeLimit = timeLimit;
+            _wetLimit = wetLimit;
+            _embarrassmentLimit = embarrassmentLimit;
+            _trafficDensity = trafficDensity;
+            _weather = weather;
+        }
+    }
+}
