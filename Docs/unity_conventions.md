@@ -125,7 +125,7 @@ Every C# file MUST be ordered as follows:
 ```
 01. using directives (System first)
 02. namespace ItRained.<Area>
-03.   /// <summary> one-line docstring of the type
+03.   /// <summary> one-line docstring of the type (braces on the same line, per .editorconfig)
 04.   type declaration (sealed unless designed for inheritance)
 
 05.   constants
@@ -150,11 +150,9 @@ Every C# file MUST be ordered as follows:
 using System;
 using UnityEngine;
 
-namespace ItRained.Audio
-{
+namespace ItRained.Audio {
     /// <summary>Fades the rain loop toward the volume of the current rain intensity.</summary>
-    public sealed class RainAudio : MonoBehaviour
-    {
+    public sealed class RainAudio : MonoBehaviour {
         private const float FadeSpeed = 0.5f;   // volume per second
 
         [Header("References")]
@@ -169,16 +167,13 @@ namespace ItRained.Audio
 
         public float Volume => _rainLoop.volume;
 
-        private void Awake()
-        {
+        private void Awake() {
             _rainLoop.volume = 0f;
         }
 
-        private void Update()
-        {
+        private void Update() {
             float volume = Mathf.MoveTowards(_rainLoop.volume, _targetVolume, FadeSpeed * Time.deltaTime);
-            if (Mathf.Approximately(volume, _rainLoop.volume))
-            {
+            if (Mathf.Approximately(volume, _rainLoop.volume)) {
                 return;
             }
 
@@ -186,8 +181,7 @@ namespace ItRained.Audio
             VolumeChanged?.Invoke(volume);
         }
 
-        public void SetIntensity(float intensity)
-        {
+        public void SetIntensity(float intensity) {
             _targetVolume = Mathf.Clamp01(intensity) * _maxVolume;
         }
     }
