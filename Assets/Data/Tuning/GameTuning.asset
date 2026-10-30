@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2f8aee81e770df4086773342cc5ab39, type: 3}
+  m_Name: GameTuning
+  m_EditorClassIdentifier: ItRained::ItRained.Core.GameTuning
+  _bike:
+    _laneMaxSpeeds:
+    - 7
+    - 11
+    - 16
+    _acceleration: 3
+    _braking: 8
+    _coasting: 1
+    _laneDeceleration: 6
+    _stopSpeed: 0.5
+    _turnRate: 60
+    _returnRate: 90
+    _maxHeading: 20
+    _laneWidth: 3
+    _minLanePosition: -0.35
+    _maxLanePosition: 2.35
+    _crashSpeedFactor: 0.15
+    _crashControlLoss: 1
+    _crashImmunity: 1
+  _status:
+    _wetRates:
+    - 0
+    - 1.5
+    - 4
+    - 9
+    _coatEmbarrassmentRates:
+    - 3
+    - 0.4
+    - 0
+    - 0
+    _coatBlock: 0.92
+    _speedFactor: 0.04
+  _raincoat:
+    _putOnTime: 4
+    _takeOffTime: 2
+  _stars:
+    _timeShare: 0.2
+    _statShare: 0.5

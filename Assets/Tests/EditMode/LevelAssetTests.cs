@@ -1,0 +1,51 @@
+using System.Linq;
+using NUnit.Framework;
+
+namespace ItRained.Tests {
+    public sealed class LevelAssetTests {
+        [Test]
+        public void ThereAreSevenLevels_NumberedOneToSeven() {
+            Assert.That(TestAssets.Levels().Select(level => level.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 7 }));
+        }
+
+        [Test]
+        public void WarningTimes_StayBetween2And5Seconds() {          // GDD §5.2
+            Assert.That(TestAssets.Levels().Select(level => level.Weather.WarningTime), Is.All.InRange(2f, 5f));
+        }
+
+        [Test]
+        public void FalseAlarms_StayBetween10And35Percent() {         // GDD §5.2
+            Assert.That(TestAssets.Levels().Select(level => level.Weather.FalseAlarmChance), Is.All.InRange(0.1f, 0.35f));
+        }
+
+        [Test]
+        public void Limits_StayWithin1To100() {
+            foreach (var level in TestAssets.Levels()) {
+                Assert.That(level.WetLimit, Is.InRange(1f, 100f));
+                Assert.That(level.EmbarrassmentLimit, Is.InRange(1f, 100f));
+            }
+        }
+
+        [Test]
+        public void TheFirstTwoLevels_UseFixedSeeds() {                // GDD §10
+            var levels = TestAssets.Levels();
+            Assert.That(levels[0].Weather.FixedSeed, Is.True);
+            Assert.That(levels[1].Weather.FixedSeed, Is.True);
+        }
+
+        [Test]
+        public void EveryLevel_HasATitleAnIntroADistanceAndATime() {
+            foreach (var level in TestAssets.Levels()) {
+                Assert.That(level.Title, Is.Not.Empty);
+                Assert.That(level.Intro, Is.Not.Empty);
+                Assert.That(level.Distance, Is.GreaterThan(0f));
+                Assert.That(level.TimeLimit, Is.GreaterThan(0f));
+            }
+        }
+
+        [Test]
+        public void GameTuning_Exists() {
+            Assert.That(TestAssets.Tuning(), Is.Not.Null);
+        }
+    }
+}
