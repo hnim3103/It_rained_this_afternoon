@@ -14,7 +14,7 @@ Decided with the designer after the GDD was written; where the GDD says otherwis
 
 | Topic | GDD | Now |
 |---|---|---|
-| Steering (§4) | Discrete: each press of A or D moves exactly one lane | **Free steering:** holding A or D drifts the bike sideways continuously; the lane under the bike's centre sets the top speed (7 / 11 / 16 m/s), and entering a slower lane still slows the bike at 6 m/s² |
+| Steering (§4) | Discrete: each press of A or D moves exactly one lane | **Racing-game steering:** holding A or D turns the bike (heading up to 20°) and it straightens by itself on release; it moves sideways at speed × sin(heading), so it never snaps to a lane; the lane under the bike's centre sets the top speed (7 / 11 / 16 m/s), and entering a slower lane still slows the bike at 6 m/s² |
 | Mirrors (§4, §7, §9) | One mirror on the handlebar at the top edge of the screen | **Two side mirrors** on stalks at both ends of the handlebar, like a real motorbike: the left one shows the outer lanes behind, the right one the curb side; one rear camera and one 320×160 RenderTexture feed both |
 | Hands (§4) | Two hands holding the throttle | Kept, with the speedometer; **holding W twists the right-hand throttle grip back toward the rider**, and it springs back on release |
 
@@ -148,7 +148,7 @@ Where each GDD rule lives in code. Values in *italics* are not in the GDD; this 
 |---|---|---|
 | Lane max speed (curb, middle, outer) | 7 / 11 / 16 m/s | `GameTuning` bike |
 | Slowing when moving into a slower lane | 6 m/s² | `GameTuning` bike |
-| Throttle, brake, coast, steering | *3 m/s², 8 m/s², 1 m/s²; steering up to 1 lane/s (0.1 lane/s per m/s, none when stopped)* — outer lane → curb → coat on takes about 7 s, the top of the GDD's 6–7 s | `GameTuning` bike |
+| Throttle, brake, coast, steering | *3 m/s², 8 m/s², 1 m/s²; steering turns 60°/s up to 20°, straightens at 90°/s, sideways speed = speed × sin(heading)* — outer lane → curb → coat on takes about 7 s, the top of the GDD's 6–7 s | `GameTuning` bike |
 | Raincoat | 4 s on, 2 s off, curb lane only, below 0.5 m/s, released key resets | `GameTuning` raincoat |
 | Wetness per second (clear, drizzle, rain, downpour) | 0 / 1.5 / 4.0 / 9.0, +4 % per m/s, raincoat blocks 92 % | `GameTuning` status |
 | Embarrassment per second with the raincoat | 3.0 / 0.4 / 0 / 0 | `GameTuning` status |
@@ -168,7 +168,7 @@ asset, which makes tuning fast — runtime code never writes to them.
 
 | Asset (type) | Path | Holds (defaults) |
 |---|---|---|
-| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering up to 1 lane/s, 0.1 lane/s per m/s; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s, raincoat blocks 92 %; embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s |
+| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s, raincoat blocks 92 %; embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s |
 | `LevelConfig` × 7 | `Data/Levels/Level01–07.asset` | Number, title, intro line, distance, time limit, wet and embarrassment limits; **weather** (clear and rain spell lengths, warning time, false-alarm chance, drizzle : rain : downpour mix, intensity-change chance, cloud linger, fixed seed); **traffic** (density in vehicles/s, share from behind, ahead and behind speed ranges, cut-in interval and chance, motorbike : car : bus mix); lighting preset; tutorial on or off |
 | `TrafficTuning` | `Data/Traffic/TrafficTuning.asset` | Spawn 120 m ahead and 40 m behind; 8 m clear around a spawn; following gap 6 m; horn within 8 m when closing faster than 3 m/s, at most every 4 s; curb riders pull over with chance 0.3 within 80 m and stop 5–8 s; pool warm-up per vehicle type |
 | `VehicleType` × 3 | `Data/Traffic/Motorbike, Car, Bus.asset` | Prefab, length 2 / 4.5 / 10 m, width 0.3 / 0.6 / 0.8 lane, horn sound |
@@ -360,8 +360,8 @@ the first thing to adjust.
 
 ### 6.3 A downpour caught away from the curb
 
-From the outer lane at 16 m/s, a rider needs 0.3 s to react, about 1.5 s to steer into the curb lane (steering needs
-speed, so they steer first), about 1.2 s to brake to a stop and 4 s to put the raincoat on: about 7 s from the first sign
+From the outer lane at 16 m/s, a rider needs 0.3 s to react, about 1.5 s to steer into the curb lane (a stopped bike
+does not move sideways, so they steer first), about 1.2 s to brake to a stop and 4 s to put the raincoat on: about 7 s from the first sign
 of rain, the top of the GDD's 6–7 s.
 
 | Warning (levels) | Rain before covered | Wetness from rain (4/s) | From a downpour (9/s) | Lowest wet limit among those levels |

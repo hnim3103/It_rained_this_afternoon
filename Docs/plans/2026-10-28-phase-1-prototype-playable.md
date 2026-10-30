@@ -154,13 +154,12 @@ namespace ItRained.Core
 {
     [Serializable] public sealed class RoadTuning   // in GameTuning as `Road`
     {
-        public float LaneWidth { get; }               // 3 m
         public float CurbX { get; }                   // 4.6 m
     }
 
     public static class LaneLayout
     {
-        public static float X(float lanePosition, RoadTuning road);   // LaneWidth × (1 − lanePosition)
+        public static float X(float lanePosition, BikeTuning bike);   // bike.LaneWidth × (1 − lanePosition)
     }
 }
 namespace ItRained.Cameras
@@ -179,7 +178,7 @@ namespace ItRained.Cameras
     public static class CameraFeel
     {
         public static float Fov(float speed, float maxSpeed, CameraTuning camera);             // RestFov at 0 → FastFov at maxSpeed, clamped
-        public static float Roll(float lateralSpeed, float maxSteerRate, CameraTuning camera); // ±MaxRoll at the full steering rate; leans into the turn
+        public static float Roll(float heading, float maxHeading, CameraTuning camera);     // ±MaxRoll at full heading; leans into the turn
     }
     public sealed class FirstPersonCamera : MonoBehaviour { public void Apply(BikeMotion bike, float dt); }   // eases FOV and roll over Smoothing
 }
@@ -198,7 +197,7 @@ namespace ItRained.Player
     {
         public BikeMotion Motion { get; }
         public void Begin(GameTuning tuning);                    // new BikeMotion in lane 0, transform at (LaneLayout.X(0), 0, 0)
-        public void Tick(float dt, RideCommands commands);      // Motion.Tick(dt, throttle, brake, steer), then place the transform
+        public void Tick(float dt, RideCommands commands);      // Motion.Tick(dt, throttle, brake, steer), then place the transform and yaw it by Motion.Heading
     }
 }
 ```
@@ -209,8 +208,8 @@ namespace ItRained.Player
 ```csharp
 // LaneLayoutTests
 [TestCase(0f, 3f)] [TestCase(1f, 0f)] [TestCase(2f, -3f)] [TestCase(0.5f, 1.5f)]
-public void X_PlacesLanesFromTheCurbOutward(float lanePosition, float x) => Assert.That(LaneLayout.X(lanePosition, new RoadTuning()), Is.EqualTo(x).Within(1e-5f));
-[Test] public void TheCurbIsRightOfLane0() => Assert.That(new RoadTuning().CurbX, Is.GreaterThan(LaneLayout.X(0f, new RoadTuning())));
+public void X_PlacesLanesFromTheCurbOutward(float lanePosition, float x) => Assert.That(LaneLayout.X(lanePosition, new BikeTuning()), Is.EqualTo(x).Within(1e-5f));
+[Test] public void TheCurbIsRightOfLane0() => Assert.That(new RoadTuning().CurbX, Is.GreaterThan(LaneLayout.X(0f, new BikeTuning())));
 
 // CameraFeelTests
 [Test] public void Fov_Is60AtRest_And72AtTheOuterLaneMax()       // default CameraTuning: Fov(0,16)==60, Fov(16,16)==72, Fov(20,16)==72
@@ -228,7 +227,7 @@ public void X_PlacesLanesFromTheCurbOutward(float lanePosition, float x) => Asse
 - [ ] **Step 3: Run them to verify they fail** — `unity test . --mode EditMode --filter "ItRained.Tests.(LaneLayout|CameraFeel|SegmentRecycler)Tests" --output Logs/test-results-editmode.xml`; expected: compile errors.
 - [ ] **Step 4: Implement** the classes above; `GameManager` (this task's version) holds `[SerializeField]` references to `RideInputSource`, `BikeController`, `FirstPersonCamera`, `StreetTreadmill`, `GameTuning`, `LevelConfig`, calls `Begin` in `Start` and, in `Update`, `bike.Tick(dt, input.Read())`, then `camera.Apply`, then `treadmill.Follow(bike z)`.
 - [ ] **Step 5: Build the scene through the Editor** — `Main.unity`: directional light, ground plane 12 m wide; `Segment.prefab` (50 m road with lane lines, curb at x = 4.6, a row of greybox houses at x = 8–20 on a `Decoration` layer — add the layer through `eval` on `TagManager`); `Bike.prefab` (handlebar cube at the camera's lower edge, `Camera` child at y = 1.3 with `FirstPersonCamera`, `KeyboardRideInput`, `BikeController`); `GameManager` object wired to `Level01`; `Main` first and only scene in Build Settings. `save_all`.
-- [ ] **Step 6: Run the tests to verify they pass**, then a Play-mode check by the user: ride level 1's 800 m; FOV widens with speed; holding A or D drifts the bike smoothly across lanes and tilts the view up to 8°; the top speed changes with the lane under the bike; the Stats window shows about 60 FPS.
+- [ ] **Step 6: Run the tests to verify they pass**, then a Play-mode check by the user: ride level 1's 800 m; FOV widens with speed; holding A or D turns the bike like a racing game (the view yaws with it and leans up to 8°), releasing straightens it; the top speed changes with the lane under the bike; the Stats window shows about 60 FPS.
 - [ ] **Step 7: Commit, push, open the PR** — `feat(bike): ride a greybox street in first person`. Add `Environment/` to `unity_conventions.md` §1 in the same PR.
 
 ---
