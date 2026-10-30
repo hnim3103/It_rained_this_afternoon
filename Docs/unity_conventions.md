@@ -42,6 +42,7 @@ It_rained_this_afternoon/
 │   ├── Tests/
 │   │   ├── EditMode/        # assembly ItRained.Tests.EditMode
 │   │   └── PlayMode/        # assembly ItRained.Tests.PlayMode
+│   ├── TextMesh Pro/        # TMP Essential Resources and TMP Settings (Unity's required location)
 │   ├── ThirdParty/          # imported packs, kept as imported
 │   └── InputSystem_Actions.inputactions    # project-wide input actions (Unity's default location)
 │
