@@ -1,0 +1,85 @@
+using ItRained.Core;
+using ItRained.Weather;
+using UnityEditor;
+using UnityEngine;
+
+namespace ItRained.EditorTools {
+    /// <summary>Creates GameTuning and the seven LevelConfig assets from the GDD tables; never overwrites an existing asset.</summary>
+    public static class LevelSeeder {
+        private const string TuningPath = "Assets/Data/Tuning/GameTuning.asset";
+        private const string LevelFolder = "Assets/Data/Levels";
+        private const float CloudLingerTime = 6f;   // s, every level (development plan §4.3)
+
+        // GDD §6 + development plan §4.3. Starting values only: once an asset exists, tune it in the Inspector.
+        // Intro lines other than level 3 are drafts for the designer to replace.
+        private static readonly LevelRow[] Levels = {
+            new LevelRow(1, "Sáng thứ Hai đi làm", "Tám giờ vào làm. Trời trong xanh… chắc không sao đâu.",
+                800f, 120f, 70f, 60f, 0.8f, Weather(25f, 35f, 30f, 40f, 5f, 0.10f, 0f, 1f, 0f, 0f, 1)),
+            new LevelRow(2, "Đi phỏng vấn", "Phỏng vấn lúc chín giờ. Ướt nhẹp mà bước vào phòng là coi như xong.",
+                1000f, 110f, 40f, 50f, 1.0f, Weather(15f, 25f, 20f, 30f, 4f, 0.10f, 1f, 2f, 1f, 0.10f, 2)),
+            new LevelRow(3, "Đi hẹn hò", "Hẹn 7 giờ ở quán cà phê. Trùm áo mưa kín mít lúc trời tạnh là hết cơ hội.",
+                1000f, 100f, 60f, 25f, 1.0f, Weather(10f, 20f, 10f, 20f, 4f, 0.15f, 3f, 1f, 0f, 0.20f, 0)),
+            new LevelRow(4, "Giờ tan tầm", "Tan tầm, đường kẹt cứng. Xe phía sau chẳng ai nhường ai.",
+                1200f, 120f, 60f, 50f, 2.0f, Weather(15f, 25f, 15f, 25f, 4f, 0.15f, 1f, 2f, 1f, 0.15f, 0)),
+            new LevelRow(5, "Cơn rào bất chợt", "Trời Sài Gòn chiều nay đổi mặt nhanh hơn người yêu cũ.",
+                1300f, 110f, 50f, 50f, 1.4f, Weather(10f, 15f, 10f, 20f, 2f, 0.10f, 0f, 1f, 2f, 0.20f, 0)),
+            new LevelRow(6, "Đón người yêu", "Đón người yêu lúc sáu giờ. Mây đen dọa hoài mà chẳng chịu mưa.",
+                1500f, 130f, 45f, 35f, 1.5f, Weather(10f, 20f, 10f, 20f, 3f, 0.35f, 1f, 2f, 1f, 0.15f, 0)),
+            new LevelRow(7, "Bão về", "Bão về. Lần này trời chơi thật.",
+                1800f, 150f, 55f, 60f, 1.8f, Weather(8f, 15f, 10f, 20f, 2f, 0.25f, 1f, 1f, 2f, 0.40f, 0)),
+        };
+
+        [MenuItem("It Rained/Data/Create Missing Level Assets")]
+        public static void CreateMissingAssets() {
+            if (AssetDatabase.LoadAssetAtPath<GameTuning>(TuningPath) == null) {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GameTuning>(), TuningPath);
+            }
+
+            foreach (LevelRow row in Levels) {
+                string path = $"{LevelFolder}/Level{row.Number:00}.asset";
+                if (AssetDatabase.LoadAssetAtPath<LevelConfig>(path) != null) {
+                    continue;   // never overwrite a level someone has tuned
+                }
+
+                var level = ScriptableObject.CreateInstance<LevelConfig>();
+                level.Configure(row.Number, row.Title, row.Intro, row.Distance, row.TimeLimit,
+                    row.WetLimit, row.EmbarrassmentLimit, row.TrafficDensity, row.Weather);
+                AssetDatabase.CreateAsset(level, path);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        // seed > 0 = fixed seed (levels 1–2, GDD §10); 0 = a new random seed each attempt.
+        private static WeatherSettings Weather(float clearMin, float clearMax, float rainMin, float rainMax,
+            float warning, float falseAlarm, float drizzle, float rain, float downpour, float change, int seed) {
+            return new WeatherSettings(new FloatRange(clearMin, clearMax), new FloatRange(rainMin, rainMax), warning,
+                falseAlarm, change, drizzle, rain, downpour, CloudLingerTime, seed > 0, seed);
+        }
+
+        private readonly struct LevelRow {
+            public LevelRow(int number, string title, string intro, float distance, float timeLimit, float wetLimit,
+                float embarrassmentLimit, float trafficDensity, WeatherSettings weather) {
+                Number = number;
+                Title = title;
+                Intro = intro;
+                Distance = distance;
+                TimeLimit = timeLimit;
+                WetLimit = wetLimit;
+                EmbarrassmentLimit = embarrassmentLimit;
+                TrafficDensity = trafficDensity;
+                Weather = weather;
+            }
+
+            public int Number { get; }
+            public string Title { get; }
+            public string Intro { get; }
+            public float Distance { get; }
+            public float TimeLimit { get; }
+            public float WetLimit { get; }
+            public float EmbarrassmentLimit { get; }
+            public float TrafficDensity { get; }
+            public WeatherSettings Weather { get; }
+        }
+    }
+}

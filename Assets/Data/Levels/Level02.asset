@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c09530597c582ae4795cde10fa338e15, type: 3}
+  m_Name: Level02
+  m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
+  _number: 2
+  _title: "\u0110i ph\u1ECFng v\u1EA5n"
+  _intro: "Ph\u1ECFng v\u1EA5n l\xFAc ch\xEDn gi\u1EDD. \u01AF\u1EDBt nh\u1EB9p m\xE0
+    b\u01B0\u1EDBc v\xE0o ph\xF2ng l\xE0 coi nh\u01B0 xong."
+  _distance: 1000
+  _timeLimit: 110
+  _wetLimit: 40
+  _embarrassmentLimit: 50
+  _trafficDensity: 1
+  _weather:
+    _clearTime:
+      _min: 15
+      _max: 25
+    _rainTime:
+      _min: 20
+      _max: 30
+    _warningTime: 4
+    _falseAlarmChance: 0.1
+    _intensityChangeChance: 0.1
+    _drizzleWeight: 1
+    _rainWeight: 2
+    _downpourWeight: 1
+    _cloudLingerTime: 6
+    _fixedSeed: 1
+    _seed: 2
