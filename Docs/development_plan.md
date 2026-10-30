@@ -248,6 +248,8 @@ One task = one branch = one pull request, squash-merged ([`CONTRIBUTING.md`](CON
 | 0.4 | `chore/trim-packages` (done) | Remove unused packages: Visual Scripting, Version Control (`collab-proxy`), Multiplayer Center, AI Navigation | The project opens headless with no compile errors | `unity-package-management` |
 | 0.5 | `chore/unity-pipeline` (done) | Add `com.unity.pipeline` 0.9.1-exp.1 so agents can drive the open Editor with `unity command` | Its runtime assemblies compile only in the Editor; the build report in 0.3 confirms nothing else ships | `unity-cli` |
 
+**Baseline (2026-10-30, first Web build of the empty sample scene):** 10.4 MB build — 4.6 MB data, 6.1 MB wasm, Brotli with decompression fallback. Largest items: Unity splash logo 2.7 MB, Be Vietnam Pro Regular atlas 2.0 MB, URP film-grain textures ~2.5 MB, TMP LiberationSans 1.3 MB — all candidates for task 4.3. No `com.unity.pipeline` assembly ships. Runs in the browser from a plain local server (decompression fallback), checked by the user on 2026-10-30.
+
 ### Phase 1 — Prototype (weeks 2–4)
 
 Goal: answer "is it fun?" (`prototype-fast`) with greybox shapes — the read-the-sky, pick-a-lane, coat-or-gamble loop.
