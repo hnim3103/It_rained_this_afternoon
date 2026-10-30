@@ -24,8 +24,9 @@ They are a summary — the linked docs are the full source and win on conflict, 
   `Assets/Data/`, prefabs → `Assets/Prefabs/<group>/`, tests → `Assets/Tests/`, source art → `RawAssets/`).
 - C#: one type per file named after it, namespace `ItRained.<Area>`, `[SerializeField] private` fields named
   `_camelCase`. Naming and member order exactly as in the conventions doc.
-- Gameplay numbers live in ScriptableObjects (`LevelConfig`, `GameTuning`), never hard-coded. The GDD's numbers are
-  starting values, not final.
+- Every tunable number (speeds, rates, traffic density and mix, rain amounts, camera, audio, quality, hints) and every
+  player-facing line lives in a ScriptableObject under `Assets/Data/` (list in `Docs/development_plan.md` §3.1), never
+  in C#. The GDD's numbers are starting values, not final.
 - Game rules are plain C# classes advanced by `Tick(dt)` and covered by EditMode tests; MonoBehaviours only connect
   them to the scene.
 - Web build: no threads, no `System.IO` saves (use `PlayerPrefs`), no blocking waits; every player-facing string uses
@@ -41,9 +42,9 @@ They are a summary — the linked docs are the full source and win on conflict, 
 
 | Topic | Read |
 |---|---|
-| Game design: rules, numbers, levels, HUD, art, audio | [`Docs/GDD.md`](Docs/GDD.md) (Vietnamese) |
+| Game design: rules, numbers, levels, HUD, art, audio | [`Docs/GDD.md`](Docs/GDD.md) (Vietnamese), with the later decisions in [`Docs/development_plan.md`](Docs/development_plan.md) §0 winning over it (free steering, two side mirrors, throttle animation) |
 | Roadmap, architecture, phases and gates, balance findings, open questions | [`Docs/development_plan.md`](Docs/development_plan.md) |
-| The implementation plan being executed (bite-sized TDD tasks) | the newest file in [`Docs/plans/`](Docs/plans/) |
+| The implementation plan of each phase (bite-sized tasks, one PR each) | [`Docs/plans/README.md`](Docs/plans/README.md) — the plan being executed is the first unfinished one |
 
 ## Tests
 
@@ -53,6 +54,12 @@ Unity Test Framework: EditMode tests in `Assets/Tests/EditMode/` (rules and data
 `unity-cli`). With the Editor open, the project is locked: use Window → General → Test Runner, or ask the user to.
 
 ## Skills
+
+**Check the skills before every answer or change about code or Unity.** Before you answer a question, plan, write or
+review code, or touch a scene, prefab, asset, package, build or setting, find the matching rows in the table below
+and read those skills' `SKILL.md` (and the `references/` they point to when the task needs that depth). Not sure which
+applies: read `router` first. Follow them unless this file or a linked doc says otherwise, and say in your answer which
+skills you used. If no skill covers the topic, say so and use the official Unity docs instead of memory.
 
 Project skills live in `.agents/skills/` (Codex) with an identical copy in `.claude/skills/` (Claude Code; copies,
 not symlinks, because Git on Windows does not create symlinks by default). After adding or updating a skill, sync
