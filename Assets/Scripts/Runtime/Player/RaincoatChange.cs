@@ -1,0 +1,55 @@
+using System;
+
+namespace ItRained.Player {
+    /// <summary>Hold E at the curb, stopped, to put the raincoat on or take it off; letting go resets the progress.</summary>
+    public sealed class RaincoatChange {
+        private readonly RaincoatTuning _tuning;
+        private bool _mustRelease; // after a change finishes, E must be released before the next one starts
+
+        public RaincoatChange(RaincoatTuning tuning, bool startWorn = false) {
+            _tuning = tuning;
+            IsWorn = startWorn;
+        }
+
+        public event Action<bool> Completed; // IsWorn after the change 
+
+        public bool IsWorn { get; private set; }
+        public bool IsChanging { get; private set; } // also what locks the bike
+        public float Progress { get; private set; } // 0-1 of the current change
+
+        public static bool CanChange(BikeMotion bike) => bike.Lane == 0 && bike.IsStopped;
+
+        public void Tick(float dt, bool holding, bool canChange) {
+            if (!holding) {
+                Cancel();
+                _mustRelease = false;
+                return;
+            }
+
+            if (!canChange) {
+                Cancel();
+                return;
+            }
+
+            if (!IsChanging) {
+                if (_mustRelease) {
+                    return;
+                }
+                IsChanging = true;
+            }
+
+            Progress += dt / (IsWorn ? _tuning.TakeOffTime : _tuning.PutOnTime);
+            if (Progress >= 1f) {
+                IsWorn = !IsWorn;
+                Cancel();
+                _mustRelease = true;
+                Completed?.Invoke(IsWorn);
+            }
+        }
+
+        private void Cancel() {
+            IsChanging = false;
+            Progress = 0f;
+        }
+    }
+}
