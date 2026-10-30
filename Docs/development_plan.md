@@ -379,6 +379,67 @@ stopping at the curb to put their own raincoats on (GDD §8) can make it worse. 
 is coated in the outer lane costs about 17 embarrassment (1 s to notice, 2.7 s to steer in and stop, 2 s to take the coat off),
 66 % of level 3's limit of 25. A faster steering rate (section 3) is the cheapest lever for both.
 
+### 6.4 Balance simulator results (plan task 8)
+
+`Assets/Tests/EditMode/Balance/` plays each level with the real rules and a scripted rider, seeds 1–20, no traffic.
+Regenerate with the explicit test `BalanceTests.WriteReport` (writes `Logs/balance-report.md`). Riders: *Careful*
+rides the outer lane, pulls over for a thundering warning or Rain and worse, and takes the coat off when it clears;
+*coats for drizzle* also covers drizzle and every warning; *no stops* never touches the coat; *time only* ignores both
+limits. Levels 1 and 2 use a fixed seed, so their 20 runs are identical.
+
+| Level | Rider | Wins / 20 | Time left (s) | Wetness | Embarrassment | Stars | Losses |
+|---|---|---|---|---|---|---|---|
+| 1 | Careful | 20 | 59.5 | 20 | 0 | 3.0 |  |
+| 1 | Careful, coats for drizzle | 20 | 59.5 | 20 | 0 | 3.0 |  |
+| 1 | Outer lane, no stops | 0 | 76.8 | 70 | 0 | 0.0 | Soaked 20 |
+| 1 | Middle lane, no stops | 0 | 75.3 | 70 | 0 | 0.0 | Soaked 20 |
+| 1 | Middle lane, time only | 20 | 45.4 | 100 | 0 | 3.0 |  |
+| 2 | Careful | 0 | 29.6 | 40 | 14 | 0.0 | Soaked 20 |
+| 2 | Careful, coats for drizzle | 0 | 29.6 | 40 | 14 | 0.0 | Soaked 20 |
+| 2 | Outer lane, no stops | 0 | 77.2 | 40 | 0 | 0.0 | Soaked 20 |
+| 2 | Middle lane, no stops | 0 | 76.3 | 40 | 0 | 0.0 | Soaked 20 |
+| 2 | Middle lane, time only | 20 | 17.2 | 100 | 0 | 2.0 |  |
+| 3 | Careful | 9 | 35.2 | 55 | 4 | 0.9 | Soaked 11 |
+| 3 | Careful, coats for drizzle | 3 | 31.3 | 16 | 25 | 0.2 | Embarrassed 17 |
+| 3 | Outer lane, no stops | 3 | 51.1 | 59 | 0 | 0.3 | Soaked 17 |
+| 3 | Middle lane, no stops | 0 | 46.5 | 60 | 0 | 0.0 | Soaked 20 |
+| 3 | Middle lane, time only | 20 | 7.2 | 95 | 0 | 2.0 |  |
+| 4 | Careful | 4 | 41.3 | 52 | 15 | 0.3 | Soaked 14, Embarrassed 2 |
+| 4 | Careful, coats for drizzle | 13 | 24.4 | 41 | 30 | 0.8 | Soaked 4, Embarrassed 3 |
+| 4 | Outer lane, no stops | 0 | 76.8 | 60 | 0 | 0.0 | Soaked 20 |
+| 4 | Middle lane, no stops | 0 | 75.8 | 60 | 0 | 0.0 | Soaked 20 |
+| 4 | Middle lane, time only | 20 | 9.0 | 100 | 0 | 2.0 |  |
+| 5 | Careful | 0 | 69.9 | 50 | 8 | 0.0 | Soaked 20 |
+| 5 | Careful, coats for drizzle | 0 | 69.9 | 50 | 8 | 0.0 | Soaked 20 |
+| 5 | Outer lane, no stops | 0 | 89.1 | 50 | 0 | 0.0 | Soaked 20 |
+| 5 | Middle lane, no stops | 0 | 88.4 | 50 | 0 | 0.0 | Soaked 20 |
+| 5 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | Late 20 |
+| 6 | Careful | 0 | 81.1 | 32 | 17 | 0.0 | Soaked 14, Embarrassed 6 |
+| 6 | Careful, coats for drizzle | 0 | 76.9 | 28 | 24 | 0.0 | Embarrassed 9, Soaked 11 |
+| 6 | Outer lane, no stops | 2 | 88.4 | 43 | 0 | 0.3 | Soaked 18 |
+| 6 | Middle lane, no stops | 0 | 85.8 | 45 | 0 | 0.0 | Soaked 20 |
+| 6 | Middle lane, time only | 0 | 0.0 | 99 | 0 | 0.0 | Late 20 |
+| 7 | Careful | 0 | 104.6 | 55 | 5 | 0.0 | Soaked 20 |
+| 7 | Careful, coats for drizzle | 0 | 88.1 | 55 | 16 | 0.0 | Soaked 20 |
+| 7 | Outer lane, no stops | 0 | 120.7 | 55 | 0 | 0.0 | Soaked 20 |
+| 7 | Middle lane, no stops | 0 | 119.9 | 55 | 0 | 0.0 | Soaked 20 |
+| 7 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | Late 20 |
+
+**Findings** (no numbers tuned here; both balance tests are `[Ignore]`d until task 3.3 retunes):
+
+1. **§6.1 confirmed.** Ignoring the limits, the middle lane wins every seed of levels 3 and 4 with 7.2 s and 9.0 s
+   left; levels 5–7 are late as intended.
+2. **Nobody can win levels 2–7.** The careful rider wins level 1 only (and 9/20 on level 3, 4/20 on level 4); every
+   level from 5 on is 0/20. A traced run of level 2 shows why: the warning gives just enough time to reach the curb,
+   so the rain starts mid-change (+9 in Rain, about +25 in a downpour while standing); the coat lets 8 % through, about
+   0.5/s in Rain at 16 m/s, so a 25 s spell adds about 13 more; and wetness never dries. One coated rain spell costs
+   about 25, so the second one soaks any limit of 50 or less (levels 2, 5, 6, 7).
+3. **Drizzle alone soaks.** Uncoated drizzle at full speed is 1.5 × 1.64 ≈ 2.5/s, 50–75 per 20–30 s spell, more than
+   most limits; coating for drizzle instead trades it for embarrassment (levels 3, 6 lose that way).
+4. **Levers, cheapest first:** let wetness dry slowly in clear weather (a new `StatusTuning` rate), raise `_coatBlock`
+   toward 0.97–1, lengthen the warnings so a change finishes before the rain, and raise the wet limits of levels 2
+   and 5–7. Re-run `WriteReport` after each change; the target is a careful rider winning ≥ 12/20 on every level.
+
 ## 7. Risks added by this plan
 
 The GDD's own risks (§10) stand; these come from the implementation.
