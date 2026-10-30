@@ -1,0 +1,27 @@
+using ItRained.Weather;
+using UnityEngine;
+
+namespace ItRained.Player {
+    /// <summary>Wetness and embarrassment over time: they only rise, stop at 100, and lose the level at their limits.</summary>
+    public sealed class StatusMeter {
+        private readonly StatusTuning _tuning;
+
+        public StatusMeter(StatusTuning tuning, float wetLimit, float embarrassmentLimit) {
+            _tuning = tuning;
+            WetLimit = wetLimit;
+            EmbarrassmentLimit = embarrassmentLimit;
+        }
+
+        public float Wetness { get; private set; }
+        public float Embarrassment { get; private set; }
+        public float WetLimit { get; }
+        public float EmbarrassmentLimit { get; }
+        public bool IsSoaked => Wetness >= WetLimit;
+        public bool IsEmbarrassed => Embarrassment >= EmbarrassmentLimit;
+
+        public void Tick(float dt, WeatherLevel weather, float speed, bool coatOn) {
+            Wetness = Mathf.Min(StatusTuning.MaxValue, Wetness + _tuning.WetPerSecond(weather, speed, coatOn) * dt);
+            Embarrassment = Mathf.Min(StatusTuning.MaxValue, Embarrassment + _tuning.EmbarrassmentPerSecond(weather, coatOn) * dt);
+        }
+    }
+}
