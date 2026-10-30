@@ -17,8 +17,8 @@
 - Units are metres, seconds and m/s. Lanes: 0 = curb (right), 1 = middle, 2 = outer. Stats run from 0 to 100 and never decrease.
 - Rule classes never touch `UnityEngine.Random`, `Time` or scene objects: randomness comes from `new System.Random(seed)`, time from the `dt` argument, and `Tick(0)` changes nothing.
 - GDD numbers, verbatim: lane max 7 / 11 / 16 m/s; moving into a slower lane slows the bike at 6 m/s²; raincoat 4 s on and 2 s off, only in lane 0 below 0.5 m/s, releasing the key resets progress; wetness per second for clear / drizzle / rain / downpour 0 / 1.5 / 4.0 / 9.0, plus 4 % per m/s, the raincoat blocks 92 %; embarrassment per second under the raincoat 3.0 / 0.4 / 0 / 0; crash: speed × 0.15, 1 s without control, 1 s of immunity; stars: finishing, at least 20 % of the time left, both stats below half their limits; warnings 2–5 s; false alarms 10–35 %.
-- Values the GDD leaves open (development plan §3): acceleration 3 m/s², braking 8 m/s², coasting 1 m/s², steering up to 1 lane/s (0.1 lane/s per m/s of speed, so none when stopped), road edges at lane positions −0.35 and 2.35, clouds linger 6 s.
-- Steering is free, not lane-by-lane (development plan §0, overriding GDD §4): the bike's continuous `LanePosition` decides which lane — and so which top speed — applies.
+- Values the GDD leaves open (development plan §3): acceleration 3 m/s², braking 8 m/s², coasting 1 m/s², racing-style steering — the bike turns at 60°/s up to 20° while A or D is held and straightens at 90°/s when released, moving sideways at speed × sin(heading) over 3 m lanes — road edges at lane positions −0.35 and 2.35, clouds linger 6 s.
+- Steering is free, like an arcade racing game, not lane-by-lane (development plan §0, overriding GDD §4): the bike's continuous `LanePosition` decides which lane — and so which top speed — applies.
 - Tests run headless while the project is closed in the Editor: `unity test . --mode EditMode --filter <Name> --output Logs/test-results-editmode.xml` — exit code 0 means pass, 6 means failed tests, and compile errors land in `%LOCALAPPDATA%\Unity\Editor\Editor.log`. With the Editor open, run the same tests from Window → General → Test Runner.
 - The import done by `unity test` (or by the Editor) writes the `.meta` of every new file and folder; commit each `.meta` with its file. Delete a folder's `.gitkeep` once the folder holds a file.
 - One branch and one pull request per task, squash-merged, title = the commit message ([`Docs/CONTRIBUTING.md`](../CONTRIBUTING.md)).
@@ -131,8 +131,10 @@ namespace ItRained.Player
         public float Braking { get; }                   // 8
         public float Coasting { get; }                  // 1
         public float LaneDeceleration { get; }          // 6
-        public float MaxSteerRate { get; }              // 1 lane per second
-        public float SteerPerSpeed { get; }             // 0.1 lane per second per m/s
+        public float TurnRate { get; }                  // 60° per second while A or D is held
+        public float ReturnRate { get; }                // 90° per second back to straight when released
+        public float MaxHeading { get; }                // 20°
+        public float LaneWidth { get; }                 // 3 m
         public float MinLanePosition { get; }           // −0.35 (curb edge)
         public float MaxLanePosition { get; }           // 2.35 (median edge)
         public float StopSpeed { get; }                 // 0.5
@@ -284,8 +286,10 @@ namespace ItRained.Tests
             Assert.That(bike.Acceleration, Is.EqualTo(3f));
             Assert.That(bike.Braking, Is.EqualTo(8f));
             Assert.That(bike.Coasting, Is.EqualTo(1f));
-            Assert.That(bike.MaxSteerRate, Is.EqualTo(1f));
-            Assert.That(bike.SteerPerSpeed, Is.EqualTo(0.1f));
+            Assert.That(bike.TurnRate, Is.EqualTo(60f));
+            Assert.That(bike.ReturnRate, Is.EqualTo(90f));
+            Assert.That(bike.MaxHeading, Is.EqualTo(20f));
+            Assert.That(bike.LaneWidth, Is.EqualTo(3f));
             Assert.That(bike.MinLanePosition, Is.EqualTo(-0.35f));
             Assert.That(bike.MaxLanePosition, Is.EqualTo(2.35f));
         }
@@ -399,13 +403,14 @@ namespace ItRained.Player
 {
     public sealed class BikeMotion
     {
-        public BikeMotion(BikeTuning tuning, float startLanePosition = 0f);   // speed 0
-        public float LanePosition { get; }       // free, continuous: 0 = centre of the curb lane, 1 = middle, 2 = outer;
+        public BikeMotion(BikeTuning tuning, float startLanePosition = 0f);   // speed 0, heading 0
+        public float Heading { get; }            // degrees; + turns outward (toward lane 2), − toward the curb; within ±MaxHeading
+        public float LanePosition { get; }       // continuous: 0 = centre of the curb lane, 1 = middle, 2 = outer;
                                                  // stays within [MinLanePosition, MaxLanePosition]
         public int Lane { get; }                 // the lane under the bike's centre: round(LanePosition), clamped to 0–2
-        public float LateralSpeed { get; }       // lanes per second in the last sub-step (camera tilt)
-        public float Speed { get; }              // m/s, never negative
-        public float Distance { get; }           // m travelled since construction
+        public float LateralSpeed { get; }       // lanes per second in the last sub-step (camera roll)
+        public float Speed { get; }              // m/s along the heading, never negative
+        public float Distance { get; }           // m travelled down the road (the forward component)
         public bool IsStopped { get; }           // Speed < StopSpeed
         public bool HasControl { get; }          // false for CrashControlLoss seconds after a crash
         public bool IsImmune { get; }            // true for CrashImmunity seconds after a crash
@@ -416,7 +421,10 @@ namespace ItRained.Player
 }
 ```
 
-Steering is free (development plan §0): holding A or D moves the bike sideways continuously, and the bike may ride anywhere across the road, including on a lane line. Whichever lane is under the bike's centre sets the top speed.
+Steering works like an arcade racing game (development plan §0): holding A or D turns the handlebar, so the bike's heading
+swings up to `MaxHeading`; releasing the key lets it straighten by itself. The bike moves sideways at
+`Speed × sin(Heading)`, so a stopped bike does not drift and a fast one crosses lanes quickly. The lane under the bike's
+centre sets the top speed.
 
 - [ ] **Step 1: Branch** — `git switch master && git pull --ff-only && git switch -c feat/bike-motion`
 
@@ -469,29 +477,58 @@ namespace ItRained.Tests
         [Test]
         public void TopSpeed_FollowsTheLaneUnderTheBike_EvenAcrossALine()
         {
-            Assert.That(AtLaneMax(1.6f).Speed, Is.EqualTo(16f).Within(1e-3f));   // centre in the outer lane
-            Assert.That(AtLaneMax(1.4f).Speed, Is.EqualTo(11f).Within(1e-3f));   // centre in the middle lane
+            Assert.That(AtLaneMax(1.6f).Speed, Is.EqualTo(16f).Within(1e-3f));
+            Assert.That(AtLaneMax(1.4f).Speed, Is.EqualTo(11f).Within(1e-3f));
         }
 
         [Test]
-        public void Steering_IsFree_AndStopsWhereTheKeyIsReleased()
+        public void HoldingASteer_TurnsTheBikeAt60DegreesPerSecond_UpTo20()
         {
-            var bike = AtLaneMax(1f);                                // 11 m/s: full steering rate, 1 lane/s
-            Ride(bike, 0.5f, throttle: true, steer: +1f);
-            Assert.That(bike.LanePosition, Is.EqualTo(1.5f).Within(0.02f));
+            var bike = AtLaneMax(1f);
+            Ride(bike, 0.1f, throttle: true, steer: +1f);
+            Assert.That(bike.Heading, Is.EqualTo(6f).Within(0.01f));
+            Ride(bike, 1f, throttle: true, steer: +1f);
+            Assert.That(bike.Heading, Is.EqualTo(20f).Within(1e-4f));
+        }
+
+        [Test]
+        public void ReleasingTheKey_StraightensTheBikeAt90DegreesPerSecond()
+        {
+            var bike = AtLaneMax(1f);
+            Ride(bike, 0.5f, throttle: true, steer: -1f);            // heading −20
+            Ride(bike, 0.1f, throttle: true);
+            Assert.That(bike.Heading, Is.EqualTo(-11f).Within(0.01f));
+            Ride(bike, 0.2f, throttle: true);
+            Assert.That(bike.Heading, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void SidewaysSpeed_IsTheForwardSpeedAlongTheHeading()
+        {
+            var bike = AtLaneMax(1f);                                // 11 m/s
+            Ride(bike, 0.5f, throttle: true, steer: +1f);            // heading 20°, still in lane 1
+            float expected = 11f * Mathf.Sin(20f * Mathf.Deg2Rad) / 3f;   // lanes per second, lane width 3 m
+            Assert.That(bike.LateralSpeed, Is.EqualTo(expected).Within(0.02f));
+        }
+
+        [Test]
+        public void AStoppedBike_DoesNotDrift()
+        {
+            var bike = new BikeMotion(new BikeTuning(), 1f);
+            Ride(bike, 1f, steer: +1f);
+            Assert.That(bike.LanePosition, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void TheBikeGoesStraightWhereverItStraightens_NoSnappingToLanes()
+        {
+            var bike = AtLaneMax(1f);
+            Ride(bike, 0.3f, throttle: true, steer: +1f);
+            Ride(bike, 1f, throttle: true);                          // straightened by now
+            float settled = bike.LanePosition;
             Ride(bike, 1f, throttle: true);
-            Assert.That(bike.LanePosition, Is.EqualTo(1.5f).Within(0.02f));   // no snapping to a lane
-        }
-
-        [Test]
-        public void Steering_NeedsSpeed()
-        {
-            var stopped = new BikeMotion(new BikeTuning(), 1f);
-            Ride(stopped, 1f, steer: +1f);
-            Assert.That(stopped.LanePosition, Is.EqualTo(1f));
-            var slow = AtLaneMax(0f);                                // 7 m/s: 0.7 lanes/s
-            Ride(slow, 0.5f, throttle: true, steer: +1f);
-            Assert.That(slow.LanePosition, Is.EqualTo(0.35f).Within(0.02f));
+            Assert.That(bike.LanePosition, Is.EqualTo(settled).Within(1e-4f));
+            Assert.That(settled, Is.GreaterThan(1.05f).And.LessThan(1.95f));
         }
 
         [Test]
@@ -500,7 +537,7 @@ namespace ItRained.Tests
             var bike = AtLaneMax(2f);
             Ride(bike, 3f, throttle: true, steer: +1f);
             Assert.That(bike.LanePosition, Is.EqualTo(2.35f).Within(1e-4f));
-            Ride(bike, 6f, throttle: true, steer: -1f);
+            Ride(bike, 8f, throttle: true, steer: -1f);
             Assert.That(bike.LanePosition, Is.EqualTo(-0.35f).Within(1e-4f));
         }
 
@@ -540,7 +577,7 @@ namespace ItRained.Tests
                 bike.Tick(Dt, false, inCurbLane, inCurbLane ? 0f : -1f);   // steer in first, then brake
                 elapsed += Dt;
             }
-            Assert.That(elapsed, Is.LessThanOrEqualTo(3f));
+            Assert.That(elapsed, Is.LessThanOrEqualTo(3f));   // if this fails, tune TurnRate / MaxHeading, not the bound
         }
 
         [Test]
@@ -556,6 +593,7 @@ namespace ItRained.Tests
         {
             var bike = AtLaneMax(1f);
             Ride(bike, 1f, throttle: true, steer: 0f);   // the input layer sums A (+1) and D (−1) to 0
+            Assert.That(bike.Heading, Is.EqualTo(0f));
             Assert.That(bike.LanePosition, Is.EqualTo(1f));
         }
 
@@ -567,7 +605,7 @@ namespace ItRained.Tests
             Assert.That(bike.Speed, Is.EqualTo(2.4f).Within(1e-3f));
             Ride(bike, 0.96f, throttle: true, steer: -1f);
             Assert.That(bike.HasControl, Is.False);
-            Assert.That(bike.LanePosition, Is.EqualTo(2f));             // steering ignored
+            Assert.That(bike.Heading, Is.EqualTo(0f));                 // steering ignored
             Assert.That(bike.Speed, Is.LessThan(2.4f));                 // throttle ignored, coasting
             Ride(bike, 0.06f, throttle: true);
             Assert.That(bike.HasControl, Is.True);
@@ -597,7 +635,7 @@ namespace ItRained.Tests
         }
 
         [Test]
-        public void Distance_IsSpeedTimesTime_AtCruise()
+        public void Distance_IsSpeedTimesTime_WhenGoingStraight()
         {
             var bike = AtLaneMax(0f);
             float start = bike.Distance;
@@ -618,12 +656,13 @@ namespace ItRained.Tests
         public void TickZero_ChangesNothing()
         {
             var bike = AtLaneMax(1f);
-            float speed = bike.Speed;
-            float distance = bike.Distance;
+            Ride(bike, 0.1f, throttle: true, steer: 1f);
+            float speed = bike.Speed, distance = bike.Distance, heading = bike.Heading, lane = bike.LanePosition;
             bike.Tick(0f, true, false, 1f);
             Assert.That(bike.Speed, Is.EqualTo(speed));
             Assert.That(bike.Distance, Is.EqualTo(distance));
-            Assert.That(bike.LanePosition, Is.EqualTo(1f));
+            Assert.That(bike.Heading, Is.EqualTo(heading));
+            Assert.That(bike.LanePosition, Is.EqualTo(lane));
         }
     }
 }
@@ -640,15 +679,18 @@ Expected: non-zero exit; `error CS0246` for `BikeMotion` in the Editor log.
 
 ```text
 controlLossLeft, immunityLeft -= h (not below 0)
-if IsLocked: Speed = 0; LateralSpeed = 0; continue
-steerRate     = HasControl ? clamp(steer, −1, 1) × min(MaxSteerRate, SteerPerSpeed × Speed) : 0
-LanePosition  = clamp(LanePosition + steerRate·h, MinLanePosition, MaxLanePosition); LateralSpeed = steerRate
-max = LaneMaxSpeed(Lane)                                  // Lane from the new LanePosition
+if IsLocked: Speed = 0; Heading = 0; LateralSpeed = 0; continue
+if HasControl and steer != 0: Heading = clamp(Heading + clamp(steer, −1, 1) × TurnRate × h, −MaxHeading, MaxHeading)
+else:                         Heading = MoveTowards(Heading, 0, ReturnRate × h)
+LateralSpeed = Speed × sin(Heading) / LaneWidth                       // lanes per second
+LanePosition = LanePosition + LateralSpeed × h, clamped to [MinLanePosition, MaxLanePosition];
+               at an edge, a Heading pointing further out is set to 0
+max = LaneMaxSpeed(Lane)                                              // Lane from the new LanePosition
 if HasControl and brake:         Speed = max(0, Speed − Braking·h)
 else if Speed > max:             Speed = max(max, Speed − LaneDeceleration·h)
 else if HasControl and throttle: Speed = min(max, Speed + Acceleration·h)
 else:                            Speed = max(0, Speed − Coasting·h)
-Distance += Speed·h
+Distance += Speed × cos(Heading) × h
 ```
 
 `Lane` = `Mathf.Clamp(Mathf.RoundToInt(LanePosition), 0, 2)`. `Crash` returns false while immune; otherwise it multiplies `Speed` by `CrashSpeedFactor` and starts both timers.
@@ -662,7 +704,7 @@ Expected: exit code 0, `failed="0"`.
 
 ```bash
 git add Assets/Scripts/Runtime/Player/BikeMotion.cs Assets/Scripts/Runtime/Player/BikeMotion.cs.meta Assets/Tests/EditMode/BikeMotionTests.cs Assets/Tests/EditMode/BikeMotionTests.cs.meta
-git commit -m "feat(bike): add free-steering bike motion capped by the lane under the bike"
+git commit -m "feat(bike): add racing-style steering capped by the lane under the bike"
 git push -u origin feat/bike-motion
 ```
 
