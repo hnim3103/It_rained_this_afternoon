@@ -28,8 +28,9 @@ namespace ItRained.Tests {
             Assert.That(bike.ReturnRate, Is.EqualTo(90f));
             Assert.That(bike.MaxHeading, Is.EqualTo(20f));
             Assert.That(bike.LaneWidth, Is.EqualTo(3f));
-            Assert.That(bike.MinLanePosition, Is.EqualTo(-0.35f));
-            Assert.That(bike.MaxLanePosition, Is.EqualTo(2.35f));
+            Assert.That(bike.MinLanePosition, Is.EqualTo(-0.42f));   // bike side (0.35 m) touches the curb at x = 4.6
+            Assert.That(bike.MaxLanePosition, Is.EqualTo(2.42f));
+            Assert.That(bike.EdgeEaseZone, Is.EqualTo(0.3f));
         }
 
         [TestCase(WeatherLevel.Clear, 0f, 0f)]

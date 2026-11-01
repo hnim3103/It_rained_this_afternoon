@@ -42,7 +42,7 @@ namespace ItRained.Tests {
 
         [Test]
         public void HoldingASteer_TurnsTheBikeAt60DegreesPerSecond_UpTo20() {
-            var bike = AtLaneMax(1f);
+            var bike = AtLaneMax(0f);   // from the curb lane, 1.1 s of turning stays clear of the median's easing zone
             Ride(bike, 0.1f, throttle: true, steer: +1f);
             Assert.That(bike.Heading, Is.EqualTo(6f).Within(0.01f));
             Ride(bike, 1f, throttle: true, steer: +1f);
@@ -87,11 +87,42 @@ namespace ItRained.Tests {
 
         [Test]
         public void Steering_StopsAtTheEdgesOfTheRoad() {
+            var tuning = new BikeTuning();
             var bike = AtLaneMax(2f);
             Ride(bike, 3f, throttle: true, steer: +1f);
-            Assert.That(bike.LanePosition, Is.EqualTo(2.35f).Within(1e-4f));
+            Assert.That(bike.LanePosition, Is.EqualTo(tuning.MaxLanePosition).Within(1e-3f));
             Ride(bike, 8f, throttle: true, steer: -1f);
-            Assert.That(bike.LanePosition, Is.EqualTo(-0.35f).Within(1e-4f));
+            Assert.That(bike.LanePosition, Is.EqualTo(tuning.MinLanePosition).Within(1e-3f));
+        }
+
+        [TestCase(+1f, 2f)]    // into the median from the outer lane
+        [TestCase(-1f, 0f)]    // into the curb from the curb lane
+        public void HoldingIntoAnEdge_EasesTheHeadingOff_NeverSnaps(float steer, float lane) {
+            var bike = AtLaneMax(lane);
+            float previous = bike.Heading;
+            float largestStep = 0f;
+            for (int i = 0; i < 400; i++) {
+                bike.Tick(Dt, true, false, steer);
+                largestStep = Mathf.Max(largestStep, Mathf.Abs(bike.Heading - previous));
+                previous = bike.Heading;
+            }
+            Assert.That(largestStep, Is.LessThanOrEqualTo(5f), "degrees in one step; the old clamp snapped up to 20°");
+            Assert.That(bike.Heading, Is.EqualTo(0f).Within(0.5f), "straight along the edge");
+        }
+
+        [Test]
+        public void SteeringAwayFromAnEdge_TurnsAtTheFullRate() {
+            var bike = AtLaneMax(2f);
+            Ride(bike, 3f, throttle: true, steer: +1f);     // pinned against the median
+            Ride(bike, 0.2f, throttle: true, steer: -1f);
+            Assert.That(bike.Heading, Is.EqualTo(-12f).Within(0.5f));   // 60°/s × 0.2 s
+        }
+
+        [Test]
+        public void TheEdgeEasing_LeavesTheLaneCentresAlone() {
+            var tuning = new BikeTuning();
+            Assert.That(tuning.MinLanePosition + tuning.EdgeEaseZone, Is.LessThan(0f));
+            Assert.That(tuning.MaxLanePosition - tuning.EdgeEaseZone, Is.GreaterThan(BikeTuning.LaneCount - 1f));
         }
 
         [Test]
