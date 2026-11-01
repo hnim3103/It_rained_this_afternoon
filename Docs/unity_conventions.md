@@ -61,6 +61,7 @@ Runtime script areas — folder `Assets/Scripts/Runtime/<Area>/`, namespace `ItR
 | `Player/` | bike motion and controller, wetness and embarrassment, raincoat |
 | `Weather/` | weather state machine, weather visuals |
 | `Traffic/` | spawner, vehicles, pools |
+| `Environment/` | street segments and their recycling |
 | `Cameras/` | first-person camera, rear-view mirror (not `Camera/`: that namespace would hide `UnityEngine.Camera`) |
 | `UI/` | HUD, screens, menus, player-facing text |
 | `Audio/` | rain, thunder, traffic and music mix |

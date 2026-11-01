@@ -1,13 +1,15 @@
+using ItRained.Cameras;
 using ItRained.Core;
 using ItRained.Weather;
 using UnityEditor;
 using UnityEngine;
 
 namespace ItRained.EditorTools {
-    /// <summary>Creates GameTuning and the seven LevelConfig assets from the GDD tables; never overwrites an existing asset.</summary>
+    /// <summary>Creates GameTuning, CameraTuning and the seven LevelConfig assets from the GDD tables; never overwrites an existing asset.</summary>
     public static class LevelSeeder {
         private const string TuningPath = "Assets/Data/Tuning/GameTuning.asset";
         private const string LevelFolder = "Assets/Data/Levels";
+        private const string CameraTuningPath = "Assets/Data/Tuning/CameraTuning.asset";
         private const float CloudLingerTime = 6f;   // s, every level (development plan §4.3)
 
         // GDD §6 + development plan §4.3. Starting values only: once an asset exists, tune it in the Inspector.
@@ -33,6 +35,10 @@ namespace ItRained.EditorTools {
         public static void CreateMissingAssets() {
             if (AssetDatabase.LoadAssetAtPath<GameTuning>(TuningPath) == null) {
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GameTuning>(), TuningPath);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<CameraTuning>(CameraTuningPath) == null) {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<CameraTuning>(), CameraTuningPath);
             }
 
             foreach (LevelRow row in Levels) {

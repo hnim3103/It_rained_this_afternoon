@@ -1,0 +1,53 @@
+using System.Linq;
+using ItRained.Environment;
+using NUnit.Framework;
+
+namespace ItRained.Tests {
+    public sealed class SegmentRecyclerTests {
+        private const float Length = 50f;
+
+        [Test]
+        public void StartsWithSegmentsEndToEndFromZero() {
+            Assert.That(new SegmentRecycler(4, Length).Positions, Is.EqualTo(new[] { 0f, 50f, 100f, 150f }));
+        }
+
+        [Test]
+        public void ASegmentFarBehind_MovesToTheFront() {
+            var recycler = new SegmentRecycler(4, Length);
+            Assert.That(recycler.Update(101f), Is.True);
+            Assert.That(recycler.Positions, Has.Member(200f));
+            Assert.That(recycler.Positions, Has.No.Member(0f));
+        }
+
+        [Test]
+        public void NothingMovesWhileTheSegmentIsStillClose() {
+            var recycler = new SegmentRecycler(4, Length);
+            Assert.That(recycler.Update(99f), Is.False);
+            Assert.That(recycler.Positions, Is.EqualTo(new[] { 0f, 50f, 100f, 150f }));
+        }
+
+        [Test]
+        public void ALargeJump_RecyclesSeveralSegments() {
+            var recycler = new SegmentRecycler(4, Length);
+            Assert.That(recycler.Update(260f), Is.True);
+            Assert.That(recycler.Positions.All(start => start + Length > 260f - Length), Is.True);
+        }
+
+        [Test]
+        public void Segments_StayEndToEndWithoutGapsOrOverlaps() {
+            var recycler = new SegmentRecycler(4, Length);
+            recycler.Update(260f);
+            float[] sorted = recycler.Positions.OrderBy(start => start).ToArray();
+            for (int i = 1; i < sorted.Length; i++) {
+                Assert.That(sorted[i] - sorted[i - 1], Is.EqualTo(Length).Within(1e-4f), $"between {sorted[i - 1]} and {sorted[i]}");
+            }
+        }
+
+        [Test]
+        public void Update_AtTheSameSpot_IsStable() {
+            var recycler = new SegmentRecycler(4, Length);
+            recycler.Update(101f);
+            Assert.That(recycler.Update(101f), Is.False);
+        }
+    }
+}
