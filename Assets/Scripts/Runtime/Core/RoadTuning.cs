@@ -1,0 +1,16 @@
+using System;
+using UnityEngine;
+
+namespace ItRained.Core {
+    /// <summary>Street layout numbers; the lanes themselves come from BikeTuning.</summary>
+    [Serializable]
+    public sealed class RoadTuning {
+        [SerializeField, Tooltip("m; world X of the curb edge, right of lane 0")] private float _curbX = 4.6f;
+        [SerializeField, Min(1), Tooltip("street segments kept alive around the player")] private int _segmentCount = 4;
+        [SerializeField, Min(1f), Tooltip("m")] private float _segmentLength = 50f;
+
+        public float CurbX => _curbX;
+        public int SegmentCount => _segmentCount;
+        public float SegmentLength => _segmentLength;
+    }
+}

@@ -1,0 +1,21 @@
+using UnityEngine;
+
+namespace ItRained.Cameras {
+    /// <summary>First-person camera feel; edit Data/Tuning/CameraTuning.asset.</summary>
+    [CreateAssetMenu(menuName = "It Rained/Camera Tuning", fileName = "CameraTuning")]
+    public sealed class CameraTuning : ScriptableObject {
+        [SerializeField, Min(0f), Tooltip("m")] private float _eyeHeight = 1.3f;
+        [SerializeField, Range(30f, 100f), Tooltip("degrees at a standstill")] private float _restFov = 60f;
+        [SerializeField, Range(30f, 100f), Tooltip("degrees at the outer lane's top speed")] private float _fastFov = 72f;
+        [SerializeField, Range(0f, 30f), Tooltip("degrees of lean at full heading")] private float _maxRoll = 8f;
+        [SerializeField, Min(0f), Tooltip("s to ease FOV and lean")] private float _smoothing = 0.15f;
+        [SerializeField, Range(0f, 90f), Tooltip("degrees the throttle grip turns (Phase 2 hands)")] private float _throttleTwist = 25f;
+    
+        public float EyeHeight => _eyeHeight;
+        public float RestFov => _restFov;
+        public float FastFov => _fastFov;
+        public float MaxRoll => _maxRoll;
+        public float Smoothing => _smoothing;
+        public float ThrottleTwist => _throttleTwist;
+    }
+}
