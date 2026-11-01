@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad60fd93a7c60534c99647b11c1b795c, type: 3}
+  m_Name: WeatherLook
+  m_EditorClassIdentifier: ItRained::ItRained.Weather.WeatherLook
+  _maxRainParticles: 3000
+  _rainLifetime: 1
+  _rainPerSecond:
+  - 0
+  - 300
+  - 900
+  - 2500
+  _darkSun: 0.25
+  _darkAmbient: 0.45
+  _darkSky: 0.35
+  _fog:
+    _min: 0.012
+    _max: 0.03
+  _clearFogColor: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  _darkFogColor: {r: 0.33, g: 0.36, b: 0.4, a: 1}
