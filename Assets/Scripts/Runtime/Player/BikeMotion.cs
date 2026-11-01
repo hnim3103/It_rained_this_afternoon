@@ -74,7 +74,17 @@ namespace ItRained.Player {
             else {
                 Heading = Mathf.MoveTowards(Heading, 0f, _tuning.ReturnRate * h);
             }
+
+            // Heading + is outward: cap it by the room left to each edge.
+            Heading = Mathf.Clamp(Heading,
+                -EdgeLimit(LanePosition - _tuning.MinLanePosition),
+                EdgeLimit(_tuning.MaxLanePosition - LanePosition));
         }
+
+        // Near an edge the heading toward it shrinks with the room left, so the bike rounds onto the edge instead of snapping straight.
+        private float EdgeLimit(float room) => _tuning.EdgeEaseZone > 0f
+            ? _tuning.MaxHeading * Mathf.Clamp01(room / _tuning.EdgeEaseZone)
+            : _tuning.MaxHeading;
 
         private void MoveSideways(float h) {
             LateralSpeed = Speed * Mathf.Sin(Heading * Mathf.Deg2Rad) / _tuning.LaneWidth;

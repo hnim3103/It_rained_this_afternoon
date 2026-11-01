@@ -26,8 +26,9 @@ MonoBehaviour:
     _returnRate: 90
     _maxHeading: 20
     _laneWidth: 3
-    _minLanePosition: -0.35
-    _maxLanePosition: 2.35
+    _minLanePosition: -0.42
+    _maxLanePosition: 2.42
+    _edgeEaseZone: 0.3
     _crashSpeedFactor: 0.15
     _crashControlLoss: 1
     _crashImmunity: 1

@@ -20,8 +20,9 @@ namespace ItRained.Player {
         [SerializeField, Min(0f), Tooltip("degrees per second back to straight")] private float _returnRate = 90f;
         [SerializeField, Range(0f, 45f), Tooltip("degrees")] private float _maxHeading = 20f;
         [SerializeField, Min(0.1f), Tooltip("m")] private float _laneWidth = 3f;
-        [SerializeField, Tooltip("lane position of the curb edge")] private float _minLanePosition = -0.35f;
-        [SerializeField, Tooltip("lane position of the median edge")] private float _maxLanePosition = 2.35f;
+        [SerializeField, Tooltip("lane position of the curb edge")] private float _minLanePosition = -0.42f;
+        [SerializeField, Tooltip("lane position of the median edge")] private float _maxLanePosition = 2.42f;
+        [SerializeField, Min(0f), Tooltip("lanes from an edge where the heading toward it eases off")] private float _edgeEaseZone = 0.3f;
 
         [Header("Crash")]
         [SerializeField, Range(0f, 1f)] private float _crashSpeedFactor = 0.15f;
@@ -42,6 +43,7 @@ namespace ItRained.Player {
         public float CrashSpeedFactor => _crashSpeedFactor;
         public float CrashControlLoss => _crashControlLoss;
         public float CrashImmunity => _crashImmunity;
+        public float EdgeEaseZone => _edgeEaseZone;
 
         public float LaneMaxSpeed(int lane) => _laneMaxSpeeds[lane];
     }
