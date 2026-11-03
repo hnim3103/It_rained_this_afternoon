@@ -191,6 +191,8 @@ GameObject:
   - component: {fileID: 7272802888131874817}
   - component: {fileID: 3949065202017873155}
   - component: {fileID: 4947066962442881724}
+  - component: {fileID: 462819979519368129}
+  - component: {fileID: 4915864116459993319}
   m_Layer: 0
   m_Name: Bike
   m_TagString: Untagged
@@ -242,6 +244,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.Player.KeyboardRideInput
   _actions: {fileID: 0}
+--- !u!114 &462819979519368129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4948831987078053247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc52fbd46d4c87940b4f8411c132ae93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Player.RaincoatController
+--- !u!114 &4915864116459993319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4948831987078053247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b67ee7cc43f2d3a498d8b9a66f3d00fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Player.PlayerStatus
 --- !u!1 &5063657944230371912
 GameObject:
   m_ObjectHideFlags: 0

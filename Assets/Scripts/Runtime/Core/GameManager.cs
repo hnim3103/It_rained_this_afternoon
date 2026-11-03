@@ -1,6 +1,7 @@
 using ItRained.Cameras;
 using ItRained.Environment;
 using ItRained.Player;
+using ItRained.UI;
 using ItRained.Weather;
 using UnityEngine;
 
@@ -15,9 +16,14 @@ namespace ItRained.Core {
         [SerializeField] private StreetTreadmill _street;
         [SerializeField] private WeatherSystem _weather;
         [SerializeField] private WeatherGreybox _weatherView;
+        [SerializeField] private RaincoatController _raincoat;
+        [SerializeField] private PlayerStatus _status;
+        [SerializeField] private RaincoatProgressBar _raincoatBar;
 
         private void Start() {
             _bike.Begin(_tuning);
+            _raincoat.Begin(_tuning);
+            _status.Begin(_tuning, _level);
             _camera.Begin(_tuning.Bike);
             _street.Begin(_tuning.Road);
             WeatherSettings weather = _level.Weather;
@@ -26,10 +32,15 @@ namespace ItRained.Core {
 
         private void Update() {
            float dt = Time.deltaTime;
-           _bike.Tick(dt, _input.Read());
+           RideCommands commands = _input.Read();
+           _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion); // before the bike: it sets the lock
+           _bike.Tick(dt, commands);
            _weather.Tick(dt);
+           _status.Tick(dt,_weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+
            _camera.Apply(_bike.Motion, dt);
            _weatherView.Apply(_weather.Machine);
+           _raincoatBar.Apply(_raincoat.Change);
            _street.Follow(_bike.Motion.Distance); 
         }
     }
