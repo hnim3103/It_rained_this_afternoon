@@ -4,44 +4,139 @@ using ItRained.Player;
 using ItRained.UI;
 using ItRained.Weather;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ItRained.Core {
-    /// <summary>Composition root and the only Update: reads input once, then ticks every system in frame order.</summary>
+    /// <summary>Composition root and the only Update: session keys, then every system in frame order with the session's dt.</summary>
     public sealed class GameManager : MonoBehaviour {
         [SerializeField] private GameTuning _tuning;
-        [SerializeField] private LevelConfig _level;
+        [SerializeField] private GameTextTable _text;
+        [SerializeField, Tooltip("in order; Enter on a won result goes to the next")] private LevelConfig[] _levels;
+        [SerializeField, Tooltip("the level played first")] private LevelConfig _level;
+        [SerializeField, Tooltip("leave empty to use the project-wide actions")] private InputActionAsset _actions;
         [SerializeField] private RideInputSource _input;
         [SerializeField] private BikeController _bike;
+        [SerializeField] private RaincoatController _raincoat;
+        [SerializeField] private PlayerStatus _status;
         [SerializeField] private FirstPersonCamera _camera;
         [SerializeField] private StreetTreadmill _street;
         [SerializeField] private WeatherSystem _weather;
         [SerializeField] private WeatherGreybox _weatherView;
-        [SerializeField] private RaincoatController _raincoat;
-        [SerializeField] private PlayerStatus _status;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
+        [SerializeField] private DebugHud _hud;
 
-        private void Start() {
+        private SessionFlow _flow;
+        private LevelRun _run;
+        private InputAction _pause;
+        private InputAction _restart;
+        private InputAction _next;
+
+        internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
+        internal SessionFlow Flow => _flow;
+        internal LevelRun Run => _run;
+        internal LevelConfig Level => _level;
+        internal BikeController Bike => _bike;
+        internal RaincoatController Raincoat => _raincoat;
+        internal PlayerStatus Status => _status;
+        internal WeatherSystem Weather => _weather;
+
+        private void Awake() {
+            if (_actions == null) {
+                _actions = InputSystem.actions;
+            }
+            _pause = _actions.FindAction("Session/Pause", throwIfNotFound: true);
+            _restart = _actions.FindAction("Session/Restart", throwIfNotFound: true);
+            _next = _actions.FindAction("Session/Next", throwIfNotFound: true);
+        }
+
+        private void OnEnable() => _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
+
+        private void OnDisable() => _actions.FindActionMap("Session", throwIfNotFound: true).Disable();
+
+        private void Start() => StartLevel(_level);
+
+        private void Update() {
+            HandleSessionKeys();
+            float dt = _flow.Tick(Time.deltaTime);
+
+            if (dt > 0f) {   // frozen outside play; ticking with E released would cancel a coat change on pause
+                RideCommands commands = _input.Read();
+                _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion);   // before the bike: it sets the lock
+                _bike.Tick(dt, commands);
+                _weather.Tick(dt);
+                _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+                _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
+                if (_run.Outcome != RunOutcome.Playing) {
+                    _flow.Finish();
+                }
+            }
+
+            _camera.Apply(_bike.Motion, dt);
+            _weatherView.Apply(_weather.Machine);
+            _raincoatBar.Apply(_raincoat.Change);
+            _street.Follow(_bike.Motion.Distance);
+            _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
+        }
+
+        public void StartLevel(LevelConfig level) {
+            _level = level;
+            _flow = new SessionFlow(_tuning.Session);
+            BeginSystems();
+            _hud.Begin(_text, _tuning.Session);
+        }
+
+        public void Restart() {
+            BeginSystems();
+            _flow.Restart();
+        }
+
+        // Every system gets a fresh rule object: nothing from the last attempt survives a restart.
+        private void BeginSystems() {
             _bike.Begin(_tuning);
             _raincoat.Begin(_tuning);
             _status.Begin(_tuning, _level);
             _camera.Begin(_tuning.Bike);
             _street.Begin(_tuning.Road);
             WeatherSettings weather = _level.Weather;
-            _weather.Begin(weather, weather.FixedSeed ? weather.Seed : System.Environment.TickCount); // System. — ItRained.Environment would hide it
+            _weather.Begin(weather, weather.FixedSeed ? weather.Seed : System.Environment.TickCount);   // System. — ItRained.Environment would hide it
+            _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
         }
 
-        private void Update() {
-           float dt = Time.deltaTime;
-           RideCommands commands = _input.Read();
-           _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion); // before the bike: it sets the lock
-           _bike.Tick(dt, commands);
-           _weather.Tick(dt);
-           _status.Tick(dt,_weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+        private void HandleSessionKeys() {
+            switch (_flow.State) {
+                case SessionState.Intro:
+                    if (_next.WasPressedThisFrame()) {
+                        _flow.Start();
+                    }
+                    break;
+                case SessionState.Result:
+                    if (_restart.WasPressedThisFrame()) {
+                        Restart();
+                    }
+                    else if (_next.WasPressedThisFrame()) {
+                        NextLevel();
+                    }
+                    break;
+                default:   // Countdown, Playing, Paused
+                    if (_pause.WasPressedThisFrame()) {
+                        _flow.TogglePause();
+                    }
+                    else if (_restart.WasPressedThisFrame()) {
+                        Restart();
+                    }
+                    break;
+            }
+        }
 
-           _camera.Apply(_bike.Motion, dt);
-           _weatherView.Apply(_weather.Machine);
-           _raincoatBar.Apply(_raincoat.Change);
-           _street.Follow(_bike.Motion.Distance); 
+        private void NextLevel() {
+            int index = System.Array.IndexOf(_levels, _level);
+            bool hasNext = _run.Outcome == RunOutcome.Won && index >= 0 && index + 1 < _levels.Length;
+            if (hasNext) {
+                StartLevel(_levels[index + 1]);
+            }
+            else {
+                Restart();   // lost, or the last level: Enter plays this one again
+            }
         }
     }
 }

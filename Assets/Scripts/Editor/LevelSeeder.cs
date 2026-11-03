@@ -11,6 +11,8 @@ namespace ItRained.EditorTools {
         private const string LevelFolder = "Assets/Data/Levels";
         private const string CameraTuningPath = "Assets/Data/Tuning/CameraTuning.asset";
         private const string WeatherLookPath = "Assets/Data/Weather/WeatherLook.asset";
+        private const string TextPath = "Assets/Data/Text/GameText.asset";
+
         private const float CloudLingerTime = 6f;   // s, every level (development plan §4.3)
 
         // GDD §6 + development plan §4.3. Starting values only: once an asset exists, tune it in the Inspector.
@@ -47,6 +49,13 @@ namespace ItRained.EditorTools {
             }
             if (AssetDatabase.LoadAssetAtPath<WeatherLook>(WeatherLookPath) == null) {
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<WeatherLook>(), WeatherLookPath);
+            }
+
+            if (!AssetDatabase.IsValidFolder("Assets/Data/Text")) {
+                AssetDatabase.CreateFolder("Assets/Data", "Text");
+            }
+            if (AssetDatabase.LoadAssetAtPath<GameTextTable>(TextPath) == null) {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GameTextTable>(), TextPath);
             }
 
             foreach (LevelRow row in Levels) {
