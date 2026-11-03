@@ -81,15 +81,20 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void CanChange_OnlyAtTheCurb_WhenStopped() {
+        public void CanChange_OnlyRightAtTheCurb_WhenStopped() {
             var tuning = new BikeTuning();
-            Assert.That(RaincoatChange.CanChange(new BikeMotion(tuning, 0f)), Is.True);
-            Assert.That(RaincoatChange.CanChange(new BikeMotion(tuning, 0.4f)), Is.True);    // centre still in the curb lane
-            Assert.That(RaincoatChange.CanChange(new BikeMotion(tuning, 0.6f)), Is.False);   // centre over the line, in lane 1
-            Assert.That(RaincoatChange.CanChange(new BikeMotion(tuning, 1f)), Is.False);
-            var moving = new BikeMotion(tuning, 0f);
+            var raincoat = new RaincoatChange(new RaincoatTuning());
+            float curb = tuning.MinLanePosition;
+            float reach = new RaincoatTuning().CurbReach / tuning.LaneWidth;   // in lanes
+            Assert.That(raincoat.CanChange(new BikeMotion(tuning, curb)), Is.True, "against the curb");
+            Assert.That(raincoat.CanChange(new BikeMotion(tuning, curb + reach - 0.01f)), Is.True, "just inside the reach");
+            Assert.That(raincoat.CanChange(new BikeMotion(tuning, curb + reach + 0.01f)), Is.False, "just outside the reach");
+            Assert.That(raincoat.CanChange(new BikeMotion(tuning, 0f)), Is.False, "the middle of the curb lane is not the curb");
+            Assert.That(raincoat.CanChange(new BikeMotion(tuning, 1f)), Is.False);
+            var moving = new BikeMotion(tuning, curb);
             moving.Tick(1f, true, false, 0f);               // 3 m/s
-            Assert.That(RaincoatChange.CanChange(moving), Is.False);
+            Assert.That(raincoat.CanChange(moving), Is.False, "moving");
+            Assert.That(raincoat.IsNearCurb(moving), Is.True, "near the curb, just not stopped");
         }
 
         [Test]

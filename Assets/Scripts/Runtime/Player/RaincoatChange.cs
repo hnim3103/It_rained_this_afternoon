@@ -17,7 +17,9 @@ namespace ItRained.Player {
         public bool IsChanging { get; private set; } // also what locks the bike
         public float Progress { get; private set; } // 0-1 of the current change
 
-        public static bool CanChange(BikeMotion bike) => bike.Lane == 0 && bike.IsStopped;
+        public bool IsNearCurb(BikeMotion bike) => bike.DistanceToCurb <= _tuning.CurbReach;
+        public bool CanChange(BikeMotion bike) => bike.IsStopped && IsNearCurb(bike);
+
 
         public void Tick(float dt, bool holding, bool canChange) {
             if (!holding) {

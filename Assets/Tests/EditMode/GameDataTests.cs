@@ -63,6 +63,7 @@ namespace ItRained.Tests {
             var raincoat = new RaincoatTuning();
             Assert.That(raincoat.PutOnTime, Is.EqualTo(4f));
             Assert.That(raincoat.TakeOffTime, Is.EqualTo(2f));
+            Assert.That(raincoat.CurbReach, Is.EqualTo(0.75f));   // m from the bike's side; the curb lane's centre is 1.26 m out
         }
 
         [Test]

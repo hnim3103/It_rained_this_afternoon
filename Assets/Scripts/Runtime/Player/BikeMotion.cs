@@ -24,6 +24,8 @@ namespace ItRained.Player {
         public bool HasControl => _controlLossLeft <= 0f;
         public bool IsImmune => _immunityLeft > 0f;
         public bool IsLocked { get; set; }
+        public float DistanceToCurb => (LanePosition - _tuning.MinLanePosition) * _tuning.LaneWidth;   // m from the bike's side
+
 
         public void Tick(float dt, bool throttle, bool brake, float steer) {
             int steps = Mathf.CeilToInt(dt / MaxStep);
