@@ -37,3 +37,9 @@ MonoBehaviour:
     _cloudLingerTime: 6
     _fixedSeed: 0
     _seed: 0
+  _traffic:
+    _behindShare: 0.25
+    _mix:
+    - 6
+    - 3
+    - 1

@@ -27,6 +27,13 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void RushHour_SendsMoreTrafficFromBehind() {           // development plan §4.4: level 4 0.45, the rest 0.25
+            foreach (var level in TestAssets.Levels()) {
+                Assert.That(level.Traffic.BehindShare, Is.EqualTo(level.Number == 4 ? 0.45f : 0.25f), $"level {level.Number}");
+            }
+        }
+
+        [Test]
         public void TheFirstTwoLevels_UseFixedSeeds() {                // GDD §10
             var levels = TestAssets.Levels();
             Assert.That(levels[0].Weather.FixedSeed, Is.True);
