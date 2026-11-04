@@ -25,8 +25,8 @@ MonoBehaviour:
       _min: 8
       _max: 15
     _rainTime:
-      _min: 10
-      _max: 20
+      _min: 8
+      _max: 35
     _warningTime: 2
     _falseAlarmChance: 0.25
     _intensityChangeChance: 0.4

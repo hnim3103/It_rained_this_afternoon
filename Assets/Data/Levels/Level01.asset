@@ -26,8 +26,8 @@ MonoBehaviour:
       _min: 25
       _max: 35
     _rainTime:
-      _min: 30
-      _max: 40
+      _min: 8
+      _max: 35
     _warningTime: 5
     _falseAlarmChance: 0.1
     _intensityChangeChance: 0
@@ -35,8 +35,8 @@ MonoBehaviour:
     _rainWeight: 1
     _downpourWeight: 0
     _cloudLingerTime: 6
-    _fixedSeed: 1
-    _seed: 1
+    _fixedSeed: 0
+    _seed: 0
   _traffic:
     _behindShare: 0.25
     _mix:

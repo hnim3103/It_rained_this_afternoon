@@ -27,6 +27,14 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void RainSpells_CanBeShortOrLong() {       // Saigon showers: some stop before a coat is on, some last
+            foreach (var level in TestAssets.Levels()) {
+                Assert.That(level.Weather.RainTime.Min, Is.LessThanOrEqualTo(8f), $"level {level.Number} short");
+                Assert.That(level.Weather.RainTime.Max, Is.GreaterThanOrEqualTo(20f), $"level {level.Number} long");
+            }
+        }
+
+        [Test]
         public void RushHour_SendsMoreTrafficFromBehind() {           // development plan §4.4: level 4 0.45, the rest 0.25
             foreach (var level in TestAssets.Levels()) {
                 Assert.That(level.Traffic.BehindShare, Is.EqualTo(level.Number == 4 ? 0.45f : 0.25f), $"level {level.Number}");
@@ -34,9 +42,9 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void TheFirstTwoLevels_UseFixedSeeds() {                // GDD §10
+        public void OnlyLevel2_UsesAFixedSeed() {                     // development plan §0: level 1 random too
             var levels = TestAssets.Levels();
-            Assert.That(levels[0].Weather.FixedSeed, Is.True);
+            Assert.That(levels[0].Weather.FixedSeed, Is.False);
             Assert.That(levels[1].Weather.FixedSeed, Is.True);
         }
 

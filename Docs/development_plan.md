@@ -17,6 +17,7 @@ Decided with the designer after the GDD was written; where the GDD says otherwis
 | Steering (§4) | Discrete: each press of A or D moves exactly one lane | **Racing-game steering:** holding A or D turns the bike (heading up to 20°) and it straightens by itself on release; it moves sideways at speed × sin(heading), so it never snaps to a lane; the lane under the bike's centre sets the top speed (7 / 11 / 16 m/s), and entering a slower lane still slows the bike at 6 m/s² |
 | Mirrors (§4, §7, §9) | One mirror on the handlebar at the top edge of the screen | **Two side mirrors** on stalks at both ends of the handlebar, like a real motorbike: the left one shows the outer lanes behind, the right one the curb side; one rear camera and one 320×160 RenderTexture feed both |
 | Hands (§4) | Two hands holding the throttle | Kept, with the speedometer; **holding W twists the right-hand throttle grip back toward the rider**, and it springs back on release |
+| Fixed seeds (§10) | Levels 1 and 2 use fixed seeds so every playtest sees the same weather | **Only level 2** is fixed; level 1 is random too, with rain spells of 8–35 s, so even the first level has Saigon showers that are sometimes short, sometimes long |
 
 ## 1. Summary
 
@@ -132,7 +133,7 @@ select, intro, results, pause), `ProgressStore` (stars and unlocks), `GameText` 
    (1,800 m at most, far from floating-point trouble).
 4. **Traffic collisions in lane space** (lane position and Z extents), not PhysX: deterministic, cheap on the Web,
    testable, and enough for a straight three-lane road with free steering.
-5. **Seeded `System.Random` per system;** levels 1–2 use fixed seeds (GDD §10).
+5. **Seeded `System.Random` per system;** level 2 uses a fixed seed (GDD §10; level 1 random, section 0).
 6. **uGUI + TextMeshPro** for the HUD and menus: the GDD names TextMeshPro, and uGUI is the safe Web choice.
 7. **Input System project-wide actions:** a `Ride` map (Throttle, Brake, Steer axis, Raincoat) and a
    `Session` map (Pause, Restart, Next).
@@ -224,15 +225,17 @@ Starting values for the `LevelConfig` assets; the balance simulator (section 6) 
 
 | Level | Clear spells (s) | Rain spells (s) | Warning (s) | False alarms | Drizzle : rain : downpour | Intensity change | Seed |
 |---|---|---|---|---|---|---|---|
-| 1 Sáng thứ Hai đi làm | 25–35 | 30–40 | 5 | 10 % | 0 : 1 : 0 | 0 % | fixed |
-| 2 Đi phỏng vấn | 15–25 | 20–30 | 4 | 10 % | 1 : 2 : 1 | 10 % | fixed |
-| 3 Đi hẹn hò | 10–20 | 10–20 | 4 | 15 % | 3 : 1 : 0 | 20 % | random |
-| 4 Giờ tan tầm | 15–25 | 15–25 | 4 | 15 % | 1 : 2 : 1 | 15 % | random |
-| 5 Cơn rào bất chợt | 10–15 | 10–20 | 2 | 10 % | 0 : 1 : 2 | 20 % | random |
-| 6 Đón người yêu | 10–20 | 10–20 | 3 | 35 % | 1 : 2 : 1 | 15 % | random |
-| 7 Bão về | 8–15 | 10–20 | 2 | 25 % | 1 : 1 : 2 | 40 % | random |
+| 1 Sáng thứ Hai đi làm | 25–35 | 8–35 | 5 | 10 % | 0 : 1 : 0 | 0 % | random |
+| 2 Đi phỏng vấn | 15–25 | 8–35 | 4 | 10 % | 1 : 2 : 1 | 10 % | fixed |
+| 3 Đi hẹn hò | 10–20 | 4–25 | 4 | 15 % | 3 : 1 : 0 | 20 % | random |
+| 4 Giờ tan tầm | 15–25 | 6–30 | 4 | 15 % | 1 : 2 : 1 | 15 % | random |
+| 5 Cơn rào bất chợt | 10–15 | 3–20 | 2 | 10 % | 0 : 1 : 2 | 20 % | random |
+| 6 Đón người yêu | 10–20 | 4–25 | 3 | 35 % | 1 : 2 : 1 | 15 % | random |
+| 7 Bão về | 8–15 | 8–35 | 2 | 25 % | 1 : 1 : 2 | 40 % | random |
 
-Level 1's fixed seed is chosen so its first warning is real: one long, readable rain (GDD §6).
+Level 1 keeps the gentlest weather (5 s warnings, Rain only, no intensity changes) but its seed is random (section 0).
+Rain spells range from a few seconds to half a minute (Saigon showers, GDD §1): a short one stops
+before a coat is on and becomes the embarrassment trap, a long one rewards pulling over.
 
 ## 5. Phases and tasks
 
