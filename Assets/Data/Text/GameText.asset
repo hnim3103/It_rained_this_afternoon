@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee30bfa2da78fec4181420de0aa47e44, type: 3}
+  m_Name: GameText
+  m_EditorClassIdentifier: ItRained::ItRained.Core.GameTextTable
+  _soaked: "\u01AF\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t!"
+  _embarrassed: "Qu\xEA \u0111\u1ED9!"
+  _late: "Tr\u1EC5 gi\u1EDD! S\u1EBFp \u0111ang g\u1ECDi \u0111i\u1EC7n..."
+  _won: "T\u1EDBi n\u01A1i r\u1ED3i! Kh\xF4 r\xE1o, \u0111\xFAng gi\u1EDD."
+  _stars: '{0} / 3 sao'
+  _resultHint: "R: ch\u01A1i l\u1EA1i    Enter: m\xE0n ti\u1EBFp"
+  _goals: "Qu\xE3ng \u0111\u01B0\u1EDDng {0:0} m, th\u1EDDi gian {1:0} gi\xE2y\n\u01AF\u1EDBt
+    t\u1ED1i \u0111a {2:0}, qu\xEA t\u1ED1i \u0111a {3:0}"
+  _startHint: "Nh\u1EA5n Enter \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u"
+  _paused: "T\u1EA1m d\u1EEBng\nEsc: ch\u01A1i ti\u1EBFp    R: ch\u01A1i l\u1EA1i"
+  _pullOverHint: "M\u01B0a r\u1ED3i! T\u1EA5p v\xE0o l\u1EC1 (D)"

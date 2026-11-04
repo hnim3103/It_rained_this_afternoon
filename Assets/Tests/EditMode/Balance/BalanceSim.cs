@@ -17,7 +17,7 @@ namespace ItRained.Tests.Balance {
 
             while (run.Outcome == RunOutcome.Playing) {
                 RiderInput input = policy.Decide(bike, weather, raincoat);
-                raincoat.Tick(dt, input.HoldRaincoat, RaincoatChange.CanChange(bike));
+                raincoat.Tick(dt, input.HoldRaincoat, raincoat.CanChange(bike));
                 bike.IsLocked = raincoat.IsChanging;
                 bike.Tick(dt, input.Throttle, input.Brake, input.Steer);
                 weather.Tick(dt);

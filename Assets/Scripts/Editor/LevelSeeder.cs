@@ -1,6 +1,7 @@
 using ItRained.Cameras;
 using ItRained.Core;
 using ItRained.Weather;
+using ItRained.Traffic;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,7 +12,11 @@ namespace ItRained.EditorTools {
         private const string LevelFolder = "Assets/Data/Levels";
         private const string CameraTuningPath = "Assets/Data/Tuning/CameraTuning.asset";
         private const string WeatherLookPath = "Assets/Data/Weather/WeatherLook.asset";
+        private const string TextPath = "Assets/Data/Text/GameText.asset";
+
         private const float CloudLingerTime = 6f;   // s, every level (development plan §4.3)
+        private const int RushHourLevel = 4;                // development plan §4.4
+        private const float RushHourBehindShare = 0.45f;
 
         // GDD §6 + development plan §4.3. Starting values only: once an asset exists, tune it in the Inspector.
         // Intro lines other than level 3 are drafts for the designer to replace.
@@ -49,6 +54,13 @@ namespace ItRained.EditorTools {
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<WeatherLook>(), WeatherLookPath);
             }
 
+            if (!AssetDatabase.IsValidFolder("Assets/Data/Text")) {
+                AssetDatabase.CreateFolder("Assets/Data", "Text");
+            }
+            if (AssetDatabase.LoadAssetAtPath<GameTextTable>(TextPath) == null) {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GameTextTable>(), TextPath);
+            }
+
             foreach (LevelRow row in Levels) {
                 string path = $"{LevelFolder}/Level{row.Number:00}.asset";
                 if (AssetDatabase.LoadAssetAtPath<LevelConfig>(path) != null) {
@@ -57,7 +69,8 @@ namespace ItRained.EditorTools {
 
                 var level = ScriptableObject.CreateInstance<LevelConfig>();
                 level.Configure(row.Number, row.Title, row.Intro, row.Distance, row.TimeLimit,
-                    row.WetLimit, row.EmbarrassmentLimit, row.TrafficDensity, row.Weather);
+                    row.WetLimit, row.EmbarrassmentLimit, row.TrafficDensity, row.Weather,
+                    row.Number == RushHourLevel ? new TrafficSettings(RushHourBehindShare) : new TrafficSettings());
                 AssetDatabase.CreateAsset(level, path);
             }
 

@@ -1,4 +1,5 @@
 using ItRained.Weather;
+using ItRained.Traffic;
 using UnityEngine;
 
 namespace ItRained.Core {
@@ -14,6 +15,7 @@ namespace ItRained.Core {
         [SerializeField, Range(1f, 100f)] private float _embarrassmentLimit = 60f;
         [SerializeField, Min(0f), Tooltip("vehicles per second")] private float _trafficDensity = 0.8f;
         [SerializeField] private WeatherSettings _weather = new WeatherSettings();
+        [SerializeField] private TrafficSettings _traffic = new TrafficSettings();
 
         public int Number => _number;
         public string Title => _title;
@@ -24,10 +26,11 @@ namespace ItRained.Core {
         public float EmbarrassmentLimit => _embarrassmentLimit;
         public float TrafficDensity => _trafficDensity;
         public WeatherSettings Weather => _weather;
+        public TrafficSettings Traffic => _traffic;
 
         // Only the editor seeder fills assets from the GDD tables.
         internal void Configure(int number, string title, string intro, float distance, float timeLimit,
-            float wetLimit, float embarrassmentLimit, float trafficDensity, WeatherSettings weather) {
+            float wetLimit, float embarrassmentLimit, float trafficDensity, WeatherSettings weather, TrafficSettings traffic) {
             _number = number;
             _title = title;
             _intro = intro;
@@ -37,6 +40,7 @@ namespace ItRained.Core {
             _embarrassmentLimit = embarrassmentLimit;
             _trafficDensity = trafficDensity;
             _weather = weather;
+            _traffic = traffic;
         }
     }
 }

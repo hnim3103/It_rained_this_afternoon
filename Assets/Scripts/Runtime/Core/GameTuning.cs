@@ -10,11 +10,13 @@ namespace ItRained.Core {
         [SerializeField] private StatusTuning _status = new StatusTuning();
         [SerializeField] private RaincoatTuning _raincoat = new RaincoatTuning();
         [SerializeField] private StarTuning _stars = new StarTuning();
+        [SerializeField] private SessionTuning _session = new SessionTuning();
 
         public BikeTuning Bike => _bike;
         public RoadTuning Road => _road;
         public StatusTuning Status => _status;
         public RaincoatTuning Raincoat => _raincoat;
         public StarTuning Stars => _stars;
+        public SessionTuning Session => _session;
     }
 }

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b060e79c756c7ee488e4639a45cd8bf6, type: 3}
+  m_Name: TrafficTuning
+  m_EditorClassIdentifier: ItRained::ItRained.Traffic.TrafficTuning
+  _aheadDistance: 120
+  _behindDistance: 40
+  _safetyGap: 8
+  _aheadSpeed:
+    _min: 0.3
+    _max: 0.8
+  _behindSpeed:
+    _min: 1.05
+    _max: 1.25
+  _followGap: 6
+  _stopGap: 2
+  _cutInInterval:
+    _min: 2
+    _max: 5
+  _cutInChance: 0.15
+  _hornDistance: 8
+  _hornClosingSpeed: 3
+  _hornCooldown: 4
+  _playerLength: 2
+  _playerWidth: 0.3
+  _poolWarmUp: 20

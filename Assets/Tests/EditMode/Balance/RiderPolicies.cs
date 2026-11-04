@@ -29,12 +29,12 @@ namespace ItRained.Tests.Balance {
             bool wantCoat = (weather.Phase == WeatherPhase.Warning && (weather.Thunder || minLevel == WeatherLevel.Drizzle))
                 || (weather.Phase == WeatherPhase.Raining && weather.Level >= minLevel);
             if (wantCoat != raincoat.IsWorn) {
-                bool inCurbLane = bike.Lane == 0;
+                bool nearCurb = raincoat.IsNearCurb(bike);
                 return new RiderInput {
-                    Throttle = !inCurbLane,
-                    Brake = inCurbLane,
-                    Steer = inCurbLane ? 0f : SteerToward(bike, 0f),
-                    HoldRaincoat = RaincoatChange.CanChange(bike),
+                    Throttle = !nearCurb,
+                    Brake = nearCurb,
+                    Steer = nearCurb ? 0f : SteerToward(bike, -1f),   // past the edge; the edge easing glides it onto the curb
+                    HoldRaincoat = raincoat.CanChange(bike),
                 };
             }
 

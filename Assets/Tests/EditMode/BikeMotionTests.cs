@@ -148,15 +148,23 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void OuterLaneToAStopInTheCurbLane_TakesAtMost3Seconds() {   // + 4 s of raincoat ≈ 7 s (GDD §5.1: 6–7 s)
+        public void OuterLaneToAStopAtTheCurb_TakesAtMost3Seconds() {   // + 4 s of raincoat ≈ 7 s (GDD §5.1: 6–7 s)
             var bike = AtLaneMax(2f);
+            var raincoat = new RaincoatChange(new RaincoatTuning());
             float elapsed = 0f;
-            while (!(bike.Lane == 0 && bike.IsStopped) && elapsed < 6f) {
-                bool inCurbLane = bike.Lane == 0;
-                bike.Tick(Dt, false, inCurbLane, inCurbLane ? 0f : -1f);   // steer in first, then brake
+            while (!raincoat.CanChange(bike) && elapsed < 6f) {
+                bool nearCurb = raincoat.IsNearCurb(bike);
+                bike.Tick(Dt, false, nearCurb, nearCurb ? 0f : -1f);   // steer in first, then brake
                 elapsed += Dt;
             }
-            Assert.That(elapsed, Is.LessThanOrEqualTo(3f));   // if this fails, tune TurnRate / MaxHeading, not the bound
+            Assert.That(elapsed, Is.LessThanOrEqualTo(3f));   // if this fails, tune TurnRate / MaxHeading / CurbReach, not the bound
+        }
+
+        [Test]
+        public void DistanceToCurb_IsMetresFromTheBikesSideToTheCurb() {
+            var tuning = new BikeTuning();
+            Assert.That(new BikeMotion(tuning, tuning.MinLanePosition).DistanceToCurb, Is.EqualTo(0f).Within(1e-5f));
+            Assert.That(new BikeMotion(tuning, 0f).DistanceToCurb, Is.EqualTo(-tuning.MinLanePosition * tuning.LaneWidth).Within(1e-5f));
         }
 
         [Test]
