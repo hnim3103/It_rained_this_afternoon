@@ -10,5 +10,6 @@ namespace ItRained.Weather {
         public float FogDensity;
         public Color FogColor;
         public float RainPerSecond;
+        public Color CloudColor;
     }
 }

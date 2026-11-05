@@ -4,6 +4,8 @@ namespace ItRained.Weather {
     /// <summary>Greybox weather view: sun, ambient, sky, fog and rain from WeatherLook; thunder when a warning rumbles.</summary>
     public sealed class WeatherGreybox : MonoBehaviour {
         private static readonly int SkyExposure = Shader.PropertyToID("_Exposure");
+        private static readonly int SkyTop = Shader.PropertyToID("_SkyGradientTop");        // Stylized/Sky gradient
+        private static readonly int SkyBottom = Shader.PropertyToID("_SkyGradientBottom");
 
         [SerializeField] private WeatherLook _look;
         [SerializeField] private Light _sun;
@@ -11,15 +13,27 @@ namespace ItRained.Weather {
         [SerializeField] private AudioSource _thunder;
 
         private float _clearSunIntensity;
+        private Color _clearSkyTop;
+        private Color _clearSkyBottom;
+        private Color _clearAmbientSky;
+        private Color _clearAmbientEquator;
+        private Color _clearAmbientGround;
         private Material _sky;
         private bool _wasThundering;
 
         private void Awake() {
            _clearSunIntensity = _sun.intensity;
+           _clearAmbientSky = RenderSettings.ambientSkyColor;
+           _clearAmbientEquator = RenderSettings.ambientEquatorColor;
+           _clearAmbientGround = RenderSettings.ambientGroundColor;
            if (RenderSettings.skybox != null) {
                 _sky = new Material(RenderSettings.skybox); // a copy, so the skybox asset itself never changes
                 RenderSettings.skybox = _sky;
-            } 
+                if (_sky.HasProperty(SkyTop)) {
+                    _clearSkyTop = _sky.GetColor(SkyTop);
+                    _clearSkyBottom = _sky.GetColor(SkyBottom);
+                }
+            }
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
 
@@ -37,11 +51,18 @@ namespace ItRained.Weather {
         public void Apply(WeatherMachine machine) {
             WeatherLookValues values = _look.Evaluate(machine.Darkness, machine.Level);
             _sun.intensity = _clearSunIntensity * values.SunIntensity;
-            RenderSettings.ambientIntensity = values.AmbientScale;
+            RenderSettings.ambientIntensity = values.AmbientScale;   // skybox ambient
+            RenderSettings.ambientSkyColor = _clearAmbientSky * values.AmbientScale;   // gradient ambient
+            RenderSettings.ambientEquatorColor = _clearAmbientEquator * values.AmbientScale;
+            RenderSettings.ambientGroundColor = _clearAmbientGround * values.AmbientScale;
             RenderSettings.fogDensity = values.FogDensity;
             RenderSettings.fogColor = values.FogColor;
             if (_sky != null) {
-                _sky.SetFloat(SkyExposure, values.SkyExposure);
+                _sky.SetFloat(SkyExposure, values.SkyExposure);   // procedural sky
+                if (_sky.HasProperty(SkyTop)) {   // gradient sky: dims toward the fog colour, the horizon meets the fog
+                    _sky.SetColor(SkyTop, Color.Lerp(_clearSkyTop * values.SkyExposure, values.FogColor, machine.Darkness * 0.5f));
+                    _sky.SetColor(SkyBottom, Color.Lerp(_clearSkyBottom, values.FogColor, machine.Darkness));
+                }
             }
 
             ParticleSystem.EmissionModule emission = _rain.emission;
