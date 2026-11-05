@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "MumHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.8319,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.8319,
+        0.0
+      ]
+    },
+    {
+      "name": "MumTorso",
+      "parent": "MumHips",
+      "joint": [
+        0.0,
+        0.902,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0701,
+        0.0
+      ]
+    },
+    {
+      "name": "MumHead",
+      "parent": "MumTorso",
+      "joint": [
+        0.0,
+        1.2742,
+        -0.0088
+      ],
+      "localPosition": [
+        0.0,
+        0.3722,
+        -0.0088
+      ]
+    },
+    {
+      "name": "MumUpperArmL",
+      "parent": "MumTorso",
+      "joint": [
+        -0.1559,
+        1.2304,
+        -0.0131
+      ],
+      "localPosition": [
+        -0.1559,
+        0.3284,
+        -0.0131
+      ]
+    },
+    {
+      "name": "MumForearmL",
+      "parent": "MumUpperArmL",
+      "joint": [
+        -0.1856,
+        0.9983,
+        -0.0219
+      ],
+      "localPosition": [
+        -0.0298,
+        -0.2321,
+        -0.0088
+      ]
+    },
+    {
+      "name": "MumUpperArmR",
+      "parent": "MumTorso",
+      "joint": [
+        0.1559,
+        1.2304,
+        -0.0131
+      ],
+      "localPosition": [
+        0.1559,
+        0.3284,
+        -0.0131
+      ]
+    },
+    {
+      "name": "MumForearmR",
+      "parent": "MumUpperArmR",
+      "joint": [
+        0.1856,
+        0.9983,
+        -0.0219
+      ],
+      "localPosition": [
+        0.0298,
+        -0.2321,
+        -0.0088
+      ]
+    },
+    {
+      "name": "MumThighL",
+      "parent": "MumHips",
+      "joint": [
+        -0.0788,
+        0.7706,
+        0.0
+      ],
+      "localPosition": [
+        -0.0788,
+        -0.0613,
+        0.0
+      ]
+    },
+    {
+      "name": "MumShinL",
+      "parent": "MumThighL",
+      "joint": [
+        -0.0753,
+        0.4291,
+        0.0105
+      ],
+      "localPosition": [
+        0.0035,
+        -0.3415,
+        0.0105
+      ]
+    },
+    {
+      "name": "MumThighR",
+      "parent": "MumHips",
+      "joint": [
+        0.0788,
+        0.7706,
+        0.0
+      ],
+      "localPosition": [
+        0.0788,
+        -0.0613,
+        0.0
+      ]
+    },
+    {
+      "name": "MumShinR",
+      "parent": "MumThighR",
+      "joint": [
+        0.0753,
+        0.4291,
+        0.0105
+      ],
+      "localPosition": [
+        -0.0035,
+        -0.3415,
+        0.0105
+      ]
+    }
+  ]
+}
