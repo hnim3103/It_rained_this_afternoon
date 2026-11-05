@@ -32,6 +32,10 @@ MonoBehaviour:
     _crashSpeedFactor: 0.15
     _crashControlLoss: 1
     _crashImmunity: 1
+  _road:
+    _curbX: 4.6
+    _segmentCount: 4
+    _segmentLength: 50
   _status:
     _wetRates:
     - 0
@@ -43,11 +47,15 @@ MonoBehaviour:
     - 0.4
     - 0
     - 0
-    _coatBlock: 1
+    _coatBlock: 0.97
     _speedFactor: 0.04
   _raincoat:
     _putOnTime: 4
     _takeOffTime: 2
+    _curbReach: 0.75
   _stars:
     _timeShare: 0.2
     _statShare: 0.5
+  _session:
+    _countdownTime: 3
+    _timeWarning: 15
