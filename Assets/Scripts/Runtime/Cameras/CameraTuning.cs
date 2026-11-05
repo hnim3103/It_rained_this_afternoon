@@ -10,12 +10,16 @@ namespace ItRained.Cameras {
         [SerializeField, Range(0f, 30f), Tooltip("degrees of lean at full heading")] private float _maxRoll = 8f;
         [SerializeField, Min(0f), Tooltip("s to ease FOV and lean")] private float _smoothing = 0.15f;
         [SerializeField, Range(0f, 90f), Tooltip("degrees the throttle grip turns (Phase 2 hands)")] private float _throttleTwist = 25f;
-    
+        [SerializeField, Range(0f, 1f), Tooltip("red alpha right after a crash")] private float _crashFlashAlpha = 0.5f;
+        [SerializeField, Min(0f), Tooltip("s to fade it out")] private float _crashFlashTime = 0.4f;
+
         public float EyeHeight => _eyeHeight;
         public float RestFov => _restFov;
         public float FastFov => _fastFov;
         public float MaxRoll => _maxRoll;
         public float Smoothing => _smoothing;
         public float ThrottleTwist => _throttleTwist;
+        public float CrashFlashAlpha => _crashFlashAlpha;
+        public float CrashFlashTime => _crashFlashTime;
     }
 }

@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using ItRained.Player;
+using UnityEngine;
+
+namespace ItRained.Traffic {
+    /// <summary>Spawns, drives, cuts in and removes vehicles around the player; plain C#, ticked by TrafficSpawner.</summary>
+    public sealed class TrafficFlow {
+        private readonly TrafficTuning _tuning;
+        private readonly VehicleType[] _types; // indexed by VehicleKind
+        private readonly SpawnPlanner _planner;
+        private readonly System.Random _random;
+        private readonly List<Vehicle> _vehicles = new List<Vehicle>();
+        private readonly List<LaneBody> _bodies = new List<LaneBody>();
+        private float _spawnWait;
+
+        public TrafficFlow(float density, TrafficSettings settings, TrafficTuning tuning, VehicleType[] types, BikeTuning bike, int seed) {
+            for (int i = 0; i < types.Length; i++) {
+                Debug.Assert(types[i].Kind == (VehicleKind)i, "vehicle types must be in VehicleKind order");
+            }
+            _tuning = tuning;
+            _types = types;
+            _planner = new SpawnPlanner(density, settings, tuning, bike.LaneMaxSpeed, seed);
+            _random = new System.Random(seed + 1); // cut-ins draw apart from spawns
+            _spawnWait = 1f / density; // the first vehicle after one mean gap; density 0 = never
+        }
+
+        public event Action<Vehicle> Spawned;
+        public event Action<Vehicle> Removed;
+        public event Action<Vehicle> Honked;
+
+        public IReadOnlyList<Vehicle> Vehicles => _vehicles;
+
+        public LaneBody PlayerBody(BikeMotion player) =>
+            new LaneBody(player.LanePosition, player.Distance + _tuning.PlayerLength / 2f, _tuning.PlayerLength, _tuning.PlayerWidth);
+
+        public Vehicle Add(VehicleKind kind, int lane, float z, float speed) {
+            var vehicle = new Vehicle(_types[(int)kind], lane, z, speed, _tuning.CutInInterval.Roll(_random));
+            _vehicles.Add(vehicle);
+            Spawned?.Invoke(vehicle);
+            return vehicle;
+        }
+
+        public bool Hits(BikeMotion player) {
+            LaneBody body = PlayerBody(player);
+            for (int i = 0; i < _vehicles.Count; i++) {
+                if (TrafficCollision.Overlaps(_vehicles[i].Body, body)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public void Tick(float dt, BikeMotion player) {
+            Spawn(dt, player);
+            LaneBody playerBody = PlayerBody(player);
+
+            // Speeds first, from where everyone is now, so the list order never matters.
+            for (int i = 0; i < _vehicles.Count; i++) {
+                Vehicle vehicle = _vehicles[i];
+                vehicle.Speed = FollowSpeed(vehicle, playerBody, player.Speed);
+            }
+            for (int i = 0; i < _vehicles.Count; i++) {
+                Vehicle vehicle = _vehicles[i];
+                vehicle.Z += vehicle.Speed * dt;
+                ChangeLane(vehicle, dt, playerBody);
+                Horn(vehicle, dt, playerBody, player.Speed);
+            }
+            RemoveFarOnes(player.Distance);
+        }
+
+        private void Spawn(float dt, BikeMotion player) {
+            _spawnWait -= dt;
+            while (_spawnWait <= 0f) {
+                SpawnOrder order = _planner.Next(player.Distance, Bodies(player));
+                _spawnWait += order.Delay;
+                if (order.Lane >= 0) {
+                    Add(order.Kind, order.Lane, order.Z, order.Speed);
+                } 
+            }
+        }
+
+        private IReadOnlyList<LaneBody> Bodies(BikeMotion player) {
+            _bodies.Clear();
+            _bodies.Add(PlayerBody(player));
+            for (int i = 0; i < _vehicles.Count; i++) {
+                _bodies.Add(_vehicles[i].Body);
+            }
+            return _bodies;
+        }
+
+        // Follows the nearest body ahead in line with it, the player included.
+        private float FollowSpeed(Vehicle vehicle, LaneBody playerBody, float playerSpeed) {
+            LaneBody body = vehicle.Body;
+            float gap = float.PositiveInfinity;
+            float leaderSpeed = 0f;
+            Consider(body, playerBody, playerSpeed, ref gap, ref leaderSpeed);
+            for (int i = 0; i < _vehicles.Count; i++) {
+                if (_vehicles[i] != vehicle) {
+                    Consider(body, _vehicles[i].Body, _vehicles[i].Speed, ref gap, ref leaderSpeed);
+                }
+            }
+            return CarFollowing.Speed(vehicle.DesiredSpeed, gap, leaderSpeed, _tuning.FollowGap, _tuning.StopGap);
+        }
+
+        private static void Consider(LaneBody self, LaneBody other, float otherSpeed, ref float gap, ref float leaderSpeed) {
+            if (other.Z <= self.Z || !TrafficCollision.InLine(self, other)) {
+                return;
+            }
+            float otherGap = other.Z - other.Length - self.Z;
+            if (otherGap < gap) {
+                gap = otherGap;
+                leaderSpeed = otherSpeed;
+            }
+        }
+
+        private void ChangeLane(Vehicle vehicle, float dt, LaneBody playerBody) {
+            if (vehicle.IsChangingLane) {
+                vehicle.LanePosition = Mathf.MoveTowards(vehicle.LanePosition, vehicle.TargetLane, _tuning.LaneChangeRate * dt);
+                return;
+            }
+            vehicle.CutInWait -= dt;
+            if (vehicle.CutInWait > 0f) {
+                return;
+            }
+            vehicle.CutInWait = _tuning.CutInInterval.Roll(_random);
+            if (_random.NextDouble() >= _tuning.CutInChance) {
+                return;
+            }
+            int side = _random.Next(2) == 0 ? -1 : 1; // try one side, then the other
+            for (int attempt = 0; attempt < 2; attempt++, side = -side) {
+                int lane = vehicle.TargetLane + side;
+                if (lane >= 0 && lane < BikeTuning.LaneCount && IsClear(vehicle, lane, playerBody)) {
+                    vehicle.TargetLane = lane;
+                    return;
+                }
+            }
+        }
+
+        // Nothing in the target lane from FollowGap behind its rear to FollowGap ahead of its front.
+        private bool IsClear(Vehicle vehicle, int lane, LaneBody playerBody) {
+            var moved = new LaneBody(lane, vehicle.Z, vehicle.Type.Length, vehicle.Type.Width);
+            if (Blocks(moved, playerBody)) {
+                return false;
+            }
+            for (int i = 0; i < _vehicles.Count; i++) {
+                if (_vehicles[i] != vehicle && Blocks(moved, _vehicles[i].Body)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private bool Blocks(LaneBody moved, LaneBody other) =>
+            TrafficCollision.InLine(moved, other)
+            && other.Z > moved.Z - moved.Length - _tuning.FollowGap
+            && other.Z - other.Length < moved.Z + _tuning.FollowGap;
+
+        private void Horn(Vehicle vehicle, float dt, LaneBody playerBody, float playerSpeed) {
+            vehicle.HornWait = Mathf.Max(0f, vehicle.HornWait - dt);
+            LaneBody body = vehicle.Body;
+            bool behind = body.Z <= playerBody.Z && TrafficCollision.InLine(body, playerBody);
+            float gap = playerBody.Z - playerBody.Length - body.Z;
+            if (behind && vehicle.HornWait <= 0f && gap < _tuning.HornDistance
+                && vehicle.Speed - playerSpeed > _tuning.HornClosingSpeed) {
+                vehicle.HornWait = _tuning.HornCooldown;
+                Honked?.Invoke(vehicle);
+            }
+        }
+
+        private void RemoveFarOnes(float playerZ) {
+            float back = playerZ - _tuning.BehindDistance - _tuning.DespawnMargin;
+            float front = playerZ + _tuning.AheadDistance + _tuning.DespawnMargin;
+            for (int i = _vehicles.Count - 1; i >= 0; i--) {
+                Vehicle vehicle = _vehicles[i];
+                if (vehicle.Z < back || vehicle.Z - vehicle.Type.Length > front) {
+                    _vehicles.RemoveAt(i);
+                    Removed?.Invoke(vehicle);
+                }
+            }
+        }
+    }
+}
