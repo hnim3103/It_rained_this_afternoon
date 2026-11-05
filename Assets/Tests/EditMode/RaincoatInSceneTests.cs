@@ -153,7 +153,7 @@ namespace ItRained.Tests {
             Ride(2.04f, HoldE, WeatherLevel.Rain);   // just past the 2 s, so almost no uncovered frames
             Assume.That(_raincoat.Change.IsWorn, Is.False, "setup: the coat came off");
             float duringTakeOff = _status.Meter.Wetness - before;
-            Assert.That(duringTakeOff, Is.LessThan(1f), "still covered (fully dry) until the 2 s finish");
+            Assert.That(duringTakeOff, Is.LessThan(1f), "still covered (3 % leak) until the 2 s finish");
         }
 
         [Test]

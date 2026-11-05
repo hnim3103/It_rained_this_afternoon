@@ -15,15 +15,15 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void Raincoat_KeepsTheRiderDry() {   // development plan §0: no slow leak, even at speed in a downpour
+        public void Raincoat_LeaksThreePercent_SpeedIncluded() {   // development plan §0: 9 × (1 + 0.04 × 16) × 0.03 per s
             var meter = Meter();
             meter.Tick(10f, WeatherLevel.Downpour, 16f, true);
-            Assert.That(meter.Wetness, Is.EqualTo(0f));
+            Assert.That(meter.Wetness, Is.EqualTo(4.428f).Within(1e-3f));
         }
 
         [Test]
-        public void TheTuningAsset_KeepsTheRiderDryToo() {
-            Assert.That(TestAssets.Tuning().Status.CoatBlock, Is.EqualTo(1f));
+        public void TheTuningAsset_LeaksThreePercentToo() {
+            Assert.That(TestAssets.Tuning().Status.CoatBlock, Is.EqualTo(0.97f));
         }
 
         [Test]

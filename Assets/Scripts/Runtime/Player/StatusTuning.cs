@@ -12,7 +12,7 @@ namespace ItRained.Player {
         private float[] _wetRates = { 0f, 1.5f, 4f, 9f };
         [SerializeField, Tooltip("per second under the raincoat: clear, drizzle, rain, downpour")]
         private float[] _coatEmbarrassmentRates = { 3f, 0.4f, 0f, 0f };
-        [SerializeField, Range(0f, 1f), Tooltip("share of the rain the raincoat blocks")] private float _coatBlock = 1f;
+        [SerializeField, Range(0f, 1f), Tooltip("share of the rain the raincoat blocks")] private float _coatBlock = 0.97f;
         [SerializeField, Min(0f), Tooltip("extra wetness per m/s of speed")] private float _speedFactor = 0.04f;
 
         public float CoatBlock => _coatBlock;

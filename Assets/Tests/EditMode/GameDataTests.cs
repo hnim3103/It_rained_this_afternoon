@@ -34,9 +34,9 @@ namespace ItRained.Tests {
         }
 
         [TestCase(WeatherLevel.Clear, 0f, 0f)]
-        [TestCase(WeatherLevel.Drizzle, 1.5f, 0f)]   // coated: 0 instead of the GDD's 8 % leak (development plan §0)
-        [TestCase(WeatherLevel.Rain, 4f, 0f)]
-        [TestCase(WeatherLevel.Downpour, 9f, 0f)]
+        [TestCase(WeatherLevel.Drizzle, 1.5f, 0.045f)]   // coated: a 3 % leak instead of the GDD's 8 % (development plan §0)
+        [TestCase(WeatherLevel.Rain, 4f, 0.12f)]
+        [TestCase(WeatherLevel.Downpour, 9f, 0.27f)]
         public void WetPerSecond_AtAStandstill_MatchesTheGddTable(WeatherLevel weather, float bare, float coated) {
             var status = new StatusTuning();
             Assert.That(status.WetPerSecond(weather, 0f, false), Is.EqualTo(bare).Within(1e-4f));
