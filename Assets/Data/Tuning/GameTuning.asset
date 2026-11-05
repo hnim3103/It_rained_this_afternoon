@@ -43,7 +43,7 @@ MonoBehaviour:
     - 0.4
     - 0
     - 0
-    _coatBlock: 0.92
+    _coatBlock: 1
     _speedFactor: 0.04
   _raincoat:
     _putOnTime: 4
