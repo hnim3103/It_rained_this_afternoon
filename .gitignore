@@ -85,10 +85,6 @@ CLAUDE.local.md
 
 # Blender files our build scripts generate (RawAssets/<Group>/build_*.py writes them): the scripts are the source, so
 # the .blend outputs stay local. A hand-made source file would go in LFS instead, which needs an LFS budget.
-/RawAssets/Street/StreetKit.blend
-/RawAssets/Houses/TubeHouses.blend
-/RawAssets/Props/StreetProps.blend
-/RawAssets/Traffic/TrafficBikes.blend
-/RawAssets/Player/PlayerBike.blend
-/RawAssets/Sky/Clouds.blend
+/RawAssets/**/*.blend
 /RawAssets/**/*.blend1
+/RawAssets/**/__pycache__/

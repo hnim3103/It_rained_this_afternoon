@@ -28,21 +28,47 @@ namespace ItRained.EditorTools {
         private const float StreetLightYaw = 90f;   // arm over the road
 
         // "Ours/..." = our palette models under Assets/Art/Models; anything else = a SimplePoly City prefab.
-        // Our tube houses are listed twice so they make up most of the street; the pack's narrow shops fill in.
-        private static readonly string[] TubeHouses = { "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD" };
+        // The right side is our tube houses A–H (Vietnamese signs) plus the pack's sign-free tower blocks; the pack's
+        // English-sign shops are left out.
+        private static readonly string[] TubeHouses = {
+            "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD",
+            "Ours/Houses/TubeHouseE", "Ours/Houses/TubeHouseF", "Ours/Houses/TubeHouseG", "Ours/Houses/TubeHouseH",
+        };
         private static readonly string[] Buildings = {
             "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD",
-            "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD",
-            "Buildings/Building_Bar", "Buildings/Building_Restaurant", "Buildings/Building_Drug Store",
-            "Buildings/Building_Chicken Shop", "Buildings/Building_Bakery",
+            "Ours/Houses/TubeHouseE", "Ours/Houses/TubeHouseF", "Ours/Houses/TubeHouseG", "Ours/Houses/TubeHouseH",
             "Buildings/Building Sky_small_color01", "Buildings/Building Sky_small_color02",
         };
+        // Houses E–H carry no board of their own: their sign hangs on brackets (build_tube_houses.py). (sign, mount, scale)
+        private static readonly Dictionary<string, (string Sign, Vector3 Mount, float Scale)> HouseSigns =
+            new Dictionary<string, (string, Vector3, float)> {
+                { "Ours/Houses/TubeHouseE", ("Ours/Street/Signs/SignPhoHaNoi", new Vector3(0f, 3.10f, 0.18f), 1f) },
+                { "Ours/Houses/TubeHouseF", ("Ours/Street/Signs/SignNhaThuoc", new Vector3(0f, 3.19f, 0.18f), 1f) },
+                { "Ours/Houses/TubeHouseG", ("Ours/Street/Signs/SignTapHoa", new Vector3(0f, 3.00f, 0.18f), 0.85f) },
+                { "Ours/Houses/TubeHouseH", ("Ours/Street/Signs/SignTiemVang", new Vector3(0f, 3.05f, 0.18f), 1f) },
+            };
+        // The left side, beyond the grass strip: the pack's light tower blocks (no shop signs, 320 tris), facing the road;
+        // it is only seen from across the road, so the heavier residential blocks would waste the segment budget.
+        private static readonly string[] FarSide = {
+            "Buildings/Building Sky_small_color01", "Buildings/Building Sky_small_color02", "Buildings/Building Sky_small_color03",
+        };
+        private const float FarFacadeX = -10.4f;   // just past the grass strip
+        private const int TriangleBudget = 25000;   // per segment (Docs/art_direction.md §6)
+        private const int FarBlockTriangles = 450;  // the heaviest far-side block, with margin
+        private const int LaterReserve = 2500;     // the trees and the vendor come after the far side
+        // People who belong to any weather; the rain-only ones (newspaper, ponchos) wait for a weather-aware crowd.
+        private const string Vendor = "Ours/People/Ped01";
+        private static readonly string[] Sitters = { "Ours/People/Ped02", "Ours/People/Ped08" };
+        private static readonly string[] Standers = { "Ours/People/Ped03", "Ours/People/Ped07" };
+        private const string SignMaterial = "Assets/Art/Materials/SignAtlas.mat";
+        private const string SignTexture = "Assets/Art/Textures/SignAtlas.png";
         private static readonly string[] Trees = { "Natures/Natures_Big Tree", "Natures/Natures_Big Tree", "Natures/Natures_Bush_01" };
         private static readonly string[] Awnings = { "Ours/Props/AwningTarpBlue", "Ours/Props/AwningTarpOrange" };
         private static readonly string[] Stools = { "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticBlue" };
 
         private sealed class Batch {
             public readonly Dictionary<Material, List<CombineInstance>> ByMaterial = new Dictionary<Material, List<CombineInstance>>();
+            public int Triangles;   // running count, to keep a segment inside its budget
         }
 
         [MenuItem("It Rained/Art/Build Street Segments")]
@@ -108,6 +134,11 @@ namespace ItRained.EditorTools {
                 AddPrefab(decoration, Buildings[pick], -90f, tubeHouse
                     ? (System.Func<Bounds, Vector3>)(b => new Vector3(FacadeX, 0f, start + width / 2f))
                     : b => new Vector3(FacadeX + 0.2f - b.min.x, -b.min.y, start - b.min.z));
+                if (HouseSigns.TryGetValue(Buildings[pick], out var sign)) {
+                    // the mount is in the house's own space (facade faces +Z); the house is turned -90° onto the street
+                    Vector3 mount = Quaternion.Euler(0f, -90f, 0f) * sign.Mount;
+                    AddPrefab(decoration, sign.Sign, -90f, b => new Vector3(FacadeX, 0f, start + width / 2f) + mount, sign.Scale);
+                }
                 float centre = start + width / 2f;
                 if (Mathf.Abs(centre - 25f) > 3f && centre > 3f && centre < Length - 3f) {
                     AddShopFront(decoration, random, start, width, tubeHouse);
@@ -117,6 +148,29 @@ namespace ItRained.EditorTools {
             }
 
             AddPrefab(decoration, "Props/Props_Street Light", StreetLightYaw, b => new Vector3(PoleX - b.center.x, 0.15f - b.min.y, 12.5f - b.center.z));
+
+            // The far side: a row of blocks turned +90° so their fronts face the road (+X).
+            int lastFar = -1;
+            for (float farCursor = 0f; farCursor < Length;) {
+                int pick;
+                do {
+                    pick = random.Next(FarSide.Length);
+                } while (pick == lastFar);
+                float width = Size(FarSide[pick], 90f).z;
+                if (farCursor + width > Length + 1f || decoration.Triangles + FarBlockTriangles + LaterReserve > TriangleBudget) {   // the far side yields first
+                    break;
+                }
+                float start = farCursor;
+                AddPrefab(decoration, FarSide[pick], 90f, b => new Vector3(FarFacadeX - b.max.x, -b.min.y, start - b.min.z));
+                lastFar = pick;
+                farCursor += width + 2f + (float)random.NextDouble() * 3f;   // side alleys between the blocks
+            }
+
+            // A vendor squats at the curb now and then, baskets on the ground.
+            if (random.NextDouble() < 0.5) {
+                float z = 8f + (float)random.NextDouble() * 30f;
+                AddPrefab(decoration, Vendor, -90f, b => new Vector3(5.6f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+            }
             for (float z = 4f + (float)random.NextDouble() * 4f; z < Length - 2f; z += 9f + (float)random.NextDouble() * 5f) {
                 string tree = Trees[random.Next(Trees.Length)];
                 float zz = z;
@@ -142,7 +196,16 @@ namespace ItRained.EditorTools {
                 for (int i = 0; i < stools; i++) {
                     float angle = (i + (float)random.NextDouble() * 0.3f) * Mathf.PI * 2f / stools;
                     var spot = new Vector3(6.6f + Mathf.Cos(angle) * 0.6f, 0.15f, centre + Mathf.Sin(angle) * 0.6f);
-                    AddPrefab(decoration, Stools[random.Next(Stools.Length)], random.Next(360), b => spot - new Vector3(b.center.x, b.min.y, b.center.z) + new Vector3(0f, 0f, 0f));
+                    if (i == 0 && random.NextDouble() < 0.6) {   // someone sits at the table: the figure brings its own stool
+                        AddPrefab(decoration, Sitters[random.Next(Sitters.Length)], -90f + (float)random.NextDouble() * 60f - 30f,
+                            b => spot - new Vector3(b.center.x, b.min.y, b.center.z));
+                        continue;
+                    }
+                    AddPrefab(decoration, Stools[random.Next(Stools.Length)], random.Next(360), b => spot - new Vector3(b.center.x, b.min.y, b.center.z));
+                }
+                if (random.NextDouble() < 0.35) {   // someone standing under the awning
+                    float z = centre + 1.2f;
+                    AddPrefab(decoration, Standers[random.Next(Standers.Length)], -90f, b => new Vector3(7.4f - b.center.x, 0.15f - b.min.y, z - b.center.z));
                 }
             }
             else if (roll < 0.55) {
@@ -178,8 +241,9 @@ namespace ItRained.EditorTools {
         }
 
         /// <summary>Places a pack prefab turned by yaw; place() gets its bounds at the origin and returns the offset.</summary>
-        private static void AddPrefab(Batch into, string prefab, float yaw, System.Func<Bounds, Vector3> place) {
+        private static void AddPrefab(Batch into, string prefab, float yaw, System.Func<Bounds, Vector3> place, float scale = 1f) {
             GameObject temp = Spawn(prefab, yaw);
+            temp.transform.localScale = Vector3.one * scale;
             temp.transform.position = place(Bounds(temp));
             foreach (var renderer in temp.GetComponentsInChildren<MeshRenderer>()) {
                 var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
@@ -202,10 +266,23 @@ namespace ItRained.EditorTools {
             if (ours) {
                 var palette = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterial);
                 foreach (var renderer in temp.GetComponentsInChildren<MeshRenderer>()) {
-                    renderer.sharedMaterial = palette;
+                    // sign boards: submesh 0 = the palette frame, submesh 1 = the face on the sign atlas (build_signs.py)
+                    renderer.sharedMaterials = prefab.Contains("/Signs/") ? new[] { palette, SignAtlas() } : new[] { palette };
                 }
             }
             return temp;
+        }
+
+        private static Material SignAtlas() {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(SignMaterial);
+            if (material == null) {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(SignTexture));
+                material.SetFloat("_Smoothness", 0.25f);
+                material.enableInstancing = true;
+                AssetDatabase.CreateAsset(material, SignMaterial);
+            }
+            return material;
         }
 
         private static Bounds Bounds(GameObject go) {
@@ -222,6 +299,7 @@ namespace ItRained.EditorTools {
                 into.ByMaterial[material] = list = new List<CombineInstance>();
             }
             list.Add(part);
+            into.Triangles += (int)part.mesh.GetIndexCount(part.subMeshIndex) / 3;
         }
 
         private static Mesh Merge(string name, Batch batch, out Material[] materials) {
