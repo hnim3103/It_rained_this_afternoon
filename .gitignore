@@ -76,3 +76,19 @@ Thumbs.db
 # Personal agent settings
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Asset Store packs: their licence forbids redistributing the source files, so each developer imports them
+# from their own Asset Store account (list in Assets/ThirdParty/README.md).
+/Assets/ThirdParty/*
+!/Assets/ThirdParty/README.md
+!/Assets/ThirdParty/README.md.meta
+
+# Blender files our build scripts generate (RawAssets/<Group>/build_*.py writes them): the scripts are the source, so
+# the .blend outputs stay local. A hand-made source file would go in LFS instead, which needs an LFS budget.
+/RawAssets/Street/StreetKit.blend
+/RawAssets/Houses/TubeHouses.blend
+/RawAssets/Props/StreetProps.blend
+/RawAssets/Traffic/TrafficBikes.blend
+/RawAssets/Player/PlayerBike.blend
+/RawAssets/Sky/Clouds.blend
+/RawAssets/**/*.blend1

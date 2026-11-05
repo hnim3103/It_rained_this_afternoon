@@ -1,0 +1,151 @@
+"""Builds the street pieces SimplePoly City lacks (Docs/art_direction.md) and exports one FBX per piece.
+
+Run headless from the repository root:
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" --background --factory-startup \
+        --python RawAssets/Street/build_street_kit.py
+
+Writes RawAssets/Street/StreetKit.blend and Assets/Art/Models/Street/<Piece>.fbx: the three-lane road, the power pole
+and the Saigon wire bundle. Faces take flat palette colours: each face's UVs point at one swatch of
+Assets/Art/Textures/Palette.png. Coordinates below are Unity's (metres, Y up); to_blender() converts them to match
+the exporter settings in export() (measured: Unity = (-x, z, -y)). Buildings, props and trees come from the
+SimplePoly City pack instead (Assets/Scripts/Editor/StreetSegmentBuilder.cs).
+Pieces listed in HAND_EDITED are not rebuilt, so a piece tweaked by hand in StreetKit.blend survives a re-run.
+"""
+import os
+
+import bmesh
+import bpy
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Street")
+BLEND_PATH = os.path.join(ROOT, "RawAssets", "Street", "StreetKit.blend")
+HAND_EDITED = set()   # piece names to leave alone
+
+# Palette swatch indices (Docs/art_direction.md §4).
+STAIN, METAL = 5, 7
+ASPHALT, LINE_WHITE, CURB, TREE, WIRE = 16, 18, 19, 21, 23
+
+
+def swatch_uv(index):
+    return ((index % 8) + 0.5) / 32.0, 1.0 - ((index // 8) + 0.5) / 32.0
+
+
+def to_blender(p):
+    x, y, z = p
+    return (-x, -z, y)
+
+
+class Piece:
+    """Collects prisms (8 corners in box order, Unity coordinates) of one colour each."""
+
+    def __init__(self, name):
+        self.name = name
+        self.prisms = []
+
+    def box(self, lo, hi, colour):
+        corners = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+        self.prisms.append((corners, colour))
+
+    def beam(self, start, end, thickness, colour):
+        """A thin square-section bar from start to end; runs mainly along Z."""
+        t = thickness / 2.0
+        corners = [(p[0] + dx, p[1] + dy, p[2]) for dx in (-t, t) for dy in (-t, t) for p in (start, end)]
+        self.prisms.append((corners, colour))
+
+    def build(self):
+        mesh = bpy.data.meshes.new(self.name)
+        bm = bmesh.new()
+        uv_layer = bm.loops.layers.uv.new("UVMap")
+        faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        for corners, colour in self.prisms:
+            verts = [bm.verts.new(to_blender(c)) for c in corners]
+            uv = swatch_uv(colour)
+            for f in faces:
+                face = bm.faces.new([verts[i] for i in f])
+                face.smooth = False
+                for loop in face.loops:
+                    loop[uv_layer].uv = uv
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(self.name, mesh)
+        bpy.context.collection.objects.link(obj)
+        return obj
+
+
+def road_segment():
+    """50 m of street from z 0 to 50: road 9.2 m wide centred on x 0, the curb on the right (+X); the sidewalk
+    comes from the pack."""
+    p = Piece("RoadSegment")
+    p.box((-30, -0.12, 0), (30, -0.1, 50), STAIN)                 # ground under everything
+    p.box((-4.6, -0.1, 0), (4.6, 0, 50), ASPHALT)
+    for x in (-1.5, 1.5):                                         # dashed lane lines, 3 m every 10 m
+        for z in range(0, 50, 10):
+            p.box((x - 0.06, 0, z + 3.5), (x + 0.06, 0.01, z + 6.5), LINE_WHITE)
+    p.box((4.6, 0, 0), (4.9, 0.15, 50), CURB)
+    p.box((-4.9, 0, 0), (-4.6, 0.2, 50), CURB)                    # median kerb
+    p.box((-10, -0.1, 0), (-4.9, 0.05, 50), TREE)                 # grass strip beyond the median
+    return p
+
+
+def power_pole():
+    p = Piece("PowerPole")
+    p.box((-0.15, 0, -0.15), (0.15, 9, 0.15), STAIN)
+    p.box((-0.9, 8.2, -0.08), (0.9, 8.35, 0.08), STAIN)
+    p.box((0.15, 6, -0.3), (0.75, 7, 0.3), METAL)   # transformer
+    return p
+
+
+def wire_bundle():
+    """Seven sagging wires from a pole at z 0 to the next at z 25, along +Z."""
+    p = Piece("WireBundle")
+    wires = [(-0.8, 8.3, 0.7), (-0.4, 8.3, 0.8), (0.0, 8.3, 0.9), (0.4, 8.3, 0.8), (0.8, 8.3, 0.7),
+             (-0.2, 7.9, 1.6), (0.3, 7.8, 1.9)]
+    segments = 6
+    for x, top, sag in wires:
+        points = [(x, top - sag * 4 * t * (1 - t), 25.0 * t) for t in (i / segments for i in range(segments + 1))]
+        for a, b in zip(points, points[1:]):
+            p.beam(a, b, 0.04, WIRE)
+    return p
+
+
+def pieces():
+    return [road_segment(), power_pole(), wire_bundle()]
+
+
+def export(obj):
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.export_scene.fbx(filepath=os.path.join(FBX_DIR, obj.name + ".fbx"), use_selection=True,
+                             object_types={"MESH"}, axis_forward="-Z", axis_up="Y",
+                             apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True,
+                             mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False,
+                             path_mode="STRIP", embed_textures=False)
+
+
+def main():
+    os.makedirs(FBX_DIR, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if os.path.exists(BLEND_PATH):
+        bpy.ops.wm.open_mainfile(filepath=BLEND_PATH)
+        keep = {p.name for p in pieces()}
+        for obj in list(bpy.data.objects):
+            if obj.name not in keep:   # pieces dropped from the kit
+                bpy.data.objects.remove(obj)
+    report = []
+    for piece in pieces():
+        if piece.name in HAND_EDITED and piece.name in bpy.data.objects:
+            obj = bpy.data.objects[piece.name]
+        else:
+            old = bpy.data.objects.get(piece.name)
+            if old is not None:
+                bpy.data.meshes.remove(old.data)
+            obj = piece.build()
+        export(obj)
+        report.append(f"{obj.name}: {len(obj.data.polygons) * 2} tris")
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
+    print("KIT " + " | ".join(report))
+
+
+main()
