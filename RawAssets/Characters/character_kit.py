@@ -287,13 +287,21 @@ class Character:
     belly: 0..1, a fuller middle (older or heavier people)
     pattern: optional list of print colours sprinkled over a "dobo" top and bottom
     accessories: {name: colour} with names glasses, watch (on the left wrist), apron, tablet (left hand),
-        ladle (right hand), lanyard, bag (shoulder bag), clip (hair clip), helmet (half-face), belt, tie
+        ladle (right hand), lanyard, bag (shoulder bag), clip (hair clip), helmet (half-face), belt, tie,
+        cap (peaked uniform cap), epaulettes, umbrella (folded, right hand, tip on the ground),
+        tray (right hand, held upright against the thigh; flat on the palm in the carry pose)
+    mouth_shape: "smile" (wide grin with upturned corners) | "small" (small rosy lips); default small for women
+    face_width, nose: scale the head's width and the nose size (1 = the default face); brow_tilt: degrees the
+        brows slope (positive lifts the outer ends; default 8 for women, 0 for men) — vary these so faces differ;
+        chin: 0 = the default narrow chin, whose underside (mouth included) faces down and shades dark;
+        1 = a full chin facing forward, so the lower face stays lit (keeps women's faces from reading as stubble)
     """
 
     def __init__(self, name, height=1.70, build="average", sex="male", skin=SKIN, hair="short_side",
                  hair_colour=BLACK, top="shirt", top_colour=WHITE, bottom="trousers", bottom_colour=DARK,
                  feet="shoes", feet_colour=BLACK, pattern=None, accessories=None, head_scale=None, seed=1,
-                 mouth=BROWN, blush=False, belly=0.0):
+                 mouth=BROWN, blush=False, belly=0.0, mouth_shape=None, face_width=1.0, nose=1.0, brow_tilt=None,
+                 chin=0.0):
         self.name, self.sex, self.skin = name, sex, skin
         self.female = sex == "female"
         self.k = height / 1.77
@@ -307,6 +315,9 @@ class Character:
         self.acc = dict(accessories or {})
         self.seed = seed
         self.mouth, self.blush = mouth, blush
+        self.mouth_shape = mouth_shape or ("small" if self.female else "smile")
+        self.face_width, self.nose, self.chin = face_width, nose, chin
+        self.brow_tilt = (8 if self.female else 0) if brow_tilt is None else brow_tilt
         self.seated_skirt = False   # set by the pillion builder: the skirt drapes over the thighs instead
         g = self.g
         if self.female:
@@ -472,6 +483,12 @@ class Character:
             z = fz(0, 1.2) + 0.008
             m.add(box((-0.035, 1.14, z - 0.004), (0.035, 1.24, z + 0.004)), WHITE)
             m.add(box((-0.025, 1.19, z + 0.003), (0.025, 1.22, z + 0.006)), c)
+        if "epaulettes" in self.acc:   # stiff shoulder boards from the collar to the shoulder, button at the neck end
+            c = self.acc["epaulettes"]
+            for s in (-1, 1):
+                a, b = Vector((s * 0.1, 1.452, -0.012)), Vector((s * 0.205 * self.g, 1.418, -0.012))
+                m.add(loft([(a, 0.04, 0.011), (b, 0.042, 0.011)], 4, ref=(0, 0, 1), phase=math.pi / 4), c)
+                m.add(box((s * 0.12 - 0.008, 1.452, -0.02), (s * 0.12 + 0.008, 1.468, -0.004)), GOLD)
         if "bag" in self.acc:   # cross-body strap from the right shoulder to a small bag at the left hip
             c = self.acc["bag"]
             pts = [(0.13, 1.45, -0.02), (0.10, 1.38, fz(0.10, 1.38) + 0.006), (0.0, 1.27, fz(0.0, 1.27) + 0.008),
@@ -483,8 +500,11 @@ class Character:
             m.add(box((-0.162 * self.g, 0.905, zb + 0.026), (-0.142 * self.g, 0.925, zb + 0.036)), GOLD)
         if "apron" in self.acc:
             c = self.acc["apron"]
-            m.add(profile([(fz(0, 1.30) + 0.004, 1.30), (fz(0, 1.30) + 0.016, 1.30),
-                           (fz(0, 1.02) + 0.03, 1.0), (fz(0, 1.02) + 0.018, 1.0)], lambda z, y: 0.11 * self.g), c)
+            ys = (1.30, 1.22, 1.14, 1.06, 1.0)   # the bib follows the chest, flaring a little towards the waist
+            flare = [0.014 * (1.30 - y) / 0.3 for y in ys]
+            m.add(profile([(fz(0, max(y, 1.02)) + 0.016 + d, y) for y, d in zip(ys, flare)]
+                          + [(fz(0, max(y, 1.02)) + 0.004 + d, y) for y, d in reversed(list(zip(ys, flare)))],
+                          lambda z, y: 0.11 * self.g), c)
             for s in (-1, 1):
                 m.add(loft([((s * 0.1, 1.30, fz(s * 0.1, 1.30) + 0.008), 0.006, 0.006), ((s * 0.05, 1.47, -0.02),
                                                                                         0.006, 0.006)], 4), c)
@@ -494,6 +514,10 @@ class Character:
         m = self.model("Head", self.neck)
         f = self.female
         rings = rings_of(HEAD_F if f else HEAD_M)
+        if self.chin:
+            (c, ru, rw), (_, ru1, rw1) = rings[0], rings[1]
+            rings[0] = ((0, c[1] - 0.022 * self.chin, c[2]), ru + (0.75 * ru1 - ru) * self.chin,
+                        rw + (0.8 * rw1 - rw) * self.chin)   # lower too, or the loft tilts it into a shelf
         hz = lambda x, y: front_z(rings, 10, math.pi / 10, x, y)   # noqa: E731
         m.add(loft(rings, 10, phase=math.pi / 10), self.skin)
         for s in (-1, 1):
@@ -504,6 +528,10 @@ class Character:
                        lambda z, y: 0.008 + 0.007 * (1.605 - y) / 0.045) if f else \
             profile([(0.11, 1.615), (0.148, 1.575), (0.142, 1.56), (0.11, 1.555)],
                     lambda z, y: 0.012 + 0.012 * (1.61 - y) / 0.055)
+        if self.nose != 1.0:   # grow or shrink about where the nose meets the face
+            piv = Vector((0, 1.585, nz - 0.012 if f else 0.11))
+            for v in nose.verts:
+                v.co = piv + (v.co - piv) * self.nose
         m.add(nose, self.skin)
         # Eyes, brows and a smile set onto the face surface.
         ex = 0.045 if f else 0.047
@@ -515,20 +543,25 @@ class Character:
                 m.add(box((cx + s * 0.002 - 0.004, 1.620, z + 0.003), (cx + s * 0.002 + 0.004, 1.628, z + 0.006)),
                       WHITE)                                                                     # eye sparkle
                 m.add(rotate(box((cx - 0.026, 1.656, hz(cx, 1.66) - 0.012), (cx + 0.022, 1.664, hz(cx, 1.66) + 0.004)),
-                             (cx, 1.66, 0.1), "Z", -s * 8), self.hair_colour if self.hair_colour != METAL else DARK)
+                             (cx, 1.66, 0.1), "Z", -s * self.brow_tilt), self.hair_colour if self.hair_colour != METAL else DARK)
             else:
                 m.add(box((cx - 0.008, 1.604, z - 0.01), (cx + 0.008, 1.626, z + 0.004)), BLACK)
-                m.add(box((cx - 0.034, 1.652, hz(cx, 1.657) - 0.012), (cx + 0.030, 1.662, hz(cx, 1.657) + 0.005)),
-                      self.hair_colour if self.hair_colour != METAL else DARK)
+                brow = box((cx - 0.034, 1.652, hz(cx, 1.657) - 0.012), (cx + 0.030, 1.662, hz(cx, 1.657) + 0.005))
+                if self.brow_tilt:
+                    rotate(brow, (cx, 1.657, 0.1), "Z", -s * self.brow_tilt)
+                m.add(brow, self.hair_colour if self.hair_colour != METAL else DARK)
             if self.blush:
                 bz = hz(s * 0.068, 1.565)
                 m.add(rotate(ellipsoid((s * 0.068, 1.565, bz - 0.004), (0.018, 0.011, 0.008), 6, 3), (s * 0.068, 1.565, bz),
                              "Y", s * 35), PINK)
         mz = hz(0, 1.532)
-        m.add(box((-0.02, 1.527, mz - 0.012), (0.02, 1.535, mz + 0.004)), self.mouth)
-        for s in (-1, 1):   # upturned corners: a smile
-            m.add(rotate(box((s * 0.016, 1.529, hz(s * 0.026, 1.533) - 0.012), (s * 0.034, 1.537, hz(s * 0.026, 1.533) + 0.003)),
-                         (s * 0.02, 1.531, 0.1), "Z", s * 28), self.mouth)
+        if self.mouth_shape == "small":   # small rosy lips standing just proud of the face, no dark gap
+            m.add(ellipsoid((0, 1.531, mz - 0.001), (0.0135, 0.0055, 0.006), 6, 3), self.mouth)
+        else:
+            m.add(box((-0.02, 1.527, mz - 0.012), (0.02, 1.535, mz + 0.004)), self.mouth)
+            for s in (-1, 1):   # upturned corners: a smile
+                m.add(rotate(box((s * 0.016, 1.529, hz(s * 0.026, 1.533) - 0.012), (s * 0.034, 1.537, hz(s * 0.026, 1.533) + 0.003)),
+                             (s * 0.02, 1.531, 0.1), "Z", s * 28), self.mouth)
         self.add_hair(m, f)
         if "glasses" in self.acc:
             c = self.acc["glasses"]
@@ -554,6 +587,16 @@ class Character:
             for s in (-1, 1):   # chin strap
                 m.add(loft([((s * 0.112, 1.60, 0.0), 0.005, 0.006), ((s * 0.07, 1.50, 0.04), 0.005, 0.006),
                             ((0, 1.488, 0.045), 0.005, 0.006)], 4), BLACK)
+        if "cap" in self.acc:   # a peaked uniform cap with a badge, sitting over short hair
+            c = self.acc["cap"]
+            m.add(loft([((0, 1.655, -0.012), 0.127, 0.131), ((0, 1.715, -0.014), 0.128, 0.134),
+                        ((0, 1.765, -0.016), 0.112, 0.12), ((0, 1.78, -0.016), 0.0, 0.0)], 10, phase=math.pi / 10), c)
+            m.add(profile([(0.095, 1.672), (0.205, 1.646), (0.205, 1.636), (0.095, 1.66)],
+                          lambda z, y: 0.105 - 0.35 * max(0.0, z - 0.13)), BLACK)
+            m.add(box((-0.016, 1.69, 0.112), (0.016, 1.725, 0.125)), GOLD)
+        if self.face_width != 1.0:
+            for v in m.bm.verts:
+                v.co.x *= self.face_width
         # Chunky stylised head: scaled about the neck by 1.08 * head_scale (relative to the body scale k).
         sc = 1.08 * self.hs / self.k
         piv = Vector((0, self.neck[1] + 0.025, 0))
@@ -620,7 +663,7 @@ class Character:
                         ((0, 1.38, -0.13), 0.112, 0.035), ((0, 1.26, -0.135), 0.1, 0.026)], 8,
                        phase=math.pi / 8), c)
         elif style == "bun":
-            m.add(ellipsoid((0, 1.70, -0.115), (0.055, 0.05, 0.05), 7, 4), c)
+            m.add(ellipsoid((0, 1.735, -0.1), (0.058, 0.052, 0.052), 7, 4), c)   # high, so it shows from the front
         elif style == "perm":
             rng = random.Random(self.seed + 1)
             for i in range(9):   # round curls over the crown, the sides and the back
@@ -697,6 +740,20 @@ class Character:
                 if v.co.y > 0:
                     v.co.y *= 0.2
             m.add(move(bowl, bot + Vector((0, -0.01, 0.035))), c)
+        if s > 0 and "umbrella" in self.acc:   # folded, crook in the fist, tip on the ground at rest
+            c = self.acc["umbrella"]
+            top, tip = h(0, -0.04, 0.035), Vector((wr.x, 0.03, wr.z + 0.035 * hf))
+            m.add(loft([(top + Vector((0, 0.03, 0)), 0.009, 0.009), (tip, 0.006, 0.006)], 5), BLACK)
+            m.add(loft([(lerp(top, tip, 0.16), 0.014, 0.014), (lerp(top, tip, 0.3), 0.034, 0.034),
+                        (lerp(top, tip, 0.86), 0.012, 0.012)], 6), c)   # the furled canopy
+            m.add(loft([(top + Vector((0, 0.03, 0)), 0.011, 0.011), (top + Vector((0, 0.075, 0.01)), 0.011, 0.011),
+                        (top + Vector((0, 0.09, 0.045)), 0.011, 0.011), (top + Vector((0, 0.065, 0.07)), 0.011, 0.011)],
+                       5), BROWN)   # crook handle above the fist
+        if s > 0 and "tray" in self.acc:   # a round tray against the palm, upright at rest
+            c = self.acc["tray"]
+            p = h(-s * 0.04, -0.06, 0.02)
+            m.add(loft([(p, 0.15, 0.15), (p + Vector((-s * 0.012, 0, 0)), 0.15, 0.15),
+                        (p + Vector((-s * 0.016, 0, 0)), 0.128, 0.128)], 12), c)
         return self.finish(m, el)
 
     def thigh(self, side, s):

@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "ThaoHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.8695,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.8695,
+        0.0
+      ]
+    },
+    {
+      "name": "ThaoTorso",
+      "parent": "ThaoHips",
+      "joint": [
+        0.0,
+        0.9427,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0732,
+        0.0
+      ]
+    },
+    {
+      "name": "ThaoHead",
+      "parent": "ThaoTorso",
+      "joint": [
+        0.0,
+        1.3317,
+        -0.0092
+      ],
+      "localPosition": [
+        0.0,
+        0.389,
+        -0.0092
+      ]
+    },
+    {
+      "name": "ThaoUpperArmL",
+      "parent": "ThaoTorso",
+      "joint": [
+        -0.1593,
+        1.2859,
+        -0.0137
+      ],
+      "localPosition": [
+        -0.1593,
+        0.3432,
+        -0.0137
+      ]
+    },
+    {
+      "name": "ThaoForearmL",
+      "parent": "ThaoUpperArmL",
+      "joint": [
+        -0.1876,
+        1.0434,
+        -0.0229
+      ],
+      "localPosition": [
+        -0.0284,
+        -0.2425,
+        -0.0092
+      ]
+    },
+    {
+      "name": "ThaoUpperArmR",
+      "parent": "ThaoTorso",
+      "joint": [
+        0.1593,
+        1.2859,
+        -0.0137
+      ],
+      "localPosition": [
+        0.1593,
+        0.3432,
+        -0.0137
+      ]
+    },
+    {
+      "name": "ThaoForearmR",
+      "parent": "ThaoUpperArmR",
+      "joint": [
+        0.1876,
+        1.0434,
+        -0.0229
+      ],
+      "localPosition": [
+        0.0284,
+        -0.2425,
+        -0.0092
+      ]
+    },
+    {
+      "name": "ThaoThighL",
+      "parent": "ThaoHips",
+      "joint": [
+        -0.0796,
+        0.8054,
+        0.0
+      ],
+      "localPosition": [
+        -0.0796,
+        -0.0641,
+        0.0
+      ]
+    },
+    {
+      "name": "ThaoShinL",
+      "parent": "ThaoThighL",
+      "joint": [
+        -0.0787,
+        0.4485,
+        0.011
+      ],
+      "localPosition": [
+        0.0009,
+        -0.3569,
+        0.011
+      ]
+    },
+    {
+      "name": "ThaoThighR",
+      "parent": "ThaoHips",
+      "joint": [
+        0.0796,
+        0.8054,
+        0.0
+      ],
+      "localPosition": [
+        0.0796,
+        -0.0641,
+        0.0
+      ]
+    },
+    {
+      "name": "ThaoShinR",
+      "parent": "ThaoThighR",
+      "joint": [
+        0.0787,
+        0.4485,
+        0.011
+      ],
+      "localPosition": [
+        -0.0009,
+        -0.3569,
+        0.011
+      ]
+    }
+  ]
+}

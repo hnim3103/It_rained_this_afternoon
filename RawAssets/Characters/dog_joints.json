@@ -1,0 +1,103 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "DogBody",
+      "parent": null,
+      "joint": [
+        0,
+        0.38,
+        -0.22
+      ],
+      "localPosition": [
+        0.0,
+        0.38,
+        -0.22
+      ]
+    },
+    {
+      "name": "DogHead",
+      "parent": "DogBody",
+      "joint": [
+        0,
+        0.45,
+        0.22
+      ],
+      "localPosition": [
+        0.0,
+        0.07,
+        0.44
+      ]
+    },
+    {
+      "name": "DogTail",
+      "parent": "DogBody",
+      "joint": [
+        0,
+        0.44,
+        -0.31
+      ],
+      "localPosition": [
+        0.0,
+        0.06,
+        -0.09
+      ]
+    },
+    {
+      "name": "DogLegFL",
+      "parent": "DogBody",
+      "joint": [
+        -0.06,
+        0.34,
+        0.14
+      ],
+      "localPosition": [
+        -0.06,
+        -0.04,
+        0.36
+      ]
+    },
+    {
+      "name": "DogLegFR",
+      "parent": "DogBody",
+      "joint": [
+        0.06,
+        0.34,
+        0.14
+      ],
+      "localPosition": [
+        0.06,
+        -0.04,
+        0.36
+      ]
+    },
+    {
+      "name": "DogLegBL",
+      "parent": "DogBody",
+      "joint": [
+        -0.07,
+        0.36,
+        -0.22
+      ],
+      "localPosition": [
+        -0.07,
+        -0.02,
+        0.0
+      ]
+    },
+    {
+      "name": "DogLegBR",
+      "parent": "DogBody",
+      "joint": [
+        0.07,
+        0.36,
+        -0.22
+      ],
+      "localPosition": [
+        0.07,
+        -0.02,
+        0.0
+      ]
+    }
+  ]
+}
