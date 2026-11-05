@@ -12,6 +12,7 @@ namespace ItRained.Traffic {
         private readonly Dictionary<Vehicle, TrafficVehicle> _shown = new Dictionary<Vehicle, TrafficVehicle>();
         private Pool<TrafficVehicle>[] _pools;
         private BikeTuning _bike;
+        private bool _raining;
 
         public TrafficFlow Flow { get; private set; }
         public int Active => _shown.Count;
@@ -45,7 +46,10 @@ namespace ItRained.Traffic {
             Flow.Honked += Honk;
         }
 
-        public void Tick(float dt, BikeMotion player) => Flow.Tick(dt, player);
+        public void Tick(float dt, BikeMotion player, bool raining) {
+            _raining = raining;
+            Flow.Tick(dt, player);
+        }
 
         public void Apply() {
             foreach (KeyValuePair<Vehicle, TrafficVehicle> shown in _shown) {
@@ -53,7 +57,11 @@ namespace ItRained.Traffic {
             }
         }
 
-        private void Show(Vehicle vehicle) => _shown.Add(vehicle, _pools[(int)vehicle.Kind].Get());
+        private void Show(Vehicle vehicle) {
+            TrafficVehicle view = _pools[(int)vehicle.Kind].Get();
+            view.Dress(vehicle.Look, _raining);
+            _shown.Add(vehicle, view);
+        } 
 
         private void Hide(Vehicle vehicle) {
             _pools[(int)vehicle.Kind].Release(_shown[vehicle]);

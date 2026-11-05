@@ -205,5 +205,16 @@ namespace ItRained.Tests {
             }
             Assert.That(Positions(3), Is.EqualTo(Positions(3)));
         }
+
+        [Test]
+        public void EveryVehicle_GetsALookFromTheSeed() {   // which bike or car model, which poncho colour
+            List<int> Looks(int seed) {
+                TrafficFlow flow = Flow(seed: seed);
+                return Enumerable.Range(0, 12).Select(i => flow.Add(VehicleKind.Motorbike, i % 3, i * 10f, 5f).Look).ToList();
+            }
+            Assert.That(Looks(4), Is.EqualTo(Looks(4)), "same seed, same looks");
+            Assert.That(Looks(4).Distinct().Count(), Is.GreaterThan(3), "the looks vary");
+            Assert.That(Looks(4), Is.All.GreaterThanOrEqualTo(0));
+        }
     }
 }

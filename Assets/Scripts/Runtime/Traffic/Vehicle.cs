@@ -1,7 +1,7 @@
 namespace ItRained.Traffic {
     /// <summary>One vehicle on the road; TrafficFlow moves it, TrafficVehicle shows it.</summary>
     public sealed class Vehicle {
-        internal Vehicle(VehicleType type, int lane, float z, float speed, float cutInWait) {
+        internal Vehicle(VehicleType type, int lane, float z, float speed, float cutInWait, int look) {
             Type = type;
             LanePosition = lane;
             TargetLane = lane;
@@ -9,6 +9,7 @@ namespace ItRained.Traffic {
             Speed = speed;
             DesiredSpeed = speed;
             CutInWait = cutInWait;
+            Look = look;
         }
 
         public VehicleType Type { get; }
@@ -19,7 +20,8 @@ namespace ItRained.Traffic {
         public float Speed { get; internal set; }
         public float DesiredSpeed { get; }
         public LaneBody Body => new LaneBody(LanePosition, Z, Type.Length, Type.Width);
-    
+        public int Look { get; }
+
         internal float CutInWait { get; set; }
         internal float HornWait { get; set; }
         internal bool IsChangingLane => LanePosition != TargetLane;

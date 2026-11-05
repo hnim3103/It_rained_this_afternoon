@@ -74,7 +74,7 @@ namespace ItRained.Core {
             if (dt > 0f) {   // frozen outside play; ticking with E released would cancel a coat change on pause
                 _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion);   // before the bike: it sets the lock
                 _bike.Tick(dt, commands);
-                _traffic.Tick(dt, _bike.Motion);
+                _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
                 if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
                     _flash.Play();
                 }

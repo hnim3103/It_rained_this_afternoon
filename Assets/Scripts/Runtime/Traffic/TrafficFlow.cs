@@ -10,6 +10,7 @@ namespace ItRained.Traffic {
         private readonly VehicleType[] _types; // indexed by VehicleKind
         private readonly SpawnPlanner _planner;
         private readonly System.Random _random;
+        private readonly System.Random _looks;
         private readonly List<Vehicle> _vehicles = new List<Vehicle>();
         private readonly List<LaneBody> _bodies = new List<LaneBody>();
         private float _spawnWait;
@@ -22,6 +23,7 @@ namespace ItRained.Traffic {
             _types = types;
             _planner = new SpawnPlanner(density, settings, tuning, bike.LaneMaxSpeed, seed);
             _random = new System.Random(seed + 1); // cut-ins draw apart from spawns
+            _looks = new System.Random(seed + 2); // look draws apart too, so they never shift the traffic
             _spawnWait = 1f / density; // the first vehicle after one mean gap; density 0 = never
         }
 
@@ -35,7 +37,7 @@ namespace ItRained.Traffic {
             new LaneBody(player.LanePosition, player.Distance + _tuning.PlayerLength / 2f, _tuning.PlayerLength, _tuning.PlayerWidth);
 
         public Vehicle Add(VehicleKind kind, int lane, float z, float speed) {
-            var vehicle = new Vehicle(_types[(int)kind], lane, z, speed, _tuning.CutInInterval.Roll(_random));
+            var vehicle = new Vehicle(_types[(int)kind], lane, z, speed, _tuning.CutInInterval.Roll(_random), _looks.Next(0, 1 << 16));
             _vehicles.Add(vehicle);
             Spawned?.Invoke(vehicle);
             return vehicle;
