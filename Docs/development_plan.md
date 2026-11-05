@@ -18,6 +18,7 @@ Decided with the designer after the GDD was written; where the GDD says otherwis
 | Mirrors (§4, §7, §9) | One mirror on the handlebar at the top edge of the screen | **Two side mirrors** on stalks at both ends of the handlebar, like a real motorbike: the left one shows the outer lanes behind, the right one the curb side; one rear camera and one 320×160 RenderTexture feed both |
 | Hands (§4) | Two hands holding the throttle | Kept, with the speedometer; **holding W twists the right-hand throttle grip back toward the rider**, and it springs back on release |
 | Fixed seeds (§10) | Levels 1 and 2 use fixed seeds so every playtest sees the same weather | **Only level 2** is fixed; level 1 is random too, with rain spells of 8–35 s, so even the first level has Saigon showers that are sometimes short, sometimes long |
+| Raincoat (§3) | Under the raincoat the rider still gets wetter slowly: 8 % of the rain (0.12 / 0.32 / 0.72 per second) | **The raincoat keeps the rider fully dry** (blocks 100 %); wetness rises only while the coat is off, including the 4 s of putting it on |
 
 ## 1. Summary
 
@@ -461,7 +462,7 @@ The GDD's own risks (§10) stand; these come from the implementation.
 | # | Question | Assumed in this plan | Decide by |
 |---|---|---|---|
 | 1 | Is the rider protected while putting the raincoat on, and while taking it off? | No while putting it on (protected once the 4 s finish); yes while taking it off (until the 2 s finish) | Gate 1 |
-| 2 | Does the 4 % per m/s speed factor also apply under the raincoat? | Yes: wet rate × (1 + 0.04 × speed) × 0.08 | Gate 1 |
+| 2 | Does the 4 % per m/s speed factor also apply under the raincoat? | Moot: the raincoat blocks all rain (section 0) | Decided |
 | 3 | Can a false alarm thunder? | Yes: a false alarm looks like any warning (pillar 2) | Gate 1 |
 | 4 | Does an intensity change get a warning? | No: "lất phất bỗng thành rào" | Gate 1 |
 | 5 | Does crash immunity run from the crash or from when control returns? | From the crash, 1 s (GDD wording); raise it if chained crashes show up | Gate 1 |
