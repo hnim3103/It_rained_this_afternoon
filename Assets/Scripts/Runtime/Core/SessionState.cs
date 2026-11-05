@@ -5,6 +5,7 @@ namespace ItRained.Core {
         Countdown,
         Playing,
         Paused,
+        Arriving,   // won: the bike parks and the destination's scene plays
         Result,
     }
 }

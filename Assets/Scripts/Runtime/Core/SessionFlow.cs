@@ -29,8 +29,14 @@ namespace ItRained.Core {
             }
         }
 
-        public void Finish() {
+        public void Arrive() {
             if (State == SessionState.Playing) {
+                State = SessionState.Arriving;
+            }
+        }
+
+        public void Finish() {
+            if (State == SessionState.Playing || State == SessionState.Arriving) {
                 State = SessionState.Result;
             }
         }
@@ -46,7 +52,7 @@ namespace ItRained.Core {
                 CountdownLeft = 0f;
                 return overflow;
             }
-            return State == SessionState.Playing ? dt : 0f;
+            return State == SessionState.Playing || State == SessionState.Arriving ? dt : 0f;
         }
 
         private void BeginCountdown() {
