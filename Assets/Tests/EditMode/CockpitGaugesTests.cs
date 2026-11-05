@@ -1,0 +1,89 @@
+using ItRained.Cameras;
+using ItRained.Player;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace ItRained.Tests {
+    /// <summary>The speedometer needle and the throttle grip of the first-person cockpit.</summary>
+    public sealed class CockpitGaugesTests {
+        private const float Frame = 0.02f;
+        private const float Zero = -135f;   // needle angle, degrees clockwise from straight up as the rider sees it
+
+        private CameraTuning _tuning;
+
+        [SetUp]
+        public void SetUp() => _tuning = ScriptableObject.CreateInstance<CameraTuning>();
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(_tuning);
+
+        private static void Run(CockpitGauges gauges, float seconds, float speed, bool throttle) {
+            for (float t = 0f; t < seconds; t += Frame) {
+                gauges.Tick(Frame, speed, throttle);
+            }
+        }
+
+        [Test]
+        public void NewTuning_DefaultsMatchThePlan() {
+            Assert.That(_tuning.SpeedoMaxKmh, Is.EqualTo(120f));
+            Assert.That(_tuning.SpeedoSweep, Is.EqualTo(270f));
+            Assert.That(_tuning.NeedleLag, Is.EqualTo(0.12f));
+            Assert.That(_tuning.ThrottleTwist, Is.EqualTo(25f));
+            Assert.That(_tuning.ThrottleTwistTime, Is.EqualTo(0.08f));
+        }
+
+        [Test]
+        public void AStoppedBike_PointsAtZero() {
+            var gauges = new CockpitGauges(_tuning);
+            Run(gauges, 0.5f, 0f, false);
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(Zero).Within(0.01f));
+        }
+
+        [Test]
+        public void AfterSettling_ThePointerShowsTheSpeed() {   // 16 m/s = 57.6 km/h, just left of the top
+            var gauges = new CockpitGauges(_tuning);
+            Run(gauges, 2f, 16f, true);
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(Zero + 270f * 57.6f / 120f).Within(0.2f));
+        }
+
+        [Test]
+        public void AboveTheTopOfTheScale_ItStopsAt120() {
+            var gauges = new CockpitGauges(_tuning);
+            Run(gauges, 2f, 50f, true);
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(135f).Within(0.2f));
+        }
+
+        [Test]
+        public void TheNeedle_LagsBehindASuddenChange() {
+            var gauges = new CockpitGauges(_tuning);
+            gauges.Tick(Frame, 16f, true);
+            Assert.That(gauges.NeedleAngle, Is.GreaterThan(Zero + 1f).And.LessThan(-5.4f - 1f));
+        }
+
+        [Test]
+        public void ALongFrame_LandsOnTheSpeedWithoutOvershooting() {
+            var gauges = new CockpitGauges(_tuning);
+            gauges.Tick(10f, 16f, true);
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(-5.4f).Within(0.01f));
+            Assert.That(gauges.ThrottleAngle, Is.EqualTo(25f).Within(0.01f));
+        }
+
+        [Test]
+        public void HoldingTheThrottle_TwistsTheGrip_AndLettingGoReturnsIt() {
+            var gauges = new CockpitGauges(_tuning);
+            Run(gauges, 0.5f, 5f, true);
+            Assert.That(gauges.ThrottleAngle, Is.EqualTo(25f).Within(0.1f));
+            Run(gauges, 0.5f, 5f, false);
+            Assert.That(gauges.ThrottleAngle, Is.EqualTo(0f).Within(0.1f));
+        }
+
+        [Test]
+        public void Reset_PutsTheNeedleAndGripBack() {
+            var gauges = new CockpitGauges(_tuning);
+            Run(gauges, 1f, 16f, true);
+            gauges.Reset();
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(Zero));
+            Assert.That(gauges.ThrottleAngle, Is.EqualTo(0f));
+        }
+    }
+}
