@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "BossHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.95,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.95,
+        0.0
+      ]
+    },
+    {
+      "name": "BossTorso",
+      "parent": "BossHips",
+      "joint": [
+        0.0,
+        1.03,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.08,
+        0.0
+      ]
+    },
+    {
+      "name": "BossHead",
+      "parent": "BossTorso",
+      "joint": [
+        0.0,
+        1.455,
+        -0.01
+      ],
+      "localPosition": [
+        0.0,
+        0.425,
+        -0.01
+      ]
+    },
+    {
+      "name": "BossUpperArmL",
+      "parent": "BossTorso",
+      "joint": [
+        -0.215,
+        1.405,
+        -0.015
+      ],
+      "localPosition": [
+        -0.215,
+        0.375,
+        -0.015
+      ]
+    },
+    {
+      "name": "BossForearmL",
+      "parent": "BossUpperArmL",
+      "joint": [
+        -0.262,
+        1.14,
+        -0.025
+      ],
+      "localPosition": [
+        -0.047,
+        -0.265,
+        -0.01
+      ]
+    },
+    {
+      "name": "BossUpperArmR",
+      "parent": "BossTorso",
+      "joint": [
+        0.215,
+        1.405,
+        -0.015
+      ],
+      "localPosition": [
+        0.215,
+        0.375,
+        -0.015
+      ]
+    },
+    {
+      "name": "BossForearmR",
+      "parent": "BossUpperArmR",
+      "joint": [
+        0.262,
+        1.14,
+        -0.025
+      ],
+      "localPosition": [
+        0.047,
+        -0.265,
+        -0.01
+      ]
+    },
+    {
+      "name": "BossThighL",
+      "parent": "BossHips",
+      "joint": [
+        -0.098,
+        0.88,
+        0.0
+      ],
+      "localPosition": [
+        -0.098,
+        -0.07,
+        0.0
+      ]
+    },
+    {
+      "name": "BossShinL",
+      "parent": "BossThighL",
+      "joint": [
+        -0.105,
+        0.49,
+        0.012
+      ],
+      "localPosition": [
+        -0.007,
+        -0.39,
+        0.012
+      ]
+    },
+    {
+      "name": "BossThighR",
+      "parent": "BossHips",
+      "joint": [
+        0.098,
+        0.88,
+        0.0
+      ],
+      "localPosition": [
+        0.098,
+        -0.07,
+        0.0
+      ]
+    },
+    {
+      "name": "BossShinR",
+      "parent": "BossThighR",
+      "joint": [
+        0.105,
+        0.49,
+        0.012
+      ],
+      "localPosition": [
+        0.007,
+        -0.39,
+        0.012
+      ]
+    }
+  ]
+}
