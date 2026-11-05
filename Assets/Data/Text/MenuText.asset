@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5f6a8a31ccc7684c91d330640539363, type: 3}
+  m_Name: MenuText
+  m_EditorClassIdentifier: ItRained::ItRained.UI.MenuText
+  _gameTitle: "M\u01B0a \u01A0i \u0110\u1EEBng R\u01A1i"
+  _tagline: "M\u1ED9t chi\u1EC1u S\xE0i G\xF2n, tr\u1EDDi \u0111\u1ED5 m\u01B0a\u2026"
+  _play: "Ch\u01A1i"
+  _levels: "Ch\u1ECDn m\xE0n"
+  _bike: "Ch\u1ECDn xe"
+  _settings: "C\xE0i \u0111\u1EB7t"
+  _back: "Quay l\u1EA1i"
+  _levelNumber: "M\xE0n {0}"
+  _locked: "Ch\u01B0a m\u1EDF"
+  _volume: "\xC2m l\u01B0\u1EE3ng"
+  _lowQuality: "\u0110\u1ED3 h\u1ECDa nh\u1EB9 (m\xE1y y\u1EBFu)"
+  _bikeHint: "Xe n\xE0o c\u0169ng ch\u1EA1y nh\u01B0 nhau, ch\u1EC9 kh\xE1c d\xE1ng."
