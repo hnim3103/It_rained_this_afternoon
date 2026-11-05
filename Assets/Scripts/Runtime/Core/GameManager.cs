@@ -45,6 +45,7 @@ namespace ItRained.Core {
         internal WeatherSystem Weather => _weather;
         internal TrafficSpawner Traffic => _traffic;
         internal CrashFlash Flash => _flash;
+        internal StreetTreadmill Street => _street;
 
         private void Awake() {
             if (_actions == null) {
@@ -109,9 +110,9 @@ namespace ItRained.Core {
             _raincoat.Begin(_tuning);
             _status.Begin(_tuning, _level);
             _camera.Begin(_tuning.Bike);
-            _street.Begin(_tuning.Road);
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
+            _street.Begin(_tuning.Road, seed);
             _weather.Begin(weather, seed);
             _clouds.Begin(seed);
             _traffic.Begin(_level, _tuning.Bike, seed);
