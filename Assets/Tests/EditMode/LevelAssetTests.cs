@@ -1,4 +1,5 @@
 using System.Linq;
+using ItRained.Traffic;
 using NUnit.Framework;
 
 namespace ItRained.Tests {
@@ -55,6 +56,23 @@ namespace ItRained.Tests {
                 Assert.That(level.Intro, Is.Not.Empty);
                 Assert.That(level.Distance, Is.GreaterThan(0f));
                 Assert.That(level.TimeLimit, Is.GreaterThan(0f));
+            }
+        }
+
+        [Test]
+        public void VehicleTypes_MatchTheGdd() {                      // GDD §5.4: 2 / 4.5 / 10 m; widths in lanes
+            var expected = new (string name, VehicleKind kind, float length, float width)[] {
+                ("Motorbike", VehicleKind.Motorbike, 2f, 0.3f),
+                ("Car", VehicleKind.Car, 4.5f, 0.6f),
+                ("Bus", VehicleKind.Bus, 10f, 0.8f),
+            };
+            foreach (var (name, kind, length, width) in expected) {
+                var type = UnityEditor.AssetDatabase.LoadAssetAtPath<VehicleType>($"Assets/Data/Traffic/{name}.asset");
+                Assert.That(type, Is.Not.Null, name);
+                Assert.That(type.Kind, Is.EqualTo(kind), name);
+                Assert.That(type.Length, Is.EqualTo(length), name);
+                Assert.That(type.Width, Is.EqualTo(width), name);
+                Assert.That(type.Prefab, Is.Not.Null, name);
             }
         }
 

@@ -21,6 +21,12 @@ namespace ItRained.Traffic {
         [Header("Cut-ins")]
         [SerializeField, Tooltip("s between lane-change checks")] private FloatRange _cutInInterval = new FloatRange(2f, 5f);
         [SerializeField, Range(0f, 1f)] private float _cutInChance = 0.15f;
+        [SerializeField, Min(0.1f), Tooltip("lanes per second while cutting in")] private float _laneChangeRate = 1f;
+        [SerializeField, Min(0f), Tooltip("m past the window before a vehicle is removed")] private float _despawnMargin = 10f;
+
+        public float LaneChangeRate => _laneChangeRate;
+        public float DespawnMargin => _despawnMargin;
+
 
         [Header("Horn")]
         [SerializeField, Min(0f), Tooltip("m")] private float _hornDistance = 8f;

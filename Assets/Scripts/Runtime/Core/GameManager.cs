@@ -3,6 +3,7 @@ using ItRained.Environment;
 using ItRained.Player;
 using ItRained.UI;
 using ItRained.Weather;
+using ItRained.Traffic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,6 +23,8 @@ namespace ItRained.Core {
         [SerializeField] private StreetTreadmill _street;
         [SerializeField] private WeatherSystem _weather;
         [SerializeField] private WeatherGreybox _weatherView;
+        [SerializeField] private TrafficSpawner _traffic;
+        [SerializeField] private CrashFlash _flash;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
         [SerializeField] private DebugHud _hud;
 
@@ -39,6 +42,8 @@ namespace ItRained.Core {
         internal RaincoatController Raincoat => _raincoat;
         internal PlayerStatus Status => _status;
         internal WeatherSystem Weather => _weather;
+        internal TrafficSpawner Traffic => _traffic;
+        internal CrashFlash Flash => _flash;
 
         private void Awake() {
             if (_actions == null) {
@@ -63,6 +68,10 @@ namespace ItRained.Core {
                 RideCommands commands = _input.Read();
                 _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion);   // before the bike: it sets the lock
                 _bike.Tick(dt, commands);
+                _traffic.Tick(dt, _bike.Motion);
+                if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
+                    _flash.Play();
+                }
                 _weather.Tick(dt);
                 _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
                 _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
@@ -75,6 +84,8 @@ namespace ItRained.Core {
             _weatherView.Apply(_weather.Machine);
             _raincoatBar.Apply(_raincoat.Change);
             _street.Follow(_bike.Motion.Distance);
+            _traffic.Apply();
+            _flash.Apply(dt);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
         }
 
@@ -98,7 +109,10 @@ namespace ItRained.Core {
             _camera.Begin(_tuning.Bike);
             _street.Begin(_tuning.Road);
             WeatherSettings weather = _level.Weather;
-            _weather.Begin(weather, weather.FixedSeed ? weather.Seed : System.Environment.TickCount);   // System. — ItRained.Environment would hide it
+            int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
+            _weather.Begin(weather, seed);
+            _traffic.Begin(_level, _tuning.Bike, seed);
+            _flash.Begin();
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
         }
 
