@@ -62,3 +62,5 @@ LightingData.asset binary
 
 # Source files (Blender, Photoshop, audio masters) live outside Assets/ and are stored with Git LFS.
 RawAssets/** filter=lfs diff=lfs merge=lfs -text
+# Build scripts that generate those sources stay plain text, so their diffs are readable.
+RawAssets/**/*.py !filter !diff !merge text
