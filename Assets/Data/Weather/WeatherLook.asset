@@ -27,3 +27,19 @@ MonoBehaviour:
     _max: 0.03
   _clearFogColor: {r: 0.75, g: 0.8, b: 0.85, a: 1}
   _darkFogColor: {r: 0.33, g: 0.36, b: 0.4, a: 1}
+  _cloudCount: 36
+  _cloudSize:
+    _min: 1.5
+    _max: 3
+  _clearCloudCover: 0.25
+  _cloudFade: 0.1
+  _clearCloudColor: {r: 0.97, g: 0.97, b: 0.98, a: 1}
+  _darkCloudColor: {r: 0.34, g: 0.36, b: 0.41, a: 1}
+  _cloudHeight:
+    _min: 45
+    _max: 80
+  _cloudSideDistance:
+    _min: 0
+    _max: 160
+  _cloudSpan: 400
+  _cloudDrift: 1.5

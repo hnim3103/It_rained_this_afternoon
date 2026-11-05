@@ -23,6 +23,7 @@ namespace ItRained.Core {
         [SerializeField] private StreetTreadmill _street;
         [SerializeField] private WeatherSystem _weather;
         [SerializeField] private WeatherGreybox _weatherView;
+        [SerializeField] private CloudLayer _clouds;
         [SerializeField] private TrafficSpawner _traffic;
         [SerializeField] private CrashFlash _flash;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
@@ -82,6 +83,7 @@ namespace ItRained.Core {
 
             _camera.Apply(_bike.Motion, dt);
             _weatherView.Apply(_weather.Machine);
+            _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
             _street.Follow(_bike.Motion.Distance);
             _traffic.Apply();
@@ -111,6 +113,7 @@ namespace ItRained.Core {
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
             _weather.Begin(weather, seed);
+            _clouds.Begin(seed);
             _traffic.Begin(_level, _tuning.Bike, seed);
             _flash.Begin();
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);

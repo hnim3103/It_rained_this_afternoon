@@ -20,6 +20,27 @@ namespace ItRained.Weather {
         [SerializeField] private Color _clearFogColor = new Color(0.75f, 0.8f, 0.85f);
         [SerializeField] private Color _darkFogColor = new Color(0.33f, 0.36f, 0.4f);
 
+        [Header("Clouds")]
+        [SerializeField, Min(1), Tooltip("cloud slots in the sky")] private int _cloudCount = 36;
+        [SerializeField, Tooltip("× the cloud model's size, rolled per cloud")] private FloatRange _cloudSize = new FloatRange(1.5f, 3f);
+        [SerializeField, Range(0f, 1f), Tooltip("share of the slots out on a clear day (fair-weather puffs)")] private float _clearCloudCover = 0.25f;
+        [SerializeField, Range(0.01f, 0.5f), Tooltip("cover over which one cloud grows from nothing to full size")] private float _cloudFade = 0.1f;
+        [SerializeField] private Color _clearCloudColor = new Color(0.97f, 0.97f, 0.98f);
+        [SerializeField] private Color _darkCloudColor = new Color(0.34f, 0.36f, 0.41f);
+        [SerializeField, Tooltip("m above the road")] private FloatRange _cloudHeight = new FloatRange(45f, 80f);
+        [SerializeField, Tooltip("m from the road's centre line, both sides")] private FloatRange _cloudSideDistance = new FloatRange(0f, 160f);
+        [SerializeField, Tooltip("m ahead of the player the clouds spread over")] private float _cloudSpan = 400f;
+        [SerializeField, Tooltip("m/s the clouds drift toward the player")] private float _cloudDrift = 1.5f;
+
+        public int CloudCount => _cloudCount;
+        public float ClearCloudCover => _clearCloudCover;
+        public float CloudFade => _cloudFade;
+        public FloatRange CloudSize => _cloudSize;
+        public FloatRange CloudHeight => _cloudHeight;
+        public FloatRange CloudSideDistance => _cloudSideDistance;
+        public float CloudSpan => _cloudSpan;
+        public float CloudDrift => _cloudDrift;
+
         public int MaxRainParticles => _maxRainParticles;
         public float RainLifetime => _rainLifetime;
         public float DarkSun => _darkSun;
@@ -40,6 +61,7 @@ namespace ItRained.Weather {
                 FogDensity = Mathf.Lerp(_fog.Min, _fog.Max, d),
                 FogColor = Color.Lerp(_clearFogColor, _darkFogColor, d),
                 RainPerSecond = RainPerSecond(level),
+                CloudColor = Color.Lerp(_clearCloudColor, _darkCloudColor, d),
             };
         }
     }
