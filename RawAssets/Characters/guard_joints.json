@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "GuardHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.9124,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.9124,
+        0.0
+      ]
+    },
+    {
+      "name": "GuardTorso",
+      "parent": "GuardHips",
+      "joint": [
+        0.0,
+        0.9893,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0768,
+        0.0
+      ]
+    },
+    {
+      "name": "GuardHead",
+      "parent": "GuardTorso",
+      "joint": [
+        0.0,
+        1.3975,
+        -0.0096
+      ],
+      "localPosition": [
+        0.0,
+        0.4082,
+        -0.0096
+      ]
+    },
+    {
+      "name": "GuardUpperArmL",
+      "parent": "GuardTorso",
+      "joint": [
+        -0.2134,
+        1.3494,
+        -0.0144
+      ],
+      "localPosition": [
+        -0.2134,
+        0.3602,
+        -0.0144
+      ]
+    },
+    {
+      "name": "GuardForearmL",
+      "parent": "GuardUpperArmL",
+      "joint": [
+        -0.2655,
+        1.0949,
+        -0.024
+      ],
+      "localPosition": [
+        -0.0521,
+        -0.2545,
+        -0.0096
+      ]
+    },
+    {
+      "name": "GuardUpperArmR",
+      "parent": "GuardTorso",
+      "joint": [
+        0.2134,
+        1.3494,
+        -0.0144
+      ],
+      "localPosition": [
+        0.2134,
+        0.3602,
+        -0.0144
+      ]
+    },
+    {
+      "name": "GuardForearmR",
+      "parent": "GuardUpperArmR",
+      "joint": [
+        0.2655,
+        1.0949,
+        -0.024
+      ],
+      "localPosition": [
+        0.0521,
+        -0.2545,
+        -0.0096
+      ]
+    },
+    {
+      "name": "GuardThighL",
+      "parent": "GuardHips",
+      "joint": [
+        -0.0976,
+        0.8452,
+        0.0
+      ],
+      "localPosition": [
+        -0.0976,
+        -0.0672,
+        0.0
+      ]
+    },
+    {
+      "name": "GuardShinL",
+      "parent": "GuardThighL",
+      "joint": [
+        -0.1008,
+        0.4706,
+        0.0115
+      ],
+      "localPosition": [
+        -0.0033,
+        -0.3746,
+        0.0115
+      ]
+    },
+    {
+      "name": "GuardThighR",
+      "parent": "GuardHips",
+      "joint": [
+        0.0976,
+        0.8452,
+        0.0
+      ],
+      "localPosition": [
+        0.0976,
+        -0.0672,
+        0.0
+      ]
+    },
+    {
+      "name": "GuardShinR",
+      "parent": "GuardThighR",
+      "joint": [
+        0.1008,
+        0.4706,
+        0.0115
+      ],
+      "localPosition": [
+        0.0033,
+        -0.3746,
+        0.0115
+      ]
+    }
+  ]
+}

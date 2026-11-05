@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "LanFatherHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.9124,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.9124,
+        0.0
+      ]
+    },
+    {
+      "name": "LanFatherTorso",
+      "parent": "LanFatherHips",
+      "joint": [
+        0.0,
+        0.9893,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0768,
+        0.0
+      ]
+    },
+    {
+      "name": "LanFatherHead",
+      "parent": "LanFatherTorso",
+      "joint": [
+        0.0,
+        1.3975,
+        -0.0096
+      ],
+      "localPosition": [
+        0.0,
+        0.4082,
+        -0.0096
+      ]
+    },
+    {
+      "name": "LanFatherUpperArmL",
+      "parent": "LanFatherTorso",
+      "joint": [
+        -0.2065,
+        1.3494,
+        -0.0144
+      ],
+      "localPosition": [
+        -0.2065,
+        0.3602,
+        -0.0144
+      ]
+    },
+    {
+      "name": "LanFatherForearmL",
+      "parent": "LanFatherUpperArmL",
+      "joint": [
+        -0.2516,
+        1.0949,
+        -0.024
+      ],
+      "localPosition": [
+        -0.0451,
+        -0.2545,
+        -0.0096
+      ]
+    },
+    {
+      "name": "LanFatherUpperArmR",
+      "parent": "LanFatherTorso",
+      "joint": [
+        0.2065,
+        1.3494,
+        -0.0144
+      ],
+      "localPosition": [
+        0.2065,
+        0.3602,
+        -0.0144
+      ]
+    },
+    {
+      "name": "LanFatherForearmR",
+      "parent": "LanFatherUpperArmR",
+      "joint": [
+        0.2516,
+        1.0949,
+        -0.024
+      ],
+      "localPosition": [
+        0.0451,
+        -0.2545,
+        -0.0096
+      ]
+    },
+    {
+      "name": "LanFatherThighL",
+      "parent": "LanFatherHips",
+      "joint": [
+        -0.0941,
+        0.8452,
+        0.0
+      ],
+      "localPosition": [
+        -0.0941,
+        -0.0672,
+        0.0
+      ]
+    },
+    {
+      "name": "LanFatherShinL",
+      "parent": "LanFatherThighL",
+      "joint": [
+        -0.1008,
+        0.4706,
+        0.0115
+      ],
+      "localPosition": [
+        -0.0067,
+        -0.3746,
+        0.0115
+      ]
+    },
+    {
+      "name": "LanFatherThighR",
+      "parent": "LanFatherHips",
+      "joint": [
+        0.0941,
+        0.8452,
+        0.0
+      ],
+      "localPosition": [
+        0.0941,
+        -0.0672,
+        0.0
+      ]
+    },
+    {
+      "name": "LanFatherShinR",
+      "parent": "LanFatherThighR",
+      "joint": [
+        0.1008,
+        0.4706,
+        0.0115
+      ],
+      "localPosition": [
+        0.0067,
+        -0.3746,
+        0.0115
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "Friend1Hips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.9661,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.9661,
+        0.0
+      ]
+    },
+    {
+      "name": "Friend1Torso",
+      "parent": "Friend1Hips",
+      "joint": [
+        0.0,
+        1.0475,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0814,
+        0.0
+      ]
+    },
+    {
+      "name": "Friend1Head",
+      "parent": "Friend1Torso",
+      "joint": [
+        0.0,
+        1.4797,
+        -0.0102
+      ],
+      "localPosition": [
+        0.0,
+        0.4322,
+        -0.0102
+      ]
+    },
+    {
+      "name": "Friend1UpperArmL",
+      "parent": "Friend1Torso",
+      "joint": [
+        -0.2125,
+        1.4288,
+        -0.0153
+      ],
+      "localPosition": [
+        -0.2125,
+        0.3814,
+        -0.0153
+      ]
+    },
+    {
+      "name": "Friend1ForearmL",
+      "parent": "Friend1UpperArmL",
+      "joint": [
+        -0.2542,
+        1.1593,
+        -0.0254
+      ],
+      "localPosition": [
+        -0.0417,
+        -0.2695,
+        -0.0102
+      ]
+    },
+    {
+      "name": "Friend1UpperArmR",
+      "parent": "Friend1Torso",
+      "joint": [
+        0.2125,
+        1.4288,
+        -0.0153
+      ],
+      "localPosition": [
+        0.2125,
+        0.3814,
+        -0.0153
+      ]
+    },
+    {
+      "name": "Friend1ForearmR",
+      "parent": "Friend1UpperArmR",
+      "joint": [
+        0.2542,
+        1.1593,
+        -0.0254
+      ],
+      "localPosition": [
+        0.0417,
+        -0.2695,
+        -0.0102
+      ]
+    },
+    {
+      "name": "Friend1ThighL",
+      "parent": "Friend1Hips",
+      "joint": [
+        -0.0966,
+        0.8949,
+        0.0
+      ],
+      "localPosition": [
+        -0.0966,
+        -0.0712,
+        0.0
+      ]
+    },
+    {
+      "name": "Friend1ShinL",
+      "parent": "Friend1ThighL",
+      "joint": [
+        -0.1068,
+        0.4983,
+        0.0122
+      ],
+      "localPosition": [
+        -0.0102,
+        -0.3966,
+        0.0122
+      ]
+    },
+    {
+      "name": "Friend1ThighR",
+      "parent": "Friend1Hips",
+      "joint": [
+        0.0966,
+        0.8949,
+        0.0
+      ],
+      "localPosition": [
+        0.0966,
+        -0.0712,
+        0.0
+      ]
+    },
+    {
+      "name": "Friend1ShinR",
+      "parent": "Friend1ThighR",
+      "joint": [
+        0.1068,
+        0.4983,
+        0.0122
+      ],
+      "localPosition": [
+        0.0102,
+        -0.3966,
+        0.0122
+      ]
+    }
+  ]
+}

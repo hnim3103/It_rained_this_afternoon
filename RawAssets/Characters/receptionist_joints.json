@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "ReceptionistHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.848,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.848,
+        0.0
+      ]
+    },
+    {
+      "name": "ReceptionistTorso",
+      "parent": "ReceptionistHips",
+      "joint": [
+        0.0,
+        0.9194,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0714,
+        0.0
+      ]
+    },
+    {
+      "name": "ReceptionistHead",
+      "parent": "ReceptionistTorso",
+      "joint": [
+        0.0,
+        1.2988,
+        -0.0089
+      ],
+      "localPosition": [
+        0.0,
+        0.3794,
+        -0.0089
+      ]
+    },
+    {
+      "name": "ReceptionistUpperArmL",
+      "parent": "ReceptionistTorso",
+      "joint": [
+        -0.1553,
+        1.2542,
+        -0.0134
+      ],
+      "localPosition": [
+        -0.1553,
+        0.3347,
+        -0.0134
+      ]
+    },
+    {
+      "name": "ReceptionistForearmL",
+      "parent": "ReceptionistUpperArmL",
+      "joint": [
+        -0.183,
+        1.0176,
+        -0.0223
+      ],
+      "localPosition": [
+        -0.0277,
+        -0.2366,
+        -0.0089
+      ]
+    },
+    {
+      "name": "ReceptionistUpperArmR",
+      "parent": "ReceptionistTorso",
+      "joint": [
+        0.1553,
+        1.2542,
+        -0.0134
+      ],
+      "localPosition": [
+        0.1553,
+        0.3347,
+        -0.0134
+      ]
+    },
+    {
+      "name": "ReceptionistForearmR",
+      "parent": "ReceptionistUpperArmR",
+      "joint": [
+        0.183,
+        1.0176,
+        -0.0223
+      ],
+      "localPosition": [
+        0.0277,
+        -0.2366,
+        -0.0089
+      ]
+    },
+    {
+      "name": "ReceptionistThighL",
+      "parent": "ReceptionistHips",
+      "joint": [
+        -0.0777,
+        0.7855,
+        0.0
+      ],
+      "localPosition": [
+        -0.0777,
+        -0.0625,
+        0.0
+      ]
+    },
+    {
+      "name": "ReceptionistShinL",
+      "parent": "ReceptionistThighL",
+      "joint": [
+        -0.0768,
+        0.4374,
+        0.0107
+      ],
+      "localPosition": [
+        0.0009,
+        -0.3481,
+        0.0107
+      ]
+    },
+    {
+      "name": "ReceptionistThighR",
+      "parent": "ReceptionistHips",
+      "joint": [
+        0.0777,
+        0.7855,
+        0.0
+      ],
+      "localPosition": [
+        0.0777,
+        -0.0625,
+        0.0
+      ]
+    },
+    {
+      "name": "ReceptionistShinR",
+      "parent": "ReceptionistThighR",
+      "joint": [
+        0.0768,
+        0.4374,
+        0.0107
+      ],
+      "localPosition": [
+        -0.0009,
+        -0.3481,
+        0.0107
+      ]
+    }
+  ]
+}

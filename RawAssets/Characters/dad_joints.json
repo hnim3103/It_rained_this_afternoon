@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "DadHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.9017,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.9017,
+        0.0
+      ]
+    },
+    {
+      "name": "DadTorso",
+      "parent": "DadHips",
+      "joint": [
+        0.0,
+        0.9776,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0759,
+        0.0
+      ]
+    },
+    {
+      "name": "DadHead",
+      "parent": "DadTorso",
+      "joint": [
+        0.0,
+        1.381,
+        -0.0095
+      ],
+      "localPosition": [
+        0.0,
+        0.4034,
+        -0.0095
+      ]
+    },
+    {
+      "name": "DadUpperArmL",
+      "parent": "DadTorso",
+      "joint": [
+        -0.2075,
+        1.3336,
+        -0.0142
+      ],
+      "localPosition": [
+        -0.2075,
+        0.3559,
+        -0.0142
+      ]
+    },
+    {
+      "name": "DadForearmL",
+      "parent": "DadUpperArmL",
+      "joint": [
+        -0.2555,
+        1.082,
+        -0.0237
+      ],
+      "localPosition": [
+        -0.048,
+        -0.2515,
+        -0.0095
+      ]
+    },
+    {
+      "name": "DadUpperArmR",
+      "parent": "DadTorso",
+      "joint": [
+        0.2075,
+        1.3336,
+        -0.0142
+      ],
+      "localPosition": [
+        0.2075,
+        0.3559,
+        -0.0142
+      ]
+    },
+    {
+      "name": "DadForearmR",
+      "parent": "DadUpperArmR",
+      "joint": [
+        0.2555,
+        1.082,
+        -0.0237
+      ],
+      "localPosition": [
+        0.048,
+        -0.2515,
+        -0.0095
+      ]
+    },
+    {
+      "name": "DadThighL",
+      "parent": "DadHips",
+      "joint": [
+        -0.0947,
+        0.8353,
+        0.0
+      ],
+      "localPosition": [
+        -0.0947,
+        -0.0664,
+        0.0
+      ]
+    },
+    {
+      "name": "DadShinL",
+      "parent": "DadThighL",
+      "joint": [
+        -0.0997,
+        0.4651,
+        0.0114
+      ],
+      "localPosition": [
+        -0.0049,
+        -0.3702,
+        0.0114
+      ]
+    },
+    {
+      "name": "DadThighR",
+      "parent": "DadHips",
+      "joint": [
+        0.0947,
+        0.8353,
+        0.0
+      ],
+      "localPosition": [
+        0.0947,
+        -0.0664,
+        0.0
+      ]
+    },
+    {
+      "name": "DadShinR",
+      "parent": "DadThighR",
+      "joint": [
+        0.0997,
+        0.4651,
+        0.0114
+      ],
+      "localPosition": [
+        0.0049,
+        -0.3702,
+        0.0114
+      ]
+    }
+  ]
+}

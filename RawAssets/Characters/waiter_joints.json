@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "WaiterHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.9017,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.9017,
+        0.0
+      ]
+    },
+    {
+      "name": "WaiterTorso",
+      "parent": "WaiterHips",
+      "joint": [
+        0.0,
+        0.9776,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0759,
+        0.0
+      ]
+    },
+    {
+      "name": "WaiterHead",
+      "parent": "WaiterTorso",
+      "joint": [
+        0.0,
+        1.381,
+        -0.0095
+      ],
+      "localPosition": [
+        0.0,
+        0.4034,
+        -0.0095
+      ]
+    },
+    {
+      "name": "WaiterUpperArmL",
+      "parent": "WaiterTorso",
+      "joint": [
+        -0.1984,
+        1.3336,
+        -0.0142
+      ],
+      "localPosition": [
+        -0.1984,
+        0.3559,
+        -0.0142
+      ]
+    },
+    {
+      "name": "WaiterForearmL",
+      "parent": "WaiterUpperArmL",
+      "joint": [
+        -0.2373,
+        1.082,
+        -0.0237
+      ],
+      "localPosition": [
+        -0.0389,
+        -0.2515,
+        -0.0095
+      ]
+    },
+    {
+      "name": "WaiterUpperArmR",
+      "parent": "WaiterTorso",
+      "joint": [
+        0.1984,
+        1.3336,
+        -0.0142
+      ],
+      "localPosition": [
+        0.1984,
+        0.3559,
+        -0.0142
+      ]
+    },
+    {
+      "name": "WaiterForearmR",
+      "parent": "WaiterUpperArmR",
+      "joint": [
+        0.2373,
+        1.082,
+        -0.0237
+      ],
+      "localPosition": [
+        0.0389,
+        -0.2515,
+        -0.0095
+      ]
+    },
+    {
+      "name": "WaiterThighL",
+      "parent": "WaiterHips",
+      "joint": [
+        -0.0902,
+        0.8353,
+        0.0
+      ],
+      "localPosition": [
+        -0.0902,
+        -0.0664,
+        0.0
+      ]
+    },
+    {
+      "name": "WaiterShinL",
+      "parent": "WaiterThighL",
+      "joint": [
+        -0.0997,
+        0.4651,
+        0.0114
+      ],
+      "localPosition": [
+        -0.0095,
+        -0.3702,
+        0.0114
+      ]
+    },
+    {
+      "name": "WaiterThighR",
+      "parent": "WaiterHips",
+      "joint": [
+        0.0902,
+        0.8353,
+        0.0
+      ],
+      "localPosition": [
+        0.0902,
+        -0.0664,
+        0.0
+      ]
+    },
+    {
+      "name": "WaiterShinR",
+      "parent": "WaiterThighR",
+      "joint": [
+        0.0997,
+        0.4651,
+        0.0114
+      ],
+      "localPosition": [
+        0.0095,
+        -0.3702,
+        0.0114
+      ]
+    }
+  ]
+}
