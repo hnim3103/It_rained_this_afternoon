@@ -1353,6 +1353,38 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!1 &1057240574
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1057240575}
+  m_Layer: 0
+  m_Name: CockpitMount
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1057240575
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1057240574}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -1.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1866795804}
+  m_Father: {fileID: 1334360328}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1060042413
 GameObject:
   m_ObjectHideFlags: 0
@@ -1617,17 +1649,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 2914460344527745594, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
+    - {fileID: 3848073996217921222, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
+    - {fileID: 5314687049626057272, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7272802888131874817, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 947870842}
-    - targetCorrespondingSourceObject: {fileID: 7272802888131874817, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 8464821025240500938, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1839570576}
-    - targetCorrespondingSourceObject: {fileID: 7272802888131874817, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1746564916}
+      addedObject: {fileID: 1057240575}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
 --- !u!114 &1333201389 stripped
@@ -1690,6 +1722,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc52fbd46d4c87940b4f8411c132ae93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.Player.RaincoatController
+--- !u!4 &1334360328 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8464821025240500938, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
+  m_PrefabInstance: {fileID: 1333201388}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1351932277
 GameObject:
   m_ObjectHideFlags: 0
@@ -2071,186 +2108,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1746564915
-GameObject:
+--- !u!1001 &1866795803
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1746564916}
-  - component: {fileID: 1746564918}
-  - component: {fileID: 1746564917}
-  m_Layer: 0
-  m_Name: MirrorRight
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1746564916
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746564915}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.068696715, y: 0.17322518, z: -0.012113084, w: 0.9824088}
-  m_LocalPosition: {x: 0.45, y: 1.15, z: 0.6}
-  m_LocalScale: {x: 0.2, y: 0.1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1326007921}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1746564917
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746564915}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 3178e20f4a501e64f9a803f5fc297d04, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1746564918
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1746564915}
-  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &1839570575
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1839570576}
-  - component: {fileID: 1839570578}
-  - component: {fileID: 1839570577}
-  m_Layer: 0
-  m_Name: MirrorLeft
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1839570576
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1057240575}
+    m_Modifications:
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4555252577157107862, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+      propertyPath: m_Name
+      value: CockpitDream
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+--- !u!4 &1866795804 stripped
 Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 3759814282891589420, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+  m_PrefabInstance: {fileID: 1866795803}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1839570575}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.068696715, y: -0.17322518, z: 0.012113084, w: 0.9824088}
-  m_LocalPosition: {x: -0.45, y: 1.15, z: 0.6}
-  m_LocalScale: {x: 0.2, y: 0.1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1326007921}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &1839570577
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+--- !u!114 &1866795805 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 150142938581909377, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
+  m_PrefabInstance: {fileID: 1866795803}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1839570575}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 3fb6e58e38d3ce942ad92fcc16eeb4f8, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1839570578
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1839570575}
-  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7c79e972ce65f4ab10adad7d5e5c24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Player.Cockpit
 --- !u!1 &2072742486
 GameObject:
   m_ObjectHideFlags: 0
@@ -2305,6 +2235,7 @@ MonoBehaviour:
   _flash: {fileID: 681600373}
   _raincoatBar: {fileID: 43067758}
   _hud: {fileID: 43067763}
+  _cockpit: {fileID: 1866795805}
 --- !u!4 &2072742488
 Transform:
   m_ObjectHideFlags: 0

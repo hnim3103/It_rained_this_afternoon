@@ -63,14 +63,14 @@ namespace ItRained.Tests {
 
         [UnityTest]
         public IEnumerator AfterRidingFar_TheStreetIsStillFourDifferentNeighbours() {
-            _rider.Commands = new RideCommands { Throttle = true };
-            yield return WaitUntil(() => _game.Bike.Motion.Distance > 320f, "320 m of riding");
+            _rider.Commands = new RideCommands { Throttle = true, Steer = 1f };   // out to the fast lane: 16 m/s, not the curb lane's 7
+            yield return WaitUntil(() => _game.Bike.Motion.Distance > 220f, "220 m of riding (two segments recycled)");
             AssertStreet();
         }
 
         [UnityTest]
         public IEnumerator OnlyTheShownCopiesAreActive() {   // two copies per segment are pooled; the spare ones stay hidden
-            _rider.Commands = new RideCommands { Throttle = true };
+            _rider.Commands = new RideCommands { Throttle = true, Steer = 1f };
             yield return WaitUntil(() => _game.Bike.Motion.Distance > 220f, "220 m of riding");
             int active = _game.Street.GetComponentsInChildren<Transform>(includeInactive: false)
                 .Count(child => child.parent == _game.Street.transform);

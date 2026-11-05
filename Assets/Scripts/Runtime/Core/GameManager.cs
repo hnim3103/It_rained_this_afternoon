@@ -28,6 +28,7 @@ namespace ItRained.Core {
         [SerializeField] private CrashFlash _flash;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
         [SerializeField] private DebugHud _hud;
+        [SerializeField] private Cockpit _cockpit;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -46,6 +47,7 @@ namespace ItRained.Core {
         internal TrafficSpawner Traffic => _traffic;
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
+        internal Cockpit Cockpit => _cockpit;
 
         private void Awake() {
             if (_actions == null) {
@@ -66,8 +68,10 @@ namespace ItRained.Core {
             HandleSessionKeys();
             float dt = _flow.Tick(Time.deltaTime);
 
+            RideCommands commands = default;
+            commands = _input.Read();
+
             if (dt > 0f) {   // frozen outside play; ticking with E released would cancel a coat change on pause
-                RideCommands commands = _input.Read();
                 _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion);   // before the bike: it sets the lock
                 _bike.Tick(dt, commands);
                 _traffic.Tick(dt, _bike.Motion);
@@ -83,6 +87,7 @@ namespace ItRained.Core {
             }
 
             _camera.Apply(_bike.Motion, dt);
+            _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn);
             _weatherView.Apply(_weather.Machine);
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
@@ -110,6 +115,7 @@ namespace ItRained.Core {
             _raincoat.Begin(_tuning);
             _status.Begin(_tuning, _level);
             _camera.Begin(_tuning.Bike);
+            _cockpit.Begin();
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
             _street.Begin(_tuning.Road, seed);

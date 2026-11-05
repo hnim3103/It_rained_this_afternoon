@@ -19,6 +19,8 @@ Decided with the designer after the GDD was written; where the GDD says otherwis
 | Hands (§4) | Two hands holding the throttle | Kept, with the speedometer; **holding W twists the right-hand throttle grip back toward the rider**, and it springs back on release |
 | Fixed seeds (§10) | Levels 1 and 2 use fixed seeds so every playtest sees the same weather | **Only level 2** is fixed; level 1 is random too, with rain spells of 8–35 s, so even the first level has Saigon showers that are sometimes short, sometimes long |
 | Raincoat (§3) | Under the raincoat the rider still gets wetter slowly: 8 % of the rain (0.12 / 0.32 / 0.72 per second) | **The raincoat leaks 3 %** (0.045 / 0.12 / 0.27 per second, more with speed): wetness still creeps up under the coat, but far slower than the GDD's leak |
+| Player's bike (§4, §8) | One motorbike | **The player will choose a classic Vietnamese bike** (Dream, Wave, Vision, Cub): **look only**, every bike rides with the same `BikeTuning`, so balance is unchanged. Each bike is a cockpit prefab (`Prefabs/Player/Cockpit<Bike>`) carrying the `Cockpit` component; a later bike-select screen picks one from a `BikeChoice` list in `Data/` and saves it with `PlayerPrefs` (Phase 3 or 4) |
+| Arrival (§3, §7) | The level ends the moment the distance is covered | **A fixed destination per level**: on reaching it the game takes over and parks the bike at the curb (`SessionState.Arriving`, `AutoPark`), then a short story scene shows who waits there reacting to how you arrive (dry / wet / still in the coat on a dry day), then the result. Level 1's scene in Phase 2, levels 2–7 in Phase 3 |
 
 ## 1. Summary
 
