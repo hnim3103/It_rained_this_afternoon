@@ -56,6 +56,8 @@ namespace ItRained.EditorTools {
         private const int TriangleBudget = 25000;   // per segment (Docs/art_direction.md §6)
         private const int FarBlockTriangles = 450;  // the heaviest far-side block, with margin
         private const int LaterReserve = 2500;     // the trees and the vendor come after the far side
+        private const int OptionalEstimate = 800;  // the heaviest dressing piece (the median planter)
+        private const int DressingReserve = 4500;  // kept free by the far side for flags, lanterns, planters and the rest
         // People who belong to any weather; the rain-only ones (newspaper, ponchos) wait for a weather-aware crowd.
         private const string Vendor = "Ours/People/Ped01";
         private static readonly string[] Sitters = { "Ours/People/Ped02", "Ours/People/Ped08" };
@@ -114,6 +116,7 @@ namespace ItRained.EditorTools {
             }
 
             // Shopfronts face +Z in the pack; turned -90° they face the road (-X), their width runs along the street.
+            var houses = new List<(float Start, float Width, bool TubeHouse)>();
             int last = -1;
             float cursor = 0f;
             while (cursor < Length) {
@@ -139,6 +142,7 @@ namespace ItRained.EditorTools {
                     Vector3 mount = Quaternion.Euler(0f, -90f, 0f) * sign.Mount;
                     AddPrefab(decoration, sign.Sign, -90f, b => new Vector3(FacadeX, 0f, start + width / 2f) + mount, sign.Scale);
                 }
+                houses.Add((start, width, tubeHouse));
                 float centre = start + width / 2f;
                 if (Mathf.Abs(centre - 25f) > 3f && centre > 3f && centre < Length - 3f) {
                     AddShopFront(decoration, random, start, width, tubeHouse);
@@ -157,7 +161,7 @@ namespace ItRained.EditorTools {
                     pick = random.Next(FarSide.Length);
                 } while (pick == lastFar);
                 float width = Size(FarSide[pick], 90f).z;
-                if (farCursor + width > Length + 1f || decoration.Triangles + FarBlockTriangles + LaterReserve > TriangleBudget) {   // the far side yields first
+                if (farCursor + width > Length + 1f || decoration.Triangles + FarBlockTriangles + LaterReserve + DressingReserve > TriangleBudget) {   // the far side leaves room for the dressing
                     break;
                 }
                 float start = farCursor;
@@ -165,6 +169,8 @@ namespace ItRained.EditorTools {
                 lastFar = pick;
                 farCursor += width + 2f + (float)random.NextDouble() * 3f;   // side alleys between the blocks
             }
+
+            Dress(name, seed, road, decoration, houses);   // after the far side: the dressing fills what budget is left
 
             // A vendor squats at the curb now and then, baskets on the ground.
             if (random.NextDouble() < 0.5) {
@@ -183,6 +189,74 @@ namespace ItRained.EditorTools {
                 LayerMask.NameToLayer("Decoration"), true);
             PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{name}.prefab");
             Object.DestroyImmediate(root);
+        }
+
+        /// <summary>
+        /// The lived-in layer (RawAssets/Props/build_street_dressing.py): flags and lanterns on the houses, A-frames, trash
+        /// and power boxes on the sidewalk, wire knots on the poles, manholes and drains in the road, planters on the median.
+        /// Its own random, so adding dressing never reshuffles the houses and people already laid out.
+        /// </summary>
+        private static void Dress(string name, int seed, Batch road, Batch decoration, List<(float Start, float Width, bool TubeHouse)> houses) {
+            var random = new System.Random(seed + 1000);
+            const string kit = "Ours/Props/Dressing/";
+            // Most visible first, so a full segment drops the small clutter rather than the planters and flags.
+            // The median's grass strip: two flowering planters per segment, between the kerb and the trees.
+            foreach (float z in new[] { 2f, 27f }) {
+                Optional(decoration, kit + "MedianPlanter", 0f, b => new Vector3(-5.6f - b.center.x, 0.05f - b.min.y, z - b.min.z));
+            }
+            foreach (var (start, width, tubeHouse) in houses) {
+                float centre = start + width / 2f;
+                var facade = new Vector3(FacadeX, 0f, centre);
+                Vector3 OnHouse(Vector3 local) => facade + Quaternion.Euler(0f, -90f, 0f) * local;   // house space: facade faces +Z
+                if (tubeHouse && random.NextDouble() < 0.3) {   // a flag on a bracket by the first balcony
+                    Vector3 mount = OnHouse(new Vector3((random.NextDouble() < 0.5 ? -1f : 1f) * (width / 2f - 0.4f), 5.2f, 0.05f));
+                    Optional(decoration, kit + "FlagVietnam", -90f, b => mount);
+                }
+                if (tubeHouse && width >= 4f && random.NextDouble() < 0.25) {   // lanterns strung under the first balcony
+                    Vector3 hook = OnHouse(new Vector3(-2f, 4.35f, 0.25f));
+                    Optional(decoration, kit + "LanternString", -90f, b => hook);
+                }
+                if (random.NextDouble() < 0.2) {
+                    Optional(decoration, kit + "AFrameSign", -90f + (float)random.NextDouble() * 30f - 15f,
+                        b => new Vector3(6.3f - b.center.x, 0.15f - b.min.y, start + 0.7f - b.center.z));
+                }
+            }
+            foreach (float z in PoleZ) {
+                Optional(decoration, kit + "PowerBox", -90f, b => new Vector3(5.9f - b.center.x, 0.15f - b.min.y, z + 0.9f - b.center.z));
+                Optional(decoration, kit + "HangingWireKnot", random.Next(360), b => new Vector3(PoleX, 8.3f, z));
+            }
+            int bags = 1 + random.Next(2);
+            for (int i = 0; i < bags; i++) {
+                float z = 5f + (float)random.NextDouble() * 15f + i * 20f;
+                Optional(decoration, kit + "TrashBags", random.Next(360), b => new Vector3(5.5f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+            }
+            if (random.NextDouble() < 0.4) {
+                float z = 10f + (float)random.NextDouble() * 30f;
+                Optional(decoration, kit + "MotorbikeParkingSign", -90f, b => new Vector3(7.4f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+            }
+
+            // In the road: flush with the asphalt, on the Road part so the mirrors see them too.
+            int covers = 1 + random.Next(2);
+            for (int i = 0; i < covers; i++) {
+                float x = new[] { -3f, 0f, 3f }[random.Next(3)];
+                float z = 6f + (float)random.NextDouble() * 38f;
+                AddPrefab(road, kit + "ManholeCover", 0f, b => new Vector3(x - b.center.x, -b.min.y + 0.002f, z - b.center.z));
+            }
+            for (float z = 6f; z < Length; z += 12.5f) {
+                float zz = z;
+                AddPrefab(road, kit + "DrainGrate", 90f, b => new Vector3(4.45f - b.center.x, -b.min.y + 0.002f, zz - b.center.z));
+            }
+            if (name == "SegmentC") {   // one crossing on the whole loop of four segments is plenty
+                AddPrefab(road, kit + "Crosswalk", 0f, b => new Vector3(-b.center.x, -b.min.y + 0.002f, 40f - b.center.z));
+            }
+        }
+
+        /// <summary>A dressing piece, skipped once the segment is near its budget (the trees and vendor keep their reserve).</summary>
+        private static void Optional(Batch into, string prefab, float yaw, System.Func<Bounds, Vector3> place) {
+            if (into.Triangles + OptionalEstimate + LaterReserve > TriangleBudget) {
+                return;
+            }
+            AddPrefab(into, prefab, yaw, place);
         }
 
         /// <summary>The sidewalk in front of one building: a café under a tarp, a food cart, parked bikes or pots.</summary>
