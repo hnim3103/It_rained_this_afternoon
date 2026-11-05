@@ -1,0 +1,496 @@
+using ItRained.Core;
+using ItRained.Player;
+using ItRained.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace ItRained.EditorTools {
+    /// <summary>
+    /// Builds Assets/Scenes/Menu.unity: the street from Main's segments as a slowly gliding backdrop under Main's sky and
+    /// light, and a uGUI menu (title, level select, bike select, settings) scaled from 1920 × 1080, keyboard and gamepad
+    /// navigable. Re-run it after layout changes; it recreates the scene and keeps the data assets.
+    /// </summary>
+    public static class MenuSceneBuilder {
+        private const string ScenePath = "Assets/Scenes/Menu.unity";
+        private const string MainPath = "Assets/Scenes/Main.unity";
+        private const string TextPath = "Assets/Data/Text/MenuText.asset";
+        private const string BikesPath = "Assets/Data/Bikes/BikeCatalog.asset";
+        private const string FontPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
+
+        private static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
+        private static readonly Color Panel = new Color(0.06f, 0.08f, 0.13f, 0.72f);
+        private static readonly Color Focus = new Color(0.878f, 0.478f, 0.184f, 1f);        // palette 13, tarp orange
+        private static readonly Color Cream = new Color(0.91f, 0.863f, 0.769f, 1f);         // palette 0
+        private static readonly Color Yellow = new Color(0.961f, 0.773f, 0.094f, 1f);       // palette 30
+
+        private static TMP_FontAsset _font;
+        private static Sprite _sprite;
+
+        [MenuItem("It Rained/UI/Build Menu Scene")]
+        public static void Build() {
+            for (int i = 0; i < SceneManager.sceneCount; i++) {
+                if (SceneManager.GetSceneAt(i).isDirty) {   // switching scenes below would silently drop unsaved edits
+                    Debug.LogError($"Save {SceneManager.GetSceneAt(i).name} before building the menu scene.");
+                    return;
+                }
+            }
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+            // Main's look, read before the new scene replaces it in the editor.
+            Scene main = EditorSceneManager.OpenScene(MainPath, OpenSceneMode.Single);
+            var look = (sky: RenderSettings.skybox, mode: RenderSettings.ambientMode, skyColor: RenderSettings.ambientSkyColor,
+                equator: RenderSettings.ambientEquatorColor, ground: RenderSettings.ambientGroundColor);
+            Light mainSun = Object.FindAnyObjectByType<Light>();
+            var sunLook = (rotation: mainSun.transform.rotation, color: mainSun.color, intensity: mainSun.intensity,
+                shadows: mainSun.shadows, strength: mainSun.shadowStrength);
+            VolumeProfile post = Object.FindAnyObjectByType<Volume>().sharedProfile;
+            string[] levelPaths = System.Array.ConvertAll(LevelsIn(main), AssetDatabase.GetAssetPath);
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Loaded only now: switching scenes unloads assets, which left stale (null) references behind.
+            LevelConfig[] levels = System.Array.ConvertAll(levelPaths, AssetDatabase.LoadAssetAtPath<LevelConfig>);
+            MenuText text = LoadOrCreate<MenuText>(TextPath);
+            BikeCatalog bikes = Bikes();
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+            RenderSettings.skybox = look.sky;
+            RenderSettings.ambientMode = look.mode;
+            RenderSettings.ambientSkyColor = look.skyColor;
+            RenderSettings.ambientEquatorColor = look.equator;
+            RenderSettings.ambientGroundColor = look.ground;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.012f;
+            RenderSettings.fogColor = new Color(0.75f, 0.8f, 0.85f);
+
+            var sun = new GameObject("Directional Light").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.transform.rotation = sunLook.rotation;
+            sun.color = sunLook.color;
+            sun.intensity = sunLook.intensity;
+            sun.shadows = sunLook.shadows;
+            sun.shadowStrength = sunLook.strength;
+            var volume = new GameObject("PostProcessing").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = post;
+
+            Backdrop();
+            MainMenu menu = Canvas(text, bikes, levels);
+            EventSystemFor(menu);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddToBuildFirst();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(MainPath, OpenSceneMode.Single);   // back where the designer was working
+        }
+
+        private static LevelConfig[] LevelsIn(Scene main) {
+            var game = Object.FindAnyObjectByType<GameManager>();
+            var levels = new SerializedObject(game).FindProperty("_levels");
+            var result = new LevelConfig[levels.arraySize];
+            for (int i = 0; i < result.Length; i++) {
+                result[i] = (LevelConfig)levels.GetArrayElementAtIndex(i).objectReferenceValue;
+            }
+            return result;
+        }
+
+        private static BikeCatalog Bikes() {
+            BikeCatalog catalog = LoadOrCreate<BikeCatalog>(BikesPath);
+            var so = new SerializedObject(catalog);
+            SerializedProperty list = so.FindProperty("_bikes");
+            if (list.arraySize == 0) {
+                (string id, string name, string prefab)[] bikes = {
+                    ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab"),
+                    ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab"),
+                };
+                list.arraySize = bikes.Length;
+                for (int i = 0; i < bikes.Length; i++) {
+                    SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                    entry.FindPropertyRelative("Id").stringValue = bikes[i].id;
+                    entry.FindPropertyRelative("Name").stringValue = bikes[i].name;
+                    entry.FindPropertyRelative("Cockpit").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Cockpit>(bikes[i].prefab);
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            return catalog;
+        }
+
+        private static void Backdrop() {
+            var street = new GameObject("Street").transform;
+            string[] segments = { "SegmentA", "SegmentC", "SegmentB", "SegmentD", "SegmentA", "SegmentC" };
+            for (int i = 0; i < segments.Length; i++) {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Environment/{segments[i]}.prefab");
+                var segment = (GameObject)PrefabUtility.InstantiatePrefab(prefab, street);
+                segment.transform.position = new Vector3(0f, 0f, i * 50f);
+            }
+            var camera = new GameObject("Main Camera") { tag = "MainCamera" };
+            Camera cam = camera.AddComponent<Camera>();
+            cam.fieldOfView = 55f;
+            cam.farClipPlane = 400f;
+            camera.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true;
+            camera.AddComponent<AudioListener>();
+            camera.transform.SetPositionAndRotation(new Vector3(-1.5f, 2.2f, 0f), Quaternion.Euler(-4f, 12f, 0f));
+            camera.AddComponent<MenuBackdrop>();
+        }
+
+        private static MainMenu Canvas(MenuText text, BikeCatalog bikes, LevelConfig[] levels) {
+            var canvasGo = new GameObject("Menu", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler),
+                typeof(UnityEngine.UI.GraphicRaycaster));
+            canvasGo.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            RectTransform root = (RectTransform)canvasGo.transform;
+            MainMenu menu = canvasGo.AddComponent<MainMenu>();
+
+            // Title: a dark panel down the left third, the street visible on the right.
+            RectTransform title = Screen(root, "TitleScreen");
+            RectTransform side = Box(title, "Panel", Panel, new Vector2(0f, 0f), new Vector2(0.38f, 1f));
+            var column = Column(side, 28f, new RectOffset(110, 80, 170, 120));
+            TMP_Text gameTitle = Label(column, "GameTitle", text.GameTitle, 92f, Yellow, 230f);   // two lines at 92 px
+            TMP_Text tagline = Label(column, "Tagline", text.Tagline, 34f, Cream, 70f);
+            Spacer(column, 40f);
+            UnityEngine.UI.Button play = Button(column, "PlayButton", 96f, 50f);
+            UnityEngine.UI.Button levelsButton = Button(column, "LevelsButton", 84f, 40f);
+            UnityEngine.UI.Button bikeButton = Button(column, "BikeButton", 84f, 40f);
+            UnityEngine.UI.Button settingsButton = Button(column, "SettingsButton", 84f, 40f);
+
+            // Levels: a 4 + 3 grid of cards over a full-screen dim panel.
+            RectTransform levelScreen = Screen(root, "LevelScreen");
+            Box(levelScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            RectTransform levelColumn = (RectTransform)Column(Stretch(levelScreen, "Content", new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.92f)),
+                30f, new RectOffset(0, 0, 0, 0)).transform;
+            Label(levelColumn, "Heading", text.Levels, 64f, Yellow, 90f);
+            var gridGo = new GameObject("Grid", typeof(RectTransform), typeof(UnityEngine.UI.GridLayoutGroup), typeof(UnityEngine.UI.LayoutElement));
+            gridGo.transform.SetParent(levelColumn, false);
+            var grid = gridGo.GetComponent<UnityEngine.UI.GridLayoutGroup>();
+            grid.cellSize = new Vector2(360f, 230f);
+            grid.spacing = new Vector2(28f, 28f);
+            grid.constraint = UnityEngine.UI.GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 4;
+            grid.childAlignment = TextAnchor.UpperCenter;
+            gridGo.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 500f;
+            var cards = new LevelCard[7];
+            for (int i = 0; i < cards.Length; i++) {
+                cards[i] = Card(gridGo.transform, i + 1);
+            }
+            UnityEngine.UI.Button levelBack = Button(levelColumn, "BackButton", 80f, 36f, 420f);
+
+            // Bike: one wide button per bike, with the look-only hint.
+            RectTransform bikeScreen = Screen(root, "BikeScreen");
+            Box(bikeScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            var bikeColumn = Column(Stretch(bikeScreen, "Content", new Vector2(0.3f, 0.2f), new Vector2(0.7f, 0.85f)), 26f, new RectOffset(0, 0, 0, 0));
+            Label(bikeColumn, "Heading", text.Bike, 64f, Yellow, 90f);
+            TMP_Text bikeHint = Label(bikeColumn, "Hint", text.BikeHint, 30f, Cream, 60f);
+            var bikeButtons = new UnityEngine.UI.Button[4];
+            for (int i = 0; i < bikeButtons.Length; i++) {
+                bikeButtons[i] = Button(bikeColumn, $"Bike{i}", 84f, 40f);
+            }
+            UnityEngine.UI.Button bikeBack = Button(bikeColumn, "BackButton", 80f, 36f);
+
+            // Settings: volume slider and the low-quality toggle.
+            RectTransform settingsScreen = Screen(root, "SettingsScreen");
+            Box(settingsScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            var settingsColumn = Column(Stretch(settingsScreen, "Content", new Vector2(0.3f, 0.25f), new Vector2(0.7f, 0.8f)), 26f, new RectOffset(0, 0, 0, 0));
+            Label(settingsColumn, "Heading", text.Settings, 64f, Yellow, 90f);
+            TMP_Text volumeLabel = Label(settingsColumn, "VolumeLabel", text.Volume, 36f, Cream, 50f);
+            UnityEngine.UI.Slider volume = Slider(settingsColumn);
+            (UnityEngine.UI.Toggle lowQuality, TMP_Text lowQualityLabel) = Toggle(settingsColumn, text.LowQuality);
+            UnityEngine.UI.Button settingsBack = Button(settingsColumn, "BackButton", 80f, 36f);
+
+            var so = new SerializedObject(menu);
+            so.FindProperty("_text").objectReferenceValue = text;
+            Array(so, "_levels", levels);
+            so.FindProperty("_bikes").objectReferenceValue = bikes;
+            so.FindProperty("_titleScreen").objectReferenceValue = title.gameObject;
+            so.FindProperty("_levelScreen").objectReferenceValue = levelScreen.gameObject;
+            so.FindProperty("_bikeScreen").objectReferenceValue = bikeScreen.gameObject;
+            so.FindProperty("_settingsScreen").objectReferenceValue = settingsScreen.gameObject;
+            so.FindProperty("_gameTitle").objectReferenceValue = gameTitle;
+            so.FindProperty("_tagline").objectReferenceValue = tagline;
+            so.FindProperty("_playButton").objectReferenceValue = play;
+            so.FindProperty("_levelsButton").objectReferenceValue = levelsButton;
+            so.FindProperty("_bikeButton").objectReferenceValue = bikeButton;
+            so.FindProperty("_settingsButton").objectReferenceValue = settingsButton;
+            Array(so, "_levelCards", cards);
+            Array(so, "_bikeChoices", bikeButtons);
+            so.FindProperty("_bikeHint").objectReferenceValue = bikeHint;
+            so.FindProperty("_volume").objectReferenceValue = volume;
+            so.FindProperty("_lowQuality").objectReferenceValue = lowQuality;
+            so.FindProperty("_volumeLabel").objectReferenceValue = volumeLabel;
+            so.FindProperty("_lowQualityLabel").objectReferenceValue = lowQualityLabel;
+            Array(so, "_backButtons", new Object[] { levelBack, bikeBack, settingsBack });
+            InputActionAsset actions = InputSystem.actions;
+            InputAction cancel = actions != null ? actions.FindAction("UI/Cancel") : null;
+            if (cancel != null) {
+                so.FindProperty("_cancel").objectReferenceValue = InputActionReference.Create(cancel);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return menu;
+        }
+
+        private static void EventSystemFor(MainMenu menu) {
+            var go = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(InputSystemUIInputModule));
+            go.GetComponent<UnityEngine.EventSystems.EventSystem>().firstSelectedGameObject =
+                new SerializedObject(menu).FindProperty("_playButton").objectReferenceValue is UnityEngine.UI.Button b ? b.gameObject : null;
+        }
+
+        // ---- building blocks ------------------------------------------------------------------------------------------
+
+        private static RectTransform Screen(RectTransform parent, string name) => Stretch(parent, name, Vector2.zero, Vector2.one);
+
+        private static RectTransform Stretch(Transform parent, string name, Vector2 min, Vector2 max) {
+            var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(parent, false);
+            rt.anchorMin = min;
+            rt.anchorMax = max;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        private static RectTransform Box(Transform parent, string name, Color color, Vector2 min, Vector2 max) {
+            RectTransform rt = Stretch(parent, name, min, max);
+            var image = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return rt;
+        }
+
+        private static Transform Column(Transform parent, float spacing, RectOffset padding) {
+            var layout = parent.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.padding = padding;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return parent;
+        }
+
+        private static TMP_Text Label(Transform parent, string name, string content, float size, Color color, float height) {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI), typeof(UnityEngine.UI.LayoutElement));
+            go.transform.SetParent(parent, false);
+            var label = go.GetComponent<TextMeshProUGUI>();
+            label.font = _font;
+            label.text = content;
+            label.fontSize = size;
+            label.color = color;
+            label.raycastTarget = false;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            go.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = height;
+            return label;
+        }
+
+        private static void Spacer(Transform parent, float height) {
+            var go = new GameObject("Spacer", typeof(RectTransform), typeof(UnityEngine.UI.LayoutElement));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = height;
+        }
+
+        private static UnityEngine.UI.Button Button(Transform parent, string name, float height, float fontSize, float width = -1f) {
+            var go = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button),
+                typeof(UnityEngine.UI.LayoutElement));
+            go.transform.SetParent(parent, false);
+            var image = go.GetComponent<UnityEngine.UI.Image>();
+            image.sprite = _sprite;
+            image.type = UnityEngine.UI.Image.Type.Sliced;
+            image.color = Color.white;
+            var button = go.GetComponent<UnityEngine.UI.Button>();
+            UnityEngine.UI.ColorBlock colors = button.colors;
+            colors.normalColor = Navy;
+            colors.highlightedColor = Focus;
+            colors.selectedColor = Focus;
+            colors.pressedColor = Focus * 0.85f;
+            colors.disabledColor = new Color(0.3f, 0.3f, 0.32f, 0.6f);
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            var element = go.GetComponent<UnityEngine.UI.LayoutElement>();
+            element.preferredHeight = height;
+            if (width > 0f) {
+                element.preferredWidth = width;
+            }
+            TMP_Text label = Label(go.transform, "Label", name, fontSize, Color.white, height);
+            label.alignment = TextAlignmentOptions.Center;
+            RectTransform rt = label.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            Object.DestroyImmediate(label.GetComponent<UnityEngine.UI.LayoutElement>());
+            return button;
+        }
+
+        private static LevelCard Card(Transform parent, int number) {
+            UnityEngine.UI.Button button = Button(parent, $"Level{number}", 230f, 30f);
+            Object.DestroyImmediate(button.GetComponentInChildren<TMP_Text>().gameObject);
+            var column = button.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            column.padding = new RectOffset(24, 24, 18, 18);
+            column.spacing = 6f;
+            column.childControlWidth = column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+            TMP_Text numberLabel = Label(button.transform, "Number", "", 30f, Yellow, 40f);
+            TMP_Text titleLabel = Label(button.transform, "Title", "", 34f, Color.white, 90f);
+            var starRow = new GameObject("Stars", typeof(RectTransform), typeof(UnityEngine.UI.HorizontalLayoutGroup), typeof(UnityEngine.UI.LayoutElement));
+            starRow.transform.SetParent(button.transform, false);
+            starRow.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 44f;
+            var row = starRow.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            row.spacing = 8f;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var stars = new UnityEngine.UI.Image[3];
+            for (int i = 0; i < stars.Length; i++) {
+                stars[i] = new GameObject($"Star{i}", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+                stars[i].transform.SetParent(starRow.transform, false);
+                stars[i].rectTransform.sizeDelta = new Vector2(40f, 40f);
+                stars[i].sprite = StarSprite();
+                stars[i].raycastTarget = false;
+            }
+            // locked: the card dims and says so along its bottom edge, under the title
+            RectTransform lockRt = Box(button.transform, "Lock", new Color(0f, 0f, 0f, 0.55f), Vector2.zero, Vector2.one);
+            lockRt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
+            TMP_Text lockLabel = Label(lockRt, "LockLabel", "", 28f, Cream, 0f);
+            Object.DestroyImmediate(lockLabel.GetComponent<UnityEngine.UI.LayoutElement>());
+            lockLabel.alignment = TextAlignmentOptions.BottomRight;
+            RectTransform lockText = lockLabel.rectTransform;
+            lockText.anchorMin = Vector2.zero;
+            lockText.anchorMax = Vector2.one;
+            lockText.offsetMin = new Vector2(20f, 16f);
+            lockText.offsetMax = new Vector2(-20f, -16f);
+
+            LevelCard card = button.gameObject.AddComponent<LevelCard>();
+            var so = new SerializedObject(card);
+            so.FindProperty("_button").objectReferenceValue = button;
+            so.FindProperty("_number").objectReferenceValue = numberLabel;
+            so.FindProperty("_title").objectReferenceValue = titleLabel;
+            Array(so, "_stars", stars);
+            so.FindProperty("_lock").objectReferenceValue = lockRt.gameObject;
+            so.FindProperty("_lockLabel").objectReferenceValue = lockLabel;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return card;
+        }
+
+        /// <summary>A white five-point star, drawn once into Assets/Art/UI/Star.png (the font has no star glyph).</summary>
+        private static Sprite StarSprite() {
+            const string path = "Assets/Art/UI/Star.png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite != null) {
+                return sprite;
+            }
+            const int size = 128;
+            var points = new Vector2[10];
+            for (int i = 0; i < points.Length; i++) {
+                float radius = i % 2 == 0 ? 0.48f : 0.2f;
+                float angle = Mathf.PI / 2f + i * Mathf.PI / 5f;
+                points[i] = new Vector2(0.5f + radius * Mathf.Cos(angle), 0.5f + radius * Mathf.Sin(angle)) * size;
+            }
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    float coverage = 0f;   // 4 × 4 supersampling for a smooth edge
+                    for (int s = 0; s < 16; s++) {
+                        var p = new Vector2(x + (s % 4 + 0.5f) / 4f, y + (s / 4 + 0.5f) / 4f);
+                        coverage += Inside(points, p) ? 1f / 16f : 0f;
+                    }
+                    texture.SetPixel(x, y, new Color(1f, 1f, 1f, coverage));
+                }
+            }
+            System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;   // Multiple would give no loadable sprite
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static bool Inside(Vector2[] polygon, Vector2 p) {   // even-odd rule
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++) {
+                if ((polygon[i].y > p.y) != (polygon[j].y > p.y)
+                    && p.x < (polygon[j].x - polygon[i].x) * (p.y - polygon[i].y) / (polygon[j].y - polygon[i].y) + polygon[i].x) {
+                    inside = !inside;
+                }
+            }
+            return inside;
+        }
+
+        private static UnityEngine.UI.Slider Slider(Transform parent) {
+            var go = UnityEngine.UI.DefaultControls.CreateSlider(new UnityEngine.UI.DefaultControls.Resources { standard = _sprite, knob = _sprite, background = _sprite });
+            go.transform.SetParent(parent, false);
+            go.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 44f;
+            var slider = go.GetComponent<UnityEngine.UI.Slider>();
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            UnityEngine.UI.ColorBlock colors = slider.colors;
+            colors.selectedColor = colors.highlightedColor = Focus;
+            slider.colors = colors;
+            return slider;
+        }
+
+        private static (UnityEngine.UI.Toggle, TMP_Text) Toggle(Transform parent, string content) {
+            var go = UnityEngine.UI.DefaultControls.CreateToggle(new UnityEngine.UI.DefaultControls.Resources { standard = _sprite, checkmark = _sprite });
+            go.transform.SetParent(parent, false);
+            go.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 56f;
+            Object.DestroyImmediate(go.GetComponentInChildren<UnityEngine.UI.Text>().gameObject);   // the legacy label
+            var toggle = go.GetComponent<UnityEngine.UI.Toggle>();
+            UnityEngine.UI.ColorBlock colors = toggle.colors;
+            colors.selectedColor = colors.highlightedColor = Focus;
+            toggle.colors = colors;
+            RectTransform box = (RectTransform)toggle.targetGraphic.transform;
+            box.sizeDelta = new Vector2(44f, 44f);
+            TMP_Text label = Label(go.transform, "Label", content, 34f, Cream, 0f);
+            Object.DestroyImmediate(label.GetComponent<UnityEngine.UI.LayoutElement>());
+            RectTransform rt = label.rectTransform;
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.offsetMin = new Vector2(64f, 0f);
+            rt.offsetMax = Vector2.zero;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            return (toggle, label);
+        }
+
+        private static void Array(SerializedObject so, string property, Object[] values) {
+            SerializedProperty list = so.FindProperty(property);
+            list.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+        }
+
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) {
+                return asset;
+            }
+            string folder = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            if (!AssetDatabase.IsValidFolder(folder)) {
+                AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder).Replace('\\', '/'), System.IO.Path.GetFileName(folder));
+            }
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static void AddToBuildFirst() {
+            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(ScenePath, true) };
+            foreach (EditorBuildSettingsScene existing in EditorBuildSettings.scenes) {
+                if (existing.path != ScenePath) {
+                    scenes.Add(existing);
+                }
+            }
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+    }
+}
