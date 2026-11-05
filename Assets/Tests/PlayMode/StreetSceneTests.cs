@@ -1,0 +1,80 @@
+using System.Collections;
+using System.Linq;
+using ItRained.Core;
+using ItRained.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace ItRained.Tests {
+    /// <summary>The street in the real Main scene: the four segments, end to end, never the same one twice in a row.</summary>
+    public sealed class StreetSceneTests {
+        private const float TimeScale = 10f;
+        private const float Timeout = 15f;   // real seconds for any wait
+        private static readonly string[] Segments = { "SegmentA", "SegmentB", "SegmentC", "SegmentD" };
+
+        private GameManager _game;
+        private ScriptedRideInput _rider;
+
+        [UnitySetUp]
+        public IEnumerator SetUp() {
+            yield return SceneManager.LoadSceneAsync("Main");
+            _game = Object.FindFirstObjectByType<GameManager>();
+            _rider = new GameObject("ScriptedRider").AddComponent<ScriptedRideInput>();
+            _game.Input = _rider;
+            yield return null;
+            Time.timeScale = TimeScale;
+            _game.Flow.Start();
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Playing, "the countdown");
+        }
+
+        [TearDown]
+        public void TearDown() => Time.timeScale = 1f;
+
+        private static IEnumerator WaitUntil(System.Func<bool> done, string what) {
+            float start = Time.realtimeSinceStartup;
+            while (!done()) {
+                Assert.That(Time.realtimeSinceStartup - start, Is.LessThan(Timeout), $"timed out waiting for {what}");
+                yield return null;
+            }
+        }
+
+        private void AssertStreet() {
+            var shown = _game.Street.Shown.OrderBy(segment => segment.position.z).ToList();
+            Assert.That(shown, Has.Count.EqualTo(4), "four segments around the player");
+            for (int i = 0; i < shown.Count; i++) {
+                Assert.That(Segments.Any(name => shown[i].name.StartsWith(name)), Is.True, $"{shown[i].name} is one of the new segments");
+                Assert.That(shown[i].gameObject.activeInHierarchy, Is.True);
+                if (i > 0) {
+                    Assert.That(shown[i].position.z - shown[i - 1].position.z, Is.EqualTo(50f).Within(0.01f), "end to end");
+                    Assert.That(Base(shown[i]), Is.Not.EqualTo(Base(shown[i - 1])), $"two {Base(shown[i])} in a row at z {shown[i].position.z}");
+                }
+            }
+        }
+
+        private static string Base(Transform segment) => Segments.First(name => segment.name.StartsWith(name));
+
+        [UnityTest]
+        public IEnumerator AtTheStart_TheStreetIsFourDifferentNeighbours() {
+            AssertStreet();
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator AfterRidingFar_TheStreetIsStillFourDifferentNeighbours() {
+            _rider.Commands = new RideCommands { Throttle = true };
+            yield return WaitUntil(() => _game.Bike.Motion.Distance > 320f, "320 m of riding");
+            AssertStreet();
+        }
+
+        [UnityTest]
+        public IEnumerator OnlyTheShownCopiesAreActive() {   // two copies per segment are pooled; the spare ones stay hidden
+            _rider.Commands = new RideCommands { Throttle = true };
+            yield return WaitUntil(() => _game.Bike.Motion.Distance > 220f, "220 m of riding");
+            int active = _game.Street.GetComponentsInChildren<Transform>(includeInactive: false)
+                .Count(child => child.parent == _game.Street.transform);
+            Assert.That(active, Is.EqualTo(4));
+        }
+    }
+}

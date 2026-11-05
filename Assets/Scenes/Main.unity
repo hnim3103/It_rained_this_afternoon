@@ -2051,7 +2051,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c11c56e27f81f74b87d7a65477ef7fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.Environment.StreetTreadmill
-  _segmentPrefab: {fileID: 5570916631180057479, guid: 250ac174ae954a0468c2d94e9213eecf, type: 3}
+  _segmentPrefabs:
+  - {fileID: 5976969000046946860, guid: eaa823a89427115448c15b340b954477, type: 3}
+  - {fileID: 7139439998975776264, guid: 44f58eba1828dee4db95c122d6c9f4f2, type: 3}
+  - {fileID: 1162914577356380953, guid: c6c93ca5c48c6ff4a89e40afa76b4eea, type: 3}
+  - {fileID: 5348207665461072164, guid: f86c09312e49d0c4d8e6e082bec9d4c8, type: 3}
 --- !u!4 &1639859734
 Transform:
   m_ObjectHideFlags: 0
