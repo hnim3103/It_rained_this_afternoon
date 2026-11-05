@@ -29,12 +29,15 @@ namespace ItRained.Core {
         [SerializeField] private RaincoatProgressBar _raincoatBar;
         [SerializeField] private DebugHud _hud;
         [SerializeField] private Cockpit _cockpit;
+        [SerializeField] private ArrivalShot _arrivalShot;
 
         private SessionFlow _flow;
         private LevelRun _run;
         private InputAction _pause;
         private InputAction _restart;
         private InputAction _next;
+        private AutoPark _park;
+        private ArrivalTimeline _arrival;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -48,6 +51,8 @@ namespace ItRained.Core {
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
         internal Cockpit Cockpit => _cockpit;
+        internal ArrivalTimeline Arrival => _arrival; // tests
+        internal void SkipArrival() => _arrival?.Skip();
 
         private void Awake() {
             if (_actions == null) {
@@ -71,22 +76,35 @@ namespace ItRained.Core {
             RideCommands commands = default;
             commands = _input.Read();
 
-            if (dt > 0f) {   // frozen outside play; ticking with E released would cancel a coat change on pause
-                _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion);   // before the bike: it sets the lock
-                _bike.Tick(dt, commands);
-                _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
-                if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
-                    _flash.Play();
+            if (dt > 0f) {
+                if (_flow.State == SessionState.Arriving) {
+                    TickArrival(dt, ref commands);
                 }
-                _weather.Tick(dt);
-                _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
-                _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
-                if (_run.Outcome != RunOutcome.Playing) {
-                    _flow.Finish();
+                else {
+                    _raincoat.Tick(dt, commands.HoldRaincoat, _bike.Motion);   // before the bike: it sets the lock
+                    _bike.Tick(dt, commands);
+                    _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
+                    if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
+                        _flash.Play();
+                    }
+                    _weather.Tick(dt);
+                    _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+                    _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
+                    if (_run.Outcome == RunOutcome.Won) {
+                        BeginArrival();
+                    }
+                    else if (_run.Outcome != RunOutcome.Playing) {
+                        _flow.Finish();
+                    }
                 }
             }
 
-            _camera.Apply(_bike.Motion, dt);
+            if (_flow.State == SessionState.Arriving) {
+                _arrivalShot.Apply(_arrival.CameraBlend, _bike.transform);
+            }
+            else {
+                _camera.Apply(_bike.Motion, dt);
+            }
             _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn);
             _weatherView.Apply(_weather.Machine);
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
@@ -124,6 +142,9 @@ namespace ItRained.Core {
             _traffic.Begin(_level, _tuning.Bike, seed);
             _flash.Begin();
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
+            _park = new AutoPark(_tuning.Bike);
+            _arrival = null;
+            _arrivalShot.Begin();
         }
 
         private void HandleSessionKeys() {
@@ -139,6 +160,11 @@ namespace ItRained.Core {
                     }
                     else if (_next.WasPressedThisFrame()) {
                         NextLevel();
+                    }
+                    break;
+                case SessionState.Arriving:
+                    if (_next.WasPressedThisFrame()) {
+                        _arrival.Skip();
                     }
                     break;
                 default:   // Countdown, Playing, Paused
@@ -160,6 +186,29 @@ namespace ItRained.Core {
             }
             else {
                 Restart();   // lost, or the last level: Enter plays this one again
+            }
+        }
+
+        // Won: the game takes the bike to the curb; the clock, the stats and crashes stay frozen from here.
+        private void BeginArrival() {
+            _flow.Arrive();
+            _bike.Motion.IsLocked = false; // a coat change cut short by the finish must not lock the parking bike
+            _arrival = new ArrivalTimeline(_tuning.Session);
+            ArrivalReaction reaction = ArrivalReactions.Pick(_raincoat.Change.IsWorn, _weather.Machine.Level,
+                _status.Meter.Wetness, _status.Meter.WetLimit, _tuning.Session.WetArrivalShare);
+            _hud.ShowArrival(_text.ForArrival(reaction));
+            _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+        }
+
+        private void TickArrival(float dt, ref RideCommands commands) {
+            float spot = _level.Distance + _tuning.Session.ParkDistance;
+            commands = _park.Commands(_bike.Motion, spot); // the player's keys no longer steer
+            _bike.Tick(dt, commands);
+            _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
+            _weather.Tick(dt);
+            _arrival.Tick(dt, _park.IsParked(_bike.Motion, spot));
+            if (_arrival.Done){
+                _flow.Finish();
             }
         }
     }

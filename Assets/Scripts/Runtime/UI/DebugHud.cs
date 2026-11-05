@@ -18,6 +18,7 @@ namespace ItRained.UI {
         private Color _timeColor;
         private int _weatherKey = -1;
         private int _messageKey = -1;
+        private string _arrivalLine = string.Empty;
 
         private void Awake() => _timeColor = _time.color;
 
@@ -73,11 +74,19 @@ namespace ItRained.UI {
                 case SessionState.Paused:
                     _message.SetText(_text.Paused);
                     break;
+                case SessionState.Arriving:
+                    _message.SetText(_arrivalLine);
+                    break;
                 default:
                     string stars = run.Outcome == RunOutcome.Won ? "\n" + string.Format(_text.Stars, run.Stars) : string.Empty;
                     _message.SetText($"{_text.ForOutcome(run.Outcome)}{stars}\n\n{_text.ResultHint}");
                     break;
             }
+        }
+
+        public void ShowArrival(string line) {
+            _arrivalLine = line;
+            _messageKey = - 1;
         }
     }
 }
