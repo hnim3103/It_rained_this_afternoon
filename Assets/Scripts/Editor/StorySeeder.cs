@@ -62,7 +62,7 @@ namespace ItRained.EditorTools {
 
             // Level 1 follows story_plan.md §7 (designer, 2026-11-06); the other levels say one line each until their
             // scenes are written. Poses are PoseLibrary names (cutscene plan, task D).
-            Seed(1, "OfficeEntrance", morning, new[] { Actor("Boss", "Sếp Hùng", 0f, 0f, 1f, 0f) },
+            Seed(1, "OfficeEntrance", morning, new[] { Actor("Boss", "Sếp Hùng", 0f, 0f, 2f, 0f) },   // 2 m out: room for the camera behind him
                 Say(new[] { "ArmsCrossedSmoking" }, (0, "Thời tiết thế này mà vẫn đến đúng giờ. Đúng là xứng đáng với mức lương 5 triệu!")),
                 Say(new[] { "Scolding" }, (0, "Mấy giờ rồi hả? Tháng này trừ lương!")),
                 new ArrivalSceneData(new[] {

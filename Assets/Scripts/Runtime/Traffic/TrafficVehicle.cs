@@ -30,10 +30,22 @@ namespace ItRained.Traffic {
             }
         }
         
-        public void Place(Vehicle vehicle, BikeTuning bike) => 
+        /// <summary>The bike alone, for the arrival scene's stand-in: the player's Minh rides it, not a traffic rider.</summary>
+        public void HideRider() {
+            if (_plainRider == null) {
+                return;
+            }
+            _plainRider.SetActive(false);
+            foreach (GameObject poncho in _ponchos) {
+                poncho.SetActive(false);
+            }
+        }
+
+        // Heading + turns toward −X (a left turn, as for the player); a motorbike leans into it.
+        public void Place(Vehicle vehicle, BikeTuning bike, TrafficTuning tuning) =>
             transform.SetPositionAndRotation(
                 new Vector3(LaneLayout.X(vehicle.LanePosition, bike), 0f, vehicle.Z - vehicle.Type.Length / 2f),
-                Quaternion.identity);
+                Quaternion.Euler(0f, -vehicle.Heading, vehicle.Kind == VehicleKind.Motorbike ? vehicle.Heading * tuning.BikeLean : 0f));
 
         public void Honk() => _horn.Play();
     }

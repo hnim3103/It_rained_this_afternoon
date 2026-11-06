@@ -60,16 +60,28 @@ namespace ItRained.Tests {
         private static Transform Camera => UnityEngine.Camera.main.transform;
 
         [UnityTest]
-        public IEnumerator RidingIn_TheCameraStandsInsideTheSet_LookingOutAtTheStreet() {
+        public IEnumerator RidingIn_TheCameraHoldsPastTheBoss_OnTheCurbWhereTheBikeStops() {   // designer, 2026-11-06
             yield return null;
             Assert.That(_game.Arrival.Phase, Is.EqualTo(CutscenePhase.RideIn));
-            Transform set = _game.Stage.Set;
-            Assert.That(Vector3.Distance(Camera.position, set.TransformPoint(_story.CameraPosition)), Is.LessThan(0.05f));
-            Vector3 look = (set.TransformPoint(_story.CameraLookAt) - Camera.position).normalized;
-            Assert.That(Vector3.Angle(Camera.forward, look), Is.LessThan(1f));
+            Transform boss = _game.Stage.Cast[0];
+            Vector3 front = boss.position + boss.forward * 2.5f + Vector3.up;
+            Assert.That(Vector3.Angle(Camera.forward, front - Camera.position), Is.LessThan(5f), "on the curb in front of him");
+            Vector3 parked = new Vector3(0f, 1f, LevelDistance + new SessionTuning().ParkDistance);
+            Assert.That(Mathf.Abs(front.z - parked.z), Is.LessThan(3f), "which is where the bike will stop");
+            Vector3 toBoss = boss.position + Vector3.up * 1.4f - Camera.position;
+            Assert.That(toBoss.magnitude, Is.LessThan(2.5f), "right behind the boss");
+            Assert.That(Vector3.Dot(boss.forward, toBoss), Is.GreaterThan(0f), "on his back side");
             Assert.That(_game.Cockpit.gameObject.activeInHierarchy, Is.False, "the first-person cockpit is hidden");
+        }
+
+        [UnityTest]
+        public IEnumerator TheBikeComingIn_CarriesMinh_AndNoTrafficRider() {
+            yield return null;
             Assert.That(_game.Director.Minh, Is.Not.Null, "Minh rides the stand-in bike");
             Assert.That(Vector3.Distance(_game.Director.Minh.position, _game.Bike.transform.position), Is.LessThan(1f), "on the bike");
+            foreach (MeshFilter part in _game.Director.StandIn.GetComponentsInChildren<MeshFilter>()) {
+                Assert.That(part.sharedMesh.name, Does.Not.StartWith("TrafficRider"), "the traffic bike's own rider is hidden");
+            }
         }
 
         [UnityTest]

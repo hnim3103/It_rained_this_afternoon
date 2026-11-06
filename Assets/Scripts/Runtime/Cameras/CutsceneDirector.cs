@@ -5,9 +5,9 @@ using UnityEngine;
 
 namespace ItRained.Cameras {
     /// <summary>
-    /// Films the arrival scene (Docs/story_plan.md §7): from inside the destination looking out while the stand-in bike
-    /// rides in with Minh on it, Minh getting off beside it, his close-up, then each line framed over his shoulder onto
-    /// its speaker — in the cut's own place for the lines said there.
+    /// Films the arrival scene (Docs/story_plan.md §7): from behind the person waiting while the stand-in bike rides in
+    /// with Minh on it, Minh getting off beside it, his close-up, then each line framed over his shoulder onto its
+    /// speaker — in the cut's own place for the lines said there.
     /// </summary>
     public sealed class CutsceneDirector : MonoBehaviour {
         private const float CutDepth = -200f;   // m: the cut's place is built under the street, out of every other shot
@@ -22,6 +22,8 @@ namespace ItRained.Cameras {
         [SerializeField, Tooltip("where he stands once off, toward the curb (+X)")] private Vector3 _beside = new Vector3(0.9f, 0f, 0.4f);
         [Header("Framing")]
         [SerializeField, Tooltip("m: eye and head height of a standing person")] private float _headHeight = 1.5f;
+        [SerializeField, Tooltip("shot 1, in the space of the person waiting: behind them, over their shoulder")] private Vector3 _behindWaiter = new Vector3(0.45f, 1.75f, -1.4f);
+        [SerializeField, Tooltip("shot 1 holds here, in the waiter's space: the curb in front of them, where the bike stops")] private Vector3 _parkingSpot = new Vector3(0f, 1f, 2.5f);
         [SerializeField, Tooltip("the close-up camera, in Minh's space: in front of his visor")] private Vector3 _closeUp = new Vector3(0.25f, 1.55f, 1.5f);
         [SerializeField, Tooltip("over Minh's shoulder, in the space of Minh facing the speaker")] private Vector3 _overShoulder = new Vector3(-0.5f, 1.75f, -1f);
         [Header("Inside lights: the sets' ceilings do not glow")]
@@ -39,6 +41,7 @@ namespace ItRained.Cameras {
         private Transform _cutMinh;
 
         internal Transform Minh { get; private set; }   // tests
+        internal TrafficVehicle StandIn => _standIn;
 
         public void Begin() {
             foreach (GameObject spawned in _spawned) {
@@ -63,6 +66,7 @@ namespace ItRained.Cameras {
             _cockpit.SetActive(false);
             _standIn.gameObject.SetActive(true);
             _standIn.Dress(0, coatWorn); // look 0 is the Dream, like the player's cockpit
+            _standIn.HideRider();
             GameObject minh = coatWorn ? _minhPoncho : _minh;
             Minh = Spawn(minh, bike.TransformPoint(_seat), bike.rotation).transform;
             if (setInstance != null) {
@@ -83,10 +87,15 @@ namespace ItRained.Cameras {
             _standIn.transform.SetPositionAndRotation(bike.position, bike.rotation);
             Vector3 lookOut = _story != null ? _story.CameraLookAt : new Vector3(0f, 1f, 4f);
             Vector3 inside = _story != null ? _story.CameraPosition : new Vector3(0f, 1.5f, -3f);
+            // Shot 1 (designer, 2026-11-06): a still shot from behind the person waiting, past them at the curb, so the
+            // bike rides in from the left and stops in front of them; a set with nobody waiting falls back to the inside camera.
+            bool waiter = cast != null && cast.Count > 0;
+            Vector3 shotFrom = waiter ? cast[0].TransformPoint(_behindWaiter) : SetPoint(inside);
+            Vector3 shotAt = waiter ? cast[0].TransformPoint(_parkingSpot) : SetPoint(lookOut);
             switch (timeline.Phase) {
                 case CutscenePhase.RideIn:
                     PlaceOnBike(bike);
-                    Shoot(SetPoint(inside), SetPoint(lookOut));
+                    Shoot(shotFrom, shotAt);
                     break;
                 case CutscenePhase.Dismount:
                     float t = Smooth(timeline.PhaseProgress);
@@ -95,7 +104,7 @@ namespace ItRained.Cameras {
                     Minh.SetPositionAndRotation(Vector3.Lerp(seat, beside, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.15f,
                         Quaternion.Slerp(bike.rotation, FacingSet(beside), t));
                     Seat(Minh, 1f - t);
-                    Shoot(SetPoint(inside), SetPoint(lookOut));
+                    Shoot(shotFrom, shotAt);
                     break;
                 case CutscenePhase.CloseUp:
                     Stand(bike);
