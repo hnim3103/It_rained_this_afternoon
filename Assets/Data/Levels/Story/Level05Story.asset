@@ -24,7 +24,8 @@ MonoBehaviour:
     _position: {x: -0.73, y: 0, z: 1.75}
     _yaw: 90
   _timeOfDay: {fileID: 11400000, guid: fd2d49b55e3ebd9479363e0d5546b003, type: 2}
-  _perfectLine: "T\u1EDBi r\u1ED3i! D\xF4 d\xF4 d\xF4!"
-  _wetLine: "\u01AF\u1EDBt h\u1EBFt r\u1ED3i th\xEC nh\u1EADu lu\xF4n! D\xF4!"
-  _coatedLine: "\u0110\u1EE9ng y\xEAn \u0111\xF3, \u0111\u1EC3 t\u1EE5i tao ch\u1EE5p
-    t\u1EA5m h\xECnh!"
+  _victoryLine: "T\u1EDBi r\u1ED3i! D\xF4 d\xF4 d\xF4!"
+  _lateLine: "Tr\u1EC5 r\u1ED3i, ph\u1EA1t ba ly!"
+  _soakedLine: "\u01AF\u1EDBt h\u1EBFt r\u1ED3i th\xEC nh\u1EADu lu\xF4n! D\xF4!"
+  _embarrassedLine: "\u0110\u1EE9ng y\xEAn \u0111\xF3, \u0111\u1EC3 t\u1EE5i tao
+    ch\u1EE5p t\u1EA5m h\xECnh!"

@@ -52,7 +52,6 @@ namespace ItRained.Tests {
         [Test]
         public void NewSessionTuning_ParksTwentyFiveMetresPastTheLine() {
             Assert.That(new SessionTuning().ParkDistance, Is.EqualTo(25f));
-            Assert.That(new SessionTuning().ArrivalTime, Is.EqualTo(6f));
         }
 
         [TestCase(0f, 16f)]    // curb lane, flat out
@@ -84,26 +83,30 @@ namespace ItRained.Tests {
             }
         }
 
-        [Test]
-        public void Reaction_CoatOnInDryWeather_IsTheEmbarrassingOne() {
-            Assert.That(ArrivalReactions.Pick(coatWorn: true, WeatherLevel.Clear, wetness: 10f, wetLimit: 70f, wetShare: 0.5f),
-                Is.EqualTo(ArrivalReaction.Coated));
+        [TestCase(RunOutcome.Won, ArrivalScene.Victory)]
+        [TestCase(RunOutcome.Late, ArrivalScene.Late)]
+        [TestCase(RunOutcome.Soaked, ArrivalScene.Soaked)]
+        [TestCase(RunOutcome.Embarressed, ArrivalScene.Embarrassed)]
+        public void EveryOutcome_HasItsScene(RunOutcome outcome, ArrivalScene scene) {   // story_plan.md §7
+            Assert.That(ArrivalScenes.For(outcome), Is.EqualTo(scene));
         }
 
         [Test]
-        public void Reaction_CoatOnInTheRain_IsNotEmbarrassing() {
-            Assert.That(ArrivalReactions.Pick(true, WeatherLevel.Rain, 10f, 70f, 0.5f), Is.EqualTo(ArrivalReaction.Perfect));
+        public void OnlyVictory_ArrivesWithoutAFade() {
+            Assert.That(ArrivalScenes.Fades(ArrivalScene.Victory), Is.False);
+            Assert.That(ArrivalScenes.Fades(ArrivalScene.Late), Is.True);
+            Assert.That(ArrivalScenes.Fades(ArrivalScene.Soaked), Is.True);
+            Assert.That(ArrivalScenes.Fades(ArrivalScene.Embarrassed), Is.True);
         }
 
         [Test]
-        public void Reaction_WetPastHalfTheLimit_IsTheWetOne() {
-            Assert.That(ArrivalReactions.Pick(false, WeatherLevel.Clear, 35f, 70f, 0.5f), Is.EqualTo(ArrivalReaction.Wet));
-            Assert.That(ArrivalReactions.Pick(false, WeatherLevel.Clear, 34f, 70f, 0.5f), Is.EqualTo(ArrivalReaction.Perfect));
-        }
-
-        [Test]
-        public void Reaction_CoatedBeatsWet() {
-            Assert.That(ArrivalReactions.Pick(true, WeatherLevel.Clear, 60f, 70f, 0.5f), Is.EqualTo(ArrivalReaction.Coated));
+        public void PlaceAt_PutsTheBikeOnTheCurbLane_AtTheGivenDistanceAndSpeed() {   // a loss moves the bike before the spot
+            var bike = new BikeMotion(new BikeTuning(), 2f);
+            bike.PlaceAt(500f, 6f);
+            Assert.That(bike.Distance, Is.EqualTo(500f));
+            Assert.That(bike.Speed, Is.EqualTo(6f));
+            Assert.That(bike.LanePosition, Is.Zero);
+            Assert.That(bike.Heading, Is.Zero, "straight along the road");
         }
     }
 }

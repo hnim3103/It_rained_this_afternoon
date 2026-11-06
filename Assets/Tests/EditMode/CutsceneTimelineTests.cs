@@ -2,89 +2,140 @@ using ItRained.Core;
 using NUnit.Framework;
 
 namespace ItRained.Tests {
-    /// <summary>The arrival scene's timing: camera out, the reaction once the bike is parked, then the result.</summary>
-    public sealed class ArrivalTimelineTests {
+    /// <summary>
+    /// The arrival scene's clock (Docs/story_plan.md §7): a fade on losses, the bike riding in until it parks, Minh
+    /// getting off, his close-up, then the lines one by one; Enter skips ahead.
+    /// </summary>
+    public sealed class CutsceneTimelineTests {
         private const float Frame = 0.02f;
+        private static readonly SessionTuning Tuning = new SessionTuning();
 
-        private static ArrivalTimeline Timeline() => new ArrivalTimeline(new SessionTuning());
+        private static CutsceneTimeline Timeline(bool fade = false, params float[] lines) =>
+            new CutsceneTimeline(Tuning, fade, lines.Length > 0 ? lines : new[] { 2f, 3f });
 
-        private static void Run(ArrivalTimeline timeline, float seconds, bool parked) {
-            for (float t = 0f; t < seconds; t += Frame) {
+        private static void Run(CutsceneTimeline timeline, float seconds, bool parked = true) {
+            for (float t = 0f; t < seconds - 1e-4f; t += Frame) {
                 timeline.Tick(Frame, parked);
             }
         }
 
         [Test]
         public void NewSessionTuning_DefaultsMatchThePlan() {
-            var tuning = new SessionTuning();
-            Assert.That(tuning.ArrivalCameraTime, Is.EqualTo(1.5f));
-            Assert.That(tuning.ReactionTime, Is.EqualTo(2.5f));
-            Assert.That(tuning.ArrivalTime, Is.EqualTo(6f));
+            Assert.That(Tuning.FadeTime, Is.EqualTo(0.6f));
+            Assert.That(Tuning.RideInTime, Is.EqualTo(8f));
+            Assert.That(Tuning.DismountTime, Is.EqualTo(1.2f));
+            Assert.That(Tuning.CloseUpTime, Is.EqualTo(1.5f));
+            Assert.That(Tuning.ArrivalCameraTime, Is.EqualTo(1.5f));
+            Assert.That(Tuning.ApproachDistance, Is.EqualTo(30f));
+            Assert.That(Tuning.LineTime, Is.EqualTo(2.5f));
         }
 
         [Test]
-        public void TheCamera_EasesOutOverItsTime() {
-            ArrivalTimeline timeline = Timeline();
-            Assert.That(timeline.CameraBlend, Is.EqualTo(0f));
-            Run(timeline, 0.15f, false);
-            Assert.That(timeline.CameraBlend, Is.GreaterThan(0f).And.LessThan(0.1f), "eases in, no jump");
-            float last = timeline.CameraBlend;
-            for (float t = 0f; t < 1.5f; t += Frame) {
-                timeline.Tick(Frame, false);
-                Assert.That(timeline.CameraBlend, Is.GreaterThanOrEqualTo(last));
-                last = timeline.CameraBlend;
-            }
+        public void AWin_StartsWithTheRideIn_AndNoFade() {
+            CutsceneTimeline timeline = Timeline();
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.RideIn));
+            Assert.That(timeline.FadeAlpha, Is.Zero);
+        }
+
+        [Test]
+        public void TheRideIn_WaitsForTheBikeToPark() {
+            CutsceneTimeline timeline = Timeline();
+            Run(timeline, 5f, parked: false);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.RideIn));
+            Run(timeline, Frame, parked: true);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Dismount));
+        }
+
+        [Test]
+        public void TheRideIn_EndsAnyway_AfterItsTime() {
+            CutsceneTimeline timeline = Timeline();
+            Run(timeline, Tuning.RideInTime + Frame, parked: false);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Dismount));
+        }
+
+        [Test]
+        public void ThePhases_RunInOrder_ThenEachLineForItsTime() {
+            CutsceneTimeline timeline = Timeline(false, 2f, 3f);
+            Run(timeline, Frame);                                   // parked at once
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Dismount));
+            Run(timeline, Tuning.DismountTime);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.CloseUp));
+            Run(timeline, Tuning.CloseUpTime);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Lines));
+            Assert.That(timeline.Line, Is.EqualTo(0));
+            Run(timeline, 2f);
+            Assert.That(timeline.Line, Is.EqualTo(1));
+            Run(timeline, 3f);
+            Assert.That(timeline.Done, Is.True);
+            Assert.That(timeline.Line, Is.EqualTo(-1), "no line once done");
+        }
+
+        [Test]
+        public void ALoss_FadesOut_ThenBackIn_AsTheRideStarts() {
+            CutsceneTimeline timeline = Timeline(fade: true);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Fade));
+            Run(timeline, Tuning.FadeTime / 2f);
+            Assert.That(timeline.FadeAlpha, Is.EqualTo(0.5f).Within(0.05f));
+            Run(timeline, Tuning.FadeTime / 2f, parked: false);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.RideIn));
+            Assert.That(timeline.FadeAlpha, Is.EqualTo(1f).Within(0.05f), "black while the bike is moved");
+            Run(timeline, Tuning.FadeTime, parked: false);
+            Assert.That(timeline.FadeAlpha, Is.Zero.Within(0.05f));
+        }
+
+        [Test]
+        public void TheFade_IgnoresParking_AndSkipping() {
+            CutsceneTimeline timeline = Timeline(fade: true);
+            timeline.Skip();
+            Run(timeline, Frame, parked: true);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Fade));
+        }
+
+        [Test]
+        public void Skip_BeforeTheLines_JumpsToTheFirstLine() {
+            CutsceneTimeline timeline = Timeline();
+            timeline.Skip();
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Lines));
+            Assert.That(timeline.Line, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Skip_DuringTheLines_GoesToTheNextLine_ThenEnds() {
+            CutsceneTimeline timeline = Timeline();
+            timeline.Skip();
+            timeline.Skip();
+            Assert.That(timeline.Line, Is.EqualTo(1));
+            timeline.Skip();
+            Assert.That(timeline.Done, Is.True);
+        }
+
+        [Test]
+        public void WithoutLines_TheSceneEndsAfterTheCloseUp() {
+            var timeline = new CutsceneTimeline(Tuning, false, new float[0]);
+            Run(timeline, Frame + Tuning.DismountTime + Tuning.CloseUpTime);
+            Assert.That(timeline.Done, Is.True);
+        }
+
+        [Test]
+        public void TheCamera_EasesOutFromTheStartOfTheRideIn() {
+            CutsceneTimeline timeline = Timeline(fade: true);
+            Run(timeline, Tuning.FadeTime);
+            Assert.That(timeline.CameraBlend, Is.Zero.Within(0.01f), "the fade does not count");
+            Run(timeline, Tuning.ArrivalCameraTime / 2f, parked: false);
+            Assert.That(timeline.CameraBlend, Is.EqualTo(0.5f).Within(0.05f));
+            Run(timeline, Tuning.ArrivalCameraTime, parked: false);
             Assert.That(timeline.CameraBlend, Is.EqualTo(1f));
         }
 
         [Test]
-        public void TheReaction_WaitsForTheBikeToPark() {
-            ArrivalTimeline timeline = Timeline();
-            Run(timeline, 2f, parked: false);
-            Assert.That(timeline.Reacting, Is.False);
-            timeline.Tick(Frame, parked: true);
-            Assert.That(timeline.Reacting, Is.True);
-        }
-
-        [Test]
-        public void TheReaction_StartsAnyway_IfParkingTakesTooLong() {   // at ArrivalTime − ReactionTime = 3.5 s
-            ArrivalTimeline timeline = Timeline();
-            Run(timeline, 3.4f, parked: false);
-            Assert.That(timeline.Reacting, Is.False);
-            Run(timeline, 0.2f, parked: false);
-            Assert.That(timeline.Reacting, Is.True);
-        }
-
-        [Test]
-        public void TheScene_EndsAfterTheReaction() {
-            ArrivalTimeline timeline = Timeline();
-            Run(timeline, 2f, parked: true);   // parked at once: the reaction runs 0 → 2.5 s
-            Assert.That(timeline.Done, Is.False);
-            Run(timeline, 0.6f, parked: true);
-            Assert.That(timeline.Done, Is.True);
-        }
-
-        [Test]
-        public void TheScene_NeverEndsBeforeTheCameraIsOut() {
-            var tuning = new SessionTuning();
-            ArrivalTimeline timeline = Timeline();
-            Run(timeline, tuning.ArrivalCameraTime - 0.1f, parked: true);
-            Assert.That(timeline.Done, Is.False);
-        }
-
-        [Test]
-        public void TheScene_NeverOutlastsTheArrivalTime() {
-            ArrivalTimeline timeline = Timeline();
-            Run(timeline, 6.05f, parked: false);
-            Assert.That(timeline.Done, Is.True);
-        }
-
-        [Test]
-        public void Skip_EndsTheSceneAtOnce() {
-            ArrivalTimeline timeline = Timeline();
-            timeline.Tick(Frame, false);
-            timeline.Skip();
-            Assert.That(timeline.Done, Is.True);
+        public void TheEndOfTheFade_IsReportedOnce() {   // the game moves the bike to the destination right then
+            CutsceneTimeline timeline = Timeline(fade: true);
+            int reported = 0;
+            for (float t = 0f; t < Tuning.FadeTime * 3f; t += Frame) {
+                timeline.Tick(Frame, false);
+                reported += timeline.FadeJustEnded ? 1 : 0;
+            }
+            Assert.That(reported, Is.EqualTo(1));
         }
     }
 }

@@ -32,12 +32,6 @@ namespace ItRained.Core {
         public string Paused => _paused;
         public string PullOverHint => _pullOverHint;
 
-        // draft lines for level 1's boss; per-level lines come with the other scenes (Phase 3)
-        [SerializeField, Tooltip("draft: arrived dry, coat off")] private string _arrivalPerfect = "Sếp nhìn đồng hồ, gật gù: \"Đúng giờ đấy.\"";
-        [SerializeField, Tooltip("draft: arrived soaked")] private string _arrivalWet = "Sếp nhìn vũng nước dưới chân bạn: \"Bơi tới đây hả?\"";
-        [SerializeField, Tooltip("draft: still in the raincoat on a dry day")] private string _arrivalCoated = "Sếp cố nhịn cười: \"Trời nắng chang chang mà...\"";
-
-
         public string ForOutcome(RunOutcome outcome) {
             switch (outcome) {
                 case RunOutcome.Soaked: return _soaked;
@@ -47,8 +41,5 @@ namespace ItRained.Core {
                 default: return string.Empty;
             }
         }
-
-        public string ForArrival(ArrivalReaction reaction) =>
-            reaction == ArrivalReaction.Wet ? _arrivalWet : reaction == ArrivalReaction.Coated ? _arrivalCoated : _arrivalPerfect;
     }
 }

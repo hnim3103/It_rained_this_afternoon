@@ -30,6 +30,7 @@ MonoBehaviour:
     _position: {x: -0.4, y: 0, z: 1.2}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 9f6f42bf0d1751443b4bd24419fba943, type: 2}
-  _perfectLine: "V\u1EC1 r\u1ED3i! C\u1EA3 nh\xE0 v\u1ED7 tay n\xE0o!"
-  _wetLine: "L\u1EA5y kh\u0103n! L\u1EA5y kh\u0103n mau l\xEAn!"
-  _coatedLine: "Anh hai \u01A1i, cho em ch\u1EE5p h\xECnh v\u1EDBi!"
+  _victoryLine: "V\u1EC1 r\u1ED3i! C\u1EA3 nh\xE0 v\u1ED7 tay n\xE0o!"
+  _lateLine: "C\u1EA3 nh\xE0 \u0103n xong h\u1EBFt r\u1ED3i\u2026"
+  _soakedLine: "L\u1EA5y kh\u0103n! L\u1EA5y kh\u0103n mau l\xEAn!"
+  _embarrassedLine: "Anh hai \u01A1i, cho em ch\u1EE5p h\xECnh v\u1EDBi!"

@@ -12,12 +12,13 @@ namespace ItRained.Tests {
         // ---- Rules ----
 
         [Test]
-        public void Line_PicksTheLineForEachReaction() {
+        public void Line_PicksTheLineForEachScene() {
             var story = ScriptableObject.CreateInstance<LevelStory>();
-            story.Configure(null, new StoryActor[0], null, "dry", "wet", "coat");
-            Assert.That(story.Line(ArrivalReaction.Perfect), Is.EqualTo("dry"));
-            Assert.That(story.Line(ArrivalReaction.Wet), Is.EqualTo("wet"));
-            Assert.That(story.Line(ArrivalReaction.Coated), Is.EqualTo("coat"));
+            story.Configure(null, new StoryActor[0], null, "won", "late", "wet", "coat");
+            Assert.That(story.Line(ArrivalScene.Victory), Is.EqualTo("won"));
+            Assert.That(story.Line(ArrivalScene.Late), Is.EqualTo("late"));
+            Assert.That(story.Line(ArrivalScene.Soaked), Is.EqualTo("wet"));
+            Assert.That(story.Line(ArrivalScene.Embarrassed), Is.EqualTo("coat"));
             Object.DestroyImmediate(story);
         }
 
@@ -64,8 +65,8 @@ namespace ItRained.Tests {
                 Assert.That(story.TimeOfDay, Is.Not.Null, $"level {level.Number} light");
                 Assert.That(story.Cast, Is.Not.Empty, $"level {level.Number} cast");
                 Assert.That(story.Cast.Select(actor => actor.Prefab), Is.All.Not.Null, $"level {level.Number} cast prefab");
-                foreach (ArrivalReaction reaction in System.Enum.GetValues(typeof(ArrivalReaction))) {
-                    Assert.That(story.Line(reaction), Is.Not.Empty, $"level {level.Number} {reaction}");
+                foreach (ArrivalScene scene in System.Enum.GetValues(typeof(ArrivalScene))) {
+                    Assert.That(story.Line(scene), Is.Not.Empty, $"level {level.Number} {scene}");
                 }
             }
         }

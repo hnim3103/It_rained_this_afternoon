@@ -32,6 +32,7 @@ namespace ItRained.Core {
         [SerializeField] private ArrivalShot _arrivalShot;
         [SerializeField] private DestinationStage _stage;
         [SerializeField] private NightLights _night;
+        [SerializeField] private ScreenFade _fade;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -39,7 +40,8 @@ namespace ItRained.Core {
         private InputAction _restart;
         private InputAction _next;
         private AutoPark _park;
-        private ArrivalTimeline _arrival;
+        private CutsceneTimeline _arrival;
+        private string _arrivalLine = string.Empty;
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
@@ -54,7 +56,7 @@ namespace ItRained.Core {
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
         internal Cockpit Cockpit => _cockpit;
-        internal ArrivalTimeline Arrival => _arrival; // tests
+        internal CutsceneTimeline Arrival => _arrival; // tests
         internal void SkipArrival() => _arrival?.Skip();
         internal DestinationStage Stage => _stage;
         internal NightLights Night => _night;
@@ -95,16 +97,13 @@ namespace ItRained.Core {
                     _weather.Tick(dt);
                     _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
                     _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
-                    if (_run.Outcome == RunOutcome.Won) {
-                        BeginArrival();
-                    }
-                    else if (_run.Outcome != RunOutcome.Playing) {
-                        _flow.Finish();
+                    if (_run.Outcome != RunOutcome.Playing) {
+                        BeginArrival();   // a loss too: its scene plays at the destination (story_plan.md §7)
                     }
                 }
             }
 
-            if (_flow.State == SessionState.Arriving) {
+            if (_flow.State == SessionState.Arriving && _arrival.Phase != CutscenePhase.Fade) {
                 _arrivalShot.Apply(_arrival.CameraBlend, _bike.transform);
             }
             else {
@@ -117,6 +116,7 @@ namespace ItRained.Core {
             _street.Follow(_bike.Motion.Distance);
             _traffic.Apply();
             _flash.Apply(dt);
+            _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
         }
 
@@ -198,24 +198,38 @@ namespace ItRained.Core {
             }
         }
 
-        // Won: the game takes the bike to the curb; the clock, the stats and crashes stay frozen from here.
+        // The run is over, won or lost: the game takes the bike to the curb and plays the outcome's scene; the clock, the
+        // stats and crashes stay frozen from here. A loss first fades to black and puts the bike just before the spot.
         private void BeginArrival() {
             _flow.Arrive();
             _bike.Motion.IsLocked = false; // a coat change cut short by the finish must not lock the parking bike
-            _arrival = new ArrivalTimeline(_tuning.Session);
-            ArrivalReaction reaction = ArrivalReactions.Pick(_raincoat.Change.IsWorn, _weather.Machine.Level,
-                _status.Meter.Wetness, _status.Meter.WetLimit, _tuning.Session.WetArrivalShare);
-            _hud.ShowArrival(_level.Story != null ? _level.Story.Line(reaction) : _text.ForArrival(reaction));
-            _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+            ArrivalScene scene = ArrivalScenes.For(_run.Outcome);
+            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), new[] { _tuning.Session.LineTime });
+            _arrivalLine = _level.Story != null ? _level.Story.Line(scene) : string.Empty;
+            _hud.ShowArrival(string.Empty);
+            if (!ArrivalScenes.Fades(scene)) {
+                _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+            }
         }
 
         private void TickArrival(float dt, ref RideCommands commands) {
+            if (_arrival.Phase == CutscenePhase.Fade) {
+                _arrival.Tick(dt, false);
+                if (_arrival.FadeJustEnded) {   // black: move the bike before the spot, then ride in like a win
+                    SessionTuning session = _tuning.Session;
+                    _bike.Motion.PlaceAt(Spot - session.ApproachDistance, session.ApproachSpeed);
+                    _bike.Tick(0f, default);
+                    _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+                }
+                return;
+            }
             commands = _park.Commands(_bike.Motion, Spot); // the player's keys no longer steer
             _bike.Tick(dt, commands);
             _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
             _weather.Tick(dt);
             _arrival.Tick(dt, _park.IsParked(_bike.Motion, Spot));
-            if (_arrival.Done){
+            _hud.ShowArrival(_arrival.Phase == CutscenePhase.Lines ? _arrivalLine : string.Empty);
+            if (_arrival.Done) {
                 _flow.Finish();
             }
         }

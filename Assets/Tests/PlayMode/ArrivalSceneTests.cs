@@ -91,11 +91,35 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
-        public IEnumerator Skipping_GoesStraightToTheResult() {
+        public IEnumerator Skipping_GoesToTheLine_ThenToTheResult() {   // Enter: first the line, then on
             yield return RideToTheEnd();
             _game.SkipArrival();
             yield return null;
+            Assert.That(_game.Arrival.Phase, Is.EqualTo(CutscenePhase.Lines));
+            _game.SkipArrival();
+            yield return null;
             Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Result));
+        }
+
+        [UnityTest]
+        public IEnumerator Losing_FadesToTheDestination_ParksThere_AndKeepsTheOutcome() {   // story_plan.md §7
+            var late = ScriptableObject.CreateInstance<LevelConfig>();
+            late.Configure(1, "Test", "Test", 400f, 1f, 100f, 100f, 0f, _game.Level.Weather, new TrafficSettings());
+            _game.StartLevel(late);
+            _game.Flow.Start();
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Playing, "the countdown");
+            _rider.Commands = new RideCommands { Throttle = true };   // far from the line when the clock runs out
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Arriving, "the clock running out");
+            Assert.That(_game.Run.Outcome, Is.EqualTo(RunOutcome.Late));
+            Assert.That(_game.Arrival.Phase, Is.EqualTo(CutscenePhase.Fade));
+            yield return WaitUntil(() => _game.Arrival.Phase != CutscenePhase.Fade, "the fade");
+            float spot = 400f + new SessionTuning().ParkDistance;
+            Assert.That(_game.Bike.Motion.Distance, Is.EqualTo(spot - new SessionTuning().ApproachDistance).Within(1f),
+                "moved just before the destination");
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Result, "the result");
+            Assert.That(_game.Run.Outcome, Is.EqualTo(RunOutcome.Late), "the result still says late");
+            Assert.That(_game.Bike.Motion.Distance, Is.EqualTo(spot).Within(2f), "parked on the spot");
+            Object.Destroy(late);
         }
 
         [UnityTest]

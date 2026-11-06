@@ -21,7 +21,9 @@ MonoBehaviour:
     _position: {x: -0.6, y: 0.06, z: -0.55}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 6bf1450e8aeae954cb0139f2dffeddfd, type: 2}
-  _perfectLine: "\u1EEAm. Ch\u1EDF con b\xE9 c\u1EA9n th\u1EADn."
-  _wetLine: "Lau \u0111i. \u0110\u1EEBng \u0111\u1EC3 con b\xE9 \u01B0\u1EDBt."
-  _coatedLine: "\xC1o \u0111\xF3 c\u0169 r\u1ED3i, l\u1EA5y c\xE1i c\u1EE7a b\xE1c
-    m\xE0 m\u1EB7c."
+  _victoryLine: "\u1EEAm. Ch\u1EDF con b\xE9 c\u1EA9n th\u1EADn."
+  _lateLine: "S\xE1u gi\u1EDD l\xE0 s\xE1u gi\u1EDD. Con b\xE9 \u0111\u1EE3i n\xE3y
+    gi\u1EDD."
+  _soakedLine: "Lau \u0111i. \u0110\u1EEBng \u0111\u1EC3 con b\xE9 \u01B0\u1EDBt."
+  _embarrassedLine: "\xC1o \u0111\xF3 c\u0169 r\u1ED3i, l\u1EA5y c\xE1i c\u1EE7a
+    b\xE1c m\xE0 m\u1EB7c."

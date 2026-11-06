@@ -39,6 +39,16 @@ namespace ItRained.Player {
             }
         }
 
+        /// <summary>Puts the bike on the curb lane at a distance and speed, heading straight: a loss's ride to the destination.</summary>
+        public void PlaceAt(float distance, float speed) {
+            Distance = distance;
+            Speed = speed;
+            LanePosition = 0f;   // the curb lane centre
+            Heading = 0f;
+            LateralSpeed = 0f;
+            _controlLossLeft = 0f;
+        }
+
         public bool Crash() {
             if (IsImmune){
                 return false;

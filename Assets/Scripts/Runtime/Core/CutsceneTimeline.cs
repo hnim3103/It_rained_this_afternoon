@@ -1,37 +1,107 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ItRained.Core {
     /// <summary>
-    /// The arrival scene's clock: the camera eases out; the reaction starts once the bike is parked (or anyway, late
-    /// enough to still fit); the scene ends after the reaction, never before the camera is out, never after ArrivalTime.
+    /// The arrival scene's clock (Docs/story_plan.md §7): a fade on losses, the bike riding in until it parks (capped),
+    /// Minh getting off, his close-up, then each line for its own time. Skip jumps to the first line, then line by line.
     /// </summary>
-    public sealed class ArrivalTimeline {
-        private readonly SessionTuning _tuning;
-        private float _time;
-        private float _reactionStart = -1f;
+    public sealed class CutsceneTimeline {
+        private const float Epsilon = 1e-4f;   // s: summed frame times land a hair short of a phase's time
 
-        public ArrivalTimeline(SessionTuning tuning) {
+        private readonly SessionTuning _tuning;
+        private readonly IReadOnlyList<float> _lineSeconds;
+        private float _phaseTime;
+        private float _rideTime;   // since the ride-in began: drives the camera ease and the fade back in
+
+        public CutsceneTimeline(SessionTuning tuning, bool fade, IReadOnlyList<float> lineSeconds) {
             _tuning = tuning;
+            _lineSeconds = lineSeconds;
+            Phase = fade ? CutscenePhase.Fade : CutscenePhase.RideIn;
         }
 
-        public float CameraBlend { get; private set; } // 0 = the rider's eyes, 1 = the third-person shot
-        public bool Reacting => _reactionStart >= 0f;
-        public bool Done { get; private set; }
+        public CutscenePhase Phase { get; private set; }
+        public int Line { get; private set; } = -1;          // the line showing, -1 outside the Lines phase
+        public bool Done => Phase == CutscenePhase.Done;
+        public bool FadeJustEnded { get; private set; }       // this tick: the screen is black, move the bike now
+
+        public float FadeAlpha => Phase == CutscenePhase.Fade ? Mathf.Clamp01(_phaseTime / _tuning.FadeTime)
+            : HadFade && Phase != CutscenePhase.Done ? 1f - Mathf.Clamp01(_rideTime / _tuning.FadeTime) : 0f;
+
+        public float CameraBlend {   // 0 = the rider's eyes, 1 = the scene's shot; smoothstep, no jump at either end
+            get {
+                if (Phase == CutscenePhase.Fade) {
+                    return 0f;
+                }
+                float t = Mathf.Clamp01(_rideTime / _tuning.ArrivalCameraTime);
+                return t * t * (3f - 2f * t);
+            }
+        }
+
+        private bool HadFade { get; set; }
 
         public void Tick(float dt, bool parked) {
+            FadeJustEnded = false;
             if (Done) {
                 return;
             }
-            _time += dt;
-            float t = Mathf.Clamp01(_time / _tuning.ArrivalCameraTime);
-            CameraBlend = t * t * (3f - 2f * t); // smoothstep: no jump at either end
-            if (!Reacting && (parked || _time >= _tuning.ArrivalTime - _tuning.ReactionTime)) {
-                _reactionStart = _time;
+            _phaseTime += dt;
+            if (Phase != CutscenePhase.Fade) {
+                _rideTime += dt;
             }
-            Done = _time >= _tuning.ArrivalTime 
-                || (Reacting && _time - _reactionStart >= _tuning.ReactionTime && _time >= _tuning.ArrivalCameraTime);
+            switch (Phase) {
+                case CutscenePhase.Fade:
+                    if (_phaseTime >= _tuning.FadeTime - Epsilon) {
+                        HadFade = true;
+                        FadeJustEnded = true;
+                        Enter(CutscenePhase.RideIn);
+                    }
+                    break;
+                case CutscenePhase.RideIn:
+                    if (parked || _phaseTime >= _tuning.RideInTime - Epsilon) {
+                        Enter(CutscenePhase.Dismount);
+                    }
+                    break;
+                case CutscenePhase.Dismount:
+                    if (_phaseTime >= _tuning.DismountTime - Epsilon) {
+                        Enter(CutscenePhase.CloseUp);
+                    }
+                    break;
+                case CutscenePhase.CloseUp:
+                    if (_phaseTime >= _tuning.CloseUpTime - Epsilon) {
+                        NextLine();
+                    }
+                    break;
+                case CutscenePhase.Lines:
+                    if (_phaseTime >= _lineSeconds[Line] - Epsilon) {
+                        NextLine();
+                    }
+                    break;
+            }
         }
 
-        public void Skip() => Done = true;
+        public void Skip() {
+            if (Phase == CutscenePhase.Fade || Done) {
+                return;   // the bike is still being moved
+            }
+            NextLine();
+        }
+
+        private void NextLine() {
+            int next = Phase == CutscenePhase.Lines ? Line + 1 : 0;
+            if (next < _lineSeconds.Count) {
+                Enter(CutscenePhase.Lines);
+                Line = next;
+            }
+            else {
+                Enter(CutscenePhase.Done);
+            }
+        }
+
+        private void Enter(CutscenePhase phase) {
+            Phase = phase;
+            _phaseTime = 0f;
+            Line = -1;
+        }
     }
 }

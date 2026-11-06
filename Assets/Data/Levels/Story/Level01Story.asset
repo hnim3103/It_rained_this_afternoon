@@ -18,6 +18,9 @@ MonoBehaviour:
     _position: {x: 0, y: 0, z: 1}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
-  _perfectLine: "\u0110\xFAng gi\u1EDD \u0111\u1EA5y. V\xE0o l\xE0m \u0111i."
-  _wetLine: "C\u1EADu b\u01A1i t\u1EDBi c\xF4ng ty \u0111\u1EA5y \xE0?"
-  _coatedLine: "Tr\u1EDDi n\u1EAFng chang chang m\xE0\u2026 th\xF4i, v\xE0o \u0111i."
+  _victoryLine: "Th\u1EDDi ti\u1EBFt th\u1EBF n\xE0y m\xE0 v\u1EABn \u0111\u1EBFn
+    \u0111\xFAng gi\u1EDD. \u0110\xFAng l\xE0 x\u1EE9ng \u0111\xE1ng v\u1EDBi m\u1EE9c
+    l\u01B0\u01A1ng 5 tri\u1EC7u!"
+  _lateLine: "M\u1EA5y gi\u1EDD r\u1ED3i h\u1EA3? Th\xE1ng n\xE0y tr\u1EEB l\u01B0\u01A1ng!"
+  _soakedLine: "Ha ha! Minh b\u01A1i t\u1EDBi c\xF4ng ty \xE0?"
+  _embarrassedLine: "H\xF4m nay c\xF4ng ty m\xECnh c\xF3 b\xE3o ri\xEAng \xE0?"

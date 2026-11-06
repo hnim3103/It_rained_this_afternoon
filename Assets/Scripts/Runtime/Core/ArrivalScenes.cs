@@ -1,13 +1,15 @@
-using ItRained.Weather;
-
 namespace ItRained.Core {
-    /// <summary>Picks the arrival reaction: a raincoat on a dry day beats being wet, which beats arriving fine.</summary>
-    public static class ArrivalReactions {
-        public static ArrivalReaction Pick(bool coatWorn, WeatherLevel weather, float wetness, float wetLimit, float wetShare) {
-            if (coatWorn && weather == WeatherLevel.Clear) {
-                return ArrivalReaction.Coated;
+    /// <summary>The run's outcome decides the scene; every scene but Victory starts with a fade to the destination.</summary>
+    public static class ArrivalScenes {
+        public static ArrivalScene For(RunOutcome outcome) {
+            switch (outcome) {
+                case RunOutcome.Late: return ArrivalScene.Late;
+                case RunOutcome.Soaked: return ArrivalScene.Soaked;
+                case RunOutcome.Embarressed: return ArrivalScene.Embarrassed;
+                default: return ArrivalScene.Victory;   // Won; Playing never arrives
             }
-            return wetness >= wetLimit * wetShare ? ArrivalReaction.Wet : ArrivalReaction.Perfect;
         }
+
+        public static bool Fades(ArrivalScene scene) => scene != ArrivalScene.Victory;
     }
 }
