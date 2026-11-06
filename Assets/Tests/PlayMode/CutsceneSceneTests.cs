@@ -176,6 +176,20 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
+        public IEnumerator TheLines_ShowInTheDialogueBox_UnderTheSpeakersName() {   // cutscene plan, task E
+            Assert.That(_game.Dialogue.IsOpen, Is.False, "closed while the bike rides in");
+            yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.Lines, "the boss's line");
+            yield return null;
+            Assert.That(_game.Dialogue.IsOpen, Is.True);
+            Assert.That(_game.Dialogue.Speaker, Is.EqualTo("Sếp Hùng"));
+            Assert.That(_game.Dialogue.Line, Is.EqualTo(_story.Scene(ArrivalScene.Victory).Lines[0].Text));
+            Assert.That(_game.Hud.ShowsRideInfo, Is.False, "the clock and distance hide for the scene");
+            Assert.That(_game.StatusBars.gameObject.activeSelf, Is.False, "and so do the meters");
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Result, "the result");
+            Assert.That(_game.Dialogue.IsOpen, Is.False, "closed for the result");
+        }
+
+        [UnityTest]
         public IEnumerator Restarting_TakesMinhAway_AndPutsTheRiderBackOnTheBike() {
             yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.CloseUp, "the close-up");
             _game.Restart();

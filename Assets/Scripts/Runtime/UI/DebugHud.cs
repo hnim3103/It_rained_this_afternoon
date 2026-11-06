@@ -18,9 +18,9 @@ namespace ItRained.UI {
         private Color _timeColor;
         private int _weatherKey = -1;
         private int _messageKey = -1;
-        private string _arrivalLine = string.Empty;
 
         internal string StatsText => _stats.text;   // tests
+        internal bool ShowsRideInfo => _time.enabled;
 
         private void Awake() => _timeColor = _time.color;
 
@@ -34,6 +34,10 @@ namespace ItRained.UI {
         // shortcut: the debug labels below live in code; the Phase 2 HUD takes every line from GameTextTable.
         public void Apply(SessionFlow flow, LevelConfig level, LevelRun run, BikeMotion bike, StatusMeter status,
             WeatherMachine weather, RaincoatChange coat) {
+            bool riding = flow.State != SessionState.Arriving;   // the arrival scene is filmed without the ride's numbers
+            _time.enabled = riding;
+            _stats.enabled = riding;
+            _weather.enabled = riding;
             _time.SetText("{0:1} s", run.TimeLeft);
             _time.color = run.TimeLeft < _session.TimeWarning ? _timeWarningColor : _timeColor;
             _stats.SetText("{0:0} m", run.DistanceLeft);   // speed: the cockpit's dial; wet and embarrassment: StatusBars
@@ -76,18 +80,13 @@ namespace ItRained.UI {
                     _message.SetText(_text.Paused);
                     break;
                 case SessionState.Arriving:
-                    _message.SetText(_arrivalLine);
+                    _message.SetText(string.Empty);   // the scene's lines show in the DialogueBox
                     break;
                 default:
                     string stars = run.Outcome == RunOutcome.Won ? "\n" + string.Format(_text.Stars, run.Stars) : string.Empty;
                     _message.SetText($"{_text.ForOutcome(run.Outcome)}{stars}\n\n{_text.ResultHint}");
                     break;
             }
-        }
-
-        public void ShowArrival(string line) {
-            _arrivalLine = line;
-            _messageKey = - 1;
         }
     }
 }

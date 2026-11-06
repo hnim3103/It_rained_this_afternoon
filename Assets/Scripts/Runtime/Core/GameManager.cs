@@ -36,6 +36,7 @@ namespace ItRained.Core {
         [SerializeField] private NightLights _night;
         [SerializeField] private ScreenFade _fade;
         [SerializeField] private StatusBars _statusBars;
+        [SerializeField] private DialogueBox _dialogue;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -65,6 +66,7 @@ namespace ItRained.Core {
         internal NightLights Night => _night;
         internal CutsceneDirector Director => _director;
         internal StatusBars StatusBars => _statusBars;
+        internal DialogueBox Dialogue => _dialogue;
         internal DebugHud Hud => _hud;
 
         private void Awake() {
@@ -124,7 +126,9 @@ namespace ItRained.Core {
             _flash.Apply(dt);
             _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
+            _statusBars.gameObject.SetActive(_flow.State != SessionState.Arriving);   // hidden while the scene is filmed
             _statusBars.Apply(_status.Meter);
+            _dialogue.Apply(Time.deltaTime);
         }
 
         public void StartLevel(LevelConfig level) {
@@ -133,6 +137,7 @@ namespace ItRained.Core {
             BeginSystems();
             _hud.Begin(_text, _tuning.Session);
             _statusBars.Begin(_text);
+            _dialogue.Hide();
         }
 
         public void Restart() {
@@ -216,7 +221,6 @@ namespace ItRained.Core {
             _scene = _level.Story != null ? _level.Story.Scene(scene) : null;
             float[] lines = _scene != null ? _scene.Seconds(_tuning.Session.LineTime) : new float[0];
             _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines, walkIn: _scene != null && _scene.EmptyDoor);
-            _hud.ShowArrival(string.Empty);
             if (!ArrivalScenes.Fades(scene)) {
                 PlayScene();
             }
@@ -229,14 +233,11 @@ namespace ItRained.Core {
             _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set, _stage.Cast, _tuning.Road);
         }
 
-        // "Name: line" until the dialogue box (cutscene plan, task E).
-        private string LineText(int line) {
-            if (_scene == null || line < 0) {
-                return string.Empty;
-            }
+        // The line's speaker by name (from the cast of where it is said) and its text; no name for a caption.
+        private (string Speaker, string Text) Said(int line) {
             SceneLine said = _scene.Lines[line];
             IReadOnlyList<StoryActor> people = _scene.InCut(line) ? _scene.CutCast : _level.Story.Cast;
-            return said.Speaker >= 0 ? $"{people[said.Speaker].Name}: {said.Text}" : said.Text;
+            return (said.Speaker >= 0 && said.Speaker < people.Count ? people[said.Speaker].Name : string.Empty, said.Text);
         }
 
         private void TickArrival(float dt, ref RideCommands commands) {
@@ -255,7 +256,13 @@ namespace ItRained.Core {
             _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
             _weather.Tick(dt);
             _arrival.Tick(dt, _park.IsParked(_bike.Motion, Spot));
-            _hud.ShowArrival(LineText(_arrival.Line));
+            if (_scene != null && _arrival.Line >= 0) {
+                (string speaker, string text) = Said(_arrival.Line);
+                _dialogue.Show(speaker, text);
+            }
+            else {
+                _dialogue.Hide();
+            }
             if (_arrival.Done) {
                 _flow.Finish();
             }
