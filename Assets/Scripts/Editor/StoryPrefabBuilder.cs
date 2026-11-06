@@ -19,7 +19,7 @@ namespace ItRained.EditorTools {
 
         // Set → its sign quad (null: none); the night house shares the day house's alley sign.
         private static readonly (string Set, string Sign)[] Destinations = {
-            ("TechLobby", "TechLobbySign"), ("GardenCafe", "GardenCafeSign"), ("FamilyHouse", "HemSign"),
+            ("OfficeEntrance", "OfficeEntranceSign"), ("TechLobby", "TechLobbySign"), ("GardenCafe", "GardenCafeSign"), ("FamilyHouse", "HemSign"),
             ("FamilyHouseNight", "HemSign"), ("QuanNhau", "QuanNhauSign"), ("LanHouse", "LanHouseSign"),
         };
 
@@ -94,8 +94,13 @@ namespace ItRained.EditorTools {
             }
         }
 
+        // The office front was built with the boss, so it sits with the characters.
+        private static Mesh DestinationMesh(string name) =>
+            AssetDatabase.LoadAssetAtPath<Mesh>($"{DestinationModels}/{name}.fbx") ??
+            AssetDatabase.LoadAssetAtPath<Mesh>($"{CharacterModels}/{name}.fbx");
+
         private static bool BuildDestination(string set, string signName, Material palette, Material sign) {
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{DestinationModels}/{set}.fbx");
+            var mesh = DestinationMesh(set);
             if (mesh == null) {
                 Debug.LogError($"missing destination {set}.fbx");
                 return false;
@@ -105,7 +110,7 @@ namespace ItRained.EditorTools {
                 root.AddComponent<MeshFilter>().sharedMesh = mesh;
                 root.AddComponent<MeshRenderer>().sharedMaterial = palette;
                 if (signName != null) {
-                    var signMesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{DestinationModels}/{signName}.fbx");
+                    var signMesh = DestinationMesh(signName);
                     var signGo = new GameObject("Sign");
                     signGo.transform.SetParent(root.transform, false);
                     signGo.AddComponent<MeshFilter>().sharedMesh = signMesh;
