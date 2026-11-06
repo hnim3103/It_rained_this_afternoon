@@ -53,7 +53,7 @@ namespace ItRained.Traffic {
 
         public void Apply() {
             foreach (KeyValuePair<Vehicle, TrafficVehicle> shown in _shown) {
-                shown.Value.Place(shown.Key, _bike);
+                shown.Value.Place(shown.Key, _bike, _tuning);
             }
         }
 

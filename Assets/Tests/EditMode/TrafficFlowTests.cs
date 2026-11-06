@@ -205,6 +205,48 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void ALaneChange_EasesInAndOut_AndStillTakesASecondPerLane() {   // 2026-11-06: no more sliding at a constant rate
+            AlwaysCutIn(0.5f);
+            TrafficFlow flow = Flow();
+            Vehicle car = flow.Add(VehicleKind.Car, 1, 60f, 8f);
+            var steps = new List<float>();
+            float last = car.LanePosition;
+            Run(flow, new BikeMotion(_bike, 0f), 1.6f, () => {
+                if (car.LanePosition != last) {
+                    steps.Add(Mathf.Abs(car.LanePosition - last));
+                }
+                last = car.LanePosition;
+            });
+            Assert.That(car.LanePosition, Is.EqualTo(0f).Or.EqualTo(2f), "done within the second");
+            Assert.That(steps.First(), Is.LessThan(steps.Max() / 3f), "starts gently");
+            Assert.That(steps.Last(), Is.LessThan(steps.Max() / 3f), "settles gently");
+        }
+
+        [Test]
+        public void WhileChangingLane_AVehicleTurnsTowardItsNewLane_ThenStraightens() {
+            AlwaysCutIn(0.5f);
+            TrafficFlow flow = Flow();
+            Vehicle car = flow.Add(VehicleKind.Car, 1, 60f, 8f);
+            float most = 0f;
+            Run(flow, new BikeMotion(_bike, 0f), 1.6f, () => {
+                if (car.IsChangingLane) {
+                    Assert.That(Mathf.Sign(car.Heading), Is.EqualTo(Mathf.Sign(car.TargetLane - car.LanePosition)).Or.EqualTo(0f),
+                        "heading + is toward the higher lane, as for the player");
+                    most = Mathf.Max(most, Mathf.Abs(car.Heading));
+                }
+            });
+            Assert.That(most, Is.InRange(4f, 15f), "a visible turn, not a spin");
+            Run(flow, new BikeMotion(_bike, 0f), 0.1f);
+            Assert.That(car.Heading, Is.Zero, "straight again in its new lane");
+        }
+
+        [Test]
+        public void NewTuning_LeansMotorbikesIntoTheirLaneChanges() {
+            Assert.That(_tuning.BikeLean, Is.EqualTo(1.5f));
+            Assert.That(_tuning.TurnShare, Is.EqualTo(0.35f));
+        }
+
+        [Test]
         public void CutIn_NeverIntoATakenLane() {
             AlwaysCutIn(0.5f);
             TrafficFlow flow = Flow();

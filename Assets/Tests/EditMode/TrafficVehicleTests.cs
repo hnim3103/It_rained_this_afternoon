@@ -26,6 +26,20 @@ namespace ItRained.Tests {
 
         private static int ShownLooks(TrafficVehicle vehicle) => vehicle.Looks.Count(look => look.activeSelf);
 
+        [TestCase("Motorbike", 15f)]   // leans into the change
+        [TestCase("Car", 0f)]          // cars only turn
+        public void Place_TurnsTheModelToItsHeading(string kind, float roll) {
+            TrafficVehicle shown = Spawn(kind);
+            var tuning = ScriptableObject.CreateInstance<TrafficTuning>();
+            var type = AssetDatabase.LoadAssetAtPath<VehicleType>($"Assets/Data/Traffic/{kind}.asset");
+            var vehicle = new Vehicle(type, 1, 20f, 8f, 1f, 0) { Heading = 10f };
+            shown.Place(vehicle, new ItRained.Player.BikeTuning(), tuning);
+            Vector3 angles = shown.transform.eulerAngles;
+            Assert.That(Mathf.DeltaAngle(0f, angles.y), Is.EqualTo(-10f).Within(0.01f), "heading + is toward −X, as for the player");
+            Assert.That(Mathf.DeltaAngle(0f, angles.z), Is.EqualTo(roll).Within(0.01f));
+            Object.DestroyImmediate(tuning);
+        }
+
         [TestCase("Motorbike", 4)]   // Dream, Wave, Vision, Cub
         [TestCase("Car", 3)]         // car, taxi, SUV
         [TestCase("Bus", 1)]

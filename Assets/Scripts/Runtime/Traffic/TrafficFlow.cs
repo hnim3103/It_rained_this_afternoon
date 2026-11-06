@@ -6,7 +6,10 @@ using UnityEngine;
 namespace ItRained.Traffic {
     /// <summary>Spawns, drives, cuts in and removes vehicles around the player; plain C#, ticked by TrafficSpawner.</summary>
     public sealed class TrafficFlow {
+        private const float MinTurnSpeed = 3f;   // m/s: a crawling vehicle changing lane turns as if at this speed, never sideways
+
         private readonly TrafficTuning _tuning;
+        private readonly float _laneWidth;
         private readonly VehicleType[] _types; // indexed by VehicleKind
         private readonly SpawnPlanner _planner;
         private readonly System.Random _random;
@@ -22,6 +25,7 @@ namespace ItRained.Traffic {
             }
             _tuning = tuning;
             _types = types;
+            _laneWidth = bike.LaneWidth;
             _planner = new SpawnPlanner(density, settings, tuning, bike.LaneMaxSpeed, seed);
             _random = new System.Random(seed + 1); // cut-ins draw apart from spawns
             _looks = new System.Random(seed + 2); // look draws apart too, so they never shift the traffic
@@ -127,9 +131,18 @@ namespace ItRained.Traffic {
 
         private void ChangeLane(Vehicle vehicle, float dt, LaneBody playerBody) {
             if (vehicle.IsChangingLane) {
-                vehicle.LanePosition = Mathf.MoveTowards(vehicle.LanePosition, vehicle.TargetLane, _tuning.LaneChangeRate * dt);
+                // Eased (smoothstep) over the same time a constant LaneChangeRate would take; it turns toward where it goes.
+                float span = Mathf.Max(Mathf.Abs(vehicle.TargetLane - vehicle.ChangeFrom), 1e-3f);
+                vehicle.ChangeProgress = Mathf.MoveTowards(vehicle.ChangeProgress, 1f, _tuning.LaneChangeRate * dt / span);
+                float t = vehicle.ChangeProgress;
+                float before = vehicle.LanePosition;
+                vehicle.LanePosition = t >= 1f ? vehicle.TargetLane : Mathf.Lerp(vehicle.ChangeFrom, vehicle.TargetLane, t * t * (3f - 2f * t));
+                vehicle.Heading = dt > 0f
+                    ? Mathf.Atan2((vehicle.LanePosition - before) * _laneWidth, Mathf.Max(vehicle.Speed, MinTurnSpeed) * dt) * Mathf.Rad2Deg * _tuning.TurnShare
+                    : vehicle.Heading;
                 return;
             }
+            vehicle.Heading = 0f;
             vehicle.CutInWait -= dt;
             if (vehicle.CutInWait > 0f) {
                 return;
@@ -143,6 +156,8 @@ namespace ItRained.Traffic {
                 int lane = vehicle.TargetLane + side;
                 if (lane >= 0 && lane < BikeTuning.LaneCount && IsClear(vehicle, lane, playerBody)) {
                     vehicle.TargetLane = lane;
+                    vehicle.ChangeFrom = vehicle.LanePosition;
+                    vehicle.ChangeProgress = 0f;
                     return;
                 }
             }
