@@ -10,7 +10,8 @@ namespace ItRained.Tests {
 
         private static int[] Street(int seed) {
             var sequence = new SegmentSequence(Kinds, seed);
-            return Enumerable.Range(0, Pieces).Select(sequence.At).ToArray();
+            // from one block behind the start: the street begins a segment behind the bike, for the mirrors
+            return Enumerable.Range(-Kinds, Pieces + Kinds).Select(sequence.At).ToArray();
         }
 
         [Test]
@@ -63,8 +64,8 @@ namespace ItRained.Tests {
             var sequence = new SegmentSequence(Kinds, 5);
             int far = sequence.At(250);
             int near = sequence.At(3);
-            Assert.That(far, Is.EqualTo(Street(5)[250]));
-            Assert.That(near, Is.EqualTo(Street(5)[3]));
+            Assert.That(far, Is.EqualTo(Street(5)[250 + Kinds]));   // Street() starts at piece -Kinds
+            Assert.That(near, Is.EqualTo(Street(5)[3 + Kinds]));
         }
     }
 }

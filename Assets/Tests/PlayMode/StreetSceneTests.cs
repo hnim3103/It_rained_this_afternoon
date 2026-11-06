@@ -42,7 +42,7 @@ namespace ItRained.Tests {
 
         private void AssertStreet() {
             var shown = _game.Street.Shown.OrderBy(segment => segment.position.z).ToList();
-            Assert.That(shown, Has.Count.EqualTo(4), "four segments around the player");
+            Assert.That(shown, Has.Count.EqualTo(5), "five segments: one behind for the mirrors, four ahead");
             for (int i = 0; i < shown.Count; i++) {
                 Assert.That(Segments.Any(name => shown[i].name.StartsWith(name)), Is.True, $"{shown[i].name} is one of the new segments");
                 Assert.That(shown[i].gameObject.activeInHierarchy, Is.True);
@@ -74,7 +74,7 @@ namespace ItRained.Tests {
             yield return WaitUntil(() => _game.Bike.Motion.Distance > 220f, "220 m of riding");
             int active = _game.Street.GetComponentsInChildren<Transform>(includeInactive: false)
                 .Count(child => child.parent == _game.Street.transform);
-            Assert.That(active, Is.EqualTo(4));
+            Assert.That(active, Is.EqualTo(5));
         }
     }
 }

@@ -7,23 +7,23 @@ namespace ItRained.Tests {
         private const float Length = 50f;
 
         [Test]
-        public void StartsWithSegmentsEndToEndFromZero() {
-            Assert.That(new SegmentRecycler(4, Length).Positions, Is.EqualTo(new[] { 0f, 50f, 100f, 150f }));
+        public void StartsOneSegmentBehindTheStart_SoTheMirrorsSeeAStreet() {
+            Assert.That(new SegmentRecycler(4, Length).Positions, Is.EqualTo(new[] { -50f, 0f, 50f, 100f }));
         }
 
         [Test]
         public void ASegmentFarBehind_MovesToTheFront() {
             var recycler = new SegmentRecycler(4, Length);
-            Assert.That(recycler.Update(101f), Is.True);
-            Assert.That(recycler.Positions, Has.Member(200f));
-            Assert.That(recycler.Positions, Has.No.Member(0f));
+            Assert.That(recycler.Update(51f), Is.True);
+            Assert.That(recycler.Positions, Has.Member(150f));
+            Assert.That(recycler.Positions, Has.No.Member(-50f));
         }
 
         [Test]
         public void NothingMovesWhileTheSegmentIsStillClose() {
             var recycler = new SegmentRecycler(4, Length);
-            Assert.That(recycler.Update(99f), Is.False);
-            Assert.That(recycler.Positions, Is.EqualTo(new[] { 0f, 50f, 100f, 150f }));
+            Assert.That(recycler.Update(49f), Is.False);
+            Assert.That(recycler.Positions, Is.EqualTo(new[] { -50f, 0f, 50f, 100f }));
         }
 
         [Test]
