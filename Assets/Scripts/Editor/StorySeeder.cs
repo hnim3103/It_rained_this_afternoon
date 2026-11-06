@@ -18,6 +18,17 @@ namespace ItRained.EditorTools {
         private const string ClearSky = "Assets/Art/Materials/SkyMorning.mat";
         private const string DuskSky = "Assets/Art/Materials/SkyDusk.mat";
         private const string NightSky = "Assets/Art/Materials/SkyNight.mat";
+        private const string Palette = "Assets/Art/Materials/Palette.mat";
+        private const string PaletteTexture = "Assets/Art/Textures/Palette.png";
+        private const string PaletteNight = "Assets/Art/Materials/PaletteNight.mat";
+        private const string PaletteGlow = "Assets/Art/Textures/PaletteNightGlow.png";
+        private const int SwatchColumns = 8;      // swatch i sits in column i % 8, row i / 8 of the grid (art_direction.md §4)
+        private const int SwatchGrid = 32;        // cells across the texture
+        // Night glow per swatch: windows light up warm, shop sign colours glow at half their own colour.
+        private static readonly Color WindowGlow = new Color(1f, 0.84f, 0.59f);
+        private const int WindowSwatch = 6;
+        private static readonly int[] SignSwatches = { 8, 9, 10, 11 };
+        private const float SignGlow = 0.5f;
 
         private static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color c) ? c : Color.magenta;
 
@@ -28,14 +39,15 @@ namespace ItRained.EditorTools {
             Material clear = AssetDatabase.LoadAssetAtPath<Material>(ClearSky);
             Material dusk = Sky(DuskSky, clear, top: new Color(0.24f, 0.22f, 0.42f), bottom: new Color(0.96f, 0.62f, 0.4f), sun: 1f);
             Material night = Sky(NightSky, clear, top: new Color(0.02f, 0.03f, 0.08f), bottom: new Color(0.1f, 0.12f, 0.2f), sun: 0f);
+            NightPalette();
 
             // Heading: where the sun stands, 0 = ahead of the rider (+Z), 90 = right. Ground and equator ambient follow
             // the Main scene's morning gradient, tinted per preset.
-            TimeOfDay morning = Time("Morning", 25f, 225f, Hex("FFE8C8"), 1f, Hex("B8C8D8"), Hex("A8A39E"), Hex("57524D"), clear, false);
-            TimeOfDay noon = Time("Noon", 70f, 0f, Hex("FFFFFF"), 1.1f, Hex("C8D0D8"), Hex("B0ACA8"), Hex("5C5854"), clear, false);
-            TimeOfDay afternoon = Time("Afternoon", 40f, 45f, Hex("FFE0B0"), 1f, Hex("C0C0C8"), Hex("B09C88"), Hex("5A4E44"), clear, false);
-            TimeOfDay sunset = Time("Sunset", 8f, 0f, Hex("F29E5C"), 0.9f, Hex("8A7A88"), Hex("9A7060"), Hex("40343A"), dusk, true);
-            TimeOfDay nightTime = Time("Night", 30f, 0f, Hex("FFD9A0"), 0f, Hex("283048"), Hex("2A2C38"), Hex("15161C"), night, true);
+            TimeOfDay morning = Time("Morning", 25f, 225f, Hex("FFE8C8"), 1f, Hex("B8C8D8"), Hex("A8A39E"), Hex("57524D"), clear, false, Color.white);
+            TimeOfDay noon = Time("Noon", 70f, 0f, Hex("FFFFFF"), 1.1f, Hex("C8D0D8"), Hex("B0ACA8"), Hex("5C5854"), clear, false, Color.white);
+            TimeOfDay afternoon = Time("Afternoon", 40f, 45f, Hex("FFE0B0"), 1f, Hex("C0C0C8"), Hex("B09C88"), Hex("5A4E44"), clear, false, Color.white);
+            TimeOfDay sunset = Time("Sunset", 8f, 0f, Hex("F29E5C"), 0.9f, Hex("8A7A88"), Hex("9A7060"), Hex("40343A"), dusk, true, Hex("C8A898"));
+            TimeOfDay nightTime = Time("Night", 30f, 0f, Hex("FFD9A0"), 0f, Hex("283048"), Hex("2A2C38"), Hex("15161C"), night, true, Hex("2A3450"));
 
             Seed(1, "OfficeEntrance", morning,
                 new[] { Actor("Boss", 0f, 0f, 1f, 0f) },
@@ -82,11 +94,54 @@ namespace ItRained.EditorTools {
         }
 
         private static TimeOfDay Time(string name, float elevation, float heading, Color sun, float intensity,
-            Color sky, Color equator, Color ground, Material skybox, bool lamps) {
+            Color sky, Color equator, Color ground, Material skybox, bool lamps, Color tint) {
             TimeOfDay time = LoadOrCreate<TimeOfDay>($"{LightingFolder}/{name}.asset");
-            time.Configure(elevation, heading, sun, intensity, sky, equator, ground, skybox, lamps);
+            time.Configure(elevation, heading, sun, intensity, sky, equator, ground, skybox, lamps, tint);
             EditorUtility.SetDirty(time);
             return time;
+        }
+
+        /// <summary>PaletteNight.mat: Palette.mat plus an emission map where only the window and sign swatches glow.</summary>
+        private static void NightPalette() {
+            var source = new Texture2D(2, 2);
+            source.LoadImage(System.IO.File.ReadAllBytes(PaletteTexture));
+            var glow = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            var pixels = new Color[source.width * source.height];   // black: nothing glows
+            int cell = source.width / SwatchGrid;
+            void Fill(int swatch, Color colour) {
+                int x0 = (swatch % SwatchColumns) * cell, y0 = source.height - (swatch / SwatchColumns + 1) * cell;   // rows run down from the top
+                for (int y = y0; y < y0 + cell; y++) {
+                    for (int x = x0; x < x0 + cell; x++) {
+                        pixels[y * source.width + x] = colour;
+                    }
+                }
+            }
+            Fill(WindowSwatch, WindowGlow);
+            foreach (int swatch in SignSwatches) {
+                int cx = (swatch % SwatchColumns) * cell + cell / 2, cy = source.height - (swatch / SwatchColumns) * cell - cell / 2;
+                Fill(swatch, source.GetPixel(cx, cy) * SignGlow);
+            }
+            glow.SetPixels(pixels);
+            System.IO.File.WriteAllBytes(PaletteGlow, glow.EncodeToPNG());
+            Object.DestroyImmediate(source);
+            Object.DestroyImmediate(glow);
+            AssetDatabase.ImportAsset(PaletteGlow);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(PaletteGlow);
+            importer.filterMode = FilterMode.Point;   // swatches: no bleeding between cells, like Palette.png
+            importer.mipmapEnabled = false;
+            importer.SaveAndReimport();
+
+            var night = AssetDatabase.LoadAssetAtPath<Material>(PaletteNight);
+            if (night == null) {
+                night = new Material(AssetDatabase.LoadAssetAtPath<Material>(Palette));
+                AssetDatabase.CreateAsset(night, PaletteNight);
+            }
+            night.CopyPropertiesFromMaterial(AssetDatabase.LoadAssetAtPath<Material>(Palette));
+            night.EnableKeyword("_EMISSION");
+            night.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(PaletteGlow));
+            night.SetColor("_EmissionColor", Color.white);
+            night.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(night);
         }
 
         private static Material Sky(string path, Material from, Color top, Color bottom, float sun) {

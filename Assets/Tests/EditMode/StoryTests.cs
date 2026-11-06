@@ -44,7 +44,7 @@ namespace ItRained.Tests {
 
         private static TimeOfDay Time(float elevation, float heading) {
             var time = ScriptableObject.CreateInstance<TimeOfDay>();
-            time.Configure(elevation, heading, Color.white, 1f, Color.grey, Color.grey, Color.grey, null, lampsOn: false);
+            time.Configure(elevation, heading, Color.white, 1f, Color.grey, Color.grey, Color.grey, null, lampsOn: false, Color.white);
             return time;
         }
 

@@ -100,6 +100,37 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
+        public IEnumerator AtNight_TheLampsTheHeadlightAndTheWindowsComeOn() {
+            Assume.That(_story.TimeOfDay.LampsOn, Is.True, "level 7 is night");
+            Assert.That(_game.Night.IsOn, Is.True);
+            AssertEvening(on: true);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator AMorningLevel_TurnsTheEveningOffAgain() {
+            var level1 = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelConfig>("Assets/Data/Levels/Level01.asset");
+            LevelConfig morning = TestLevel(level1.Story);
+            _game.StartLevel(morning);
+            yield return null;
+            Assert.That(_game.Night.IsOn, Is.False);
+            AssertEvening(on: false);
+            Object.Destroy(morning);
+        }
+
+        private void AssertEvening(bool on) {
+            Light[] lamps = _game.Street.GetComponentsInChildren<Light>(true);
+            Assert.That(lamps, Is.Not.Empty, "the segments carry their lamp lights");
+            Assert.That(lamps.Select(lamp => lamp.enabled), Is.All.EqualTo(on), "street lamps");
+            string palette = on ? "PaletteNight" : "Palette";
+            foreach (Transform shown in _game.Street.Shown) {
+                Assert.That(shown.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials).Select(m => m.name),
+                    Has.Member(palette).And.No.Member(on ? "Palette" : "PaletteNight"), shown.name);
+            }
+            Assert.That(_game.Stage.Set.GetComponent<Renderer>().sharedMaterial.name, Is.EqualTo(palette), "the destination set");
+        }
+
+        [UnityTest]
         public IEnumerator TheLevelsLight_ReplacesTheScenes() {   // clear weather at the start: no storm darkening yet
             TimeOfDay time = _story.TimeOfDay;
             Light sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Single(light => light.type == LightType.Directional);

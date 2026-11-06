@@ -13,6 +13,7 @@ namespace ItRained.Weather {
         [SerializeField] private Color _ambientGround = Color.grey;
         [SerializeField] private Material _sky;
         [SerializeField] private bool _lampsOn;
+        [SerializeField, Tooltip("multiplies the fog and cloud colours: white by day, dark blue at night")] private Color _skyTint = Color.white;
 
         // The light travels away from where the sun stands, tilted down by its elevation.
         public Quaternion SunRotation => Quaternion.Euler(_sunElevation, _sunHeading + 180f, 0f);
@@ -23,9 +24,10 @@ namespace ItRained.Weather {
         public Color AmbientGround => _ambientGround;
         public Material Sky => _sky;
         public bool LampsOn => _lampsOn;
+        public Color SkyTint => _skyTint;
 
         internal void Configure(float sunElevation, float sunHeading, Color sunColor, float sunIntensity,
-            Color ambientSky, Color ambientEquator, Color ambientGround, Material sky, bool lampsOn) {
+            Color ambientSky, Color ambientEquator, Color ambientGround, Material sky, bool lampsOn, Color skyTint) {
             _sunElevation = sunElevation;
             _sunHeading = sunHeading;
             _sunColor = sunColor;
@@ -35,6 +37,7 @@ namespace ItRained.Weather {
             _ambientGround = ambientGround;
             _sky = sky;
             _lampsOn = lampsOn;
+            _skyTint = skyTint;
         }
     }
 }

@@ -21,3 +21,4 @@ MonoBehaviour:
   _ambientGround: {r: 0.3529412, g: 0.30588236, b: 0.26666668, a: 1}
   _sky: {fileID: 2100000, guid: 3a648a1e2c2609b47a3244d7f8b6047b, type: 2}
   _lampsOn: 0
+  _skyTint: {r: 1, g: 1, b: 1, a: 1}

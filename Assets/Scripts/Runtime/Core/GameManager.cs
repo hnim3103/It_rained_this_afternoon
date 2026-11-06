@@ -31,6 +31,7 @@ namespace ItRained.Core {
         [SerializeField] private Cockpit _cockpit;
         [SerializeField] private ArrivalShot _arrivalShot;
         [SerializeField] private DestinationStage _stage;
+        [SerializeField] private NightLights _night;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -56,6 +57,7 @@ namespace ItRained.Core {
         internal ArrivalTimeline Arrival => _arrival; // tests
         internal void SkipArrival() => _arrival?.Skip();
         internal DestinationStage Stage => _stage;
+        internal NightLights Night => _night;
 
         private void Awake() {
             if (_actions == null) {
@@ -141,9 +143,11 @@ namespace ItRained.Core {
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
             _street.Begin(_tuning.Road, seed, Spot);
             _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot);
-            _weatherView.Begin(_level.Story != null ? _level.Story.TimeOfDay : null);
+            TimeOfDay time = _level.Story != null ? _level.Story.TimeOfDay : null;
+            _weatherView.Begin(time);
+            _night.Apply(time != null && time.LampsOn, _street.transform, _stage.transform);
             _weather.Begin(weather, seed);
-            _clouds.Begin(seed);
+            _clouds.Begin(seed, time != null ? time.SkyTint : Color.white);
             _traffic.Begin(_level, _tuning.Bike, seed);
             _flash.Begin();
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);

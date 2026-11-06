@@ -19,6 +19,7 @@ namespace ItRained.Weather {
         private Color _clearAmbientEquator;
         private Color _clearAmbientGround;
         private Material _sky;
+        private Color _tint = Color.white;
         private bool _wasThundering;
 
         private void Awake() {
@@ -46,6 +47,7 @@ namespace ItRained.Weather {
             if (time == null) {
                 return;
             }
+            _tint = time.SkyTint;
             _sun.transform.rotation = time.SunRotation;
             _sun.color = time.SunColor;
             _clearSunIntensity = time.SunIntensity;
@@ -75,7 +77,7 @@ namespace ItRained.Weather {
             RenderSettings.ambientEquatorColor = _clearAmbientEquator * values.AmbientScale;
             RenderSettings.ambientGroundColor = _clearAmbientGround * values.AmbientScale;
             RenderSettings.fogDensity = values.FogDensity;
-            RenderSettings.fogColor = values.FogColor;
+            RenderSettings.fogColor = values.FogColor * _tint;
             if (_sky != null) {
                 _sky.SetFloat(SkyExposure, values.SkyExposure);   // procedural sky
                 if (_sky.HasProperty(SkyTop)) {   // gradient sky: dims toward the fog colour, the horizon meets the fog

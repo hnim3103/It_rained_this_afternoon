@@ -22,8 +22,11 @@ namespace ItRained.Weather {
         private CloudCover _cover;
         private Material _instance;
         private float _drift;
+        private Color _tint = Color.white;
 
-        public void Begin(int seed) {
+        /// <summary>Tint multiplies the cloud colour for the level's light (TimeOfDay.SkyTint).</summary>
+        public void Begin(int seed, Color tint) {
+            _tint = tint;
             if (_instance == null) {
                 _instance = new Material(_material);   // a copy, so the material asset never changes
             }
@@ -48,7 +51,7 @@ namespace ItRained.Weather {
             float span = _look.CloudSpan;
             float behind = span * 0.2f;   // a few clouds stay behind for the mirrors
             float darkness = machine.Darkness;
-            _instance.SetColor(BaseColor, _look.Evaluate(darkness, machine.Level).CloudColor);
+            _instance.SetColor(BaseColor, _look.Evaluate(darkness, machine.Level).CloudColor * _tint);
             for (int i = 0; i < _clouds.Length; i++) {
                 float scale = _cover.Scale(i, darkness);
                 bool shown = scale > 0.01f;
