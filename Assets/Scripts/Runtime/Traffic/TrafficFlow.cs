@@ -13,6 +13,7 @@ namespace ItRained.Traffic {
         private readonly System.Random _looks;
         private readonly List<Vehicle> _vehicles = new List<Vehicle>();
         private readonly List<LaneBody> _bodies = new List<LaneBody>();
+        private readonly HashSet<Vehicle> _touching = new HashSet<Vehicle>();   // overlapping the player at the last Hits
         private float _spawnWait;
 
         public TrafficFlow(float density, TrafficSettings settings, TrafficTuning tuning, VehicleType[] types, BikeTuning bike, int seed) {
@@ -43,14 +44,22 @@ namespace ItRained.Traffic {
             return vehicle;
         }
 
+        /// <summary>
+        /// True when the player starts touching a vehicle. Staying in touch is not a new hit: a car stopped over the bike
+        /// would otherwise crash it again each time its immunity ends, and the bike could never ride out.
+        /// </summary>
         public bool Hits(BikeMotion player) {
             LaneBody body = PlayerBody(player);
+            bool hit = false;
             for (int i = 0; i < _vehicles.Count; i++) {
                 if (TrafficCollision.Overlaps(_vehicles[i].Body, body)) {
-                    return true;
+                    hit |= _touching.Add(_vehicles[i]);
+                }
+                else {
+                    _touching.Remove(_vehicles[i]);
                 }
             }
-            return false;
+            return hit;
         }
 
         public void Tick(float dt, BikeMotion player) {
@@ -177,6 +186,7 @@ namespace ItRained.Traffic {
                 Vehicle vehicle = _vehicles[i];
                 if (vehicle.Z < back || vehicle.Z - vehicle.Type.Length > front) {
                     _vehicles.RemoveAt(i);
+                    _touching.Remove(vehicle);
                     Removed?.Invoke(vehicle);
                 }
             }
