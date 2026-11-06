@@ -76,6 +76,25 @@ namespace ItRained.Tests {
             }
         }
 
+        [TestCase("Motorbike")]
+        [TestCase("Car")]
+        [TestCase("Bus")]
+        public void EveryVehicleLook_StandsOnTheRoad(string name) {   // the pack's model pivots changed once and sank the cars
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>($"Assets/Prefabs/Traffic/{name}.prefab");
+            foreach (UnityEngine.Transform look in prefab.transform.Find("Looks")) {
+                var instance = UnityEngine.Object.Instantiate(look.gameObject);
+                instance.SetActive(true);
+                instance.transform.localScale = look.lossyScale;
+                var renderers = instance.GetComponentsInChildren<UnityEngine.Renderer>();
+                UnityEngine.Bounds bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+                UnityEngine.Object.DestroyImmediate(instance);
+                Assert.That(bounds.min.y, Is.InRange(-0.05f, 0.1f), $"{name}/{look.name} bottom");
+            }
+        }
+
         [Test]
         public void GameTuning_Exists() {
             Assert.That(TestAssets.Tuning(), Is.Not.Null);
