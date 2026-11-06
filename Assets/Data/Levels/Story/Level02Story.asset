@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2410224949ba4be49b0e4f3addd9415f, type: 3}
+  m_Name: Level02Story
+  m_EditorClassIdentifier: ItRained::ItRained.Core.LevelStory
+  _destination: {fileID: 8134672686735340860, guid: 529b8d7e072009e4eae6a6c674b94969, type: 3}
+  _cast:
+  - _prefab: {fileID: 5686766399039380587, guid: 3fa3cced0617d5341b7674f52f508684, type: 3}
+    _position: {x: -0.7, y: 0.3, z: -0.6}
+    _yaw: 0
+  - _prefab: {fileID: 8534890003442755575, guid: 2b10c5e1e0606da4291e6a80cb5882c8, type: 3}
+    _position: {x: -3.95, y: 0.3, z: -0.2}
+    _yaw: 20
+  - _prefab: {fileID: 8842270667559751734, guid: ff93bc3234de1b946b853049c4a391c3, type: 3}
+    _position: {x: 0, y: 0.3, z: -5.45}
+    _yaw: 0
+  _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
+  _perfectLine: "M\u1EDDi anh v\xE0o, m\xECnh b\u1EAFt \u0111\u1EA7u nh\xE9."
+  _wetLine: "Anh lau t\u1EA1m b\u1EB1ng kh\u0103n n\xE0y r\u1ED3i m\xECnh ph\u1ECFng
+    v\u1EA5n."
+  _coatedLine: "\u0110\u1EC3 ch\xFA gi\xFAp c\u1EADu c\u1EDFi \xE1o m\u01B0a ra."

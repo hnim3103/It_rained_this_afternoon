@@ -16,6 +16,7 @@ namespace ItRained.Core {
         [SerializeField, Min(0f), Tooltip("vehicles per second")] private float _trafficDensity = 0.8f;
         [SerializeField] private WeatherSettings _weather = new WeatherSettings();
         [SerializeField] private TrafficSettings _traffic = new TrafficSettings();
+        [SerializeField] private LevelStory _story;
 
         public int Number => _number;
         public string Title => _title;
@@ -27,6 +28,7 @@ namespace ItRained.Core {
         public float TrafficDensity => _trafficDensity;
         public WeatherSettings Weather => _weather;
         public TrafficSettings Traffic => _traffic;
+        public LevelStory Story => _story;
 
         // Only the editor seeder fills assets from the GDD tables.
         internal void Configure(int number, string title, string intro, float distance, float timeLimit,

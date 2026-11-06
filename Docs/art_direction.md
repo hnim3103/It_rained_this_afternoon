@@ -93,13 +93,14 @@ One directional light (the sun) and flat ambient light; `WeatherLook` dims both 
 | Preset | Sun angle (elevation, from) | Sun colour | Ambient | Sky at clear | Levels |
 |---|---|---|---|---|---|
 | Morning | 25°, east (behind-left) | `FFE8C8` × 1.0 | `B8C8D8` | Sky clear | 1, 2 |
-| Noon | 70°, overhead | `FFFFFF` × 1.1 | `C8D0D8` | Sky clear | 4 |
-| Afternoon | 40°, west (ahead-right) | `FFE0B0` × 1.0 | `C0C0C8` | Sky clear | 5 |
-| Sunset | 8°, west, straight ahead | `F29E5C` × 0.9 | `8A7A88` | Dusk orange | 3 |
-| Night | street lamps only, sun off | lamps `FFD9A0` | `283048` | Night navy | 6, 7 |
+| Noon | 70°, overhead | `FFFFFF` × 1.1 | `C8D0D8` | Sky clear | 5 |
+| Afternoon | 40°, west (ahead-right) | `FFE0B0` × 1.0 | `C0C0C8` | Sky clear | 4 |
+| Sunset | 8°, west, straight ahead | `F29E5C` × 0.9 | `8A7A88` | Dusk orange | 3, 6 |
+| Night | street lamps only, sun off | lamps `FFD9A0` | `283048` | Night navy | 7 |
 
-The level mapping is a draft: level 3's intro says "7 o'clock at the café", which fits sunset, while GDD §8 only says
-the time changes per level with night on levels 6–7. Confirm before task 4 (weather visuals).
+Levels follow [`story_plan.md`](story_plan.md) (approved 2026-11-05): level 6 ends at dusk, so it uses Sunset and only
+level 7 is night. Street lamps are on for Sunset and Night. The presets live in `Assets/Data/Lighting/` (`TimeOfDay`),
+seeded by "It Rained/Data/Seed Level Stories".
 
 ## 6. Technical contract
 
