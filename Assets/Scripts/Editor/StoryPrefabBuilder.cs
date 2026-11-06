@@ -21,6 +21,7 @@ namespace ItRained.EditorTools {
         private static readonly (string Set, string Sign)[] Destinations = {
             ("OfficeEntrance", "OfficeEntranceSign"), ("TechLobby", "TechLobbySign"), ("GardenCafe", "GardenCafeSign"), ("FamilyHouse", "HemSign"),
             ("FamilyHouseNight", "HemSign"), ("QuanNhau", "QuanNhauSign"), ("LanHouse", "LanHouseSign"),
+            ("OfficeInterior", null),
         };
 
         [System.Serializable]

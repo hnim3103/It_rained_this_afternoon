@@ -8,7 +8,8 @@ Writes RawAssets/Characters/BossOffice.blend, RawAssets/Characters/boss_joints.j
 Assets/Art/Models/Characters/<Name>.fbx. The boss is eleven parts (Boss<Part>), each with its origin at the joint it
 rotates about, so code can pose him by rotating parts (no rig); boss_joints.json gives every joint and its parent.
 At rest he stands on y 0 facing Unity +Z, arms hanging. OfficeEntrance has its pivot at the bottom centre of the
-door's outer face, facing +Z; OfficeEntranceSign is the blank board (UVs 0..1, origin at its centre) the game writes
+door's outer face, facing +Z, with a small lobby behind the doors (z 0 to -5) for the arrival shot that looks
+out from inside; OfficeEntranceSign is the blank board (UVs 0..1, origin at its centre) the game writes
 the company name on. Same conventions as RawAssets/Traffic/build_traffic_bikes.py: Unity coordinates (metres, Y up)
 converted by to_blender(), no materials, each face's UVs point at one swatch of Assets/Art/Textures/Palette.png.
 """
@@ -29,7 +30,7 @@ PALETTE = os.path.join(ROOT, "Assets", "Art", "Textures", "Palette.png")
 
 # Palette swatch indices (Docs/art_direction.md §4).
 CREAM, BLUE_GREY, CONCRETE, GLASS, METAL, GOLD, BLUE = 0, 4, 5, 6, 7, 9, 10
-BROWN, DARK, WHITE, LEAF, LEAF_DARK, BLACK, NAVY, SKIN = 15, 16, 18, 21, 22, 23, 28, 31
+RED, BROWN, DARK, WHITE, TILE, LEAF, LEAF_DARK, BLACK, NAVY, SKIN = 8, 15, 16, 18, 20, 21, 22, 23, 28, 31
 
 
 def swatch_uv(index):
@@ -126,6 +127,16 @@ def move(bm, offset):
 
 def lerp(a, b, f):
     return tuple(x + (y - x) * f for x, y in zip(a, b))
+
+
+def quad(pts, normal):
+    """One flat face (Unity points) turned to face `normal`: interior walls, floors and ceilings seen from inside."""
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    f.normal_update()
+    if f.normal.dot(Vector(normal)) < 0:
+        f.normal_flip()
+    return bm
 
 
 # ---------------------------------------------------------------- mesh assembly
@@ -393,7 +404,9 @@ def entrance():
     m.add(box((-2.05, 2.67, -0.1), (2.05, 2.75, 0.0)), DARK)
     m.add(box((-2.05, 2.22, -0.1), (2.05, 2.29, 0.0)), DARK)
     m.add(box((-2.05, 0.0, -0.1), (2.05, 0.07, 0.0)), DARK)
-    m.add(box((-1.97, 0.07, -0.07), (1.97, 2.67, -0.05)), GLASS)
+    # Glass: one face toward the street, so it reads dark from outside and the lobby camera sees out through it.
+    m.add(quad([(-1.97, 0.07, -0.05), (1.97, 0.07, -0.05), (1.97, 2.67, -0.05), (-1.97, 2.67, -0.05)], (0, 0, 1)),
+          GLASS)
     for x0, x1 in ((-0.98, -0.03), (0.03, 0.98)):                                               # door leaves
         m.add(box((x0, 0.07, -0.05), (x1, 0.15, 0.0)), DARK)
         m.add(box((x0, 2.15, -0.05), (x1, 2.22, 0.0)), DARK)
@@ -417,7 +430,106 @@ def entrance():
           NAVY)
     for s in (-1, 1):
         bamboo_pot(m, s * 2.75, 0.45)
+    lobby(m)
     return m.build()
+
+
+LOBBY_W, LOBBY_D, LOBBY_H = 2.45, 5.0, 3.3   # half-width, depth behind the door, ceiling height
+
+
+def lobby(m):
+    """The entrance lobby behind the doors (z 0 to -5): seen from the street only as a plain closed box behind the
+    portal (side, back and roof faces), everything else faces inward."""
+    w, d, h, zf = LOBBY_W, -LOBBY_D, LOBBY_H, -0.302
+    # Shell: floor of checker tiles, cream walls on a wood skirting, white ceiling with a tile grid.
+    nx, nz = 8, 8
+    for i in range(nx):
+        for k in range(nz):
+            x0, x1 = -w + 2 * w * i / nx, -w + 2 * w * (i + 1) / nx
+            z0, z1 = d * k / nz, d * (k + 1) / nz
+            m.add(quad([(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], (0, 1, 0)), CREAM if (i + k) % 2 else TILE)
+    for s in (-1, 1):
+        side = [(s * w, 0, zf), (s * w, h, zf), (s * w, h, d), (s * w, 0, d)]
+        m.add(quad(side, (-s, 0, 0)), CREAM)
+        m.add(quad(side, (s, 0, 0)), CREAM)                                                    # outside
+        x0, x1 = sorted((s * (w - 0.005), s * (w - 0.025)))
+        m.add(box((x0, 0, d + 0.005), (x1, 0.1, zf)), BROWN)                                   # skirting
+        m.add(quad([(s * 2.05, 0, zf), (s * w, 0, zf), (s * w, h, zf), (s * 2.05, h, zf)], (0, 0, -1)), CREAM)
+    m.add(quad([(-2.05, 2.75, zf), (2.05, 2.75, zf), (2.05, h, zf), (-2.05, h, zf)], (0, 0, -1)), CREAM)
+    back = [(-w, 0, d), (w, 0, d), (w, h, d), (-w, h, d)]
+    m.add(quad(back, (0, 0, 1)), CREAM)
+    m.add(quad(back, (0, 0, -1)), CREAM)                                                       # outside
+    m.add(box((-w + 0.005, 0, d + 0.005), (w - 0.005, 0.1, d + 0.025)), BROWN)
+    roof = [(-w, h, zf), (w, h, zf), (w, h, d), (-w, h, d)]
+    m.add(quad(roof, (0, -1, 0)), WHITE)
+    m.add(quad(roof, (0, 1, 0)), CONCRETE)                                                     # outside
+    for x in (-1.25, 0.0, 1.25):
+        m.add(box((x - 0.01, h - 0.012, d), (x + 0.01, h, zf)), METAL)
+    for z in (-1.4, -2.65, -3.9):
+        m.add(box((-w, h - 0.012, z - 0.01), (w, h, z + 0.01)), METAL)
+    # Two fluorescent panels.
+    for z in (-1.5, -3.5):
+        m.add(box((-0.32, h - 0.06, z - 0.62), (0.32, h, z + 0.62)), METAL)
+        m.add(box((-0.28, h - 0.065, z - 0.58), (0.28, h - 0.06, z + 0.58)), WHITE)
+    # Door frames seen from inside: an inner trim around the opening and pull handles on the door leaves.
+    for x0, x1 in ((-2.11, -2.05), (2.05, 2.11)):
+        m.add(box((x0, 0, zf - 0.02), (x1, 2.81, zf)), BROWN)
+    m.add(box((-2.11, 2.75, zf - 0.02), (2.11, 2.81, zf)), BROWN)
+    for s in (-1, 1):
+        m.add(box((s * 0.09 - 0.017, 0.75, -0.135), (s * 0.09 + 0.017, 1.55, -0.1)), METAL)
+    # Wall clock over the door.
+    m.add(loft([((0, 3.02, zf), 0.19, 0.19), ((0, 3.02, zf - 0.05), 0.19, 0.19)], 12), BLACK)
+    m.add(loft([((0, 3.02, zf - 0.05), 0.16, 0.16), ((0, 3.02, zf - 0.053), 0.16, 0.16)], 12), WHITE)
+    m.add(box((-0.008, 3.02, zf - 0.058), (0.008, 3.14, zf - 0.053)), BLACK)              # minute hand at 12
+    m.add(rotate(box((-0.01, 3.02, zf - 0.058), (0.01, 3.1, zf - 0.053)), (0, 3.02, 0), "Z", 60), BLACK)  # ~ 2 pm
+    # Framed company certificate on the right wall by the door, a calendar on the left.
+    cx, cz = w - 0.002, -0.75
+    m.add(box((cx - 0.04, 1.45, cz - 0.32), (cx, 1.9, cz + 0.32)), GOLD)
+    m.add(box((cx - 0.045, 1.49, cz - 0.28), (cx - 0.04, 1.86, cz + 0.28)), CREAM)
+    m.add(box((cx - 0.05, 1.77, cz - 0.18), (cx - 0.045, 1.81, cz + 0.18)), BLUE)          # title line
+    for y in (1.62, 1.67, 1.72):
+        m.add(box((cx - 0.05, y, cz - 0.2), (cx - 0.045, y + 0.015, cz + 0.2)), BLUE_GREY)
+    m.add(loft([((cx - 0.045, 1.56, cz + 0.16), 0.045, 0.045), ((cx - 0.052, 1.56, cz + 0.16), 0.045, 0.045)], 8,
+               ref=(0, 1, 0)), RED)                                                            # red seal
+    lx = -w + 0.002
+    m.add(box((lx, 1.28, -1.02), (lx + 0.015, 2.05, -0.48)), BROWN)                      # tear-off calendar board
+    m.add(box((lx + 0.015, 1.35, -0.95), (lx + 0.035, 1.95, -0.55)), WHITE)
+    m.add(box((lx + 0.035, 1.8, -0.93), (lx + 0.04, 1.93, -0.57)), RED)
+    m.add(box((lx + 0.035, 1.45, -0.85), (lx + 0.04, 1.7, -0.65)), RED)                       # the big date
+    # Umbrella stand by the left jamb with two umbrellas, and a yellow wet-floor sign on the tiles.
+    ux, uz = -1.95, -0.65
+    m.add(loft([((ux, 0, uz), 0.13, 0.13), ((ux, 0.5, uz), 0.14, 0.14)], 8, phase=math.pi / 8), METAL)
+    for dx, dz, col, lean in ((-0.04, 0.03, BLUE, 6), (0.05, -0.03, BLACK, -8)):
+        base = Vector((ux + dx, 0.08, uz + dz))
+        top = base + Vector((math.sin(math.radians(lean)) * 0.8, 0.8, 0.02))
+        m.add(loft([(base, 0.015, 0.015), (lerp(base, top, 0.25), 0.05, 0.05), (lerp(base, top, 0.85), 0.04, 0.04),
+                    (top, 0.012, 0.012)], 6), col)
+        m.add(loft([(top, 0.012, 0.012), (top + Vector((0.06, 0.06, 0)), 0.012, 0.012)], 4), BROWN)
+    sx, sz = -1.45, -0.95
+    m.add(move(profile([(sz - 0.2, 0.0), (sz + 0.2, 0.0), (sz + 0.03, 0.62), (sz - 0.03, 0.62)],
+                       lambda z, y: 0.15), (sx, 0, 0)), GOLD)
+    m.add(box((sx - 0.152, 0.3, sz - 0.112), (sx + 0.152, 0.38, sz + 0.112)), BLACK)      # warning band
+    # Reception counter along the right wall: wood front, light top, a phone, a ledger and a little plant.
+    c0, c1, cf = -1.7, -3.3, 1.25
+    m.add(box((cf, 0, c1), (w - 0.6, 1.05, c0)), BROWN)
+    m.add(box((cf, 0, c0), (w, 1.05, c0 + 0.5)), BROWN)
+    m.add(box((cf - 0.05, 1.05, c1 - 0.03), (w - 0.55, 1.1, c0 + 0.03)), CREAM)
+    m.add(box((cf - 0.05, 1.05, c0 - 0.03), (w, 1.1, c0 + 0.53)), CREAM)
+    m.add(box((cf - 0.01, 0.0, c1), (cf, 0.1, c0 + 0.5)), DARK)                              # kick plate
+    m.add(box((cf - 0.012, 0.86, c1 + 0.1), (cf - 0.01, 0.9, c0 - 0.1)), GOLD)              # brass name strip
+    m.add(box((cf + 0.25, 1.1, c0 - 0.6), (cf + 0.47, 1.17, c0 - 0.35), 0.01), BLACK)        # phone
+    m.add(box((cf + 0.27, 1.17, c0 - 0.59), (cf + 0.45, 1.2, c0 - 0.36)), DARK)
+    m.add(box((cf + 0.15, 1.1, c0 - 1.2), (cf + 0.45, 1.13, c0 - 0.8)), NAVY)               # ledger
+    m.add(loft([((cf + 0.3, 1.1, c1 + 0.2), 0.07, 0.07), ((cf + 0.3, 1.22, c1 + 0.2), 0.09, 0.09)], 6), CREAM)
+    m.add(ellipsoid((cf + 0.3, 1.32, c1 + 0.2), (0.14, 0.13, 0.14), 6, 3), LEAF)
+    m.add(box((w - 0.55, 0.45, -2.7), (w - 0.1, 0.5, -2.25)), DARK)                          # stool behind it
+    m.add(loft([((w - 0.32, 0.0, -2.47), 0.03, 0.03), ((w - 0.32, 0.45, -2.47), 0.03, 0.03)], 5), METAL)
+    # Back wall: the wooden door into the office and a framed photo of the founders.
+    m.add(box((-0.55, 0, d), (0.55, 2.2, d + 0.04)), BROWN)
+    m.add(box((-0.48, 0, d + 0.04), (0.48, 2.12, d + 0.06)), BROWN)
+    m.add(box((0.3, 1.0, d + 0.06), (0.36, 1.04, d + 0.12)), GOLD)
+    m.add(box((1.2, 1.4, d), (1.9, 1.9, d + 0.03)), BROWN)
+    m.add(box((1.25, 1.45, d + 0.03), (1.85, 1.85, d + 0.035)), BLUE_GREY)
 
 
 def sign():
@@ -581,6 +693,7 @@ def main():
         tris = len(obj.data.polygons)
         boss_tris += tris if obj.name.startswith("Boss") else 0
         report.append(f"{obj.name}: {tris} tris")
+        assert obj.name != "OfficeEntrance" or tris <= 6000, "OfficeEntrance is over its 6,000-triangle budget"
     write_joints()
     assemble(objs)
     apply_pose(objs, {})

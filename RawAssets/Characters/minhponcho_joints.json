@@ -1,0 +1,159 @@
+{
+  "comment": "Unity coordinates (metres, Y up, facing +Z), rest pose. joint = world position of the part's origin; localPosition = joint relative to the parent's joint.",
+  "parts": [
+    {
+      "name": "MinhPonchoHips",
+      "parent": null,
+      "joint": [
+        0.0,
+        0.9124,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.9124,
+        0.0
+      ]
+    },
+    {
+      "name": "MinhPonchoTorso",
+      "parent": "MinhPonchoHips",
+      "joint": [
+        0.0,
+        0.9893,
+        0.0
+      ],
+      "localPosition": [
+        0.0,
+        0.0768,
+        0.0
+      ]
+    },
+    {
+      "name": "MinhPonchoHead",
+      "parent": "MinhPonchoTorso",
+      "joint": [
+        0.0,
+        1.3975,
+        -0.0096
+      ],
+      "localPosition": [
+        0.0,
+        0.4082,
+        -0.0096
+      ]
+    },
+    {
+      "name": "MinhPonchoUpperArmL",
+      "parent": "MinhPonchoTorso",
+      "joint": [
+        -0.2007,
+        1.3494,
+        -0.0144
+      ],
+      "localPosition": [
+        -0.2007,
+        0.3602,
+        -0.0144
+      ]
+    },
+    {
+      "name": "MinhPonchoForearmL",
+      "parent": "MinhPonchoUpperArmL",
+      "joint": [
+        -0.2401,
+        1.0949,
+        -0.024
+      ],
+      "localPosition": [
+        -0.0394,
+        -0.2545,
+        -0.0096
+      ]
+    },
+    {
+      "name": "MinhPonchoUpperArmR",
+      "parent": "MinhPonchoTorso",
+      "joint": [
+        0.2007,
+        1.3494,
+        -0.0144
+      ],
+      "localPosition": [
+        0.2007,
+        0.3602,
+        -0.0144
+      ]
+    },
+    {
+      "name": "MinhPonchoForearmR",
+      "parent": "MinhPonchoUpperArmR",
+      "joint": [
+        0.2401,
+        1.0949,
+        -0.024
+      ],
+      "localPosition": [
+        0.0394,
+        -0.2545,
+        -0.0096
+      ]
+    },
+    {
+      "name": "MinhPonchoThighL",
+      "parent": "MinhPonchoHips",
+      "joint": [
+        -0.0912,
+        0.8452,
+        0.0
+      ],
+      "localPosition": [
+        -0.0912,
+        -0.0672,
+        0.0
+      ]
+    },
+    {
+      "name": "MinhPonchoShinL",
+      "parent": "MinhPonchoThighL",
+      "joint": [
+        -0.1008,
+        0.4706,
+        0.0115
+      ],
+      "localPosition": [
+        -0.0096,
+        -0.3746,
+        0.0115
+      ]
+    },
+    {
+      "name": "MinhPonchoThighR",
+      "parent": "MinhPonchoHips",
+      "joint": [
+        0.0912,
+        0.8452,
+        0.0
+      ],
+      "localPosition": [
+        0.0912,
+        -0.0672,
+        0.0
+      ]
+    },
+    {
+      "name": "MinhPonchoShinR",
+      "parent": "MinhPonchoThighR",
+      "joint": [
+        0.1008,
+        0.4706,
+        0.0115
+      ],
+      "localPosition": [
+        0.0096,
+        -0.3746,
+        0.0115
+      ]
+    }
+  ]
+}
