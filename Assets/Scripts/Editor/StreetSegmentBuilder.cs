@@ -19,11 +19,17 @@ namespace ItRained.EditorTools {
 
         // Authoring layout, not game tuning: a different seed gives a different street.
         private static readonly (string Name, int Seed)[] Segments = { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) };
+        // The segment where a level ends: the curb side leaves a gap at its middle for the destination set
+        // (Docs/story_plan.md §4; sets are at most 9.4 m wide, the bike parks at z 25).
+        private const string EndSegment = "SegmentEnd";
+        private const int EndSeed = 53;
+        private const float GapStart = 20f;
+        private const float GapEnd = 30f;
         private const float Length = 50f;
         private const float FacadeX = 8f;         // back edge of the sidewalk
         private const float SidewalkX = 4.9f;     // front edge of the sidewalk, behind the curb
         private const float PoleX = 5.2f;
-        private const float TreeX = -7f;          // grass strip beyond the median
+        private const float TreeX = -6.9f;        // the riverside promenade, just inside the railing
         private static readonly float[] PoleZ = { 0f, 25f };
         private const float StreetLightYaw = 90f;   // arm over the road
 
@@ -47,17 +53,22 @@ namespace ItRained.EditorTools {
                 { "Ours/Houses/TubeHouseG", ("Ours/Street/Signs/SignTapHoa", new Vector3(0f, 3.00f, 0.18f), 0.85f) },
                 { "Ours/Houses/TubeHouseH", ("Ours/Street/Signs/SignTiemVang", new Vector3(0f, 3.05f, 0.18f), 1f) },
             };
-        // The left side, beyond the grass strip: the pack's light tower blocks (no shop signs, 320 tris), facing the road;
-        // it is only seen from across the road, so the heavier residential blocks would waste the segment budget.
+        // The left side is a canal side (RawAssets/Street/build_river_kit.py): a promenade, a railing, the bank and the
+        // water, and across it the far bank's row of tube houses, the far-view versions of A–H (build_far_houses.py).
         private static readonly string[] FarSide = {
-            "Buildings/Building Sky_small_color01", "Buildings/Building Sky_small_color02", "Buildings/Building Sky_small_color03",
+            "Ours/Houses/FarHouseA", "Ours/Houses/FarHouseB", "Ours/Houses/FarHouseC", "Ours/Houses/FarHouseD",
+            "Ours/Houses/FarHouseE", "Ours/Houses/FarHouseF", "Ours/Houses/FarHouseG", "Ours/Houses/FarHouseH",
         };
-        private const float FarFacadeX = -10.4f;   // just past the grass strip
+        private const float FarFacadeX = -44f;      // behind the far bank's quay
+        private const string WaterMaterial = "Assets/Art/Materials/Water.mat";
+        private const float WaterY = -1.2f;
+        private static readonly string[] Boats = { "Ours/Street/BoatSampanA", "Ours/Street/BoatSampanB" };
+        private static readonly string[] Hyacinths = { "Ours/Street/WaterHyacinthA", "Ours/Street/WaterHyacinthB" };
         private const int TriangleBudget = 25000;   // per segment (Docs/art_direction.md §6)
-        private const int FarBlockTriangles = 450;  // the heaviest far-side block, with margin
+        private const int FarBlockTriangles = 500;  // the heaviest far-side house
+        private const int ShopFrontEstimate = 2000; // the heaviest shop front (café: awning, table, stools, two people)
         private const int LaterReserve = 2500;     // the trees and the vendor come after the far side
-        private const int OptionalEstimate = 800;  // the heaviest dressing piece (the median planter)
-        private const int DressingReserve = 4500;  // kept free by the far side for flags, lanterns, planters and the rest
+        private const int OptionalEstimate = 800;  // the heaviest dressing piece, with margin
         // People who belong to any weather; the rain-only ones (newspaper, ponchos) wait for a weather-aware crowd.
         private const string Vendor = "Ours/People/Ped01";
         private static readonly string[] Sitters = { "Ours/People/Ped02", "Ours/People/Ped08" };
@@ -71,6 +82,7 @@ namespace ItRained.EditorTools {
         private sealed class Batch {
             public readonly Dictionary<Material, List<CombineInstance>> ByMaterial = new Dictionary<Material, List<CombineInstance>>();
             public int Triangles;   // running count, to keep a segment inside its budget
+            public bool KeepGapClear;   // the end segment's decoration: nothing on the curb side inside the gap
         }
 
         [MenuItem("It Rained/Art/Build Street Segments")]
@@ -80,8 +92,9 @@ namespace ItRained.EditorTools {
                 AssetDatabase.CreateFolder(KitFolder, "Segments");
             }
             foreach (var (name, seed) in Segments) {
-                Build(name, seed);
+                Build(name, seed, gap: false);
             }
+            Build(EndSegment, EndSeed, gap: true);
             AssetDatabase.SaveAssets();
         }
 
@@ -100,17 +113,24 @@ namespace ItRained.EditorTools {
             }
         }
 
-        private static void Build(string name, int seed) {
+        private static void Build(string name, int seed, bool gap) {
             var random = new System.Random(seed);
             var road = new Batch();
-            var decoration = new Batch();
+            var decoration = new Batch { KeepGapClear = gap };
             var palette = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterial);
 
             AddKit(road, "RoadSegment", Vector3.zero, palette);
             for (float z = 0f; z < Length; z += 10f) {   // the pack's 3 m sidewalk, 10 m tiles
                 AddPrefab(road, "Roads/Road Sidewalk", 0f, b => new Vector3(SidewalkX - b.min.x, -b.max.y + 0.15f, z - b.min.z));
+                AddPrefab(road, "Roads/Road Sidewalk", 180f, b => new Vector3(-SidewalkX - b.max.x, -b.max.y + 0.15f, z - b.min.z));
             }
+            AddKit(decoration, "RiverBank", Vector3.zero, palette);
+            AddKit(decoration, "RiverRailing", Vector3.zero, palette);
+            AddKit(decoration, "RiverWater", Vector3.zero, AssetDatabase.LoadAssetAtPath<Material>(WaterMaterial));
             foreach (float z in PoleZ) {
+                if (gap && z >= GapStart && z <= GapEnd) {
+                    continue;
+                }
                 AddKit(decoration, "PowerPole", new Vector3(PoleX, 0f, z), palette);
                 AddKit(decoration, "WireBundle", new Vector3(PoleX, 0f, z), palette);
             }
@@ -125,6 +145,10 @@ namespace ItRained.EditorTools {
                     pick = random.Next(Buildings.Length);
                 } while (pick == last);
                 float width = Size(Buildings[pick], -90f).z;
+                if (gap && cursor < GapEnd && cursor + width > GapStart) {
+                    cursor = GapEnd;   // the destination set stands here
+                    continue;
+                }
                 if (cursor + width > Length + 1f) {
                     if (Length - cursor < 7f) {
                         break;   // what is left becomes a hẻm, a narrow alley
@@ -143,17 +167,13 @@ namespace ItRained.EditorTools {
                     AddPrefab(decoration, sign.Sign, -90f, b => new Vector3(FacadeX, 0f, start + width / 2f) + mount, sign.Scale);
                 }
                 houses.Add((start, width, tubeHouse));
-                float centre = start + width / 2f;
-                if (Mathf.Abs(centre - 25f) > 3f && centre > 3f && centre < Length - 3f) {
-                    AddShopFront(decoration, random, start, width, tubeHouse);
-                }
                 last = pick;
                 cursor += width + (random.NextDouble() < 0.2 ? 1.5f : 0f);   // now and then a hẻm between houses
             }
 
             AddPrefab(decoration, "Props/Props_Street Light", StreetLightYaw, b => new Vector3(PoleX - b.center.x, 0.15f - b.min.y, 12.5f - b.center.z));
 
-            // The far side: a row of blocks turned +90° so their fronts face the road (+X).
+            // The far bank: tube houses turned +90° so their fronts face the canal (+X), now and then a hẻm between them.
             int lastFar = -1;
             for (float farCursor = 0f; farCursor < Length;) {
                 int pick;
@@ -161,16 +181,39 @@ namespace ItRained.EditorTools {
                     pick = random.Next(FarSide.Length);
                 } while (pick == lastFar);
                 float width = Size(FarSide[pick], 90f).z;
-                if (farCursor + width > Length + 1f || decoration.Triangles + FarBlockTriangles + LaterReserve + DressingReserve > TriangleBudget) {   // the far side leaves room for the dressing
+                if (farCursor + width > Length + 1f || decoration.Triangles + FarBlockTriangles + LaterReserve > TriangleBudget) {   // the far row before the dressing: it is seen more
                     break;
                 }
-                float start = farCursor;
-                AddPrefab(decoration, FarSide[pick], 90f, b => new Vector3(FarFacadeX - b.max.x, -b.min.y, start - b.min.z));
+                float centre = farCursor + width / 2f;
+                AddPrefab(decoration, FarSide[pick], 90f, b => new Vector3(FarFacadeX, 0f, centre));
+                if (HouseSigns.TryGetValue(FarSide[pick].Replace("FarHouse", "TubeHouse"), out var sign)) {
+                    Vector3 mount = Quaternion.Euler(0f, 90f, 0f) * sign.Mount;
+                    AddPrefab(decoration, sign.Sign, 90f, b => new Vector3(FarFacadeX, 0f, centre) + mount, sign.Scale);
+                }
                 lastFar = pick;
-                farCursor += width + 2f + (float)random.NextDouble() * 3f;   // side alleys between the blocks
+                farCursor += width + (random.NextDouble() < 0.2 ? 1.5f : 0f);
             }
 
-            Dress(name, seed, road, decoration, houses);   // after the far side: the dressing fills what budget is left
+            // On the water: a moored sampan now and then near our bank, hyacinth drifting anywhere.
+            if (random.NextDouble() < 0.6) {
+                float z = 5f + (float)random.NextDouble() * 40f;
+                AddPrefab(decoration, Boats[random.Next(Boats.Length)], random.NextDouble() < 0.5 ? 0f : 180f,
+                    b => new Vector3(-12.5f, WaterY, z));
+            }
+            for (int i = 0, clumps = 1 + random.Next(3); i < clumps; i++) {
+                var spot = new Vector3(-12f - (float)random.NextDouble() * 25f, WaterY, (float)random.NextDouble() * Length);
+                AddPrefab(decoration, Hyacinths[random.Next(Hyacinths.Length)], random.Next(360), b => spot);
+            }
+
+            // Both rows of houses stand first; the shop fronts, then the dressing, fill what budget is left.
+            foreach (var (start, width, tubeHouse) in houses) {
+                float centre = start + width / 2f;
+                bool room = decoration.Triangles + ShopFrontEstimate + LaterReserve <= TriangleBudget;
+                if (room && Mathf.Abs(centre - 25f) > 3f && centre > 3f && centre < Length - 3f) {
+                    AddShopFront(decoration, random, start, width, tubeHouse);
+                }
+            }
+            Dress(name, seed, road, decoration, houses);
 
             // A vendor squats at the curb now and then, baskets on the ground.
             if (random.NextDouble() < 0.5) {
@@ -201,9 +244,6 @@ namespace ItRained.EditorTools {
             const string kit = "Ours/Props/Dressing/";
             // Most visible first, so a full segment drops the small clutter rather than the planters and flags.
             // The median's grass strip: two flowering planters per segment, between the kerb and the trees.
-            foreach (float z in new[] { 2f, 27f }) {
-                Optional(decoration, kit + "MedianPlanter", 0f, b => new Vector3(-5.6f - b.center.x, 0.05f - b.min.y, z - b.min.z));
-            }
             foreach (var (start, width, tubeHouse) in houses) {
                 float centre = start + width / 2f;
                 var facade = new Vector3(FacadeX, 0f, centre);
@@ -319,6 +359,11 @@ namespace ItRained.EditorTools {
             GameObject temp = Spawn(prefab, yaw);
             temp.transform.localScale = Vector3.one * scale;
             temp.transform.position = place(Bounds(temp));
+            Bounds placed = Bounds(temp);
+            if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > GapStart && placed.min.z < GapEnd) {
+                Object.DestroyImmediate(temp);
+                return;
+            }
             foreach (var renderer in temp.GetComponentsInChildren<MeshRenderer>()) {
                 var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
                 Material[] materials = renderer.sharedMaterials;

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2410224949ba4be49b0e4f3addd9415f, type: 3}
+  m_Name: Level01Story
+  m_EditorClassIdentifier: ItRained::ItRained.Core.LevelStory
+  _destination: {fileID: 176224331079437291, guid: fbae7c04efb3975438177632f82e7cf4, type: 3}
+  _cast:
+  - _prefab: {fileID: 8210108433457404789, guid: dafb15829d0b9f64a8818201ebaa4189, type: 3}
+    _position: {x: 0, y: 0, z: 1}
+    _yaw: 0
+  _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
+  _perfectLine: "\u0110\xFAng gi\u1EDD \u0111\u1EA5y. V\xE0o l\xE0m \u0111i."
+  _wetLine: "C\u1EADu b\u01A1i t\u1EDBi c\xF4ng ty \u0111\u1EA5y \xE0?"
+  _coatedLine: "Tr\u1EDDi n\u1EAFng chang chang m\xE0\u2026 th\xF4i, v\xE0o \u0111i."

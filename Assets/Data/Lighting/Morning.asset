@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1b89a41f63636743bff399a71c2b4e4, type: 3}
+  m_Name: Morning
+  m_EditorClassIdentifier: ItRained::ItRained.Weather.TimeOfDay
+  _sunElevation: 25
+  _sunHeading: 225
+  _sunColor: {r: 1, g: 0.9098039, b: 0.78431374, a: 1}
+  _sunIntensity: 1
+  _ambientSky: {r: 0.72156864, g: 0.78431374, b: 0.84705883, a: 1}
+  _ambientEquator: {r: 0.65882355, g: 0.6392157, b: 0.61960787, a: 1}
+  _ambientGround: {r: 0.34117648, g: 0.32156864, b: 0.3019608, a: 1}
+  _sky: {fileID: 2100000, guid: 3a648a1e2c2609b47a3244d7f8b6047b, type: 2}
+  _lampsOn: 0

@@ -1637,6 +1637,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1212090789}
   m_CullTransparentMesh: 1
+--- !u!1 &1236330350
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1236330352}
+  - component: {fileID: 1236330351}
+  m_Layer: 8
+  m_Name: DestinationStage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1236330351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236330350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeaa306b2837e3045bc1ba8bc4bcc319, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Environment.DestinationStage
+--- !u!4 &1236330352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236330350}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1326007921 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7272802888131874817, guid: 804f44ff7b0ee044597bda1cbd4a348f, type: 3}
@@ -2143,6 +2187,7 @@ MonoBehaviour:
   - {fileID: 7139439998975776264, guid: 44f58eba1828dee4db95c122d6c9f4f2, type: 3}
   - {fileID: 1162914577356380953, guid: c6c93ca5c48c6ff4a89e40afa76b4eea, type: 3}
   - {fileID: 5348207665461072164, guid: f86c09312e49d0c4d8e6e082bec9d4c8, type: 3}
+  _endSegmentPrefab: {fileID: 2995911835812763354, guid: 4ad13c6a793dea946843938693926967, type: 3}
 --- !u!4 &1639859734
 Transform:
   m_ObjectHideFlags: 0
@@ -2369,6 +2414,7 @@ MonoBehaviour:
   _hud: {fileID: 43067763}
   _cockpit: {fileID: 1866795805}
   _arrivalShot: {fileID: 841896651}
+  _stage: {fileID: 1236330351}
 --- !u!4 &2072742488
 Transform:
   m_ObjectHideFlags: 0
@@ -2466,3 +2512,4 @@ SceneRoots:
   - {fileID: 1573737952}
   - {fileID: 231577164}
   - {fileID: 841896652}
+  - {fileID: 1236330352}

@@ -26,14 +26,7 @@ namespace ItRained.Weather {
            _clearAmbientSky = RenderSettings.ambientSkyColor;
            _clearAmbientEquator = RenderSettings.ambientEquatorColor;
            _clearAmbientGround = RenderSettings.ambientGroundColor;
-           if (RenderSettings.skybox != null) {
-                _sky = new Material(RenderSettings.skybox); // a copy, so the skybox asset itself never changes
-                RenderSettings.skybox = _sky;
-                if (_sky.HasProperty(SkyTop)) {
-                    _clearSkyTop = _sky.GetColor(SkyTop);
-                    _clearSkyBottom = _sky.GetColor(SkyBottom);
-                }
-            }
+           UseSky(RenderSettings.skybox);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
 
@@ -45,6 +38,32 @@ namespace ItRained.Weather {
         private void OnDestroy() {
             if (_sky != null) {
                 Destroy(_sky);
+            }
+        }
+
+        /// <summary>Starts the level from its light; null (test levels) keeps the current one.</summary>
+        public void Begin(TimeOfDay time) {
+            if (time == null) {
+                return;
+            }
+            _sun.transform.rotation = time.SunRotation;
+            _sun.color = time.SunColor;
+            _clearSunIntensity = time.SunIntensity;
+            _clearAmbientSky = time.AmbientSky;
+            _clearAmbientEquator = time.AmbientEquator;
+            _clearAmbientGround = time.AmbientGround;
+            UseSky(time.Sky);
+        }
+
+        private void UseSky(Material sky) {
+            if (_sky != null) {
+                Destroy(_sky);   // the previous level's copy
+            }
+            _sky = sky != null ? new Material(sky) : null;   // a copy, so the sky asset itself never changes
+            RenderSettings.skybox = _sky;
+            if (_sky != null && _sky.HasProperty(SkyTop)) {
+                _clearSkyTop = _sky.GetColor(SkyTop);
+                _clearSkyBottom = _sky.GetColor(SkyBottom);
             }
         }
 
