@@ -4,7 +4,7 @@ namespace ItRained.Cameras {
     /// <summary>First-person camera feel; edit Data/Tuning/CameraTuning.asset.</summary>
     [CreateAssetMenu(menuName = "It Rained/Camera Tuning", fileName = "CameraTuning")]
     public sealed class CameraTuning : ScriptableObject {
-        [SerializeField, Min(0f), Tooltip("m")] private float _eyeHeight = 1.3f;
+        [SerializeField, Min(0f), Tooltip("m")] private float _eyeHeight = 1.42f;
         [SerializeField, Range(30f, 100f), Tooltip("degrees at a standstill")] private float _restFov = 60f;
         [SerializeField, Range(30f, 100f), Tooltip("degrees at the outer lane's top speed")] private float _fastFov = 72f;
         [SerializeField, Range(0f, 30f), Tooltip("degrees of lean at full heading")] private float _maxRoll = 8f;

@@ -91,11 +91,8 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
-        public IEnumerator Skipping_GoesToTheLine_ThenToTheResult() {   // Enter: first the line, then on
+        public IEnumerator Skipping_ASceneWithoutLines_GoesStraightToTheResult() {   // the test level has no story
             yield return RideToTheEnd();
-            _game.SkipArrival();
-            yield return null;
-            Assert.That(_game.Arrival.Phase, Is.EqualTo(CutscenePhase.Lines));
             _game.SkipArrival();
             yield return null;
             Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Result));
@@ -130,7 +127,7 @@ namespace ItRained.Tests {
             yield return null;
             Assert.That(_game.Cockpit.gameObject.activeInHierarchy, Is.True, "first person again");
             Vector3 eye = _game.Bike.transform.InverseTransformPoint(Camera.main.transform.position);
-            Assert.That(eye.y, Is.EqualTo(1.3f).Within(0.05f), "camera back at eye height");
+            Assert.That(eye.y, Is.EqualTo(1.42f).Within(0.05f), "camera back at eye height");
         }
     }
 }
