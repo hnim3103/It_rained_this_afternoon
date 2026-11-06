@@ -18,14 +18,17 @@ MonoBehaviour:
     _name: "Tu\u1EA5n"
     _position: {x: -0.27, y: 0, z: 1.25}
     _yaw: 0
+    _ridesWithMinh: 0
   - _prefab: {fileID: 9055103666147620117, guid: 8b25562c68764cd4ca314f554fa4a745, type: 3}
     _name: Khoa
     _position: {x: 0.63, y: 0, z: 1.75}
     _yaw: -90
+    _ridesWithMinh: 0
   - _prefab: {fileID: 2763109302934405743, guid: 052d6afe7c5744f49a1efd945eed0ac6, type: 3}
     _name: Vy
     _position: {x: -0.73, y: 0, z: 1.75}
     _yaw: 90
+    _ridesWithMinh: 0
   _timeOfDay: {fileID: 11400000, guid: fd2d49b55e3ebd9479363e0d5546b003, type: 2}
   _signText: "QU\xC1N NH\u1EACU BA T\xC8O\nL\u1EA8U - N\u01AF\u1EDANG - BIA"
   _cameraPosition: {x: 0, y: 1.5, z: -3}
@@ -36,7 +39,11 @@ MonoBehaviour:
       _text: "T\u1EDBi r\u1ED3i! D\xF4 d\xF4 d\xF4!"
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - Cheers
+    - Cheers
+    - Cheers
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -48,8 +55,15 @@ MonoBehaviour:
     - _speaker: 0
       _text: "Tr\u1EC5 r\u1ED3i, ph\u1EA1t ba ly!"
       _seconds: 0
+    - _speaker: 1
+      _text: "Ba ly, kh\xF4ng th\u01B0\u01A1ng l\u01B0\u1EE3ng!"
+      _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - Scolding
+    - LaughingPointing
+    - LaughingPointing
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -58,11 +72,15 @@ MonoBehaviour:
     _cutMinh: {x: 0, y: 0, z: 0}
   _soaked:
     _lines:
-    - _speaker: 0
+    - _speaker: 2
       _text: "\u01AF\u1EDBt h\u1EBFt r\u1ED3i th\xEC nh\u1EADu lu\xF4n! D\xF4!"
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - Cheers
+    - Cheers
+    - Cheers
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -76,7 +94,11 @@ MonoBehaviour:
         t\u1EA5m h\xECnh!"
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - 
+    - PhonePhoto
+    - PhonePhoto
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []

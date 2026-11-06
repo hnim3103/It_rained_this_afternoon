@@ -18,14 +18,17 @@ MonoBehaviour:
     _name: "Ch\u1ECB Th\u1EA3o"
     _position: {x: -0.7, y: 0.3, z: -0.6}
     _yaw: 0
+    _ridesWithMinh: 0
   - _prefab: {fileID: 8534890003442755575, guid: 2b10c5e1e0606da4291e6a80cb5882c8, type: 3}
     _name: "Ch\xFA b\u1EA3o v\u1EC7"
     _position: {x: -3.95, y: 0.3, z: -0.2}
     _yaw: 20
+    _ridesWithMinh: 0
   - _prefab: {fileID: 8842270667559751734, guid: ff93bc3234de1b946b853049c4a391c3, type: 3}
     _name: "L\u1EC5 t\xE2n"
     _position: {x: 0, y: 0.3, z: -5.45}
     _yaw: 0
+    _ridesWithMinh: 0
   _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
   _signText: "C\xD4NG NGH\u1EC6 M\xC2Y XANH"
   _cameraPosition: {x: 0, y: 1.5, z: -3}
@@ -33,10 +36,15 @@ MonoBehaviour:
   _victory:
     _lines:
     - _speaker: 0
-      _text: "M\u1EDDi anh v\xE0o, m\xECnh b\u1EAFt \u0111\u1EA7u nh\xE9."
+      _text: "\u0110\xFAng gi\u1EDD gh\xEA! M\u1EDDi anh v\xE0o, m\xECnh b\u1EAFt
+        \u0111\u1EA7u lu\xF4n nh\xE9."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - Welcoming
+    - 
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -45,12 +53,16 @@ MonoBehaviour:
     _cutMinh: {x: 0, y: 0, z: 0}
   _late:
     _lines:
-    - _speaker: 0
-      _text: "R\u1EA5t ti\u1EBFc, ch\xFAng t\xF4i \u0111\xE3 ph\u1ECFng v\u1EA5n
-        ng\u01B0\u1EDDi kh\xE1c r\u1ED3i."
+    - _speaker: 1
+      _text: "Ch\u1ECB Th\u1EA3o v\u1EEBa ph\u1ECFng v\u1EA5n ng\u01B0\u1EDDi kh\xE1c
+        r\u1ED3i c\u1EADu \u01A1i."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 00000000
+    _poses:
+    - 
+    - ArmsCrossed
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -59,12 +71,18 @@ MonoBehaviour:
     _cutMinh: {x: 0, y: 0, z: 0}
   _soaked:
     _lines:
+    - _speaker: 2
+      _text: "Anh lau t\u1EA1m \u0111i \u1EA1."
+      _seconds: 0
     - _speaker: 0
-      _text: "Anh lau t\u1EA1m b\u1EB1ng kh\u0103n n\xE0y r\u1ED3i m\xECnh ph\u1ECFng
-        v\u1EA5n."
+      _text: "\u2026M\xECnh d\u1EDDi sang tu\u1EA7n sau nh\xE9."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - HandsOnHips
+    - 
+    - HoldingOutTowel
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -74,10 +92,19 @@ MonoBehaviour:
   _embarrassed:
     _lines:
     - _speaker: 1
-      _text: "\u0110\u1EC3 ch\xFA gi\xFAp c\u1EADu c\u1EDFi \xE1o m\u01B0a ra."
+      _text: "Tr\u1EDDi n\u1EAFng m\xE0 c\u1EADu m\u1EB7c \xE1o m\u01B0a \u0111i
+        ph\u1ECFng v\u1EA5n \xE0?"
+      _seconds: 0
+    - _speaker: 0
+      _text: "C\u1EA9n th\u1EADn l\xE0 t\u1ED1t\u2026 nh\u01B0ng kh\xF4ng c\u1EA7n
+        \u0111\u1EBFn th\u1EBF."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - LookingUp
+    - HoldingOut
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []

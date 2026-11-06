@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using ItRained.Core;
 using ItRained.Player;
@@ -171,6 +172,12 @@ namespace ItRained.Tests {
             yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.Lines, "the boss's line");
             yield return null;
             Assert.That(UnityEngine.Camera.main.transform.position.y, Is.LessThan(-100f), "the line is said in the office");
+            Time.timeScale = 1f;
+            yield return new WaitForSeconds(0.8f);
+            Transform office = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).First(t => t.name.StartsWith("OfficeInterior"));
+            Vector3 inRoom = office.InverseTransformPoint(UnityEngine.Camera.main.transform.position);
+            Assert.That(inRoom.x, Is.InRange(-3f, 3f), "the camera stays inside the office's walls");
+            Assert.That(inRoom.z, Is.InRange(-4f, 4f), "the camera stays inside the office's walls");
             Assert.That(_game.Director.Minh.gameObject.activeInHierarchy, Is.False, "gone inside");
             Object.Destroy(late);
         }
@@ -187,6 +194,54 @@ namespace ItRained.Tests {
             Assert.That(_game.StatusBars.gameObject.activeSelf, Is.False, "and so do the meters");
             yield return WaitUntil(() => _game.Flow.State == SessionState.Result, "the result");
             Assert.That(_game.Dialogue.IsOpen, Is.False, "closed for the result");
+        }
+
+        private IEnumerator Arrive(string levelAsset) {   // a short level carrying another level's story, won
+            LevelStory story = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelConfig>(levelAsset).Story;
+            var level = ScriptableObject.CreateInstance<LevelConfig>();
+            level.Configure(7, "Test", "Test", 50f, 100f, 100f, 100f, 0f, _game.Level.Weather, new TrafficSettings());
+            var serialized = new UnityEditor.SerializedObject(level);
+            serialized.FindProperty("_story").objectReferenceValue = story;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            _game.StartLevel(level);
+            _game.Flow.Start();
+            _rider.Commands = new RideCommands { Throttle = true };
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Arriving, "arriving");
+        }
+
+        [UnityTest]
+        public IEnumerator Level7_LanRidesPillion_ThenStandsWithTheFamily() {   // story_plan.md §1 and §6.4
+            yield return Arrive("Assets/Data/Levels/Level07.asset");
+            yield return null;
+            LevelStory story = _game.Level.Story;
+            int lan = 0;
+            while (story.Cast[lan].Prefab.name != "Lan") {
+                lan++;
+            }
+            Transform lanNow = _game.Stage.Cast[lan];
+            Assert.That(Vector3.Distance(lanNow.position, _game.Bike.transform.position), Is.LessThan(1.2f), "on the bike behind Minh");
+            yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.CloseUp, "the close-up");
+            Vector3 spot = _game.Stage.Set.TransformPoint(story.Cast[lan].Position);
+            Assert.That(Vector2.Distance(new Vector2(lanNow.position.x, lanNow.position.z), new Vector2(spot.x, spot.z)), Is.LessThan(0.05f),
+                "off the bike, at her place");
+        }
+
+        [UnityTest]
+        public IEnumerator ALatePersonsSpot_IsEmpty_TheOthersStay() {   // level 2 late: Thảo has gone, the guard stays
+            yield return null;
+            LevelStory interview = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelConfig>("Assets/Data/Levels/Level02.asset").Story;
+            var late = ScriptableObject.CreateInstance<LevelConfig>();
+            late.Configure(2, "Late", "Late", 400f, 1f, 100f, 100f, 0f, _game.Level.Weather, new TrafficSettings());
+            var serialized = new UnityEditor.SerializedObject(late);
+            serialized.FindProperty("_story").objectReferenceValue = interview;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            _game.StartLevel(late);
+            _game.Flow.Start();
+            yield return WaitUntil(() => _game.Arrival != null && _game.Arrival.Phase == CutscenePhase.RideIn, "the fade");
+            yield return null;
+            Assert.That(_game.Stage.Cast[0].gameObject.activeInHierarchy, Is.False, "Thảo is gone");
+            Assert.That(_game.Stage.Cast[1].gameObject.activeInHierarchy, Is.True, "the guard is at the door");
+            Object.Destroy(late);
         }
 
         [UnityTest]

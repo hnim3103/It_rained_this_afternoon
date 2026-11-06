@@ -48,6 +48,7 @@ namespace ItRained.EditorTools {
         private const float OfficeCoworker2Yaw = 188f;
         private static readonly Vector3 OfficeBoss = new Vector3(1.9f, 0f, -0.8f);   // in the aisle, facing the door Minh comes in by
         private const float OfficeBossYaw = 180f;
+        private static readonly Vector3 GrandmaOnStool = new Vector3(-0.35f, -0.36f, -0.55f);   // seated: hips down to the stool (seat 0.45 m)
         private static readonly Vector3 OfficeCamera = new Vector3(0.9f, 1.55f, -3.6f);   // by the door, wide across the room
         private static readonly Vector3 OfficeMinh = new Vector3(1.9f, 0f, -2.6f);        // just in from the door
 
@@ -91,34 +92,50 @@ namespace ItRained.EditorTools {
                     (0, "Ha ha! Minh bơi tới công ty à?"), (1, "Trời ơi, ướt như chuột lột kìa!")),
                 Inside(new[] { bossInside, toan, mai }, new[] { "HandsOnHips", "SeatedLaughing", "" },
                     (0, "Hôm nay công ty mình có bão riêng à?")));
+            // Levels 2-7: story_plan.md §7, "Levels 2–7" (draft approved by the designer, 2026-11-06). Every scene plays
+            // at its destination; Absent hides who has given up waiting.
             Seed(2, "TechLobby", morning,
                 new[] { Actor("Thao", "Chị Thảo", -0.7f, 0.3f, -0.6f, 0f), Actor("Guard", "Chú bảo vệ", -3.95f, 0.3f, -0.2f, 20f),
                         Actor("Receptionist", "Lễ tân", 0f, 0.3f, -5.45f, 0f) },
-                Say(null, (0, "Mời anh vào, mình bắt đầu nhé.")), Say(null, (0, "Rất tiếc, chúng tôi đã phỏng vấn người khác rồi.")),
-                Say(null, (0, "Anh lau tạm bằng khăn này rồi mình phỏng vấn.")), Say(null, (1, "Để chú giúp cậu cởi áo mưa ra.")));
+                Say(new[] { "Welcoming", "", "" }, (0, "Đúng giờ ghê! Mời anh vào, mình bắt đầu luôn nhé.")),
+                Say(new[] { "", "ArmsCrossed", "" }, new[] { 0 }, (1, "Chị Thảo vừa phỏng vấn người khác rồi cậu ơi.")),
+                Say(new[] { "HandsOnHips", "", "HoldingOutTowel" }, (2, "Anh lau tạm đi ạ."), (0, "…Mình dời sang tuần sau nhé.")),
+                Say(new[] { "LookingUp", "HoldingOut", "" }, (1, "Trời nắng mà cậu mặc áo mưa đi phỏng vấn à?"),
+                    (0, "Cẩn thận là tốt… nhưng không cần đến thế.")));
             Seed(3, "GardenCafe", sunset,
                 new[] { Actor("Lan", "Lan", -0.85f, 0.06f, -3.12f, 0f), Actor("Waiter", "Phục vụ", 0.55f, 0.06f, -1.9f, -40f) },
-                Say(null, (0, "Anh tới rồi! Em gọi sẵn cà phê sữa đá nè.")), Say(null, (0, "Em đợi anh nửa tiếng rồi đó…")),
-                Say(null, (0, "Trời ơi, ướt hết rồi! Khăn giấy nè anh.")), Say(null, (0, "Trời có mưa đâu anh… ha ha ha!")));
+                Say(new[] { "Waving", "" }, (0, "Anh tới rồi! Em gọi sẵn cà phê sữa đá nè.")),
+                Say(new[] { "LookingAtPhone", "" }, (0, "Em đợi anh nửa tiếng rồi đó…"), (1, "Chị ấy gọi ly thứ ba rồi anh.")),
+                Say(new[] { "HoldingOutTowel", "" }, (0, "Trời ơi, ướt hết rồi! Khăn giấy nè anh.")),
+                Say(new[] { "CoveringFaceLaughing", "" }, (0, "Trời có mưa đâu anh… ha ha ha!")));
             Seed(4, "FamilyHouse", afternoon,
-                new[] { Actor("Mum", "Mẹ", -1.3f, 0f, 0.75f, 0f), Actor("Grandma", "Bà nội", -0.35f, 0.15f, -0.55f, 15f) },
-                Say(null, (0, "Về rồi hả con! Rửa tay rồi ăn cơm.")), Say(null, (0, "Cơm nguội hết rồi con ơi!")),
-                Say(null, (0, "Đứng đó! Nước nhỏ ướt hết nhà rồi kìa.")), Say(null, (1, "Trong nhà mưa hay sao mà mặc áo mưa vậy con?")));
+                new[] { Actor("Mum", "Mẹ", -1.3f, 0f, 0.75f, 0f), Actor("Grandma", "Bà nội", GrandmaOnStool, 15f) },
+                Say(new[] { "Waving", PoseLibrary.Seated }, (0, "Về rồi hả con! Rửa tay rồi ăn cơm, có canh chua.")),
+                Say(new[] { "HandsOnHips", PoseLibrary.Seated }, (0, "Cơm nguội hết rồi con ơi!"), (1, "Thôi để bà hâm lại cho.")),
+                Say(new[] { "Scolding", PoseLibrary.Seated }, (0, "Đứng đó! Nước nhỏ ướt hết nhà rồi kìa.")),
+                Say(new[] { "", "SeatedLookingUp" }, (1, "Trong nhà mưa hay sao mà mặc áo mưa vậy con?")));
             Seed(5, "QuanNhau", noon,
                 new[] { Actor("Tuan", "Tuấn", -0.27f, 0f, 1.25f, 0f), Actor("Friend1", "Khoa", 0.63f, 0f, 1.75f, -90f),
                         Actor("Friend2", "Vy", -0.73f, 0f, 1.75f, 90f) },
-                Say(null, (0, "Tới rồi! Dô dô dô!")), Say(null, (0, "Trễ rồi, phạt ba ly!")),
-                Say(null, (0, "Ướt hết rồi thì nhậu luôn! Dô!")), Say(null, (1, "Đứng yên đó, để tụi tao chụp tấm hình!")));
+                Say(new[] { "Cheers", "Cheers", "Cheers" }, (0, "Tới rồi! Dô dô dô!")),
+                Say(new[] { "Scolding", "LaughingPointing", "LaughingPointing" }, (0, "Trễ rồi, phạt ba ly!"), (1, "Ba ly, không thương lượng!")),
+                Say(new[] { "Cheers", "Cheers", "Cheers" }, (2, "Ướt hết rồi thì nhậu luôn! Dô!")),
+                Say(new[] { "", "PhonePhoto", "PhonePhoto" }, (1, "Đứng yên đó, để tụi tao chụp tấm hình!")));
             Seed(6, "LanHouse", sunset,
                 new[] { Actor("Lan", "Lan", -0.75f, 0f, 0.65f, 0f), Actor("LanFather", "Bố Lan", -0.6f, 0.06f, -0.55f, 0f) },
-                Say(null, (1, "Ừm. Chở con bé cẩn thận.")), Say(null, (1, "Sáu giờ là sáu giờ. Con bé đợi nãy giờ.")),
-                Say(null, (1, "Lau đi. Đừng để con bé ướt.")), Say(null, (1, "Áo đó cũ rồi, lấy cái của bác mà mặc.")));
+                Say(new[] { "Waving", "ArmsCrossed" }, (1, "Ừm. Chở con bé cẩn thận."), (0, "Đi thôi anh!")),
+                Say(new[] { "", "ArmsCrossed" }, new[] { 0 }, (1, "Sáu giờ là sáu giờ. Con bé vào nhà rồi.")),
+                Say(new[] { "", "HoldingOutTowel" }, (1, "Lau đi. Đừng để con bé ướt.")),
+                Say(new[] { "", "HoldingOut" }, (1, "Áo đó cũ rồi, lấy cái của bác mà mặc.")));
             Seed(7, "FamilyHouseNight", nightTime,
                 new[] { Actor("Dad", "Bố", -2.2f, 0f, 0.8f, 0f), Actor("Brother", "Bi", -1.2f, 0f, 0.9f, 0f),
-                        Actor("Grandma", "Bà nội", -0.35f, 0.15f, -0.55f, 15f), Actor("Mum", "Mẹ", -0.95f, 0.15f, -5.37f, 0f),
-                        Actor("Dog", "Lu", -0.4f, 0f, 1.2f, 0f) },
-                Say(null, (0, "Về rồi! Cả nhà vỗ tay nào!")), Say(null, (3, "Cả nhà ăn xong hết rồi…")),
-                Say(null, (3, "Lấy khăn! Lấy khăn mau lên!")), Say(null, (1, "Anh hai ơi, cho em chụp hình với!")));
+                        Actor("Grandma", "Bà nội", GrandmaOnStool, 15f), Actor("Mum", "Mẹ", -0.95f, 0.15f, -5.37f, 0f),
+                        Actor("Dog", "Lu", -0.4f, 0f, 1.2f, 0f),
+                        Rider("Lan", "Lan", -0.5f, 0f, 2.4f, 0f) },   // rides pillion, then stands by the family (story_plan.md §6.4)
+                Say(new[] { "Clapping", "Clapping", PoseLibrary.Seated, "Clapping", "", "" }, (0, "Về rồi! Cả nhà vỗ tay nào!"), (5, "Con chào hai bác ạ.")),
+                Say(new[] { "HandsOnHips", "", PoseLibrary.Seated, "", "", "" }, (3, "Cả nhà ăn xong hết rồi…"), (1, "Em ăn luôn phần anh rồi!")),
+                Say(new[] { "HoldingOutTowel", "", PoseLibrary.Seated, "HoldingOutTowel", "", "" }, (3, "Lấy khăn! Lấy khăn mau lên!")),
+                Say(new[] { "", "PhonePhoto", PoseLibrary.Seated, "", "", "" }, (1, "Anh hai ơi, cho em chụp hình với!")));
             AssetDatabase.SaveAssets();
             Debug.Log("Level stories seeded");
         }
@@ -130,8 +147,13 @@ namespace ItRained.EditorTools {
         private static StoryActor Actor(string prefab, string name, Vector3 position, float yaw) =>
             new StoryActor(Load<GameObject>($"{CharacterFolder}/{prefab}.prefab"), name, position, yaw);
 
-        private static ArrivalSceneData Say(string[] poses, params (int Speaker, string Text)[] lines) =>
-            new ArrivalSceneData(System.Array.ConvertAll(lines, line => new SceneLine(line.Speaker, line.Text, 0f)), poses);
+        private static ArrivalSceneData Say(string[] poses, params (int Speaker, string Text)[] lines) => Say(poses, null, lines);
+
+        private static ArrivalSceneData Say(string[] poses, int[] absent, params (int Speaker, string Text)[] lines) =>
+            new ArrivalSceneData(System.Array.ConvertAll(lines, line => new SceneLine(line.Speaker, line.Text, 0f)), poses, absent: absent);
+
+        private static StoryActor Rider(string prefab, string name, float x, float y, float z, float yaw) =>
+            new StoryActor(Load<GameObject>($"{CharacterFolder}/{prefab}.prefab"), name, new Vector3(x, y, z), yaw, ridesWithMinh: true);
 
         private static void Seed(int number, string destination, TimeOfDay time, StoryActor[] cast,
             ArrivalSceneData victory, ArrivalSceneData late, ArrivalSceneData soaked, ArrivalSceneData embarrassed) {
@@ -162,6 +184,7 @@ namespace ItRained.EditorTools {
             JointAngle[] seatedLegs = { J("ThighL", -85f), J("ThighR", -85f), J("ShinL", 85f), J("ShinR", 85f) };
             JointAngle[] armsCrossed = { J("UpperArmL", -15f, 0f, -8f), J("UpperArmR", -15f, 0f, 8f), J("ForearmL", -100f, 70f), J("ForearmR", -100f, -70f) };
             var cigarette = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Props/Cigarette.prefab");
+            GameObject Prop(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Props/{name}.prefab");   // null until built
             var poses = new[] {
                 new CharacterPose(PoseLibrary.Seated, seatedLegs.Concat(new[] {
                     J("UpperArmL", -55f), J("UpperArmR", -55f), J("ForearmL", -25f), J("ForearmR", -25f) }).ToArray(), new PoseLoop[0]),
@@ -179,6 +202,25 @@ namespace ItRained.EditorTools {
                     new[] { Loop(0.9f, J("ThighL", -22f), J("ThighR", 22f), J("ShinL", 20f), J("ShinR", 5f),
                         J("UpperArmL", 18f), J("UpperArmR", -18f)) }),
                 new CharacterPose("LookingUp", new[] { J("Head", -35f), J("Torso", -5f) }, new PoseLoop[0]),
+                new CharacterPose("SeatedLookingUp", seatedLegs.Concat(new[] { J("Head", -35f) }).ToArray(), new PoseLoop[0]),
+                new CharacterPose("ArmsCrossed", armsCrossed, new PoseLoop[0]),
+                new CharacterPose("Welcoming", new[] { J("UpperArmR", -50f, 0f, 25f), J("ForearmR", -30f) }, new PoseLoop[0]),
+                new CharacterPose("Waving", new[] { J("UpperArmR", 0f, 0f, 140f), J("ForearmR", 0f, 0f, 20f) },
+                    new[] { Loop(0.6f, J("ForearmR", 0f, 0f, -20f)) }),
+                new CharacterPose("HoldingOut", new[] { J("UpperArmL", -70f, 0f, -5f), J("UpperArmR", -70f, 0f, 5f), J("ForearmL", -15f), J("ForearmR", -15f) },
+                    new PoseLoop[0]),
+                new CharacterPose("HoldingOutTowel", new[] { J("UpperArmL", -70f, 0f, -5f), J("UpperArmR", -70f, 0f, 5f), J("ForearmL", -15f), J("ForearmR", -15f) },
+                    new PoseLoop[0], Prop("Towel"), "ForearmR", new Vector3(0f, -0.27f, 0.03f), Vector3.zero),
+                new CharacterPose("LookingAtPhone", new[] { J("Head", 20f), J("UpperArmR", -20f, 0f, 5f), J("ForearmR", -95f, -20f) }, new PoseLoop[0],
+                    Prop("Phone"), "ForearmR", new Vector3(0f, -0.27f, 0.03f), Vector3.zero),
+                new CharacterPose("CoveringFaceLaughing", new[] { J("Head", -10f), J("UpperArmL", -30f, 0f, -5f), J("UpperArmR", -30f, 0f, 5f),
+                        J("ForearmL", -130f, 40f), J("ForearmR", -130f, -40f) }, new[] { Loop(0.4f, J("Torso", -8f)) }),
+                new CharacterPose("Cheers", new[] { J("UpperArmR", -140f, 0f, 10f), J("ForearmR", -20f) }, new[] { Loop(0.6f, J("UpperArmR", -150f, 0f, 10f)) },
+                    Prop("BeerGlass"), "ForearmR", new Vector3(0f, -0.27f, 0.03f), Vector3.zero),
+                new CharacterPose("PhonePhoto", new[] { J("UpperArmL", -75f, 0f, -15f), J("UpperArmR", -75f, 0f, 15f), J("ForearmL", -40f, 30f), J("ForearmR", -40f, -30f) },
+                    new PoseLoop[0], Prop("Phone"), "ForearmR", new Vector3(0f, -0.27f, 0.03f), Vector3.zero),
+                new CharacterPose("Clapping", new[] { J("UpperArmL", -55f, 0f, -5f), J("UpperArmR", -55f, 0f, 5f), J("ForearmL", -50f, 40f), J("ForearmR", -50f, -40f) },
+                    new[] { Loop(0.35f, J("ForearmL", -50f, 20f), J("ForearmR", -50f, -20f)) }),
                 new CharacterPose("SeatedLaughing", seatedLegs.Concat(new[] { J("Head", -20f), J("UpperArmR", -80f) }).ToArray(),
                     new[] { Loop(0.4f, J("Torso", -12f)) }),
                 new CharacterPose("LaughingPointing", new[] { J("Head", -15f), J("UpperArmR", -85f), J("UpperArmL", -20f), J("ForearmL", -90f, 50f) },

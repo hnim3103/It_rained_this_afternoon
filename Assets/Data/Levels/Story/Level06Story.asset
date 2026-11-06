@@ -18,10 +18,12 @@ MonoBehaviour:
     _name: Lan
     _position: {x: -0.75, y: 0, z: 0.65}
     _yaw: 0
+    _ridesWithMinh: 0
   - _prefab: {fileID: 1505878785469271461, guid: 062af4c1b41ec504e98d9b97a2b3f059, type: 3}
     _name: "B\u1ED1 Lan"
     _position: {x: -0.6, y: 0.06, z: -0.55}
     _yaw: 0
+    _ridesWithMinh: 0
   _timeOfDay: {fileID: 11400000, guid: 6bf1450e8aeae954cb0139f2dffeddfd, type: 2}
   _signText: 42
   _cameraPosition: {x: 0, y: 1.5, z: -3}
@@ -31,8 +33,14 @@ MonoBehaviour:
     - _speaker: 1
       _text: "\u1EEAm. Ch\u1EDF con b\xE9 c\u1EA9n th\u1EADn."
       _seconds: 0
+    - _speaker: 0
+      _text: "\u0110i th\xF4i anh!"
+      _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - Waving
+    - ArmsCrossed
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -42,11 +50,13 @@ MonoBehaviour:
   _late:
     _lines:
     - _speaker: 1
-      _text: "S\xE1u gi\u1EDD l\xE0 s\xE1u gi\u1EDD. Con b\xE9 \u0111\u1EE3i n\xE3y
-        gi\u1EDD."
+      _text: "S\xE1u gi\u1EDD l\xE0 s\xE1u gi\u1EDD. Con b\xE9 v\xE0o nh\xE0 r\u1ED3i."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 00000000
+    _poses:
+    - 
+    - ArmsCrossed
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -59,7 +69,10 @@ MonoBehaviour:
       _text: "Lau \u0111i. \u0110\u1EEBng \u0111\u1EC3 con b\xE9 \u01B0\u1EDBt."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - 
+    - HoldingOutTowel
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -73,7 +86,10 @@ MonoBehaviour:
         m\xE0 m\u1EB7c."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - 
+    - HoldingOut
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []

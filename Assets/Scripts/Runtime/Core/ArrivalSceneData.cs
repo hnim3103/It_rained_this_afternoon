@@ -11,6 +11,7 @@ namespace ItRained.Core {
     public sealed class ArrivalSceneData {
         [SerializeField] private SceneLine[] _lines = new SceneLine[0];
         [SerializeField, Tooltip("nobody waits at the door: the people of the set are hidden for this scene")] private bool _emptyDoor;
+        [SerializeField, Tooltip("cast indices missing from this scene (the interviewer has given up waiting…)")] private int[] _absent = new int[0];
         [SerializeField, Tooltip("a PoseLibrary name per cast member, in cast order; empty = everyone at rest")] private string[] _poses = new string[0];
         [SerializeField, Tooltip("a third place to cut to, or none")] private GameObject _cutSet;
         [SerializeField] private StoryActor[] _cutCast = new StoryActor[0];
@@ -20,7 +21,8 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("cut set space: where Minh stands in the cut, facing +Z")] private Vector3 _cutMinh = Vector3.zero;
 
         public ArrivalSceneData(SceneLine[] lines, string[] poses = null, GameObject cutSet = null, StoryActor[] cutCast = null,
-            int cutFrom = -1, Vector3 cutCamera = default, Vector3 cutMinh = default, string[] cutPoses = null, bool emptyDoor = false) {
+            int cutFrom = -1, Vector3 cutCamera = default, Vector3 cutMinh = default, string[] cutPoses = null, bool emptyDoor = false,
+            int[] absent = null) {
             _lines = lines;
             _poses = poses ?? new string[0];
             _cutSet = cutSet;
@@ -30,10 +32,12 @@ namespace ItRained.Core {
             _cutMinh = cutMinh;
             _cutPoses = cutPoses ?? new string[0];
             _emptyDoor = emptyDoor;
+            _absent = absent ?? new int[0];
         }
 
         public IReadOnlyList<SceneLine> Lines => _lines;
         public bool EmptyDoor => _emptyDoor;
+        public IReadOnlyList<int> Absent => _absent;
         public IReadOnlyList<string> Poses => _poses;
         public GameObject CutSet => _cutSet;
         public IReadOnlyList<StoryActor> CutCast => _cutCast;

@@ -23,6 +23,7 @@ namespace ItRained.Cameras {
         [SerializeField, Tooltip("the poses the scenes name (Data/Story/PoseLibrary.asset)")] private PoseLibrary _poses;
         [Header("Minh, in the bike's space")]
         [SerializeField, Tooltip("his feet's origin while seated")] private Vector3 _seat = new Vector3(0f, -0.1f, -0.2f);
+        [SerializeField, Tooltip("a pillion passenger's feet's origin, behind him")] private Vector3 _pillion = new Vector3(0f, -0.05f, -0.62f);
         [SerializeField, Tooltip("where he stands once off, toward the curb (+X)")] private Vector3 _beside = new Vector3(0.9f, 0f, 0.4f);
         [SerializeField, Tooltip("set space: where Minh walks to on a failure, just outside the door")] private Vector3 _atTheDoor = new Vector3(0f, 0f, 0.4f);
         [SerializeField, Tooltip("m in front of where Minh stops in the cut: the door he walks in by")] private float _cutWalk = 1.4f;
@@ -46,6 +47,7 @@ namespace ItRained.Cameras {
         private IReadOnlyList<Transform> _cast = new Transform[0];
         private RoadTuning _road;
         private Transform _waiterSpot;   // where the person waiting stands, or would: the shots are framed from it
+        private readonly List<(Transform Person, Pose Place)> _riders = new List<(Transform, Pose)>();   // on the bike, then at their place
         private ArrivalSceneData _scene;
         private Pose _set;
         private Transform _cut;
@@ -71,6 +73,7 @@ namespace ItRained.Cameras {
             }
             _spawned.Clear();
             _cutCast.Clear();
+            _riders.Clear();
             _joints.Clear();
             _cast = new Transform[0];
             Minh = null;
@@ -122,6 +125,17 @@ namespace ItRained.Cameras {
                 }
             }
             if (scene != null) {
+                foreach (int absent in scene.Absent) {
+                    cast[absent].gameObject.SetActive(false);
+                }
+            }
+            for (int i = 0; story != null && i < cast.Count && i < story.Cast.Count; i++) {
+                if (story.Cast[i].RidesWithMinh) {   // their place in the set waits for them; they come on the bike
+                    _riders.Add((cast[i], new Pose(cast[i].position, cast[i].rotation)));
+                    cast[i].gameObject.SetActive(true);
+                }
+            }
+            if (scene != null) {
                 HoldProps(_cast, scene.Poses);
                 HoldProps(_cutCast, scene.CutPoses);
             }
@@ -133,6 +147,10 @@ namespace ItRained.Cameras {
             switch (timeline.Phase) {
                 case CutscenePhase.RideIn:
                     PlaceOnBike(bike);
+                    foreach (var (person, _) in _riders) {
+                        person.SetPositionAndRotation(bike.TransformPoint(_pillion), bike.rotation);
+                        Seat(person, 1f);
+                    }
                     Establish(waiter, bike.position + Vector3.up * 1.1f, 0f);
                     break;
                 case CutscenePhase.Dismount:
@@ -142,9 +160,15 @@ namespace ItRained.Cameras {
                     Minh.SetPositionAndRotation(Vector3.Lerp(seat, beside, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.15f,
                         Quaternion.Slerp(bike.rotation, FacingSet(beside), t));
                     Seat(Minh, 1f - t);
+                    foreach (var (person, place) in _riders) {   // off the pillion to their place
+                        person.SetPositionAndRotation(Vector3.Lerp(bike.TransformPoint(_pillion), place.position, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.15f,
+                            Quaternion.Slerp(bike.rotation, place.rotation, t));
+                        Seat(person, 1f - t);
+                    }
                     Establish(waiter, Minh.position + Vector3.up * 1.3f, t);
                     break;
-                case CutscenePhase.CloseUp when EmptyDoor:   // a failure: he walks off the curb into the office
+                case CutscenePhase.CloseUp when EmptyDoor:
+                    Settle();   // a failure: he walks off the curb into the office
                     Vector3 from = Grounded(bike.TransformPoint(_beside));
                     Vector3 door = SetPoint(_atTheDoor);
                     Walk(Minh, from, door, timeline.PhaseProgress);
@@ -152,6 +176,7 @@ namespace ItRained.Cameras {
                     break;
                 case CutscenePhase.CloseUp:   // the reverse shot: over the waiter's shoulder onto Minh
                     Stand(bike);
+                    Settle();
                     OverShoulder(waiter, _reverse, Minh);
                     break;
                 case CutscenePhase.Lines:
@@ -194,6 +219,11 @@ namespace ItRained.Cameras {
                 if (inCut) {
                     Aim(_cut.TransformPoint(_scene.CutCamera), _cut.position + Vector3.up, 0);
                 }
+                return;
+            }
+            if (inCut) {   // a room: its own camera, which the set's builder placed inside the walls
+                Vector3 middle = (people[speaker].position + listener.position) * 0.5f + Vector3.up * _twoShotHeight;
+                Aim(_cut.TransformPoint(_scene.CutCamera), middle, 0);
                 return;
             }
             TwoShot(people[speaker], listener);
@@ -290,6 +320,12 @@ namespace ItRained.Cameras {
         }
 
         private bool EmptyDoor => _scene != null && _scene.EmptyDoor;
+
+        private void Settle() {   // riders who got off stand at their place from here on
+            foreach (var (person, place) in _riders) {
+                person.SetPositionAndRotation(place.position, place.rotation);
+            }
+        }
 
         // Walks a person from one spot to another as t goes 0..1, facing the way; legs swing until they arrive.
         private void Walk(Transform person, Vector3 from, Vector3 to, float t) {

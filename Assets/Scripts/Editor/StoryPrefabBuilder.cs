@@ -58,7 +58,9 @@ namespace ItRained.EditorTools {
             foreach (var (set, signName, centre, size) in Destinations) {
                 built += BuildDestination(set, signName, centre, size, palette, Board()) ? 1 : 0;
             }
-            built += BuildProp("Cigarette", palette) ? 1 : 0;
+            foreach (string prop in new[] { "Cigarette", "Towel", "Phone", "BeerGlass", "Ladle" }) {   // build_cast_level1.py, build_props.py
+                built += BuildProp(prop, palette) ? 1 : 0;
+            }
             AssetDatabase.SaveAssets();
             Debug.Log($"Story prefabs: {built} built");
         }

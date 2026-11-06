@@ -18,10 +18,12 @@ MonoBehaviour:
     _name: Lan
     _position: {x: -0.85, y: 0.06, z: -3.12}
     _yaw: 0
+    _ridesWithMinh: 0
   - _prefab: {fileID: 9171632150274741603, guid: fe61cea27b257794585a141ca42ef69c, type: 3}
     _name: "Ph\u1EE5c v\u1EE5"
     _position: {x: 0.55, y: 0.06, z: -1.9}
     _yaw: -40
+    _ridesWithMinh: 0
   _timeOfDay: {fileID: 11400000, guid: 6bf1450e8aeae954cb0139f2dffeddfd, type: 2}
   _signText: "C\xC0 PH\xCA V\u01AF\u1EDCN HOA GI\u1EA4Y"
   _cameraPosition: {x: 0, y: 1.5, z: -3}
@@ -33,7 +35,10 @@ MonoBehaviour:
         n\xE8."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - Waving
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -45,8 +50,14 @@ MonoBehaviour:
     - _speaker: 0
       _text: "Em \u0111\u1EE3i anh n\u1EEDa ti\u1EBFng r\u1ED3i \u0111\xF3\u2026"
       _seconds: 0
+    - _speaker: 1
+      _text: "Ch\u1ECB \u1EA5y g\u1ECDi ly th\u1EE9 ba r\u1ED3i anh."
+      _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - LookingAtPhone
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -60,7 +71,10 @@ MonoBehaviour:
         n\xE8 anh."
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - HoldingOutTowel
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -73,7 +87,10 @@ MonoBehaviour:
       _text: "Tr\u1EDDi c\xF3 m\u01B0a \u0111\xE2u anh\u2026 ha ha ha!"
       _seconds: 0
     _emptyDoor: 0
-    _poses: []
+    _absent: 
+    _poses:
+    - CoveringFaceLaughing
+    - 
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []

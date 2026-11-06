@@ -132,6 +132,38 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void SomeoneAbsent_IsInTheCast_AndSaysNothing() {
+            foreach (LevelConfig level in TestAssets.Levels()) {
+                foreach (ArrivalScene outcome in System.Enum.GetValues(typeof(ArrivalScene))) {
+                    ArrivalSceneData scene = level.Story.Scene(outcome);
+                    foreach (int absent in scene.Absent) {
+                        Assert.That(absent, Is.InRange(0, level.Story.Cast.Count - 1), $"level {level.Number} {outcome}");
+                        Assert.That(Enumerable.Range(0, scene.Lines.Count).Where(i => !scene.InCut(i)).Select(i => scene.Lines[i].Speaker),
+                            Has.No.Member(absent), $"level {level.Number} {outcome}: an absent person does not speak");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Levels2To7_FollowTheDraft() {   // story_plan.md §7, "Levels 2–7", approved 2026-11-06
+            LevelConfig[] levels = TestAssets.Levels();
+            Assert.That(levels[1].Story.Scene(ArrivalScene.Late).Absent, Is.EqualTo(new[] { 0 }), "level 2 late: Thảo is gone");
+            Assert.That(levels[5].Story.Scene(ArrivalScene.Late).Absent, Is.EqualTo(new[] { 0 }), "level 6 late: Lan went inside");
+            LevelStory home = levels[6].Story;
+            int lan = Enumerable.Range(0, home.Cast.Count).Single(i => home.Cast[i].Prefab.name == "Lan");
+            Assert.That(home.Cast[lan].RidesWithMinh, Is.True, "level 7: Lan rides pillion");
+            Assert.That(home.Scene(ArrivalScene.Victory).Lines.Select(line => line.Speaker), Has.Member(lan), "and greets the family");
+            foreach (LevelConfig level in levels.Skip(1)) {
+                foreach (ArrivalScene outcome in System.Enum.GetValues(typeof(ArrivalScene))) {
+                    ArrivalSceneData scene = level.Story.Scene(outcome);
+                    Assert.That(scene.Poses.Count, Is.EqualTo(level.Story.Cast.Count), $"level {level.Number} {outcome}: a pose per person");
+                    Assert.That(scene.CutSet, Is.Null, $"level {level.Number} {outcome}: played at the destination");
+                }
+            }
+        }
+
+        [Test]
         public void Destinations_FollowTheStoryPlan() {
             Assert.That(TestAssets.Levels().Select(level => level.Story.Destination.name), Is.EqualTo(Destinations));
         }
