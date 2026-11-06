@@ -112,7 +112,7 @@ seeded by "It Rained/Data/Seed Level Stories".
 | Rain | ≤ 3,000 particles (Low quality: half) |
 | Scale and axes | 1 unit = 1 m, Y up; FBX exported at scale 1 with "apply transform", no embedded materials |
 | Pivots | Houses: bottom centre of the facade, facade facing +Z (rotate −90° on Y for the right-hand side of the street). Vehicles: centre of the footprint at road level. Props: base centre |
-| Layers | Everything off the road on `Decoration` (the mirror camera skips it) |
+| Layers | Everything off the road on `Decoration`. The mirror camera renders it too (decided 2026-11-06: the street must show in the mirror), with shadows and post-processing off to keep the second pass cheap |
 | Folders | Sources `RawAssets/<Group>/*.blend` (Git LFS); exports `Assets/Art/Models/<Group>/`; prefabs `Assets/Prefabs/<Group>/`; bought or downloaded packs `Assets/ThirdParty/<Pack>/` until copied in |
 | Names | `PascalCase` noun, variant last: `TubeHouse4mTall`, `AwningTarpOrange`, `StoolPlastic` |
 
