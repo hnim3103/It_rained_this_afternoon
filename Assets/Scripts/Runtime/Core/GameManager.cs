@@ -150,7 +150,7 @@ namespace ItRained.Core {
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
             _street.Begin(_tuning.Road, seed, Spot);
-            _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot);
+            _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot, _tuning.Road.SidewalkHeight);   // the set stands on the sidewalk
             TimeOfDay time = _level.Story != null ? _level.Story.TimeOfDay : null;
             _weatherView.Begin(time);
             _night.Apply(time != null && time.LampsOn, _street.transform, _stage.transform);
@@ -215,7 +215,7 @@ namespace ItRained.Core {
             ArrivalScene scene = ArrivalScenes.For(_run.Outcome);
             _scene = _level.Story != null ? _level.Story.Scene(scene) : null;
             float[] lines = _scene != null ? _scene.Seconds(_tuning.Session.LineTime) : new float[0];
-            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines);
+            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines, walkIn: _scene != null && _scene.EmptyDoor);
             _hud.ShowArrival(string.Empty);
             if (!ArrivalScenes.Fades(scene)) {
                 PlayScene();
@@ -225,8 +225,8 @@ namespace ItRained.Core {
         private void PlayScene() {
             Transform set = _stage.Set;
             var pose = set != null ? new Pose(set.position, set.rotation)
-                : new Pose(new Vector3(_tuning.Road.FacadeX, 0f, Spot), Quaternion.Euler(0f, -90f, 0f));   // where a set would stand
-            _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set);
+                : new Pose(new Vector3(_tuning.Road.FacadeX, _tuning.Road.SidewalkHeight, Spot), Quaternion.Euler(0f, -90f, 0f));   // where a set would stand
+            _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set, _stage.Cast, _tuning.Road);
         }
 
         // "Name: line" until the dialogue box (cutscene plan, task E).

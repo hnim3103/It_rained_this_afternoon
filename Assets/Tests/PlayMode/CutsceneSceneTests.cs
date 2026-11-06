@@ -60,18 +60,35 @@ namespace ItRained.Tests {
         private static Transform Camera => UnityEngine.Camera.main.transform;
 
         [UnityTest]
-        public IEnumerator RidingIn_TheCameraHoldsPastTheBoss_OnTheCurbWhereTheBikeStops() {   // designer, 2026-11-06
+        public IEnumerator RidingIn_TheShotIsLowAtTheCurb_WithTheBikeRidingAtIt() {   // designer, 2026-11-06: option C
             yield return null;
             Assert.That(_game.Arrival.Phase, Is.EqualTo(CutscenePhase.RideIn));
             Transform boss = _game.Stage.Cast[0];
-            Vector3 front = boss.position + boss.forward * 2.5f + Vector3.up;
-            Assert.That(Vector3.Angle(Camera.forward, front - Camera.position), Is.LessThan(5f), "on the curb in front of him");
-            Vector3 parked = new Vector3(0f, 1f, LevelDistance + new SessionTuning().ParkDistance);
-            Assert.That(Mathf.Abs(front.z - parked.z), Is.LessThan(3f), "which is where the bike will stop");
-            Vector3 toBoss = boss.position + Vector3.up * 1.4f - Camera.position;
-            Assert.That(toBoss.magnitude, Is.LessThan(2.5f), "right behind the boss");
-            Assert.That(Vector3.Dot(boss.forward, toBoss), Is.GreaterThan(0f), "on his back side");
+            Vector3 from = boss.InverseTransformPoint(_game.Director.ShotFrom);
+            Assert.That(from.x, Is.GreaterThan(3f), "up the road on his right");
+            Assert.That(from.z, Is.GreaterThan(1.5f), "out at the curb");
+            Assert.That(_game.Director.ShotFrom.y, Is.LessThan(1.2f), "low");
+            Assert.That(Vector3.Distance(_game.Director.ShotSubject, _game.Bike.transform.position + Vector3.up * 1.1f), Is.LessThan(0.05f),
+                "following the bike");
             Assert.That(_game.Cockpit.gameObject.activeInHierarchy, Is.False, "the first-person cockpit is hidden");
+        }
+
+        [UnityTest]
+        public IEnumerator EveryShot_StaysOnOneSideOfTheLine_AndTheCameraNeverJumps() {   // the 180° rule; smooth moves
+            Vector3 boss = _game.Stage.Cast[0].position;
+            int side = 0;
+            Vector3 last = Camera.position;
+            while (_game.Flow.State == SessionState.Arriving) {
+                // The line is the boss and Minh as they stand: it exists once Minh is off the bike at the curb.
+                if (_game.Arrival.Phase == CutscenePhase.CloseUp || _game.Arrival.Phase == CutscenePhase.Lines) {
+                    int now = ItRained.Cameras.ShotFraming.SideOfLine(boss, _game.Director.Minh.position, Camera.position);
+                    side = side == 0 ? now : side;
+                    Assert.That(now, Is.EqualTo(side), $"crossed the line in {_game.Arrival.Phase}");
+                }
+                Assert.That(Vector3.Distance(Camera.position, last), Is.LessThan(1.5f), $"jumped in {_game.Arrival.Phase}");
+                last = Camera.position;
+                yield return null;
+            }
         }
 
         [UnityTest]
@@ -89,7 +106,9 @@ namespace ItRained.Tests {
             yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.CloseUp, "the close-up");
             Transform minh = _game.Director.Minh;
             Vector3 bike = _game.Bike.transform.position;
-            Assert.That(minh.position.y, Is.EqualTo(0f).Within(0.05f), "feet on the ground");
+            var road = new RoadTuning();
+            float ground = minh.position.x >= road.CurbX ? road.SidewalkHeight : 0f;
+            Assert.That(minh.position.y, Is.EqualTo(ground).Within(0.01f), "feet on the ground under him: the curb's top or the road");
             Assert.That(Vector3.Distance(minh.position, bike), Is.InRange(0.5f, 1.5f), "beside the bike, not on it");
             Assert.That(minh.position.x, Is.GreaterThan(bike.x), "on the curb side");
             Vector3 toSet = _game.Stage.Set.position - minh.position;
@@ -98,21 +117,62 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
-        public IEnumerator TheCloseUp_LooksAtMinhsHelmet() {
+        public IEnumerator TheCloseUp_IsOnMinhsHelmet_AndTheCameraSettlesOnIt() {
             yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.CloseUp, "the close-up");
             yield return null;
             Vector3 head = _game.Director.Minh.position + Vector3.up * 1.5f;
-            Assert.That(Vector3.Distance(Camera.position, head), Is.LessThan(2.5f), "close");
-            Assert.That(Vector3.Angle(Camera.forward, head - Camera.position), Is.LessThan(10f), "on his head");
+            Assert.That(Vector3.Distance(_game.Director.ShotSubject, head), Is.LessThan(0.05f));
+            Assert.That(Vector3.Distance(_game.Director.ShotFrom, head), Is.LessThan(3.5f), "close");
+            Vector3 boss = _game.Stage.Cast[0].InverseTransformPoint(_game.Director.ShotFrom);
+            Assert.That(new Vector2(boss.x, boss.z).magnitude, Is.LessThan(1.5f), "the reverse shot: over the boss's shoulder");
+            Time.timeScale = 1f;
+            yield return new WaitForSeconds(1f);
+            if (_game.Arrival.Phase == CutscenePhase.CloseUp) {
+                Assert.That(Vector3.Distance(Camera.position, _game.Director.ShotFrom), Is.LessThan(0.3f), "settled");
+            }
         }
 
         [UnityTest]
-        public IEnumerator DuringALine_TheCameraFramesTheSpeaker() {
+        public IEnumerator DuringALine_TheTwoShotHoldsTheSpeakerAndMinh() {   // designer, 2026-11-06: option 3
             yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.Lines, "the boss's line");
             yield return null;
             int speaker = _story.Scene(ArrivalScene.Victory).Lines[_game.Arrival.Line].Speaker;
             Vector3 head = _game.Stage.Cast[speaker].position + Vector3.up * 1.5f;
-            Assert.That(Vector3.Angle(Camera.forward, head - Camera.position), Is.LessThan(15f), "the boss is in the middle");
+            Time.timeScale = 1f;
+            yield return new WaitForSeconds(0.8f);
+            if (_game.Arrival.Phase == CutscenePhase.Lines) {
+                UnityEngine.Camera lens = UnityEngine.Camera.main;
+                foreach (Vector3 face in new[] { head, _game.Director.Minh.position + Vector3.up * 1.5f }) {
+                    Vector3 seen = lens.WorldToViewportPoint(face);
+                    Assert.That(seen.z, Is.GreaterThan(0f), "in front of the camera");
+                    Assert.That(seen.x, Is.InRange(0.08f, 0.92f), "both in the frame: the two-shot");
+                    Assert.That(seen.y, Is.InRange(0.08f, 0.92f));
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Losing_LeavesTheDoorEmpty_MinhWalksIn_TheBossIsInside() {   // designer, 2026-11-06: no boss at the door on a failure
+            var late = ScriptableObject.CreateInstance<LevelConfig>();
+            late.Configure(1, "Late", "Late", 400f, 1f, 100f, 100f, 0f, _game.Level.Weather, new TrafficSettings());
+            var serialized = new UnityEditor.SerializedObject(late);
+            serialized.FindProperty("_story").objectReferenceValue = _story;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            _game.StartLevel(late);
+            _game.Flow.Start();
+            yield return WaitUntil(() => _game.Flow.State == SessionState.Arriving, "the clock running out");
+            yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.RideIn, "the fade");
+            yield return null;
+            Assert.That(_game.Stage.Cast[0].gameObject.activeInHierarchy, Is.False, "nobody waits at the door");
+            yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.CloseUp && _game.Arrival.PhaseProgress > 0.97f, "the walk in");
+            Vector3 door = _game.Stage.Set.position;
+            Vector2 left = new Vector2(_game.Director.Minh.position.x - door.x, _game.Director.Minh.position.z - door.z);
+            Assert.That(left.magnitude, Is.LessThan(1f), "Minh walked to the office door");
+            yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.Lines, "the boss's line");
+            yield return null;
+            Assert.That(UnityEngine.Camera.main.transform.position.y, Is.LessThan(-100f), "the line is said in the office");
+            Assert.That(_game.Director.Minh.gameObject.activeInHierarchy, Is.False, "gone inside");
+            Object.Destroy(late);
         }
 
         [UnityTest]

@@ -10,15 +10,17 @@ namespace ItRained.Core {
     [Serializable]
     public sealed class ArrivalSceneData {
         [SerializeField] private SceneLine[] _lines = new SceneLine[0];
+        [SerializeField, Tooltip("nobody waits at the door: the people of the set are hidden for this scene")] private bool _emptyDoor;
         [SerializeField, Tooltip("a PoseLibrary name per cast member, in cast order; empty = everyone at rest")] private string[] _poses = new string[0];
         [SerializeField, Tooltip("a third place to cut to, or none")] private GameObject _cutSet;
         [SerializeField] private StoryActor[] _cutCast = new StoryActor[0];
+        [SerializeField, Tooltip("a PoseLibrary name per cut cast member, in order; empty = at rest")] private string[] _cutPoses = new string[0];
         [SerializeField, Tooltip("the first line said in the cut; -1 = no cut")] private int _cutFrom = -1;
         [SerializeField, Tooltip("cut set space: where the cut's camera stands")] private Vector3 _cutCamera = new Vector3(0f, 1.55f, -3f);
         [SerializeField, Tooltip("cut set space: where Minh stands in the cut, facing +Z")] private Vector3 _cutMinh = Vector3.zero;
 
         public ArrivalSceneData(SceneLine[] lines, string[] poses = null, GameObject cutSet = null, StoryActor[] cutCast = null,
-            int cutFrom = -1, Vector3 cutCamera = default, Vector3 cutMinh = default) {
+            int cutFrom = -1, Vector3 cutCamera = default, Vector3 cutMinh = default, string[] cutPoses = null, bool emptyDoor = false) {
             _lines = lines;
             _poses = poses ?? new string[0];
             _cutSet = cutSet;
@@ -26,12 +28,16 @@ namespace ItRained.Core {
             _cutFrom = cutFrom;
             _cutCamera = cutCamera;
             _cutMinh = cutMinh;
+            _cutPoses = cutPoses ?? new string[0];
+            _emptyDoor = emptyDoor;
         }
 
         public IReadOnlyList<SceneLine> Lines => _lines;
+        public bool EmptyDoor => _emptyDoor;
         public IReadOnlyList<string> Poses => _poses;
         public GameObject CutSet => _cutSet;
         public IReadOnlyList<StoryActor> CutCast => _cutCast;
+        public IReadOnlyList<string> CutPoses => _cutPoses;
         public Vector3 CutCamera => _cutCamera;
         public Vector3 CutMinh => _cutMinh;
 

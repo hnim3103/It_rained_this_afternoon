@@ -94,6 +94,7 @@ namespace ItRained.Tests {
                     Assert.That(scene.Poses.Count, Is.EqualTo(0).Or.EqualTo(story.Cast.Count), $"{where}: a pose per person, or none");
                 }
                 Assert.That(story.Cast.Select(actor => actor.Name), Is.All.Not.Empty, $"level {level.Number}: every person has a name");
+                Assert.That(story.SignText, Is.Not.Empty, $"level {level.Number}: its sign says something");
             }
         }
 
@@ -110,15 +111,24 @@ namespace ItRained.Tests {
             LevelStory story = TestAssets.Levels()[0].Story;
             Assert.That(story.Scene(ArrivalScene.Victory).Lines[0].Text, Does.Contain("5 triệu"));
             Assert.That(story.Scene(ArrivalScene.Victory).Poses[0], Is.EqualTo("ArmsCrossedSmoking"), "the boss smokes, arms crossed");
-            Assert.That(story.Scene(ArrivalScene.Late).Poses[0], Is.EqualTo("Scolding"));
+            Assert.That(story.Scene(ArrivalScene.Victory).EmptyDoor, Is.False, "only on time does the boss wait at the door");
             Assert.That(story.Scene(ArrivalScene.Embarrassed).Lines[0].Text, Does.Contain("bão riêng"));
-            Assert.That(story.Scene(ArrivalScene.Embarrassed).Poses[0], Is.EqualTo("LookingUp"));
+            // Every failure (designer, 2026-11-06): nobody at the door, every line inside the office.
+            foreach (ArrivalScene failure in new[] { ArrivalScene.Late, ArrivalScene.Soaked, ArrivalScene.Embarrassed }) {
+                ArrivalSceneData scene = story.Scene(failure);
+                Assert.That(scene.EmptyDoor, Is.True, $"{failure}: nobody at the door");
+                Assert.That(scene.CutSet, Is.Not.Null, $"{failure}: cuts to the office");
+                Assert.That(scene.CutSet.name, Is.EqualTo("OfficeInterior"));
+                Assert.That(Enumerable.Range(0, scene.Lines.Count).All(scene.InCut), Is.True, $"{failure}: every line in the office");
+            }
+            ArrivalSceneData late = story.Scene(ArrivalScene.Late);
+            Assert.That(late.CutCast[late.Lines[0].Speaker].Prefab.name, Is.EqualTo("Boss"), "the boss scolds, inside");
+            Assert.That(late.CutPoses[late.Lines[0].Speaker], Is.EqualTo("Scolding"));
+            ArrivalSceneData coat = story.Scene(ArrivalScene.Embarrassed);
+            Assert.That(coat.CutCast[coat.Lines[0].Speaker].Prefab.name, Is.EqualTo("Boss"));
             ArrivalSceneData soaked = story.Scene(ArrivalScene.Soaked);
-            Assert.That(soaked.CutSet, Is.Not.Null, "soaked cuts to the office");
-            Assert.That(soaked.CutSet.name, Is.EqualTo("OfficeInterior"));
-            Assert.That(soaked.CutCast.Select(actor => actor.Prefab.name), Is.EquivalentTo(new[] { "Coworker1", "Coworker2" }));
-            Assert.That(Enumerable.Range(0, soaked.Lines.Count).Where(soaked.InCut).Select(i => soaked.Lines[i].Speaker),
-                Is.EquivalentTo(new[] { 0, 1 }), "both coworkers laugh at Minh in the office");
+            Assert.That(soaked.CutCast.Select(actor => actor.Prefab.name), Is.EquivalentTo(new[] { "Coworker1", "Coworker2" }), "no boss: the coworkers");
+            Assert.That(soaked.Lines.Select(line => line.Speaker), Is.EquivalentTo(new[] { 0, 1 }), "both laugh at Minh");
         }
 
         [Test]
@@ -168,6 +178,7 @@ namespace ItRained.Tests {
         [Test]
         public void NewRoadTuning_PutsTheHouseFrontsEightMetresFromTheCentreLine() {   // StreetSegmentBuilder.FacadeX
             Assert.That(new RoadTuning().FacadeX, Is.EqualTo(8f));
+            Assert.That(new RoadTuning().SidewalkHeight, Is.EqualTo(0.15f), "the curb and sidewalk top (build_street_kit.py)");
         }
 
         [Test]

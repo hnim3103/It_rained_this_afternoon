@@ -1,3 +1,4 @@
+using System.Linq;
 using ItRained.Core;
 using ItRained.Weather;
 using UnityEditor;
@@ -12,6 +13,13 @@ namespace ItRained.EditorTools {
     public static class StorySeeder {
         private const string LightingFolder = "Assets/Data/Lighting";
         private const string StoryFolder = "Assets/Data/Levels/Story";
+        private const string PoseLibraryPath = "Assets/Data/Story/PoseLibrary.asset";
+        // Each destination's sign (story_plan.md: invented names; Minh's company is the designer's him3107 studio, a game
+        // studio); the family house's sign is its alley's number.
+        private static readonly string[] SignTexts = {
+            "him3107 studio", "CÔNG NGHỆ MÂY XANH", "CÀ PHÊ VƯỜN HOA GIẤY", "HẺM 42",
+            "QUÁN NHẬU BA TÈO\nLẨU - NƯỚNG - BIA", "42", "HẺM 42",
+        };
         private const string LevelFolder = "Assets/Data/Levels";
         private const string CharacterFolder = "Assets/Prefabs/Characters";
         private const string DestinationFolder = "Assets/Prefabs/Destinations";
@@ -34,10 +42,12 @@ namespace ItRained.EditorTools {
         private static readonly Vector3 InsideLookAt = new Vector3(0f, 1f, 4f);
         // The coworkers in OfficeInterior (set space, build_office_interior.py): one on a chair pulled into the aisle,
         // one by the filing cabinets, both turned toward the door Minh comes through.
-        private static readonly Vector3 OfficeCoworker1 = new Vector3(0.75f, 0f, -0.75f);
+        private static readonly Vector3 OfficeCoworker1 = new Vector3(0.75f, -0.42f, -0.75f);   // seated: hips down to the chair (seat 0.49 m)
         private static readonly Vector3 OfficeCoworker2 = new Vector3(2.05f, 0f, 0f);
         private const float OfficeCoworker1Yaw = 150f;
         private const float OfficeCoworker2Yaw = 188f;
+        private static readonly Vector3 OfficeBoss = new Vector3(1.9f, 0f, -0.8f);   // in the aisle, facing the door Minh comes in by
+        private const float OfficeBossYaw = 180f;
         private static readonly Vector3 OfficeCamera = new Vector3(0.9f, 1.55f, -3.6f);   // by the door, wide across the room
         private static readonly Vector3 OfficeMinh = new Vector3(1.9f, 0f, -2.6f);        // just in from the door
 
@@ -47,10 +57,12 @@ namespace ItRained.EditorTools {
         public static void Seed() {
             System.IO.Directory.CreateDirectory(LightingFolder);
             System.IO.Directory.CreateDirectory(StoryFolder);
+            System.IO.Directory.CreateDirectory("Assets/Data/Story");
             Material clear = AssetDatabase.LoadAssetAtPath<Material>(ClearSky);
             Material dusk = Sky(DuskSky, clear, top: new Color(0.24f, 0.22f, 0.42f), bottom: new Color(0.96f, 0.62f, 0.4f), sun: 1f);
             Material night = Sky(NightSky, clear, top: new Color(0.02f, 0.03f, 0.08f), bottom: new Color(0.1f, 0.12f, 0.2f), sun: 0f);
             NightPalette();
+            Poses();
 
             // Heading: where the sun stands, 0 = ahead of the rider (+Z), 90 = right. Ground and equator ambient follow
             // the Main scene's morning gradient, tinted per preset.
@@ -62,17 +74,23 @@ namespace ItRained.EditorTools {
 
             // Level 1 follows story_plan.md §7 (designer, 2026-11-06); the other levels say one line each until their
             // scenes are written. Poses are PoseLibrary names (cutscene plan, task D).
+            // Level 1: only on time does the boss wait at the door; every failure leaves the door empty and its lines are said
+            // inside the office (designer, 2026-11-06).
+            GameObject office = LoadOptional<GameObject>($"{DestinationFolder}/OfficeInterior.prefab");
+            StoryActor bossInside = Actor("Boss", "Sếp Hùng", OfficeBoss, OfficeBossYaw);
+            StoryActor toan = Actor("Coworker1", "Anh Toàn", OfficeCoworker1, OfficeCoworker1Yaw);
+            StoryActor mai = Actor("Coworker2", "Chị Mai", OfficeCoworker2, OfficeCoworker2Yaw);
+            ArrivalSceneData Inside(StoryActor[] people, string[] poses, params (int Speaker, string Text)[] lines) =>
+                new ArrivalSceneData(System.Array.ConvertAll(lines, line => new SceneLine(line.Speaker, line.Text, 0f)), null, office,
+                    people, cutFrom: 0, cutCamera: OfficeCamera, cutMinh: OfficeMinh, cutPoses: poses, emptyDoor: true);
             Seed(1, "OfficeEntrance", morning, new[] { Actor("Boss", "Sếp Hùng", 0f, 0f, 2f, 0f) },   // 2 m out: room for the camera behind him
                 Say(new[] { "ArmsCrossedSmoking" }, (0, "Thời tiết thế này mà vẫn đến đúng giờ. Đúng là xứng đáng với mức lương 5 triệu!")),
-                Say(new[] { "Scolding" }, (0, "Mấy giờ rồi hả? Tháng này trừ lương!")),
-                new ArrivalSceneData(new[] {
-                        new SceneLine(0, "Ha ha! Minh bơi tới công ty à?", 0f),
-                        new SceneLine(1, "Trời ơi, ướt như chuột lột kìa!", 0f) },
-                    new[] { "HandsOnHips" }, LoadOptional<GameObject>($"{DestinationFolder}/OfficeInterior.prefab"),
-                    new[] { Actor("Coworker1", "Anh Toàn", OfficeCoworker1, OfficeCoworker1Yaw),
-                            Actor("Coworker2", "Chị Mai", OfficeCoworker2, OfficeCoworker2Yaw) }, cutFrom: 0,
-                    cutCamera: OfficeCamera, cutMinh: OfficeMinh),
-                Say(new[] { "LookingUp" }, (0, "Hôm nay công ty mình có bão riêng à?")));
+                Inside(new[] { bossInside, toan, mai }, new[] { "Scolding", PoseLibrary.Seated, "" },
+                    (0, "Mấy giờ rồi hả? Tháng này trừ lương!")),
+                Inside(new[] { toan, mai }, new[] { "SeatedLaughing", "LaughingPointing" },
+                    (0, "Ha ha! Minh bơi tới công ty à?"), (1, "Trời ơi, ướt như chuột lột kìa!")),
+                Inside(new[] { bossInside, toan, mai }, new[] { "HandsOnHips", "SeatedLaughing", "" },
+                    (0, "Hôm nay công ty mình có bão riêng à?")));
             Seed(2, "TechLobby", morning,
                 new[] { Actor("Thao", "Chị Thảo", -0.7f, 0.3f, -0.6f, 0f), Actor("Guard", "Chú bảo vệ", -3.95f, 0.3f, -0.2f, 20f),
                         Actor("Receptionist", "Lễ tân", 0f, 0.3f, -5.45f, 0f) },
@@ -120,6 +138,7 @@ namespace ItRained.EditorTools {
             LevelStory story = LoadOrCreate<LevelStory>($"{StoryFolder}/Level{number:00}Story.asset");
             story.Configure(Load<GameObject>($"{DestinationFolder}/{destination}.prefab"), cast, time, victory, late, soaked, embarrassed);
             story.ConfigureCamera(InsideCamera, InsideLookAt);
+            story.ConfigureSign(SignTexts[number - 1]);
             EditorUtility.SetDirty(story);
             var level = Load<LevelConfig>($"{LevelFolder}/Level{number:00}.asset");
             var serialized = new SerializedObject(level);
@@ -133,6 +152,41 @@ namespace ItRained.EditorTools {
             time.Configure(elevation, heading, sun, intensity, sky, equator, ground, skybox, lamps, tint);
             EditorUtility.SetDirty(time);
             return time;
+        }
+
+        // The arrival scenes' poses (cutscene plan, task D), for the 11-part rig: X - swings a limb forward, Z +- swings an
+        // arm out (- left, + right). Starting values, tuned by eye on renders; edit Data/Story/PoseLibrary.asset after.
+        private static void Poses() {
+            JointAngle J(string joint, float x, float y = 0f, float z = 0f) => new JointAngle(joint, new Vector3(x, y, z));
+            PoseLoop Loop(float period, params JointAngle[] angles) => new PoseLoop(angles, period);
+            JointAngle[] seatedLegs = { J("ThighL", -85f), J("ThighR", -85f), J("ShinL", 85f), J("ShinR", 85f) };
+            JointAngle[] armsCrossed = { J("UpperArmL", -15f, 0f, -8f), J("UpperArmR", -15f, 0f, 8f), J("ForearmL", -100f, 70f), J("ForearmR", -100f, -70f) };
+            var cigarette = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Props/Cigarette.prefab");
+            var poses = new[] {
+                new CharacterPose(PoseLibrary.Seated, seatedLegs.Concat(new[] {
+                    J("UpperArmL", -55f), J("UpperArmR", -55f), J("ForearmL", -25f), J("ForearmR", -25f) }).ToArray(), new PoseLoop[0]),
+                new CharacterPose("ArmsCrossedSmoking", armsCrossed, new[] {
+                        Loop(4f, J("UpperArmR", -40f, -25f, 10f), J("ForearmR", -140f, -30f)),   // the cigarette to his mouth
+                        Loop(0.5f, J("ShinR", -10f)) },                                          // the tapping foot
+                    cigarette, "ForearmR", new Vector3(0f, -0.27f, 0.03f), Vector3.zero),
+                new CharacterPose("Scolding", new[] { J("UpperArmR", -80f), J("ForearmR", -10f), J("UpperArmL", 0f, 0f, -10f), J("Head", 5f) },
+                    new[] { Loop(0.5f, J("UpperArmR", -70f)) }),                                 // the wagging finger
+                new CharacterPose("HandsOnHips", new[] { J("UpperArmL", 0f, 0f, -35f), J("UpperArmR", 0f, 0f, 35f),
+                    J("ForearmL", -30f, 0f, 70f), J("ForearmR", -30f, 0f, -70f) }, new PoseLoop[0]),
+                // legs and arms swing opposite each other, there and back once per stride pair
+                new CharacterPose(PoseLibrary.Walking, new[] { J("ThighL", 22f), J("ThighR", -22f), J("ShinL", 5f), J("ShinR", 20f),
+                        J("UpperArmL", -18f), J("UpperArmR", 18f), J("ForearmL", -15f), J("ForearmR", -15f) },
+                    new[] { Loop(0.9f, J("ThighL", -22f), J("ThighR", 22f), J("ShinL", 20f), J("ShinR", 5f),
+                        J("UpperArmL", 18f), J("UpperArmR", -18f)) }),
+                new CharacterPose("LookingUp", new[] { J("Head", -35f), J("Torso", -5f) }, new PoseLoop[0]),
+                new CharacterPose("SeatedLaughing", seatedLegs.Concat(new[] { J("Head", -20f), J("UpperArmR", -80f) }).ToArray(),
+                    new[] { Loop(0.4f, J("Torso", -12f)) }),
+                new CharacterPose("LaughingPointing", new[] { J("Head", -15f), J("UpperArmR", -85f), J("UpperArmL", -20f), J("ForearmL", -90f, 50f) },
+                    new[] { Loop(0.4f, J("Torso", -10f)) }),
+            };
+            PoseLibrary library = LoadOrCreate<PoseLibrary>(PoseLibraryPath);
+            library.Configure(poses);
+            EditorUtility.SetDirty(library);
         }
 
         /// <summary>PaletteNight.mat: Palette.mat plus an emission map where only the window and sign swatches glow.</summary>

@@ -8,7 +8,7 @@ The GDD's numbers per level (distance, time, limits, warnings, traffic) do not c
 
 ## 1. The story in one paragraph
 
-Minh, a 25-year-old man, has a dull job at an old trading company and a boss who notices every minute. Over one rainy week in the
+Minh, a 25-year-old man, works at him3107 studio, a small game studio, for a boss who notices every minute. Over one rainy week in the
 monsoon season Minh rides the same kind of Saigon street every day: Monday late to work, Tuesday to a secret interview
 at a bright new company, Wednesday to a first date with Lan at a café, Thursday home through rush hour to a family who
 hears the good news, Friday to a friend's birthday through sudden showers, Saturday to pick Lan up under her father's
@@ -28,7 +28,7 @@ Time of day uses the presets in `Docs/art_direction.md` §5 (that table's level 
 
 | # | Day and time | Ride (GDD title) | Destination | Who waits | Light |
 |---|---|---|---|---|---|
-| 1 | Mon 7:40 | Sáng thứ Hai đi làm | Old trading company office | Mr Hùng, the boss | Morning |
+| 1 | Mon 7:40 | Sáng thứ Hai đi làm | him3107 studio, a game studio | Mr Hùng, the boss | Morning |
 | 2 | Tue 9:00 | Đi phỏng vấn | Glass lobby of a new tech company | Ms Thảo, interviewer; a receptionist | Morning (brighter, Day sky) |
 | 3 | Wed 18:30 | Đi hẹn hò | Garden café with fairy lights | Lan | Sunset |
 | 4 | Thu 17:30 | Giờ tan tầm | Family house down a hẻm (alley) | Mum and Grandma at the gate | Afternoon (golden) |
@@ -38,7 +38,7 @@ Time of day uses the presets in `Docs/art_direction.md` §5 (that table's level 
 
 ### Level 1 — Monday: late for the boss
 - **Intro (draft):** "Tám giờ vào làm. Sếp Hùng đứng cửa điểm danh từng người."
-- **Destination:** the existing `OfficeEntrance` (sign: "CÔNG TY TNHH THƯƠNG MẠI PHÚC AN") against a tired grey office front.
+- **Destination:** the existing `OfficeEntrance` (sign: "him3107 studio", designer, 2026-11-06) against a grey office front.
 - **People:** Mr Hùng (done: the boss); two colleagues hurrying in.
 - **Reactions to design later:** dry — taps his watch, nods; wet — stares at the puddle; poncho on a dry day — stifles a laugh.
 - **Street mood:** ordinary morning, light traffic, shop shutters half up.
@@ -136,7 +136,8 @@ characters stay consistent and cost little each.
 
 1. Minh is male.
 2. Level 3 is at 18:30, so the date happens at sunset.
-3. Company names on signs are invented ("PHÚC AN", "MÂY XANH"); check none collides with a real brand before release.
+3. Company names on signs are invented ("MÂY XANH"); check none collides with a real brand before release. Minh's own company
+   is the designer's him3107 studio (2026-11-06).
 4. Lan rides pillion in level 7 (a seated passenger on the stand-in bike in the arrival shot).
 
 ## 7. Arrival cutscenes (designer, 2026-11-06)
@@ -175,9 +176,13 @@ player stays Minh. This needs one Minh model with a helmet, built with the chara
 | Outcome | Scene |
 |---|---|
 | Victory | The boss stands at the door, arms crossed, tapping his foot, smoking. Then he concedes: "Thời tiết thế này mà vẫn đến đúng giờ. Đúng là xứng đáng với mức lương 5 triệu!" (Despite this weather you made it on time. You really deserve your 5-million-VND salary!) |
-| Late | The boss scolds Minh for being late. |
-| Soaked | Cut to inside the office: the coworkers laugh at Minh, soaked through. Needs an office interior set and two coworker models. |
-| Embarrassed | The boss looks up at the clear sky, then back at Minh's poncho, and asks dryly: "Hôm nay công ty mình có bão riêng à?" (Is there a private storm over our office today?) |
+| Late | The door is empty; Minh walks in. Inside the office the boss, standing in the aisle, scolds him: "Mấy giờ rồi hả? Tháng này trừ lương!" |
+| Soaked | The door is empty; Minh walks in. Inside the office the coworkers laugh at him, soaked through: "Ha ha! Minh bơi tới công ty à?" |
+| Embarrassed | The door is empty; Minh walks in, still in his poncho. Inside the office the boss, hands on hips, asks dryly: "Hôm nay công ty mình có bão riêng à?" (Is there a private storm over our office today?) |
+
+Only on time does the boss wait at the door. On every failure the door is empty: Minh gets off, walks into the
+office, and the scene cuts inside, where he walks in by the office door before the lines (designer, 2026-11-06).
+So the boss is never both outside and inside.
 
 All lines are drafts in the designer's voice, to be polished later.
 

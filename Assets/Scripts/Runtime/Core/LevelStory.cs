@@ -9,6 +9,7 @@ namespace ItRained.Core {
         [SerializeField] private GameObject _destination;
         [SerializeField] private StoryActor[] _cast = new StoryActor[0];
         [SerializeField] private TimeOfDay _timeOfDay;
+        [SerializeField, Tooltip("written on the destination's sign")] private string _signText = "";
         [Header("Shot 1: inside the set, looking out (set space: facade at z 0, street toward +Z)")]
         [SerializeField] private Vector3 _cameraPosition = new Vector3(0f, 1.5f, -3f);
         [SerializeField] private Vector3 _cameraLookAt = new Vector3(0f, 1f, 4f);
@@ -21,6 +22,7 @@ namespace ItRained.Core {
         public GameObject Destination => _destination;
         public IReadOnlyList<StoryActor> Cast => _cast;
         public TimeOfDay TimeOfDay => _timeOfDay;
+        public string SignText => _signText;
         public Vector3 CameraPosition => _cameraPosition;
         public Vector3 CameraLookAt => _cameraLookAt;
 
@@ -42,6 +44,8 @@ namespace ItRained.Core {
             _soaked = soaked;
             _embarrassed = embarrassed;
         }
+
+        internal void ConfigureSign(string text) => _signText = text;
 
         internal void ConfigureCamera(Vector3 position, Vector3 lookAt) {
             _cameraPosition = position;

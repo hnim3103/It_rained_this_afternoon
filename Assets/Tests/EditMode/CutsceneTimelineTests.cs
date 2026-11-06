@@ -28,6 +28,7 @@ namespace ItRained.Tests {
             Assert.That(Tuning.ArrivalCameraTime, Is.EqualTo(1.5f));
             Assert.That(Tuning.ApproachDistance, Is.EqualTo(30f));
             Assert.That(Tuning.LineTime, Is.EqualTo(2.5f));
+            Assert.That(Tuning.WalkInTime, Is.EqualTo(2.5f));
         }
 
         [Test]
@@ -136,6 +137,17 @@ namespace ItRained.Tests {
             Assert.That(timeline.PhaseProgress, Is.EqualTo(0.5f).Within(0.02f));
             Run(timeline, Tuning.DismountTime / 2f - Frame);
             Assert.That(timeline.PhaseProgress, Is.EqualTo(1f).Within(0.02f));
+        }
+
+        [Test]
+        public void WalkingIn_TakesThePlaceOfTheCloseUp_ForItsOwnTime() {   // a failure: Minh walks into the office
+            var timeline = new CutsceneTimeline(Tuning, false, new[] { 2f }, walkIn: true);
+            Run(timeline, Frame + Tuning.DismountTime);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.CloseUp));
+            Run(timeline, Tuning.CloseUpTime);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.CloseUp), "still walking");
+            Run(timeline, Tuning.WalkInTime - Tuning.CloseUpTime);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Lines));
         }
 
         [Test]

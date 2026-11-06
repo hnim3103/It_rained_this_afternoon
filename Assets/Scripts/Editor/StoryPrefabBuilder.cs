@@ -14,15 +14,25 @@ namespace ItRained.EditorTools {
         private const string DestinationModels = "Assets/Art/Models/Destinations";
         private const string CharacterPrefabs = "Assets/Prefabs/Characters";
         private const string DestinationPrefabs = "Assets/Prefabs/Destinations";
+        private const string PropPrefabs = "Assets/Prefabs/Props";
         private const string PaletteMaterial = "Assets/Art/Materials/Palette.mat";
-        private const string SignMaterial = "Assets/Art/Materials/SignAtlas.mat";
 
-        // Set → its sign quad (null: none); the night house shares the day house's alley sign.
-        private static readonly (string Set, string Sign)[] Destinations = {
-            ("OfficeEntrance", "OfficeEntranceSign"), ("TechLobby", "TechLobbySign"), ("GardenCafe", "GardenCafeSign"), ("FamilyHouse", "HemSign"),
-            ("FamilyHouseNight", "HemSign"), ("QuanNhau", "QuanNhauSign"), ("LanHouse", "LanHouseSign"),
-            ("OfficeInterior", null),
+        // Set -> its sign quad (null: none) and the quad's centre in the set's space, from the set's build script (the quads
+        // are modelled round their own origin). The night house shares the day house's alley sign.
+        private static readonly (string Set, string Sign, Vector3 Centre, Vector2 Size)[] Destinations = {
+            ("OfficeEntrance", "OfficeEntranceSign", new Vector3(0f, 3.62f, 0.072f), new Vector2(3.2f, 0.6f)),     // build_boss_office.py
+            ("TechLobby", "TechLobbySign", new Vector3(0f, 2.55f, -5.885f), new Vector2(3.6f, 0.55f)),             // build_destinations.py
+            ("GardenCafe", "GardenCafeSign", new Vector3(0f, 2.27f, 0.092f), new Vector2(1.5f, 0.34f)),
+            ("FamilyHouse", "HemSign", new Vector3(2.175f, 3.33f, 0.172f), new Vector2(1.45f, 0.36f)),
+            ("FamilyHouseNight", "HemSign", new Vector3(2.175f, 3.33f, 0.172f), new Vector2(1.45f, 0.36f)),
+            ("QuanNhau", "QuanNhauSign", new Vector3(2.3f, 1.2f, 2.73f), new Vector2(0.72f, 0.9f)),
+            ("LanHouse", "LanHouseSign", new Vector3(-1.95f, 1.55f, 0.302f), new Vector2(0.3f, 0.2f)),
+            ("OfficeInterior", null, Vector3.zero, Vector2.zero),
         };
+        private const string SignBoardMaterial = "Assets/Art/Materials/SignBoard.mat";
+        private const string SignFont = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
+        private static readonly Color SignBoardColor = new Color(0.95f, 0.94f, 0.9f);
+        private static readonly Color SignTextColor = new Color(0.12f, 0.2f, 0.42f);
 
         [System.Serializable]
         private sealed class JointFile {
@@ -41,14 +51,14 @@ namespace ItRained.EditorTools {
             Directory.CreateDirectory(CharacterPrefabs);
             Directory.CreateDirectory(DestinationPrefabs);
             var palette = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterial);
-            var sign = AssetDatabase.LoadAssetAtPath<Material>(SignMaterial);
             int built = 0;
             foreach (string file in Directory.GetFiles(JointFolder, "*_joints.json")) {
                 built += BuildCharacter(file, palette) ? 1 : 0;
             }
-            foreach (var (set, signName) in Destinations) {
-                built += BuildDestination(set, signName, palette, sign) ? 1 : 0;
+            foreach (var (set, signName, centre, size) in Destinations) {
+                built += BuildDestination(set, signName, centre, size, palette, Board()) ? 1 : 0;
             }
+            built += BuildProp("Cigarette", palette) ? 1 : 0;
             AssetDatabase.SaveAssets();
             Debug.Log($"Story prefabs: {built} built");
         }
@@ -100,7 +110,39 @@ namespace ItRained.EditorTools {
             AssetDatabase.LoadAssetAtPath<Mesh>($"{DestinationModels}/{name}.fbx") ??
             AssetDatabase.LoadAssetAtPath<Mesh>($"{CharacterModels}/{name}.fbx");
 
-        private static bool BuildDestination(string set, string signName, Material palette, Material sign) {
+        // A small held prop (the boss's cigarette): its mesh with the palette, pivot as modelled.
+        private static bool BuildProp(string name, Material palette) {
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{CharacterModels}/{name}.fbx");
+            if (mesh == null) {
+                Debug.LogError($"missing prop {name}.fbx");
+                return false;
+            }
+            Directory.CreateDirectory(PropPrefabs);
+            var root = new GameObject(name);
+            try {
+                root.AddComponent<MeshFilter>().sharedMesh = mesh;
+                root.AddComponent<MeshRenderer>().sharedMaterial = palette;
+                PrefabUtility.SaveAsPrefabAsset(root, $"{PropPrefabs}/{name}.prefab");
+                return true;
+            }
+            finally {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static Material Board() {
+            var board = AssetDatabase.LoadAssetAtPath<Material>(SignBoardMaterial);
+            if (board == null) {
+                board = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(board, SignBoardMaterial);
+            }
+            board.SetColor("_BaseColor", SignBoardColor);
+            board.SetFloat("_Smoothness", 0.2f);
+            EditorUtility.SetDirty(board);
+            return board;
+        }
+
+        private static bool BuildDestination(string set, string signName, Vector3 centre, Vector2 size, Material palette, Material sign) {
             var mesh = DestinationMesh(set);
             if (mesh == null) {
                 Debug.LogError($"missing destination {set}.fbx");
@@ -114,8 +156,21 @@ namespace ItRained.EditorTools {
                     var signMesh = DestinationMesh(signName);
                     var signGo = new GameObject("Sign");
                     signGo.transform.SetParent(root.transform, false);
+                    signGo.transform.localPosition = centre;
                     signGo.AddComponent<MeshFilter>().sharedMesh = signMesh;
                     signGo.AddComponent<MeshRenderer>().sharedMaterial = sign;
+                    // The text the level's story writes (DestinationStage); it faces the street (+Z) like the board.
+                    var text = new GameObject("SignText").AddComponent<TMPro.TextMeshPro>();
+                    text.transform.SetParent(signGo.transform, false);
+                    text.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, 0.01f), Quaternion.Euler(0f, 180f, 0f));
+                    text.rectTransform.sizeDelta = size * 0.92f;
+                    text.font = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(SignFont);
+                    text.color = SignTextColor;
+                    text.alignment = TMPro.TextAlignmentOptions.Center;
+                    text.enableAutoSizing = true;
+                    text.fontSizeMin = 0.05f;
+                    text.fontSizeMax = 4f;
+                    text.text = string.Empty;
                 }
                 PrefabUtility.SaveAsPrefabAsset(root, $"{DestinationPrefabs}/{set}.prefab");
                 return true;

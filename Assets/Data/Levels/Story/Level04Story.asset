@@ -23,6 +23,7 @@ MonoBehaviour:
     _position: {x: -0.35, y: 0.15, z: -0.55}
     _yaw: 15
   _timeOfDay: {fileID: 11400000, guid: bb4bc6d852505e54f8ff7f3d0c00b44c, type: 2}
+  _signText: "H\u1EBAM 42"
   _cameraPosition: {x: 0, y: 1.5, z: -3}
   _cameraLookAt: {x: 0, y: 1, z: 4}
   _victory:
@@ -30,9 +31,11 @@ MonoBehaviour:
     - _speaker: 0
       _text: "V\u1EC1 r\u1ED3i h\u1EA3 con! R\u1EEDa tay r\u1ED3i \u0103n c\u01A1m."
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -41,9 +44,11 @@ MonoBehaviour:
     - _speaker: 0
       _text: "C\u01A1m ngu\u1ED9i h\u1EBFt r\u1ED3i con \u01A1i!"
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -53,9 +58,11 @@ MonoBehaviour:
       _text: "\u0110\u1EE9ng \u0111\xF3! N\u01B0\u1EDBc nh\u1ECF \u01B0\u1EDBt h\u1EBFt
         nh\xE0 r\u1ED3i k\xECa."
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -65,9 +72,11 @@ MonoBehaviour:
       _text: "Trong nh\xE0 m\u01B0a hay sao m\xE0 m\u1EB7c \xE1o m\u01B0a v\u1EADy
         con?"
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}

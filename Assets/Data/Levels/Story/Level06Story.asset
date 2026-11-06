@@ -23,6 +23,7 @@ MonoBehaviour:
     _position: {x: -0.6, y: 0.06, z: -0.55}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 6bf1450e8aeae954cb0139f2dffeddfd, type: 2}
+  _signText: 42
   _cameraPosition: {x: 0, y: 1.5, z: -3}
   _cameraLookAt: {x: 0, y: 1, z: 4}
   _victory:
@@ -30,9 +31,11 @@ MonoBehaviour:
     - _speaker: 1
       _text: "\u1EEAm. Ch\u1EDF con b\xE9 c\u1EA9n th\u1EADn."
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -42,9 +45,11 @@ MonoBehaviour:
       _text: "S\xE1u gi\u1EDD l\xE0 s\xE1u gi\u1EDD. Con b\xE9 \u0111\u1EE3i n\xE3y
         gi\u1EDD."
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -53,9 +58,11 @@ MonoBehaviour:
     - _speaker: 1
       _text: "Lau \u0111i. \u0110\u1EEBng \u0111\u1EC3 con b\xE9 \u01B0\u1EDBt."
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -65,9 +72,11 @@ MonoBehaviour:
       _text: "\xC1o \u0111\xF3 c\u0169 r\u1ED3i, l\u1EA5y c\xE1i c\u1EE7a b\xE1c
         m\xE0 m\u1EB7c."
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}

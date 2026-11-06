@@ -12,7 +12,7 @@ namespace ItRained.Environment {
         internal Transform Set { get; private set; } // tests
         internal IReadOnlyList<Transform> Cast => _cast; // tests
 
-        public void Show(LevelStory story, float facadeX, float z) {
+        public void Show(LevelStory story, float facadeX, float z, float ground) {
             if (Set != null) {
                 Destroy(Set.gameObject);
             }
@@ -21,7 +21,10 @@ namespace ItRained.Environment {
             if (story == null || story.Destination == null) {
                 return;
             }
-            Set = Instantiate(story.Destination, new Vector3(facadeX, 0f, z), Quaternion.Euler(0f, SetYaw, 0f), transform).transform;
+            Set = Instantiate(story.Destination, new Vector3(facadeX, ground, z), Quaternion.Euler(0f, SetYaw, 0f), transform).transform;
+            foreach (TMPro.TMP_Text sign in Set.GetComponentsInChildren<TMPro.TMP_Text>(true)) {
+                sign.SetText(story.SignText);
+            }
             foreach (StoryActor actor in story.Cast) {
                 Transform person = Instantiate(actor.Prefab, Set).transform;
                 person.localPosition = actor.Position;

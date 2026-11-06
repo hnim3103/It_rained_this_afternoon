@@ -14,6 +14,7 @@ namespace ItRained.Core {
         [SerializeField, Min(0f), Tooltip("s the bike may take to ride in and park before the scene goes on anyway")] private float _rideInTime = 8f;
         [SerializeField, Min(0f), Tooltip("s for Minh to get off the bike")] private float _dismountTime = 1.2f;
         [SerializeField, Min(0f), Tooltip("s of the close-up on Minh before the lines")] private float _closeUpTime = 1.5f;
+        [SerializeField, Min(0f), Tooltip("s for Minh to walk from his bike into the office, on a failure, instead of the close-up")] private float _walkInTime = 2.5f;
         [SerializeField, Min(0f), Tooltip("m before the parking spot where a loss puts the bike back on the road")] private float _approachDistance = 30f;
         [SerializeField, Min(0f), Tooltip("m/s the bike rides in at after a loss's fade")] private float _approachSpeed = 8f;
 
@@ -26,6 +27,7 @@ namespace ItRained.Core {
         public float RideInTime => _rideInTime;
         public float DismountTime => _dismountTime;
         public float CloseUpTime => _closeUpTime;
+        public float WalkInTime => _walkInTime;
         public float ApproachDistance => _approachDistance;
         public float ApproachSpeed => _approachSpeed;
     }

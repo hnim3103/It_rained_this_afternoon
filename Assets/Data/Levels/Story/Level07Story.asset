@@ -35,6 +35,7 @@ MonoBehaviour:
     _position: {x: -0.4, y: 0, z: 1.2}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 9f6f42bf0d1751443b4bd24419fba943, type: 2}
+  _signText: "H\u1EBAM 42"
   _cameraPosition: {x: 0, y: 1.5, z: -3}
   _cameraLookAt: {x: 0, y: 1, z: 4}
   _victory:
@@ -42,9 +43,11 @@ MonoBehaviour:
     - _speaker: 0
       _text: "V\u1EC1 r\u1ED3i! C\u1EA3 nh\xE0 v\u1ED7 tay n\xE0o!"
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -53,9 +56,11 @@ MonoBehaviour:
     - _speaker: 3
       _text: "C\u1EA3 nh\xE0 \u0103n xong h\u1EBFt r\u1ED3i\u2026"
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -64,9 +69,11 @@ MonoBehaviour:
     - _speaker: 3
       _text: "L\u1EA5y kh\u0103n! L\u1EA5y kh\u0103n mau l\xEAn!"
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}
@@ -75,9 +82,11 @@ MonoBehaviour:
     - _speaker: 1
       _text: "Anh hai \u01A1i, cho em ch\u1EE5p h\xECnh v\u1EDBi!"
       _seconds: 0
+    _emptyDoor: 0
     _poses: []
     _cutSet: {fileID: 0}
     _cutCast: []
+    _cutPoses: []
     _cutFrom: -1
     _cutCamera: {x: 0, y: 0, z: 0}
     _cutMinh: {x: 0, y: 0, z: 0}

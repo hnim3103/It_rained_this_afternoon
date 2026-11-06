@@ -16,6 +16,7 @@ namespace ItRained.Tests {
     public sealed class DestinationSceneTests {
         private const float LevelDistance = 40f;
         private const float FacadeX = 8f;            // RoadTuning default: the back of the sidewalk
+        private const float SidewalkHeight = 0.15f;  // RoadTuning default: the top of the curb and the sidewalk
         private const float Tolerance = 0.01f;
 
         private GameManager _game;
@@ -53,7 +54,8 @@ namespace ItRained.Tests {
             Transform set = _game.Stage.Set;
             Assert.That(set, Is.Not.Null);
             Assert.That(set.name, Does.StartWith(_story.Destination.name));
-            Assert.That(Vector3.Distance(set.position, new Vector3(FacadeX, 0f, Spot)), Is.LessThan(Tolerance));
+            Assert.That(Vector3.Distance(set.position, new Vector3(FacadeX, SidewalkHeight, Spot)), Is.LessThan(Tolerance),
+                "on the sidewalk, whose top is 0.15 m above the road");
             Assert.That(Vector3.Distance(set.forward, Vector3.left), Is.LessThan(Tolerance), "its front faces the road (-X)");
             yield break;
         }
@@ -69,6 +71,15 @@ namespace ItRained.Tests {
                 Assert.That(Vector3.Distance(person.position, set.TransformPoint(actor.Position)), Is.LessThan(Tolerance), actor.Prefab.name);
                 Assert.That(Quaternion.Angle(person.rotation, set.rotation * Quaternion.Euler(0f, actor.Yaw, 0f)), Is.LessThan(0.1f), actor.Prefab.name);
             }
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator TheSign_HangsWhereItsSetHasIt_AndSaysTheStorysText() {
+            TMPro.TMP_Text sign = _game.Stage.Set.GetComponentInChildren<TMPro.TMP_Text>();
+            Assert.That(sign, Is.Not.Null);
+            Assert.That(sign.text, Is.EqualTo(_story.SignText));
+            Assert.That(sign.transform.position.y, Is.GreaterThan(1f), "up on the set, not lying on the ground");
             yield break;
         }
 

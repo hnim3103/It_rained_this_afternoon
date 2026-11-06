@@ -11,12 +11,14 @@ namespace ItRained.Core {
 
         private readonly SessionTuning _tuning;
         private readonly IReadOnlyList<float> _lineSeconds;
+        private readonly bool _walkIn;   // a failure: Minh walks into the office instead of his close-up
         private float _phaseTime;
         private float _rideTime;   // since the ride-in began: drives the camera ease and the fade back in
 
-        public CutsceneTimeline(SessionTuning tuning, bool fade, IReadOnlyList<float> lineSeconds) {
+        public CutsceneTimeline(SessionTuning tuning, bool fade, IReadOnlyList<float> lineSeconds, bool walkIn = false) {
             _tuning = tuning;
             _lineSeconds = lineSeconds;
+            _walkIn = walkIn;
             Phase = fade ? CutscenePhase.Fade : CutscenePhase.RideIn;
         }
 
@@ -44,10 +46,12 @@ namespace ItRained.Core {
             CutscenePhase.Fade => _tuning.FadeTime,
             CutscenePhase.RideIn => _tuning.RideInTime,
             CutscenePhase.Dismount => _tuning.DismountTime,
-            CutscenePhase.CloseUp => _tuning.CloseUpTime,
+            CutscenePhase.CloseUp => CloseUpLength,
             CutscenePhase.Lines => _lineSeconds[Line],
             _ => 1f,
         };
+
+        private float CloseUpLength => _walkIn ? _tuning.WalkInTime : _tuning.CloseUpTime;
 
         private bool HadFade { get; set; }
 
@@ -79,7 +83,7 @@ namespace ItRained.Core {
                     }
                     break;
                 case CutscenePhase.CloseUp:
-                    if (_phaseTime >= _tuning.CloseUpTime - Epsilon) {
+                    if (_phaseTime >= CloseUpLength - Epsilon) {
                         NextLine();
                     }
                     break;

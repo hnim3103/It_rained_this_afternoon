@@ -25,6 +25,9 @@ namespace ItRained.EditorTools {
         private const int EndSeed = 53;
         private const float GapStart = 20f;
         private const float GapEnd = 30f;
+        // Wider for everything but the houses: no pole, cart, vendor or passer-by crowds the arrival scene's shots.
+        private const float ClearStart = 16f;
+        private const float ClearEnd = 34f;
         private const float Length = 50f;
         private const float FacadeX = 8f;         // back edge of the sidewalk
         private const float SidewalkX = 4.9f;     // front edge of the sidewalk, behind the curb
@@ -133,7 +136,7 @@ namespace ItRained.EditorTools {
             AddKit(decoration, "RiverRailing", Vector3.zero, palette);
             AddKit(decoration, "RiverWater", Vector3.zero, AssetDatabase.LoadAssetAtPath<Material>(WaterMaterial));
             foreach (float z in PoleZ) {
-                if (gap && z >= GapStart && z <= GapEnd) {
+                if (gap && z >= ClearStart && z <= ClearEnd) {
                     continue;
                 }
                 AddKit(decoration, "PowerPole", new Vector3(PoleX, 0f, z), palette);
@@ -383,7 +386,9 @@ namespace ItRained.EditorTools {
             temp.transform.localScale = Vector3.one * scale;
             temp.transform.position = place(Bounds(temp));
             Bounds placed = Bounds(temp);
-            if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > GapStart && placed.min.z < GapEnd) {
+            bool house = System.Array.IndexOf(Buildings, prefab) >= 0;
+            float clearFrom = house ? GapStart : ClearStart, clearTo = house ? GapEnd : ClearEnd;
+            if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > clearFrom && placed.min.z < clearTo) {
                 Object.DestroyImmediate(temp);
                 return;
             }
