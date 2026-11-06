@@ -20,6 +20,8 @@ namespace ItRained.UI {
         private int _messageKey = -1;
         private string _arrivalLine = string.Empty;
 
+        internal string StatsText => _stats.text;   // tests
+
         private void Awake() => _timeColor = _time.color;
 
         public void Begin(GameTextTable text, SessionTuning session) {
@@ -34,8 +36,7 @@ namespace ItRained.UI {
             WeatherMachine weather, RaincoatChange coat) {
             _time.SetText("{0:1} s", run.TimeLeft);
             _time.color = run.TimeLeft < _session.TimeWarning ? _timeWarningColor : _timeColor;
-            _stats.SetText("{0:0} km/h\n{1:0} m\nƯớt {2:0}/{3:0}\nQuê {4:0}/{5:0}", bike.Speed * 3.6f, run.DistanceLeft,
-                status.Wetness, status.WetLimit, status.Embarrassment, status.EmbarrassmentLimit);
+            _stats.SetText("{0:0} m", run.DistanceLeft);   // speed: the cockpit's dial; wet and embarrassment: StatusBars
             ShowWeather(weather, coat);
             ShowMessage(flow, level, run, weather, coat);
         }

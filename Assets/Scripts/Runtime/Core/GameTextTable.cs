@@ -20,6 +20,8 @@ namespace ItRained.Core {
 
         [Header("Riding (GDD §7)")]
         [SerializeField] private string _pullOverHint = "Mưa rồi! Tấp vào lề (D)";
+        [SerializeField, Tooltip("HUD bar label")] private string _wetLabel = "Ướt";
+        [SerializeField, Tooltip("HUD bar label")] private string _embarrassmentLabel = "Quê";
 
         public string Soaked => _soaked;
         public string Embarrassed => _embarrassed;
@@ -31,6 +33,8 @@ namespace ItRained.Core {
         public string StartHint => _startHint;
         public string Paused => _paused;
         public string PullOverHint => _pullOverHint;
+        public string WetLabel => _wetLabel;
+        public string EmbarrassmentLabel => _embarrassmentLabel;
 
         public string ForOutcome(RunOutcome outcome) {
             switch (outcome) {

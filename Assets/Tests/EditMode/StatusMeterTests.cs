@@ -8,6 +8,18 @@ namespace ItRained.Tests {
             new StatusMeter(new StatusTuning(), wetLimit, embarrassmentLimit);
 
         [Test]
+        public void Shares_AreHowFullEachBarIs_CappedAtFull() {   // the HUD shows a percentage, not the raw numbers
+            var meter = Meter(wetLimit: 70f, embarrassmentLimit: 60f);
+            Assert.That(meter.WetShare, Is.Zero);
+            meter.Tick(1f, WeatherLevel.Downpour, 0f, false);
+            Assert.That(meter.WetShare, Is.EqualTo(meter.Wetness / 70f).Within(1e-5f));
+            meter.Tick(60f, WeatherLevel.Downpour, 16f, false);
+            Assert.That(meter.WetShare, Is.EqualTo(1f), "full, never past it");
+            meter.Tick(1f, WeatherLevel.Clear, 0f, true);
+            Assert.That(meter.EmbarrassmentShare, Is.EqualTo(meter.Embarrassment / 60f).Within(1e-5f));
+        }
+
+        [Test]
         public void Wetness_GrowsAtTheGddRate() {
             var meter = Meter();
             meter.Tick(1f, WeatherLevel.Downpour, 16f, false);
