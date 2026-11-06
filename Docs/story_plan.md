@@ -138,3 +138,54 @@ characters stay consistent and cost little each.
 2. Level 3 is at 18:30, so the date happens at sunset.
 3. Company names on signs are invented ("PHÚC AN", "MÂY XANH"); check none collides with a real brand before release.
 4. Lan rides pillion in level 7 (a seated passenger on the stand-in bike in the arrival shot).
+
+## 7. Arrival cutscenes (designer, 2026-11-06)
+
+Replaces the placeholder arrival shot. Every level ends in a short scripted scene at its destination, one per
+outcome.
+
+**Trigger.** Past an invisible threshold before the destination, the game takes over: the bike rides itself to the
+curb (the existing auto-park).
+
+**Outcomes.** Four scenes per level:
+
+| Outcome | When |
+|---|---|
+| Victory | Arrived in time, under both limits |
+| Late | The clock ran out |
+| Soaked | The wet meter filled |
+| Embarrassed | The embarrassment meter filled |
+
+A loss no longer ends the run on the road: the moment the player loses, the screen fades and that failure scene
+plays at the destination, as if Minh arrived that way. If two limits are hit in the same frame, the existing order in
+`LevelRun` decides (limits beat the finish line, and the finish line beats the clock).
+
+**Shots, the same order every time.**
+1. **From inside the destination, looking out** at the street. The bike enters from the left of the screen (the
+   street runs +Z, the camera looks toward −X), parks in the middle, and Minh gets off.
+2. **A second angle on Minh**, a medium shot or close-up, for his reaction.
+3. **The scripted dialogue.** The people who wait speak in turn. Some scenes then cut to a third place (see the
+   Level 1 soaked scene).
+
+**Minh** keeps his helmet on, visor down, in every scene: we see his body and the raincoat, never his face, so the
+player stays Minh. This needs one Minh model with a helmet, built with the character kit like the cast.
+
+**Level 1 (Monday, the boss), the pattern for the others:**
+
+| Outcome | Scene |
+|---|---|
+| Victory | The boss stands at the door, arms crossed, tapping his foot, smoking. Then he concedes: "Thời tiết thế này mà vẫn đến đúng giờ. Đúng là xứng đáng với mức lương 5 triệu!" (Despite this weather you made it on time. You really deserve your 5-million-VND salary!) |
+| Late | The boss scolds Minh for being late. |
+| Soaked | Cut to inside the office: the coworkers laugh at Minh, soaked through. Needs an office interior set and two coworker models. |
+| Embarrassed | The boss looks up at the clear sky, then back at Minh's poncho, and asks dryly: "Hôm nay công ty mình có bão riêng à?" (Is there a private storm over our office today?) |
+
+All lines are drafts in the designer's voice, to be polished later.
+
+**Build order.** Level 1's four scenes first, as the pattern: the camera shots, Minh's dismount, the cast's poses
+and props (the cigarette, the tapping foot), the dialogue box, the office cut. The other six levels follow on the
+same system, each with its four scenes written here first.
+
+**Open points**
+- The timing of each shot, and whether the player can skip a scene (today Enter skips the arrival).
+- Stars and progress are unchanged: only Victory unlocks the next level.
+- Scenes for levels 2–7, written per level before each is built.
