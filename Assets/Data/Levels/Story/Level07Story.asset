@@ -15,22 +15,69 @@ MonoBehaviour:
   _destination: {fileID: 8198760109000078532, guid: e8dcf8bca64cf2f49bcb5c773f360cc1, type: 3}
   _cast:
   - _prefab: {fileID: 7859513518461531222, guid: 306b05a3b03207342bffcd6f6bcd5a7c, type: 3}
+    _name: "B\u1ED1"
     _position: {x: -2.2, y: 0, z: 0.8}
     _yaw: 0
   - _prefab: {fileID: 208204795433165518, guid: f638859d557bff949b5c19a330d754d0, type: 3}
+    _name: Bi
     _position: {x: -1.2, y: 0, z: 0.9}
     _yaw: 0
   - _prefab: {fileID: 6013162584821941786, guid: db3fb6a7bbe0bcf4182fe8ec014d5d76, type: 3}
+    _name: "B\xE0 n\u1ED9i"
     _position: {x: -0.35, y: 0.15, z: -0.55}
     _yaw: 15
   - _prefab: {fileID: 7134625955887253370, guid: 828a9924c1dc83a48ad85443b5578127, type: 3}
+    _name: "M\u1EB9"
     _position: {x: -0.95, y: 0.15, z: -5.37}
     _yaw: 0
   - _prefab: {fileID: 6328937215058813297, guid: fd6aeaf7530f9a8418abd4c2ab6ee69d, type: 3}
+    _name: Lu
     _position: {x: -0.4, y: 0, z: 1.2}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 9f6f42bf0d1751443b4bd24419fba943, type: 2}
-  _victoryLine: "V\u1EC1 r\u1ED3i! C\u1EA3 nh\xE0 v\u1ED7 tay n\xE0o!"
-  _lateLine: "C\u1EA3 nh\xE0 \u0103n xong h\u1EBFt r\u1ED3i\u2026"
-  _soakedLine: "L\u1EA5y kh\u0103n! L\u1EA5y kh\u0103n mau l\xEAn!"
-  _embarrassedLine: "Anh hai \u01A1i, cho em ch\u1EE5p h\xECnh v\u1EDBi!"
+  _cameraPosition: {x: 0, y: 1.5, z: -3}
+  _cameraLookAt: {x: 0, y: 1, z: 4}
+  _victory:
+    _lines:
+    - _speaker: 0
+      _text: "V\u1EC1 r\u1ED3i! C\u1EA3 nh\xE0 v\u1ED7 tay n\xE0o!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _late:
+    _lines:
+    - _speaker: 3
+      _text: "C\u1EA3 nh\xE0 \u0103n xong h\u1EBFt r\u1ED3i\u2026"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _soaked:
+    _lines:
+    - _speaker: 3
+      _text: "L\u1EA5y kh\u0103n! L\u1EA5y kh\u0103n mau l\xEAn!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _embarrassed:
+    _lines:
+    - _speaker: 1
+      _text: "Anh hai \u01A1i, cho em ch\u1EE5p h\xECnh v\u1EDBi!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}

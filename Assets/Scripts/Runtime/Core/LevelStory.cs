@@ -1,38 +1,51 @@
-using System.Collections.Generic; // IReadOnlyList
-using ItRained.Weather; // TimeOfday
+using System.Collections.Generic;
+using ItRained.Weather;
 using UnityEngine;
 
 namespace ItRained.Core {
+    /// <summary>How a level ends (Docs/story_plan.md): the destination set, who waits there, the light, and one scene per outcome.</summary>
     [CreateAssetMenu(menuName = "It Rained/Level Story", fileName = "LevelStory")]
     public sealed class LevelStory : ScriptableObject {
         [SerializeField] private GameObject _destination;
         [SerializeField] private StoryActor[] _cast = new StoryActor[0];
         [SerializeField] private TimeOfDay _timeOfDay;
-        [SerializeField, TextArea] private string _victoryLine = "";
-        [SerializeField, TextArea] private string _lateLine = "";
-        [SerializeField, TextArea] private string _soakedLine = "";
-        [SerializeField, TextArea] private string _embarrassedLine = "";
+        [Header("Shot 1: inside the set, looking out (set space: facade at z 0, street toward +Z)")]
+        [SerializeField] private Vector3 _cameraPosition = new Vector3(0f, 1.5f, -3f);
+        [SerializeField] private Vector3 _cameraLookAt = new Vector3(0f, 1f, 4f);
+        [Header("Scenes")]
+        [SerializeField] private ArrivalSceneData _victory = new ArrivalSceneData(new SceneLine[0]);
+        [SerializeField] private ArrivalSceneData _late = new ArrivalSceneData(new SceneLine[0]);
+        [SerializeField] private ArrivalSceneData _soaked = new ArrivalSceneData(new SceneLine[0]);
+        [SerializeField] private ArrivalSceneData _embarrassed = new ArrivalSceneData(new SceneLine[0]);
 
         public GameObject Destination => _destination;
         public IReadOnlyList<StoryActor> Cast => _cast;
         public TimeOfDay TimeOfDay => _timeOfDay;
+        public Vector3 CameraPosition => _cameraPosition;
+        public Vector3 CameraLookAt => _cameraLookAt;
 
-        public string Line(ArrivalScene scene) => scene switch {
-            ArrivalScene.Late => _lateLine,
-            ArrivalScene.Soaked => _soakedLine,
-            ArrivalScene.Embarrassed => _embarrassedLine,
-            _ => _victoryLine,
+        public ArrivalSceneData Scene(ArrivalScene scene) => scene switch {
+            ArrivalScene.Late => _late,
+            ArrivalScene.Soaked => _soaked,
+            ArrivalScene.Embarrassed => _embarrassed,
+            _ => _victory,
         };
 
-        internal void Configure(GameObject destination, StoryActor[] cast, TimeOfDay timeOfDay,
-            string victoryLine, string lateLine, string soakedLine, string embarrassedLine) {
+        // Only the editor seeder and tests fill stories.
+        internal void Configure(GameObject destination, StoryActor[] cast, TimeOfDay timeOfDay, ArrivalSceneData victory,
+            ArrivalSceneData late, ArrivalSceneData soaked, ArrivalSceneData embarrassed) {
             _destination = destination;
             _cast = cast;
             _timeOfDay = timeOfDay;
-            _victoryLine = victoryLine;
-            _lateLine = lateLine;
-            _soakedLine = soakedLine;
-            _embarrassedLine = embarrassedLine;
+            _victory = victory;
+            _late = late;
+            _soaked = soaked;
+            _embarrassed = embarrassed;
+        }
+
+        internal void ConfigureCamera(Vector3 position, Vector3 lookAt) {
+            _cameraPosition = position;
+            _cameraLookAt = lookAt;
         }
     }
 }

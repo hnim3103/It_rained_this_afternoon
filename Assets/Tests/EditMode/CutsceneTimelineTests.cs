@@ -128,6 +128,17 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void PhaseProgress_GoesFrom0To1_AcrossTheDismount() {   // Minh swings off the bike along it
+            CutsceneTimeline timeline = Timeline();
+            Run(timeline, Frame);
+            Assert.That(timeline.PhaseProgress, Is.Zero.Within(0.02f));
+            Run(timeline, Tuning.DismountTime / 2f);
+            Assert.That(timeline.PhaseProgress, Is.EqualTo(0.5f).Within(0.02f));
+            Run(timeline, Tuning.DismountTime / 2f - Frame);
+            Assert.That(timeline.PhaseProgress, Is.EqualTo(1f).Within(0.02f));
+        }
+
+        [Test]
         public void TheEndOfTheFade_IsReportedOnce() {   // the game moves the bike to the destination right then
             CutsceneTimeline timeline = Timeline(fade: true);
             int reported = 0;

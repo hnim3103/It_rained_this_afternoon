@@ -38,6 +38,17 @@ namespace ItRained.Core {
             }
         }
 
+        public float PhaseProgress => Mathf.Clamp01(_phaseTime / Mathf.Max(PhaseLength, Epsilon));   // 0..1 through the phase
+
+        private float PhaseLength => Phase switch {
+            CutscenePhase.Fade => _tuning.FadeTime,
+            CutscenePhase.RideIn => _tuning.RideInTime,
+            CutscenePhase.Dismount => _tuning.DismountTime,
+            CutscenePhase.CloseUp => _tuning.CloseUpTime,
+            CutscenePhase.Lines => _lineSeconds[Line],
+            _ => 1f,
+        };
+
         private bool HadFade { get; set; }
 
         public void Tick(float dt, bool parked) {

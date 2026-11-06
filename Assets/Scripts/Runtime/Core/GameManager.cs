@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ItRained.Cameras;
 using ItRained.Environment;
 using ItRained.Player;
@@ -6,6 +7,7 @@ using ItRained.Weather;
 using ItRained.Traffic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace ItRained.Core {
     /// <summary>Composition root and the only Update: session keys, then every system in frame order with the session's dt.</summary>
@@ -29,7 +31,7 @@ namespace ItRained.Core {
         [SerializeField] private RaincoatProgressBar _raincoatBar;
         [SerializeField] private DebugHud _hud;
         [SerializeField] private Cockpit _cockpit;
-        [SerializeField] private ArrivalShot _arrivalShot;
+        [SerializeField, FormerlySerializedAs("_arrivalShot")] private CutsceneDirector _director;
         [SerializeField] private DestinationStage _stage;
         [SerializeField] private NightLights _night;
         [SerializeField] private ScreenFade _fade;
@@ -41,7 +43,7 @@ namespace ItRained.Core {
         private InputAction _next;
         private AutoPark _park;
         private CutsceneTimeline _arrival;
-        private string _arrivalLine = string.Empty;
+        private ArrivalSceneData _scene;   // null on a level without a story (tests)
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
@@ -60,6 +62,7 @@ namespace ItRained.Core {
         internal void SkipArrival() => _arrival?.Skip();
         internal DestinationStage Stage => _stage;
         internal NightLights Night => _night;
+        internal CutsceneDirector Director => _director;
 
         private void Awake() {
             if (_actions == null) {
@@ -104,7 +107,7 @@ namespace ItRained.Core {
             }
 
             if (_flow.State == SessionState.Arriving && _arrival.Phase != CutscenePhase.Fade) {
-                _arrivalShot.Apply(_arrival.CameraBlend, _bike.transform);
+                _director.Apply(_arrival, _bike.transform, _stage.Cast);
             }
             else {
                 _camera.Apply(_bike.Motion, dt);
@@ -153,7 +156,7 @@ namespace ItRained.Core {
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
-            _arrivalShot.Begin();
+            _director.Begin();
         }
 
         private void HandleSessionKeys() {
@@ -204,12 +207,30 @@ namespace ItRained.Core {
             _flow.Arrive();
             _bike.Motion.IsLocked = false; // a coat change cut short by the finish must not lock the parking bike
             ArrivalScene scene = ArrivalScenes.For(_run.Outcome);
-            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), new[] { _tuning.Session.LineTime });
-            _arrivalLine = _level.Story != null ? _level.Story.Line(scene) : string.Empty;
+            _scene = _level.Story != null ? _level.Story.Scene(scene) : null;
+            float[] lines = _scene != null ? _scene.Seconds(_tuning.Session.LineTime) : new float[0];
+            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines);
             _hud.ShowArrival(string.Empty);
             if (!ArrivalScenes.Fades(scene)) {
-                _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+                PlayScene();
             }
+        }
+
+        private void PlayScene() {
+            Transform set = _stage.Set;
+            var pose = set != null ? new Pose(set.position, set.rotation)
+                : new Pose(new Vector3(_tuning.Road.FacadeX, 0f, Spot), Quaternion.Euler(0f, -90f, 0f));   // where a set would stand
+            _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set);
+        }
+
+        // "Name: line" until the dialogue box (cutscene plan, task E).
+        private string LineText(int line) {
+            if (_scene == null || line < 0) {
+                return string.Empty;
+            }
+            SceneLine said = _scene.Lines[line];
+            IReadOnlyList<StoryActor> people = _scene.InCut(line) ? _scene.CutCast : _level.Story.Cast;
+            return said.Speaker >= 0 ? $"{people[said.Speaker].Name}: {said.Text}" : said.Text;
         }
 
         private void TickArrival(float dt, ref RideCommands commands) {
@@ -219,7 +240,7 @@ namespace ItRained.Core {
                     SessionTuning session = _tuning.Session;
                     _bike.Motion.PlaceAt(Spot - session.ApproachDistance, session.ApproachSpeed);
                     _bike.Tick(0f, default);
-                    _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+                    PlayScene();
                 }
                 return;
             }
@@ -228,7 +249,7 @@ namespace ItRained.Core {
             _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
             _weather.Tick(dt);
             _arrival.Tick(dt, _park.IsParked(_bike.Motion, Spot));
-            _hud.ShowArrival(_arrival.Phase == CutscenePhase.Lines ? _arrivalLine : string.Empty);
+            _hud.ShowArrival(LineText(_arrival.Line));
             if (_arrival.Done) {
                 _flow.Finish();
             }

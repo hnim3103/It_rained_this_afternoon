@@ -15,17 +15,62 @@ MonoBehaviour:
   _destination: {fileID: 6942902534622673996, guid: e6e9551e7eb90d149a42cbbb0d50822e, type: 3}
   _cast:
   - _prefab: {fileID: 7049422350089096296, guid: 95e4e4cfda9f4714bae21d642defdd83, type: 3}
+    _name: "Tu\u1EA5n"
     _position: {x: -0.27, y: 0, z: 1.25}
     _yaw: 0
   - _prefab: {fileID: 9055103666147620117, guid: 8b25562c68764cd4ca314f554fa4a745, type: 3}
+    _name: Khoa
     _position: {x: 0.63, y: 0, z: 1.75}
     _yaw: -90
   - _prefab: {fileID: 2763109302934405743, guid: 052d6afe7c5744f49a1efd945eed0ac6, type: 3}
+    _name: Vy
     _position: {x: -0.73, y: 0, z: 1.75}
     _yaw: 90
   _timeOfDay: {fileID: 11400000, guid: fd2d49b55e3ebd9479363e0d5546b003, type: 2}
-  _victoryLine: "T\u1EDBi r\u1ED3i! D\xF4 d\xF4 d\xF4!"
-  _lateLine: "Tr\u1EC5 r\u1ED3i, ph\u1EA1t ba ly!"
-  _soakedLine: "\u01AF\u1EDBt h\u1EBFt r\u1ED3i th\xEC nh\u1EADu lu\xF4n! D\xF4!"
-  _embarrassedLine: "\u0110\u1EE9ng y\xEAn \u0111\xF3, \u0111\u1EC3 t\u1EE5i tao
-    ch\u1EE5p t\u1EA5m h\xECnh!"
+  _cameraPosition: {x: 0, y: 1.5, z: -3}
+  _cameraLookAt: {x: 0, y: 1, z: 4}
+  _victory:
+    _lines:
+    - _speaker: 0
+      _text: "T\u1EDBi r\u1ED3i! D\xF4 d\xF4 d\xF4!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _late:
+    _lines:
+    - _speaker: 0
+      _text: "Tr\u1EC5 r\u1ED3i, ph\u1EA1t ba ly!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _soaked:
+    _lines:
+    - _speaker: 0
+      _text: "\u01AF\u1EDBt h\u1EBFt r\u1ED3i th\xEC nh\u1EADu lu\xF4n! D\xF4!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _embarrassed:
+    _lines:
+    - _speaker: 1
+      _text: "\u0110\u1EE9ng y\xEAn \u0111\xF3, \u0111\u1EC3 t\u1EE5i tao ch\u1EE5p
+        t\u1EA5m h\xECnh!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}

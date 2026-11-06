@@ -11,15 +11,31 @@ namespace ItRained.Tests {
 
         // ---- Rules ----
 
+        private static ArrivalSceneData Said(string text) => new ArrivalSceneData(new[] { new SceneLine(0, text, 0f) });
+
         [Test]
-        public void Line_PicksTheLineForEachScene() {
+        public void Scene_PicksTheDataForEachOutcome() {
             var story = ScriptableObject.CreateInstance<LevelStory>();
-            story.Configure(null, new StoryActor[0], null, "won", "late", "wet", "coat");
-            Assert.That(story.Line(ArrivalScene.Victory), Is.EqualTo("won"));
-            Assert.That(story.Line(ArrivalScene.Late), Is.EqualTo("late"));
-            Assert.That(story.Line(ArrivalScene.Soaked), Is.EqualTo("wet"));
-            Assert.That(story.Line(ArrivalScene.Embarrassed), Is.EqualTo("coat"));
+            story.Configure(null, new StoryActor[0], null, Said("won"), Said("late"), Said("wet"), Said("coat"));
+            Assert.That(story.Scene(ArrivalScene.Victory).Lines[0].Text, Is.EqualTo("won"));
+            Assert.That(story.Scene(ArrivalScene.Late).Lines[0].Text, Is.EqualTo("late"));
+            Assert.That(story.Scene(ArrivalScene.Soaked).Lines[0].Text, Is.EqualTo("wet"));
+            Assert.That(story.Scene(ArrivalScene.Embarrassed).Lines[0].Text, Is.EqualTo("coat"));
             Object.DestroyImmediate(story);
+        }
+
+        [Test]
+        public void ALine_WithoutItsOwnTime_UsesTheDefault() {
+            var scene = new ArrivalSceneData(new[] { new SceneLine(0, "a", 0f), new SceneLine(0, "b", 4f) });
+            Assert.That(scene.Seconds(2.5f), Is.EqualTo(new[] { 2.5f, 4f }));
+        }
+
+        [Test]
+        public void TheLines_FromTheCutOn_PlayInTheCut() {
+            var scene = new ArrivalSceneData(new[] { new SceneLine(0, "a", 0f), new SceneLine(1, "b", 0f), new SceneLine(0, "c", 0f) },
+                cutSet: null, cutCast: new StoryActor[0], cutFrom: 1);
+            Assert.That(new[] { scene.InCut(0), scene.InCut(1), scene.InCut(2) }, Is.EqualTo(new[] { false, true, true }));
+            Assert.That(new ArrivalSceneData(new[] { new SceneLine(0, "a", 0f) }).InCut(0), Is.False, "no cut");
         }
 
         [TestCase(25f)]
@@ -57,7 +73,7 @@ namespace ItRained.Tests {
         private static readonly string[] WhoWaits = { "Boss", "Thao", "Lan", "Mum", "Tuan", "LanFather", "Dad" };
 
         [Test]
-        public void EveryLevel_HasAStory_WithADestinationACastALightAndThreeLines() {
+        public void EveryLevel_HasAStory_WithADestinationACastALightAndFourScenes() {
             foreach (LevelConfig level in TestAssets.Levels()) {
                 LevelStory story = level.Story;
                 Assert.That(story, Is.Not.Null, $"level {level.Number}");
@@ -65,10 +81,44 @@ namespace ItRained.Tests {
                 Assert.That(story.TimeOfDay, Is.Not.Null, $"level {level.Number} light");
                 Assert.That(story.Cast, Is.Not.Empty, $"level {level.Number} cast");
                 Assert.That(story.Cast.Select(actor => actor.Prefab), Is.All.Not.Null, $"level {level.Number} cast prefab");
-                foreach (ArrivalScene scene in System.Enum.GetValues(typeof(ArrivalScene))) {
-                    Assert.That(story.Line(scene), Is.Not.Empty, $"level {level.Number} {scene}");
+                foreach (ArrivalScene outcome in System.Enum.GetValues(typeof(ArrivalScene))) {
+                    ArrivalSceneData scene = story.Scene(outcome);
+                    string where = $"level {level.Number} {outcome}";
+                    Assert.That(scene.Lines, Is.Not.Empty, where);
+                    for (int i = 0; i < scene.Lines.Count; i++) {
+                        SceneLine line = scene.Lines[i];
+                        Assert.That(line.Text, Is.Not.Empty, $"{where} line {i}");
+                        int people = scene.InCut(i) ? scene.CutCast.Count : story.Cast.Count;
+                        Assert.That(line.Speaker, Is.InRange(-1, people - 1), $"{where} line {i}: speaker is someone there");
+                    }
+                    Assert.That(scene.Poses.Count, Is.EqualTo(0).Or.EqualTo(story.Cast.Count), $"{where}: a pose per person, or none");
                 }
+                Assert.That(story.Cast.Select(actor => actor.Name), Is.All.Not.Empty, $"level {level.Number}: every person has a name");
             }
+        }
+
+        [Test]
+        public void EveryCamera_StandsInsideTheSet_LookingOutAtTheStreet() {   // story_plan.md §7, shot 1
+            foreach (LevelConfig level in TestAssets.Levels()) {
+                Assert.That(level.Story.CameraPosition.z, Is.LessThan(0f), $"level {level.Number}: behind the front");
+                Assert.That(level.Story.CameraLookAt.z, Is.GreaterThan(1f), $"level {level.Number}: looking out at the curb");
+            }
+        }
+
+        [Test]
+        public void Level1_FollowsTheDesign() {   // story_plan.md §7, level 1 table
+            LevelStory story = TestAssets.Levels()[0].Story;
+            Assert.That(story.Scene(ArrivalScene.Victory).Lines[0].Text, Does.Contain("5 triệu"));
+            Assert.That(story.Scene(ArrivalScene.Victory).Poses[0], Is.EqualTo("ArmsCrossedSmoking"), "the boss smokes, arms crossed");
+            Assert.That(story.Scene(ArrivalScene.Late).Poses[0], Is.EqualTo("Scolding"));
+            Assert.That(story.Scene(ArrivalScene.Embarrassed).Lines[0].Text, Does.Contain("bão riêng"));
+            Assert.That(story.Scene(ArrivalScene.Embarrassed).Poses[0], Is.EqualTo("LookingUp"));
+            ArrivalSceneData soaked = story.Scene(ArrivalScene.Soaked);
+            Assert.That(soaked.CutSet, Is.Not.Null, "soaked cuts to the office");
+            Assert.That(soaked.CutSet.name, Is.EqualTo("OfficeInterior"));
+            Assert.That(soaked.CutCast.Select(actor => actor.Prefab.name), Is.EquivalentTo(new[] { "Coworker1", "Coworker2" }));
+            Assert.That(Enumerable.Range(0, soaked.Lines.Count).Where(soaked.InCut).Select(i => soaked.Lines[i].Speaker),
+                Is.EquivalentTo(new[] { 0, 1 }), "both coworkers laugh at Minh in the office");
         }
 
         [Test]
@@ -118,6 +168,13 @@ namespace ItRained.Tests {
         [Test]
         public void NewRoadTuning_PutsTheHouseFrontsEightMetresFromTheCentreLine() {   // StreetSegmentBuilder.FacadeX
             Assert.That(new RoadTuning().FacadeX, Is.EqualTo(8f));
+        }
+
+        [Test]
+        public void TheNightPalette_Glows() {   // its emission keyword has gone missing twice; without it no window lights up
+            var night = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/PaletteNight.mat");
+            Assert.That(night.IsKeywordEnabled("_EMISSION"), Is.True, "rerun It Rained/Data/Seed Level Stories");
+            Assert.That(night.GetTexture("_EmissionMap"), Is.Not.Null);
         }
 
         [Test]

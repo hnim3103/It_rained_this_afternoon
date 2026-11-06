@@ -15,19 +15,63 @@ MonoBehaviour:
   _destination: {fileID: 8134672686735340860, guid: 529b8d7e072009e4eae6a6c674b94969, type: 3}
   _cast:
   - _prefab: {fileID: 5686766399039380587, guid: 3fa3cced0617d5341b7674f52f508684, type: 3}
+    _name: "Ch\u1ECB Th\u1EA3o"
     _position: {x: -0.7, y: 0.3, z: -0.6}
     _yaw: 0
   - _prefab: {fileID: 8534890003442755575, guid: 2b10c5e1e0606da4291e6a80cb5882c8, type: 3}
+    _name: "Ch\xFA b\u1EA3o v\u1EC7"
     _position: {x: -3.95, y: 0.3, z: -0.2}
     _yaw: 20
   - _prefab: {fileID: 8842270667559751734, guid: ff93bc3234de1b946b853049c4a391c3, type: 3}
+    _name: "L\u1EC5 t\xE2n"
     _position: {x: 0, y: 0.3, z: -5.45}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
-  _victoryLine: "M\u1EDDi anh v\xE0o, m\xECnh b\u1EAFt \u0111\u1EA7u nh\xE9."
-  _lateLine: "R\u1EA5t ti\u1EBFc, ch\xFAng t\xF4i \u0111\xE3 ph\u1ECFng v\u1EA5n
-    ng\u01B0\u1EDDi kh\xE1c r\u1ED3i."
-  _soakedLine: "Anh lau t\u1EA1m b\u1EB1ng kh\u0103n n\xE0y r\u1ED3i m\xECnh ph\u1ECFng
-    v\u1EA5n."
-  _embarrassedLine: "\u0110\u1EC3 ch\xFA gi\xFAp c\u1EADu c\u1EDFi \xE1o m\u01B0a
-    ra."
+  _cameraPosition: {x: 0, y: 1.5, z: -3}
+  _cameraLookAt: {x: 0, y: 1, z: 4}
+  _victory:
+    _lines:
+    - _speaker: 0
+      _text: "M\u1EDDi anh v\xE0o, m\xECnh b\u1EAFt \u0111\u1EA7u nh\xE9."
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _late:
+    _lines:
+    - _speaker: 0
+      _text: "R\u1EA5t ti\u1EBFc, ch\xFAng t\xF4i \u0111\xE3 ph\u1ECFng v\u1EA5n
+        ng\u01B0\u1EDDi kh\xE1c r\u1ED3i."
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _soaked:
+    _lines:
+    - _speaker: 0
+      _text: "Anh lau t\u1EA1m b\u1EB1ng kh\u0103n n\xE0y r\u1ED3i m\xECnh ph\u1ECFng
+        v\u1EA5n."
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _embarrassed:
+    _lines:
+    - _speaker: 1
+      _text: "\u0110\u1EC3 ch\xFA gi\xFAp c\u1EADu c\u1EDFi \xE1o m\u01B0a ra."
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}

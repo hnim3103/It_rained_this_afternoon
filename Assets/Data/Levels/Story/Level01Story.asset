@@ -15,12 +15,70 @@ MonoBehaviour:
   _destination: {fileID: 176224331079437291, guid: fbae7c04efb3975438177632f82e7cf4, type: 3}
   _cast:
   - _prefab: {fileID: 8210108433457404789, guid: dafb15829d0b9f64a8818201ebaa4189, type: 3}
+    _name: "S\u1EBFp H\xF9ng"
     _position: {x: 0, y: 0, z: 1}
     _yaw: 0
   _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
-  _victoryLine: "Th\u1EDDi ti\u1EBFt th\u1EBF n\xE0y m\xE0 v\u1EABn \u0111\u1EBFn
-    \u0111\xFAng gi\u1EDD. \u0110\xFAng l\xE0 x\u1EE9ng \u0111\xE1ng v\u1EDBi m\u1EE9c
-    l\u01B0\u01A1ng 5 tri\u1EC7u!"
-  _lateLine: "M\u1EA5y gi\u1EDD r\u1ED3i h\u1EA3? Th\xE1ng n\xE0y tr\u1EEB l\u01B0\u01A1ng!"
-  _soakedLine: "Ha ha! Minh b\u01A1i t\u1EDBi c\xF4ng ty \xE0?"
-  _embarrassedLine: "H\xF4m nay c\xF4ng ty m\xECnh c\xF3 b\xE3o ri\xEAng \xE0?"
+  _cameraPosition: {x: 0, y: 1.5, z: -3}
+  _cameraLookAt: {x: 0, y: 1, z: 4}
+  _victory:
+    _lines:
+    - _speaker: 0
+      _text: "Th\u1EDDi ti\u1EBFt th\u1EBF n\xE0y m\xE0 v\u1EABn \u0111\u1EBFn \u0111\xFAng
+        gi\u1EDD. \u0110\xFAng l\xE0 x\u1EE9ng \u0111\xE1ng v\u1EDBi m\u1EE9c l\u01B0\u01A1ng
+        5 tri\u1EC7u!"
+      _seconds: 0
+    _poses:
+    - ArmsCrossedSmoking
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _late:
+    _lines:
+    - _speaker: 0
+      _text: "M\u1EA5y gi\u1EDD r\u1ED3i h\u1EA3? Th\xE1ng n\xE0y tr\u1EEB l\u01B0\u01A1ng!"
+      _seconds: 0
+    _poses:
+    - Scolding
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _soaked:
+    _lines:
+    - _speaker: 0
+      _text: "Ha ha! Minh b\u01A1i t\u1EDBi c\xF4ng ty \xE0?"
+      _seconds: 0
+    - _speaker: 1
+      _text: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t k\xECa!"
+      _seconds: 0
+    _poses:
+    - HandsOnHips
+    _cutSet: {fileID: 8810116816498730310, guid: e97f82159e09aa343a35e0b1c5e77f87, type: 3}
+    _cutCast:
+    - _prefab: {fileID: 2845036782391063315, guid: 7ad5db29ea7d8b34db537461ef9ca5ca, type: 3}
+      _name: "Anh To\xE0n"
+      _position: {x: 0.75, y: 0, z: -0.75}
+      _yaw: 150
+    - _prefab: {fileID: 6362001531392639730, guid: 37806a8349d59de439a582449d5a9a58, type: 3}
+      _name: "Ch\u1ECB Mai"
+      _position: {x: 2.05, y: 0, z: 0}
+      _yaw: 188
+    _cutFrom: 0
+    _cutCamera: {x: 0.9, y: 1.55, z: -3.6}
+    _cutMinh: {x: 1.9, y: 0, z: -2.6}
+  _embarrassed:
+    _lines:
+    - _speaker: 0
+      _text: "H\xF4m nay c\xF4ng ty m\xECnh c\xF3 b\xE3o ri\xEAng \xE0?"
+      _seconds: 0
+    _poses:
+    - LookingUp
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}

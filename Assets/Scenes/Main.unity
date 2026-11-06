@@ -1255,8 +1255,17 @@ MonoBehaviour:
   _camera: {fileID: 1334360328}
   _cockpit: {fileID: 1866795806}
   _standIn: {fileID: 1961358518}
-  _shotOffset: {x: -3.5, y: 2.4, z: -5}
-  _lookOffset: {x: 1.5, y: 1.2, z: 2}
+  _minh: {fileID: 2344282463042269904, guid: a05444e65ac01b24ca89598ccf014d68, type: 3}
+  _minhPoncho: {fileID: 2635843385338542027, guid: 540b03e4972735145b87ed8e7707694b, type: 3}
+  _seat: {x: 0, y: -0.1, z: -0.2}
+  _beside: {x: 0.9, y: 0, z: 0.4}
+  _headHeight: 1.5
+  _closeUp: {x: 0.25, y: 1.55, z: 1.5}
+  _overShoulder: {x: -0.5, y: 1.75, z: -1}
+  _interiorColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+  _interiorIntensity: 6
+  _interiorRange: 9
+  _interiorAt: {x: 0, y: 2.7, z: -2.5}
 --- !u!4 &841896652
 Transform:
   m_ObjectHideFlags: 0
@@ -2600,7 +2609,7 @@ MonoBehaviour:
   _raincoatBar: {fileID: 43067758}
   _hud: {fileID: 43067763}
   _cockpit: {fileID: 1866795805}
-  _arrivalShot: {fileID: 841896651}
+  _director: {fileID: 841896651}
   _stage: {fileID: 1236330351}
   _night: {fileID: 1381242635}
   _fade: {fileID: 432401936}

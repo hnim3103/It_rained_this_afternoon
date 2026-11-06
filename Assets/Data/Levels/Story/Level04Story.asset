@@ -15,15 +15,59 @@ MonoBehaviour:
   _destination: {fileID: 8964277839498043849, guid: cde6f9abc90e6e74c8b73855d8582688, type: 3}
   _cast:
   - _prefab: {fileID: 7134625955887253370, guid: 828a9924c1dc83a48ad85443b5578127, type: 3}
+    _name: "M\u1EB9"
     _position: {x: -1.3, y: 0, z: 0.75}
     _yaw: 0
   - _prefab: {fileID: 6013162584821941786, guid: db3fb6a7bbe0bcf4182fe8ec014d5d76, type: 3}
+    _name: "B\xE0 n\u1ED9i"
     _position: {x: -0.35, y: 0.15, z: -0.55}
     _yaw: 15
   _timeOfDay: {fileID: 11400000, guid: bb4bc6d852505e54f8ff7f3d0c00b44c, type: 2}
-  _victoryLine: "V\u1EC1 r\u1ED3i h\u1EA3 con! R\u1EEDa tay r\u1ED3i \u0103n c\u01A1m."
-  _lateLine: "C\u01A1m ngu\u1ED9i h\u1EBFt r\u1ED3i con \u01A1i!"
-  _soakedLine: "\u0110\u1EE9ng \u0111\xF3! N\u01B0\u1EDBc nh\u1ECF \u01B0\u1EDBt
-    h\u1EBFt nh\xE0 r\u1ED3i k\xECa."
-  _embarrassedLine: "Trong nh\xE0 m\u01B0a hay sao m\xE0 m\u1EB7c \xE1o m\u01B0a
-    v\u1EADy con?"
+  _cameraPosition: {x: 0, y: 1.5, z: -3}
+  _cameraLookAt: {x: 0, y: 1, z: 4}
+  _victory:
+    _lines:
+    - _speaker: 0
+      _text: "V\u1EC1 r\u1ED3i h\u1EA3 con! R\u1EEDa tay r\u1ED3i \u0103n c\u01A1m."
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _late:
+    _lines:
+    - _speaker: 0
+      _text: "C\u01A1m ngu\u1ED9i h\u1EBFt r\u1ED3i con \u01A1i!"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _soaked:
+    _lines:
+    - _speaker: 0
+      _text: "\u0110\u1EE9ng \u0111\xF3! N\u01B0\u1EDBc nh\u1ECF \u01B0\u1EDBt h\u1EBFt
+        nh\xE0 r\u1ED3i k\xECa."
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _embarrassed:
+    _lines:
+    - _speaker: 1
+      _text: "Trong nh\xE0 m\u01B0a hay sao m\xE0 m\u1EB7c \xE1o m\u01B0a v\u1EADy
+        con?"
+      _seconds: 0
+    _poses: []
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}

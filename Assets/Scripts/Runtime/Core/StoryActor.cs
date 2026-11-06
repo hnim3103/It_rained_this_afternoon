@@ -1,19 +1,25 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 
 namespace ItRained.Core {
+    /// <summary>One character standing at a set, in the set's space.</summary>
     [Serializable]
     public struct StoryActor {
-    [SerializeField] private GameObject _prefab;
-    [SerializeField, Tooltip("m from the set's pivot (curb line centre, facade +Z)")] private Vector3 _position;
-    [SerializeField, Tooltip("° turn; 180 faces the street")] private float _yaw;
+        [SerializeField] private GameObject _prefab;
+        [SerializeField, Tooltip("shown over their lines")] private string _name;
+        [SerializeField, Tooltip("m from the set's pivot (curb line centre, facade +Z)")] private Vector3 _position;
+        [SerializeField, Tooltip("° turn; 0 faces the street")] private float _yaw;
 
-    public StoryActor(GameObject prefab, Vector3 position, float yaw) { _prefab = prefab; _position = position; _yaw = yaw; }
+        public StoryActor(GameObject prefab, string name, Vector3 position, float yaw) {
+            _prefab = prefab;
+            _name = name;
+            _position = position;
+            _yaw = yaw;
+        }
 
-    public GameObject Prefab => _prefab;
-    public Vector3 Position => _position;
-    public float Yaw => _yaw;
+        public GameObject Prefab => _prefab;
+        public string Name => _name;
+        public Vector3 Position => _position;
+        public float Yaw => _yaw;
     }
 }
-
-
