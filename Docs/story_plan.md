@@ -186,6 +186,77 @@ So the boss is never both outside and inside.
 
 All lines are drafts in the designer's voice, to be polished later.
 
+### Levels 2–7: draft for review (2026-11-06)
+
+**Status: draft by the developer, waiting for the designer's corrections.** Written on level 1's pattern: the
+person waiting greets Minh on time; each failure picks who is there and how they react. Unlike level 1, every scene
+plays at its destination: the café, the eatery and the family home are open to the street, so no new interior is
+needed. "Empty" names who is missing from the door. Pose names marked * are new (list below).
+
+**Level 2: Tuesday, the interview (Chị Thảo, the receptionist, the guard; tech lobby)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | Thảo at the glass door, one hand out (Welcoming*); the guard nods | Thảo: "Đúng giờ ghê! Mời anh vào, mình bắt đầu luôn nhé." |
+| Late | Thảo is gone (empty); the guard at the door, arms crossed | Guard: "Chị Thảo vừa phỏng vấn người khác rồi cậu ơi." |
+| Soaked | The receptionist holds out a towel (HoldingOut*, towel*); Thảo behind, hands on hips | Receptionist: "Anh lau tạm đi ạ." · Thảo: "…Mình dời sang tuần sau nhé." |
+| Embarrassed | The guard reaches to help peel off the poncho (HoldingOut*); Thảo looking up | Guard: "Trời nắng mà cậu mặc áo mưa đi phỏng vấn à?" · Thảo: "Cẩn thận là tốt… nhưng không cần đến thế." |
+
+**Level 3: Wednesday, the first date (Lan, the waiter; garden café)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | Lan stands up at her table and waves (Waving*), two iced coffees on it | Lan: "Anh tới rồi! Em gọi sẵn cà phê sữa đá nè." |
+| Late | Lan seated, looking at her phone (LookingAtPhone*, phone*); the waiter with a tray | Lan: "Em đợi anh nửa tiếng rồi đó…" · Waiter: "Chị ấy gọi ly thứ ba rồi anh." |
+| Soaked | Lan laughing, holding out tissues (HoldingOut*) | Lan: "Trời ơi, ướt hết rồi! Khăn giấy nè anh." |
+| Embarrassed | Lan covers her face, laughing (CoveringFaceLaughing*) | Lan: "Trời có mưa đâu anh… ha ha ha!" |
+
+**Level 4: Thursday, home for dinner (Mẹ, Bà nội; family house)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | Mẹ at the alley gate, ladle up (Waving*, ladle*); Bà on her stool | Mẹ: "Về rồi hả con! Rửa tay rồi ăn cơm, có canh chua." Then the phone rings: the job offer (a text card). |
+| Late | Mẹ, hands on hips; Bà on her stool | Mẹ: "Cơm nguội hết rồi con ơi!" · Bà: "Thôi để bà hâm lại cho." |
+| Soaked | Mẹ points at the floor (Scolding) | Mẹ: "Đứng đó! Nước nhỏ ướt hết nhà rồi kìa." |
+| Embarrassed | Bà looks up at the sky, then at the poncho (LookingUp) | Bà: "Trong nhà mưa hay sao mà mặc áo mưa vậy con?" |
+
+**Level 5: Friday, Tuấn's birthday (Tuấn, Khoa, Vy; street eatery)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | All three raise their glasses at the table (Cheers*, glass*) | Tuấn: "Tới rồi! Dô dô dô!" |
+| Late | Tuấn points at three full glasses (Scolding); the others laugh (SeatedLaughing) | Tuấn: "Trễ rồi, phạt ba ly!" · Khoa: "Ba ly, không thương lượng!" |
+| Soaked | Everyone cheers anyway (Cheers*) | Vy: "Ướt hết rồi thì nhậu luôn! Dô!" |
+| Embarrassed | Khoa and Vy hold up their phones (PhonePhoto*, phone*) | Khoa: "Đứng yên đó, để tụi tao chụp tấm hình!" |
+
+**Level 6: Saturday, picking Lan up (Lan, her father; Lan's house)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | The father at the gate, arms crossed, nods; Lan beside him waves (Waving*) | Bố Lan: "Ừm. Chở con bé cẩn thận." · Lan: "Đi thôi anh!" |
+| Late | Lan has gone back inside (empty); the father alone at the gate, arms crossed | Bố Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." |
+| Soaked | The father holds out an old towel (HoldingOut*, towel*) | Bố Lan: "Lau đi. Đừng để con bé ướt." |
+| Embarrassed | The father holds out his own, nicer raincoat (HoldingOut*) | Bố Lan: "Áo đó cũ rồi, lấy cái của bác mà mặc." |
+
+**Level 7: Sunday, the storm, Lan comes home (Bố, Mẹ, Bà nội, Bi, the dog; Lan rides pillion)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | The family at the door, clapping (Clapping*); Lan gets off the pillion | Bố: "Về rồi! Cả nhà vỗ tay nào!" · Lan: "Con chào hai bác ạ." Then the closing card. |
+| Late | The family already at the table, eating (Seated) | Mẹ: "Cả nhà ăn xong hết rồi…" · Bi: "Em ăn luôn phần anh rồi!" |
+| Soaked | Mẹ and Bố rush out with towels (HoldingOut*, towel*) | Mẹ: "Lấy khăn! Lấy khăn mau lên!" |
+| Embarrassed | Bi holds up a phone (PhonePhoto*, phone*) | Bi: "Anh hai ơi, cho em chụp hình với!" |
+
+**What this draft needs**
+- **New poses (*):** Welcoming, Waving, HoldingOut, LookingAtPhone, CoveringFaceLaughing, Cheers, PhonePhoto,
+  Clapping.
+- **New props:** a towel, a phone, a beer glass, a ladle.
+- **For the Victory scenes of levels 3, 6 and 7:** Lan's seated table pose, the father's nod, and Lan getting off the
+  pillion.
+- **Open:**
+  - level 7 has Lan arrive on the pillion in every outcome; is that right for the failures too?
+  - the job-offer card (level 4) and the closing card (level 7) are designed with the cutscenes (§2).
+
 **Build order.** Level 1's four scenes first, as the pattern: the camera shots, Minh's dismount, the cast's poses
 and props (the cigarette, the tapping foot), the dialogue box, the office cut. The other six levels follow on the
 same system, each with its four scenes written here first.
