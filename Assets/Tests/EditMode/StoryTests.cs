@@ -105,6 +105,21 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void EveryLevel_ParksInTheMiddleOfItsLastSegment() {   // where SegmentEnd leaves the gap for the set
+            GameTuning tuning = TestAssets.Tuning();
+            float length = tuning.Road.SegmentLength;
+            foreach (LevelConfig level in TestAssets.Levels()) {
+                float spot = level.Distance + tuning.Session.ParkDistance;
+                Assert.That(spot % length, Is.EqualTo(length / 2f).Within(0.01f), $"level {level.Number} parks at {spot} m");
+            }
+        }
+
+        [Test]
+        public void NewRoadTuning_PutsTheHouseFrontsEightMetresFromTheCentreLine() {   // StreetSegmentBuilder.FacadeX
+            Assert.That(new RoadTuning().FacadeX, Is.EqualTo(8f));
+        }
+
+        [Test]
         public void Lamps_ComeOnFromSunset_AndNightTurnsTheSunOff() {
             foreach (LevelConfig level in TestAssets.Levels()) {
                 TimeOfDay time = level.Story.TimeOfDay;

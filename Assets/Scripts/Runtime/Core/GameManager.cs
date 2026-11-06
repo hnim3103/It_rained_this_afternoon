@@ -30,6 +30,7 @@ namespace ItRained.Core {
         [SerializeField] private DebugHud _hud;
         [SerializeField] private Cockpit _cockpit;
         [SerializeField] private ArrivalShot _arrivalShot;
+        [SerializeField] private DestinationStage _stage;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -38,6 +39,7 @@ namespace ItRained.Core {
         private InputAction _next;
         private AutoPark _park;
         private ArrivalTimeline _arrival;
+        private float Spot => _level.Distance + _tuning.Session.ParkDistance;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -53,6 +55,7 @@ namespace ItRained.Core {
         internal Cockpit Cockpit => _cockpit;
         internal ArrivalTimeline Arrival => _arrival; // tests
         internal void SkipArrival() => _arrival?.Skip();
+        internal DestinationStage Stage => _stage;
 
         private void Awake() {
             if (_actions == null) {
@@ -136,7 +139,9 @@ namespace ItRained.Core {
             _cockpit.Begin();
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
-            _street.Begin(_tuning.Road, seed);
+            _street.Begin(_tuning.Road, seed, Spot);
+            _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot);
+            _weatherView.Begin(_level.Story != null ? _level.Story.TimeOfDay : null);
             _weather.Begin(weather, seed);
             _clouds.Begin(seed);
             _traffic.Begin(_level, _tuning.Bike, seed);
@@ -196,17 +201,16 @@ namespace ItRained.Core {
             _arrival = new ArrivalTimeline(_tuning.Session);
             ArrivalReaction reaction = ArrivalReactions.Pick(_raincoat.Change.IsWorn, _weather.Machine.Level,
                 _status.Meter.Wetness, _status.Meter.WetLimit, _tuning.Session.WetArrivalShare);
-            _hud.ShowArrival(_text.ForArrival(reaction));
+            _hud.ShowArrival(_level.Story != null ? _level.Story.Line(reaction) : _text.ForArrival(reaction));
             _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
         }
 
         private void TickArrival(float dt, ref RideCommands commands) {
-            float spot = _level.Distance + _tuning.Session.ParkDistance;
-            commands = _park.Commands(_bike.Motion, spot); // the player's keys no longer steer
+            commands = _park.Commands(_bike.Motion, Spot); // the player's keys no longer steer
             _bike.Tick(dt, commands);
             _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
             _weather.Tick(dt);
-            _arrival.Tick(dt, _park.IsParked(_bike.Motion, spot));
+            _arrival.Tick(dt, _park.IsParked(_bike.Motion, Spot));
             if (_arrival.Done){
                 _flow.Finish();
             }
