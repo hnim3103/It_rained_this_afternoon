@@ -48,6 +48,9 @@ namespace ItRained.EditorTools {
         private const float OfficeCoworker2Yaw = 188f;
         private static readonly Vector3 OfficeBoss = new Vector3(1.9f, 0f, -0.8f);   // in the aisle, facing the door Minh comes in by
         private const float OfficeBossYaw = 180f;
+        // The two story cards (story_plan.md §2): the job offer after level 4, the closing card after level 7. Drafts.
+        private const string JobOffer = "Điện thoại rung.\n\nTin nhắn từ CÔNG NGHỆ MÂY XANH:\n\"Chúc mừng anh Minh đã trúng tuyển.\nHẹn gặp anh thứ Hai tuần sau!\"";
+        private const string TheEnd = "Một tuần mưa Sài Gòn.\nĐi làm, phỏng vấn, hẹn hò, về nhà…\n\nMưa ơi, đừng rơi.\nMà có rơi… cũng chẳng sao.";
         private static readonly Vector3 GrandmaOnStool = new Vector3(-0.35f, -0.36f, -0.55f);   // seated: hips down to the stool (seat 0.45 m)
         private static readonly Vector3 OfficeCamera = new Vector3(0.9f, 1.55f, -3.6f);   // by the door, wide across the room
         private static readonly Vector3 OfficeMinh = new Vector3(1.9f, 0f, -2.6f);        // just in from the door
@@ -110,7 +113,7 @@ namespace ItRained.EditorTools {
                 Say(new[] { "CoveringFaceLaughing", "" }, (0, "Trời có mưa đâu anh… ha ha ha!")));
             Seed(4, "FamilyHouse", afternoon,
                 new[] { Actor("Mum", "Mẹ", -1.3f, 0f, 0.75f, 0f), Actor("Grandma", "Bà nội", GrandmaOnStool, 15f) },
-                Say(new[] { "Waving", PoseLibrary.Seated }, (0, "Về rồi hả con! Rửa tay rồi ăn cơm, có canh chua.")),
+                Card(JobOffer, Say(new[] { "Waving", PoseLibrary.Seated }, (0, "Về rồi hả con! Rửa tay rồi ăn cơm, có canh chua."))),
                 Say(new[] { "HandsOnHips", PoseLibrary.Seated }, (0, "Cơm nguội hết rồi con ơi!"), (1, "Thôi để bà hâm lại cho.")),
                 Say(new[] { "Scolding", PoseLibrary.Seated }, (0, "Đứng đó! Nước nhỏ ướt hết nhà rồi kìa.")),
                 Say(new[] { "", "SeatedLookingUp" }, (1, "Trong nhà mưa hay sao mà mặc áo mưa vậy con?")));
@@ -132,7 +135,7 @@ namespace ItRained.EditorTools {
                         Actor("Grandma", "Bà nội", GrandmaOnStool, 15f), Actor("Mum", "Mẹ", -0.95f, 0.15f, -5.37f, 0f),
                         Actor("Dog", "Lu", -0.4f, 0f, 1.2f, 0f),
                         Rider("Lan", "Lan", -0.5f, 0f, 2.4f, 0f) },   // rides pillion, then stands by the family (story_plan.md §6.4)
-                Say(new[] { "Clapping", "Clapping", PoseLibrary.Seated, "Clapping", "", "" }, (0, "Về rồi! Cả nhà vỗ tay nào!"), (5, "Con chào hai bác ạ.")),
+                Card(TheEnd, Say(new[] { "Clapping", "Clapping", PoseLibrary.Seated, "Clapping", "", "" }, (0, "Về rồi! Cả nhà vỗ tay nào!"), (5, "Con chào hai bác ạ."))),
                 Say(new[] { "HandsOnHips", "", PoseLibrary.Seated, "", "", "" }, (3, "Cả nhà ăn xong hết rồi…"), (1, "Em ăn luôn phần anh rồi!")),
                 Say(new[] { "HoldingOutTowel", "", PoseLibrary.Seated, "HoldingOutTowel", "", "" }, (3, "Lấy khăn! Lấy khăn mau lên!")),
                 Say(new[] { "", "PhonePhoto", PoseLibrary.Seated, "", "", "" }, (1, "Anh hai ơi, cho em chụp hình với!")));
@@ -151,6 +154,11 @@ namespace ItRained.EditorTools {
 
         private static ArrivalSceneData Say(string[] poses, int[] absent, params (int Speaker, string Text)[] lines) =>
             new ArrivalSceneData(System.Array.ConvertAll(lines, line => new SceneLine(line.Speaker, line.Text, 0f)), poses, absent: absent);
+
+        private static ArrivalSceneData Card(string card, ArrivalSceneData scene) {
+            scene.ConfigureCard(card);
+            return scene;
+        }
 
         private static StoryActor Rider(string prefab, string name, float x, float y, float z, float yaw) =>
             new StoryActor(Load<GameObject>($"{CharacterFolder}/{prefab}.prefab"), name, new Vector3(x, y, z), yaw, ridesWithMinh: true);

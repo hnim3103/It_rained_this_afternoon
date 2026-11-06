@@ -164,6 +164,16 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TheStoryCards_ComeAfterLevel4AndLevel7() {   // story_plan.md §2: the job offer; the closing card
+            LevelConfig[] levels = TestAssets.Levels();
+            Assert.That(levels[3].Story.Scene(ArrivalScene.Victory).Card, Does.Contain("MÂY XANH"), "the job offer");
+            Assert.That(levels[6].Story.Scene(ArrivalScene.Victory).Card, Is.Not.Empty, "the closing card");
+            int cards = levels.SelectMany(level => System.Enum.GetValues(typeof(ArrivalScene)).Cast<ArrivalScene>()
+                .Select(outcome => level.Story.Scene(outcome).Card)).Count(card => !string.IsNullOrEmpty(card));
+            Assert.That(cards, Is.EqualTo(2), "only those two");
+        }
+
+        [Test]
         public void Destinations_FollowTheStoryPlan() {
             Assert.That(TestAssets.Levels().Select(level => level.Story.Destination.name), Is.EqualTo(Destinations));
         }

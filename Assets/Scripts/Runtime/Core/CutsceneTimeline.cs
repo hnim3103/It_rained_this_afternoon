@@ -12,13 +12,15 @@ namespace ItRained.Core {
         private readonly SessionTuning _tuning;
         private readonly IReadOnlyList<float> _lineSeconds;
         private readonly bool _walkIn;   // a failure: Minh walks into the office instead of his close-up
+        private readonly bool _card;     // a story card follows the last line
         private float _phaseTime;
         private float _rideTime;   // since the ride-in began: drives the camera ease and the fade back in
 
-        public CutsceneTimeline(SessionTuning tuning, bool fade, IReadOnlyList<float> lineSeconds, bool walkIn = false) {
+        public CutsceneTimeline(SessionTuning tuning, bool fade, IReadOnlyList<float> lineSeconds, bool walkIn = false, bool card = false) {
             _tuning = tuning;
             _lineSeconds = lineSeconds;
             _walkIn = walkIn;
+            _card = card;
             Phase = fade ? CutscenePhase.Fade : CutscenePhase.RideIn;
         }
 
@@ -27,7 +29,7 @@ namespace ItRained.Core {
         public bool Done => Phase == CutscenePhase.Done;
         public bool FadeJustEnded { get; private set; }       // this tick: the screen is black, move the bike now
 
-        public float FadeAlpha => Phase == CutscenePhase.Fade ? Mathf.Clamp01(_phaseTime / _tuning.FadeTime)
+        public float FadeAlpha => Phase == CutscenePhase.Fade || Phase == CutscenePhase.Card ? Mathf.Clamp01(_phaseTime / _tuning.FadeTime)
             : HadFade && Phase != CutscenePhase.Done ? 1f - Mathf.Clamp01(_rideTime / _tuning.FadeTime) : 0f;
 
         public float CameraBlend {   // 0 = the rider's eyes, 1 = the scene's shot; smoothstep, no jump at either end
@@ -48,6 +50,7 @@ namespace ItRained.Core {
             CutscenePhase.Dismount => _tuning.DismountTime,
             CutscenePhase.CloseUp => CloseUpLength,
             CutscenePhase.Lines => _lineSeconds[Line],
+            CutscenePhase.Card => _tuning.CardTime,
             _ => 1f,
         };
 
@@ -92,12 +95,21 @@ namespace ItRained.Core {
                         NextLine();
                     }
                     break;
+                case CutscenePhase.Card:
+                    if (_phaseTime >= _tuning.CardTime - Epsilon) {
+                        Enter(CutscenePhase.Done);
+                    }
+                    break;
             }
         }
 
         public void Skip() {
             if (Phase == CutscenePhase.Fade || Done) {
                 return;   // the bike is still being moved
+            }
+            if (Phase == CutscenePhase.Card) {
+                Enter(CutscenePhase.Done);
+                return;
             }
             NextLine();
         }
@@ -109,7 +121,7 @@ namespace ItRained.Core {
                 Line = next;
             }
             else {
-                Enter(CutscenePhase.Done);
+                Enter(_card ? CutscenePhase.Card : CutscenePhase.Done);
             }
         }
 

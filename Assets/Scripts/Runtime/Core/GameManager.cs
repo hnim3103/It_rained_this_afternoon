@@ -67,6 +67,7 @@ namespace ItRained.Core {
         internal CutsceneDirector Director => _director;
         internal StatusBars StatusBars => _statusBars;
         internal DialogueBox Dialogue => _dialogue;
+        internal ScreenFade Fade => _fade;
         internal DebugHud Hud => _hud;
 
         private void Awake() {
@@ -124,7 +125,8 @@ namespace ItRained.Core {
             _street.Follow(_bike.Motion.Distance);
             _traffic.Apply();
             _flash.Apply(dt);
-            _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f);
+            bool card = _flow.State == SessionState.Arriving && _arrival.Phase == CutscenePhase.Card;
+            _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f, card ? _scene.Card : string.Empty);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
             _statusBars.gameObject.SetActive(_flow.State != SessionState.Arriving);   // hidden while the scene is filmed
             _statusBars.Apply(_status.Meter);
@@ -220,7 +222,8 @@ namespace ItRained.Core {
             ArrivalScene scene = ArrivalScenes.For(_run.Outcome);
             _scene = _level.Story != null ? _level.Story.Scene(scene) : null;
             float[] lines = _scene != null ? _scene.Seconds(_tuning.Session.LineTime) : new float[0];
-            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines, walkIn: _scene != null && _scene.EmptyDoor);
+            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines, walkIn: _scene != null && _scene.EmptyDoor,
+                card: _scene != null && !string.IsNullOrEmpty(_scene.Card));
             if (!ArrivalScenes.Fades(scene)) {
                 PlayScene();
             }

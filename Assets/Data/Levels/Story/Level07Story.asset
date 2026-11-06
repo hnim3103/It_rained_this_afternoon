@@ -58,6 +58,9 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: "M\u1ED9t tu\u1EA7n m\u01B0a S\xE0i G\xF2n.\n\u0110i l\xE0m, ph\u1ECFng
+      v\u1EA5n, h\u1EB9n h\xF2, v\u1EC1 nh\xE0\u2026\n\nM\u01B0a \u01A1i, \u0111\u1EEBng
+      r\u01A1i.\nM\xE0 c\xF3 r\u01A1i\u2026 c\u0169ng ch\u1EB3ng sao."
     _poses:
     - Clapping
     - Clapping
@@ -81,6 +84,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - HandsOnHips
     - 
@@ -101,6 +105,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - HoldingOutTowel
     - 
@@ -121,6 +126,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - 
     - PhonePhoto

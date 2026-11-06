@@ -227,6 +227,17 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
+        public IEnumerator Level4_EndsOnTheJobOfferCard() {
+            yield return Arrive("Assets/Data/Levels/Level04.asset");
+            yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.Card, "the card");
+            Time.timeScale = 1f;
+            yield return new WaitForSeconds(0.8f);
+            Assert.That(_game.Fade.Alpha, Is.EqualTo(1f).Within(0.05f), "on black");
+            Assert.That(_game.Fade.CardText, Does.Contain("MÂY XANH"));
+            Assert.That(_game.Dialogue.IsOpen, Is.False, "no dialogue box over the card");
+        }
+
+        [UnityTest]
         public IEnumerator ALatePersonsSpot_IsEmpty_TheOthersStay() {   // level 2 late: Thảo has gone, the guard stays
             yield return null;
             LevelStory interview = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelConfig>("Assets/Data/Levels/Level02.asset").Story;

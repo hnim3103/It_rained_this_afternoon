@@ -32,6 +32,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - ArmsCrossedSmoking
     _cutSet: {fileID: 0}
@@ -47,6 +48,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 1
     _absent: 
+    _card: 
     _poses: []
     _cutSet: {fileID: 8810116816498730310, guid: e97f82159e09aa343a35e0b1c5e77f87, type: 3}
     _cutCast:
@@ -82,6 +84,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 1
     _absent: 
+    _card: 
     _poses: []
     _cutSet: {fileID: 8810116816498730310, guid: e97f82159e09aa343a35e0b1c5e77f87, type: 3}
     _cutCast:
@@ -108,6 +111,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 1
     _absent: 
+    _card: 
     _poses: []
     _cutSet: {fileID: 8810116816498730310, guid: e97f82159e09aa343a35e0b1c5e77f87, type: 3}
     _cutCast:

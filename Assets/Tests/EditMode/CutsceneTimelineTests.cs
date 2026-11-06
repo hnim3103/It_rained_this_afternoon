@@ -29,6 +29,7 @@ namespace ItRained.Tests {
             Assert.That(Tuning.ApproachDistance, Is.EqualTo(30f));
             Assert.That(Tuning.LineTime, Is.EqualTo(2.5f));
             Assert.That(Tuning.WalkInTime, Is.EqualTo(2.5f));
+            Assert.That(Tuning.CardTime, Is.EqualTo(4.5f));
         }
 
         [Test]
@@ -148,6 +149,28 @@ namespace ItRained.Tests {
             Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.CloseUp), "still walking");
             Run(timeline, Tuning.WalkInTime - Tuning.CloseUpTime);
             Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Lines));
+        }
+
+        [Test]
+        public void ACard_FollowsTheLastLine_OnBlack_ThenTheSceneEnds() {   // the job offer (level 4), the closing card (level 7)
+            var timeline = new CutsceneTimeline(Tuning, false, new[] { 2f }, card: true);
+            timeline.Skip();                                     // to the line
+            Run(timeline, 2f);
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Card));
+            Run(timeline, Tuning.FadeTime);
+            Assert.That(timeline.FadeAlpha, Is.EqualTo(1f).Within(0.05f), "faded to black for the card");
+            Run(timeline, Tuning.CardTime - Tuning.FadeTime);
+            Assert.That(timeline.Done, Is.True);
+        }
+
+        [Test]
+        public void Skip_DuringACard_EndsTheScene() {
+            var timeline = new CutsceneTimeline(Tuning, false, new[] { 2f }, card: true);
+            timeline.Skip();
+            timeline.Skip();
+            Assert.That(timeline.Phase, Is.EqualTo(CutscenePhase.Card));
+            timeline.Skip();
+            Assert.That(timeline.Done, Is.True);
         }
 
         [Test]

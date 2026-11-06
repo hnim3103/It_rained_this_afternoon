@@ -36,6 +36,9 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: "\u0110i\u1EC7n tho\u1EA1i rung.\n\nTin nh\u1EAFn t\u1EEB C\xD4NG NGH\u1EC6
+      M\xC2Y XANH:\n\"Ch\xFAc m\u1EEBng anh Minh \u0111\xE3 tr\xFAng tuy\u1EC3n.\nH\u1EB9n
+      g\u1EB7p anh th\u1EE9 Hai tu\u1EA7n sau!\""
     _poses:
     - Waving
     - Seated
@@ -55,6 +58,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - HandsOnHips
     - Seated
@@ -72,6 +76,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - Scolding
     - Seated
@@ -89,6 +94,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - 
     - SeatedLookingUp

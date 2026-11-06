@@ -6,6 +6,7 @@ namespace ItRained.Core {
         Dismount,   // Minh gets off
         CloseUp,    // the shot on Minh
         Lines,      // the people waiting speak, one line at a time
+        Card,       // a story card on black: the job offer (level 4), the closing card (level 7)
         Done,
     }
 }

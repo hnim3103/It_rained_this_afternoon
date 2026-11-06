@@ -41,6 +41,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - Welcoming
     - 
@@ -59,6 +60,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 00000000
+    _card: 
     _poses:
     - 
     - ArmsCrossed
@@ -79,6 +81,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - HandsOnHips
     - 
@@ -101,6 +104,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - LookingUp
     - HoldingOut

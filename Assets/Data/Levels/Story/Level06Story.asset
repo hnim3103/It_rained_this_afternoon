@@ -38,6 +38,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - Waving
     - ArmsCrossed
@@ -54,6 +55,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 00000000
+    _card: 
     _poses:
     - 
     - ArmsCrossed
@@ -70,6 +72,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - 
     - HoldingOutTowel
@@ -87,6 +90,7 @@ MonoBehaviour:
       _seconds: 0
     _emptyDoor: 0
     _absent: 
+    _card: 
     _poses:
     - 
     - HoldingOut
