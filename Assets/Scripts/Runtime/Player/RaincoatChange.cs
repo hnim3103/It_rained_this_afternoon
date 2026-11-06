@@ -23,13 +23,13 @@ namespace ItRained.Player {
 
         public void Tick(float dt, bool holding, bool canChange) {
             if (!holding) {
-                Cancel();
+                Stop();
                 _mustRelease = false;
                 return;
             }
 
             if (!canChange) {
-                Cancel();
+                Stop();
                 return;
             }
 
@@ -43,13 +43,14 @@ namespace ItRained.Player {
             Progress += dt / (IsWorn ? _tuning.TakeOffTime : _tuning.PutOnTime);
             if (Progress >= 1f) {
                 IsWorn = !IsWorn;
-                Cancel();
+                Stop();
                 _mustRelease = true;
                 Completed?.Invoke(IsWorn);
             }
         }
 
-        private void Cancel() {
+        /// <summary>Cuts a change short, keeping what is worn: letting go, moving off, or the run ending mid-change.</summary>
+        public void Stop() {
             IsChanging = false;
             Progress = 0f;
         }

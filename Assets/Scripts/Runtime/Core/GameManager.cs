@@ -35,6 +35,7 @@ namespace ItRained.Core {
         [SerializeField] private DestinationStage _stage;
         [SerializeField] private NightLights _night;
         [SerializeField] private ScreenFade _fade;
+        [SerializeField] private StatusBars _statusBars;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -63,6 +64,8 @@ namespace ItRained.Core {
         internal DestinationStage Stage => _stage;
         internal NightLights Night => _night;
         internal CutsceneDirector Director => _director;
+        internal StatusBars StatusBars => _statusBars;
+        internal DebugHud Hud => _hud;
 
         private void Awake() {
             if (_actions == null) {
@@ -121,6 +124,7 @@ namespace ItRained.Core {
             _flash.Apply(dt);
             _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
+            _statusBars.Apply(_status.Meter);
         }
 
         public void StartLevel(LevelConfig level) {
@@ -128,6 +132,7 @@ namespace ItRained.Core {
             _flow = new SessionFlow(_tuning.Session);
             BeginSystems();
             _hud.Begin(_text, _tuning.Session);
+            _statusBars.Begin(_text);
         }
 
         public void Restart() {
@@ -205,7 +210,8 @@ namespace ItRained.Core {
         // stats and crashes stay frozen from here. A loss first fades to black and puts the bike just before the spot.
         private void BeginArrival() {
             _flow.Arrive();
-            _bike.Motion.IsLocked = false; // a coat change cut short by the finish must not lock the parking bike
+            _raincoat.Change.Stop();   // a change cut short by the run ending: its bar goes, and it no longer locks the bike
+            _bike.Motion.IsLocked = false;
             ArrivalScene scene = ArrivalScenes.For(_run.Outcome);
             _scene = _level.Story != null ? _level.Story.Scene(scene) : null;
             float[] lines = _scene != null ? _scene.Seconds(_tuning.Session.LineTime) : new float[0];
