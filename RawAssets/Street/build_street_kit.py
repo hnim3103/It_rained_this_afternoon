@@ -77,7 +77,7 @@ def road_segment():
     """50 m of street from z 0 to 50: road 9.2 m wide centred on x 0, the curb on the right (+X); the sidewalk
     comes from the pack."""
     p = Piece("RoadSegment")
-    p.box((-30, -0.12, 0), (30, -0.1, 50), STAIN)                 # ground under everything
+    p.box((-10, -0.12, 0), (30, -0.1, 50), STAIN)   # ground under everything, up to the canal bank
     p.box((-4.6, -0.1, 0), (4.6, 0, 50), ASPHALT)
     for x in (-1.5, 1.5):                                         # dashed lane lines, 3 m every 10 m
         for z in range(0, 50, 10):
