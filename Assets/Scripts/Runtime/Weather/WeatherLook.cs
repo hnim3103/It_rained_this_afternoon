@@ -20,6 +20,16 @@ namespace ItRained.Weather {
         [SerializeField] private Color _clearFogColor = new Color(0.75f, 0.8f, 0.85f);
         [SerializeField] private Color _darkFogColor = new Color(0.33f, 0.36f, 0.4f);
 
+        [Header("Wet road")]
+        [SerializeField, Min(0.01f), Tooltip("s of rain to soak the road")] private float _wetTime = 5f;
+        [SerializeField, Min(0.01f), Tooltip("s without rain to dry it")] private float _dryTime = 20f;
+        [SerializeField, Range(0f, 1f), Tooltip("road smoothness when soaked (dry keeps the material's own)")] private float _wetSmoothness = 0.85f;
+        [SerializeField, Range(0f, 1f), Tooltip("× the road colour when soaked")] private float _wetDarken = 0.7f;
+
+        [Header("Lightning")]
+        [SerializeField, Min(1f), Tooltip("× the sun and ambient light during a flash")] private float _flashBoost = 3f;
+        [SerializeField, Min(0.01f), Tooltip("s a flash lasts")] private float _flashTime = 0.1f;
+
         [Header("Clouds")]
         [SerializeField, Min(1), Tooltip("cloud slots in the sky")] private int _cloudCount = 36;
         [SerializeField, Tooltip("× the cloud model's size, rolled per cloud")] private FloatRange _cloudSize = new FloatRange(1.5f, 3f);
@@ -40,6 +50,13 @@ namespace ItRained.Weather {
         public FloatRange CloudSideDistance => _cloudSideDistance;
         public float CloudSpan => _cloudSpan;
         public float CloudDrift => _cloudDrift;
+
+        public float WetTime => _wetTime;
+        public float DryTime => _dryTime;
+        public float WetSmoothness => _wetSmoothness;
+        public float WetDarken => _wetDarken;
+        public float FlashBoost => _flashBoost;
+        public float FlashTime => _flashTime;
 
         public int MaxRainParticles => _maxRainParticles;
         public float RainLifetime => _rainLifetime;

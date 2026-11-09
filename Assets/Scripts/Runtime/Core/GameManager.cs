@@ -119,7 +119,7 @@ namespace ItRained.Core {
                 _camera.Apply(_bike.Motion, dt);
             }
             _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn);
-            _weatherView.Apply(_weather.Machine);
+            _weatherView.Apply(_weather.Machine, dt);
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
             _street.Follow(_bike.Motion.Distance);

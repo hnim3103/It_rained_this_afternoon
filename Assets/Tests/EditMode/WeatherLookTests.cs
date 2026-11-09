@@ -25,6 +25,12 @@ namespace ItRained.Tests {
             Assert.That(_look.DarkSky, Is.EqualTo(0.35f));
             Assert.That(_look.Fog.Min, Is.EqualTo(0.012f));   // thick enough to hide the street end ~150 m ahead
             Assert.That(_look.Fog.Max, Is.EqualTo(0.03f));
+            Assert.That(_look.WetTime, Is.EqualTo(5f));   // development_plan §3.1: wets in 5 s, dries in 20 s
+            Assert.That(_look.DryTime, Is.EqualTo(20f));
+            Assert.That(_look.WetSmoothness, Is.EqualTo(0.85f));
+            Assert.That(_look.WetDarken, Is.EqualTo(0.7f));
+            Assert.That(_look.FlashBoost, Is.EqualTo(3f));   // lightning × 3 for 0.1 s
+            Assert.That(_look.FlashTime, Is.EqualTo(0.1f));
         }
 
         [Test]

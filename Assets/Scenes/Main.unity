@@ -1234,7 +1234,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 14f1c199c4152b04b9491ed81f5d860b, type: 3}
+  m_Resource: {fileID: 8300000, guid: 3da5fc52d57cd8d4cb559b81b5d57b4e, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -1336,6 +1336,7 @@ MonoBehaviour:
   _sun: {fileID: 1060042414}
   _rain: {fileID: 1333201392}
   _thunder: {fileID: 658916748}
+  _wetRoad: {fileID: 1639859735}
 --- !u!114 &658916750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3568,6 +3569,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1639859734}
   - component: {fileID: 1639859733}
+  - component: {fileID: 1639859735}
   m_Layer: 0
   m_Name: Street
   m_TagString: Untagged
@@ -3608,6 +3610,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1639859735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1639859732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8929ccf3f6644b6bb87f65e5cefa16e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Environment.WetRoad
 --- !u!1 &1660679162
 GameObject:
   m_ObjectHideFlags: 0
