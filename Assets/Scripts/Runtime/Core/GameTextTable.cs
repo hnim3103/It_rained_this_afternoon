@@ -20,6 +20,13 @@ namespace ItRained.Core {
 
         [Header("Riding (GDD §7)")]
         [SerializeField] private string _pullOverHint = "Mưa rồi! Tấp vào lề (D)";
+
+        [Header("Level 1 hints (phase 2 plan, task 8; drafts but the pull-over line)")]
+        [SerializeField] private string _throttleHint = "Giữ W để chạy";
+        [SerializeField] private string _changeLaneHint = "Giữ A để ra làn ngoài, nhanh hơn";
+        [SerializeField] private string _holdRaincoatHint = "Giữ E để mặc áo mưa";
+        [SerializeField] private string _backToSpeedHint = "Nhìn gương trái trước khi ra làn ngoài";
+
         [SerializeField, Tooltip("HUD bar label")] private string _wetLabel = "Ướt";
         [SerializeField, Tooltip("HUD bar label")] private string _embarrassmentLabel = "Quê";
 
@@ -33,6 +40,10 @@ namespace ItRained.Core {
         public string StartHint => _startHint;
         public string Paused => _paused;
         public string PullOverHint => _pullOverHint;
+        public string ThrottleHint => _throttleHint;
+        public string ChangeLaneHint => _changeLaneHint;
+        public string HoldRaincoatHint => _holdRaincoatHint;
+        public string BackToSpeedHint => _backToSpeedHint;
         public string WetLabel => _wetLabel;
         public string EmbarrassmentLabel => _embarrassmentLabel;
 

@@ -57,7 +57,8 @@ namespace ItRained.UI {
         }
 
         private void ShowMessage(SessionFlow flow, LevelConfig level, LevelRun run, WeatherMachine weather, RaincoatChange coat) {
-            bool hint = flow.State == SessionState.Playing && weather.Phase == WeatherPhase.Raining && !coat.IsWorn;
+            bool hint = flow.State == SessionState.Playing && weather.Phase == WeatherPhase.Raining && !coat.IsWorn
+                && level.Number != 1;   // level 1 has its own hints (HintBar)
             int count = flow.State == SessionState.Countdown ? Mathf.CeilToInt(flow.CountdownLeft) : 0;
             int key = (int)flow.State * 100 + count * 2 + (hint ? 1 : 0);
             if (key == _messageKey) {

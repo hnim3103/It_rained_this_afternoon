@@ -38,6 +38,10 @@ namespace ItRained.Core {
         [SerializeField] private StatusBars _statusBars;
         [SerializeField] private DialogueBox _dialogue;
         [SerializeField] private VisorDrops _visor;
+        [SerializeField] private TutorialHints _hintTuning;
+        [SerializeField] private HintBar _hintBar;
+
+        private HintSequencer _hints;   // level 1 only
         [SerializeField] private WheelSplashes _splashes;
 
         private SessionFlow _flow;
@@ -61,6 +65,9 @@ namespace ItRained.Core {
         internal TrafficSpawner Traffic => _traffic;
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
+        internal FirstPersonCamera Camera => _camera;
+        internal HintSequencer Hints => _hints;
+        internal HintBar HintBar => _hintBar;
         internal Cockpit Cockpit => _cockpit;
         internal CutsceneTimeline Arrival => _arrival; // tests
         internal void SkipArrival() => _arrival?.Skip();
@@ -104,9 +111,15 @@ namespace ItRained.Core {
                     _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
                     if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
                         _flash.Play();
+                        _camera.Shake();
                     }
                     _weather.Tick(dt);
                     _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+                    WeatherMachine sky = _weather.Machine;
+                    bool rainComing = sky.Level != WeatherLevel.Clear
+                        || (sky.Phase == WeatherPhase.Warning && sky.Forecast != WeatherLevel.Clear);
+                    _hints?.Tick(_bike.Motion.Speed, _bike.Motion.Lane, _raincoat.Change.CanChange(_bike.Motion), rainComing,
+                        _raincoat.Change.IsWorn);
                     _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
                     if (_run.Outcome != RunOutcome.Playing) {
                         BeginArrival();   // a loss too: its scene plays at the destination (story_plan.md §7)
@@ -135,6 +148,8 @@ namespace ItRained.Core {
             _statusBars.gameObject.SetActive(_flow.State != SessionState.Arriving);   // hidden while the scene is filmed
             _statusBars.Apply(_status.Meter);
             _dialogue.Apply(Time.deltaTime);
+            string hint = _flow.State == SessionState.Playing && _hints != null ? _hintTuning.TextFor(_hints.Current, _text) : string.Empty;
+            _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
         }
 
         public void StartLevel(LevelConfig level) {
@@ -169,6 +184,7 @@ namespace ItRained.Core {
             _clouds.Begin(seed, time != null ? time.SkyTint : Color.white);
             _traffic.Begin(_level, _tuning.Bike, seed);
             _flash.Begin();
+            _hints = _level.Number == 1 ? new HintSequencer(_hintTuning.ThrottleDoneSpeed, _hintTuning.OutwardDoneLane) : null;
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
