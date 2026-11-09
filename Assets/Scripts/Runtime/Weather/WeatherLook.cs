@@ -26,6 +26,12 @@ namespace ItRained.Weather {
         [SerializeField, Range(0f, 1f), Tooltip("road smoothness when soaked (dry keeps the material's own)")] private float _wetSmoothness = 0.85f;
         [SerializeField, Range(0f, 1f), Tooltip("× the road colour when soaked")] private float _wetDarken = 0.7f;
 
+        [Header("Visor drops")]
+        [SerializeField, Tooltip("drop alpha: clear, drizzle, rain, downpour")] private float[] _visorAlpha = { 0f, 0.3f, 0.45f, 0.6f };
+        [SerializeField, Min(0.01f), Tooltip("s for the alpha to change by 1")] private float _visorFadeTime = 2f;
+        [SerializeField, Tooltip("screen heights a second the running drops slide when standing")] private float _visorSlide = 0.05f;
+        [SerializeField, Tooltip("extra screen heights a second per m/s of speed")] private float _visorSlidePerSpeed = 0.01f;
+
         [Header("Lightning")]
         [SerializeField, Min(1f), Tooltip("× the sun and ambient light during a flash")] private float _flashBoost = 3f;
         [SerializeField, Min(0.01f), Tooltip("s a flash lasts")] private float _flashTime = 0.1f;
@@ -55,6 +61,10 @@ namespace ItRained.Weather {
         public float DryTime => _dryTime;
         public float WetSmoothness => _wetSmoothness;
         public float WetDarken => _wetDarken;
+        public float[] VisorAlpha => _visorAlpha;
+        public float VisorFadeTime => _visorFadeTime;
+        public float VisorSlide => _visorSlide;
+        public float VisorSlidePerSpeed => _visorSlidePerSpeed;
         public float FlashBoost => _flashBoost;
         public float FlashTime => _flashTime;
 

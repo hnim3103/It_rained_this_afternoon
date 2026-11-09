@@ -37,6 +37,7 @@ namespace ItRained.Core {
         [SerializeField] private ScreenFade _fade;
         [SerializeField] private StatusBars _statusBars;
         [SerializeField] private DialogueBox _dialogue;
+        [SerializeField] private VisorDrops _visor;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -125,6 +126,7 @@ namespace ItRained.Core {
             _street.Follow(_bike.Motion.Distance);
             _traffic.Apply();
             _flash.Apply(dt);
+            _visor.Apply(dt, _weather.Machine.Level, _bike.Motion.Speed, _flow.State != SessionState.Arriving);
             bool card = _flow.State == SessionState.Arriving && _arrival.Phase == CutscenePhase.Card;
             _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f, card ? _scene.Card : string.Empty);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
