@@ -297,6 +297,22 @@ Goal: level 1 at final quality, running on the Web.
 20 MB (the game's budget is 30 MB). If it fails: cut visual cost — droplets, mirror refresh every other frame, particle
 count, shadow distance — before starting Phase 3.
 
+**Gate 2 result (2026-11-09): passed.** Web build (14.2 MB) opened with `?stress`: the `StressTest` level, 2.0
+vehicles/s and a downpour from the first seconds, in Chrome on a Dell G15 5511 (16 GB). The integrated-graphics case was
+measured by setting Chrome to the laptop's Intel UHD GPU (Windows graphics setting "Power saving"). Readings from the
+in-game overlay (`PerfOverlay`) after 19–25 s of the 60 s window; the browser caps the frame rate at the screen's 120 Hz.
+
+| GPU | Quality | Average FPS | 1 % low FPS |
+|---|---|---|---|
+| Intel UHD (integrated) | High | 46 | **35** |
+| Intel UHD (integrated) | Low | 120 (screen cap) | 105 |
+| NVIDIA (dedicated) | High | 120 (screen cap) | 105–111 |
+
+It passes on the second clause: Low holds 60 FPS and High stays above 30 in the worst case. High on integrated graphics
+has little margin (35 against 30); the next lever is shadows, as High draws about 3× Low's triangles in the Editor
+(591 k against 199 k, mostly four shadow cascades over 60 m). Per-frame garbage in the build is gone (the street recycler
+and the wheel splashes allocated 72 bytes a frame; both now allocate nothing, with a test).
+
 ### Phase 3 — Content (weeks 9–11)
 
 | # | Branch | Deliverable | Done when | Skills |

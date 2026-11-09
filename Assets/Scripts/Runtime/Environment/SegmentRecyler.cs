@@ -1,5 +1,4 @@
-using System;
-using System.Linq;
+using UnityEngine;
 
 namespace ItRained.Environment {
     /// <summary>Start Z of each street segment, the first one behind the start; segments that fall a full length behind jump to the front.</summary>
@@ -20,13 +19,29 @@ namespace ItRained.Environment {
             bool moved = false;
             int rear = Rearmost();
             while (Positions[rear] + _length < playerZ - _length) {
-                Positions[rear] = Positions.Max() + _length;
+                Positions[rear] = Frontmost() + _length;
                 moved = true;
                 rear = Rearmost();
             }
             return moved;
         }
 
-        private int Rearmost() => Array.IndexOf(Positions, Positions.Min());
+        private int Rearmost() {
+            int rear = 0;
+            for (int i = 1; i < Positions.Length; i++) {
+                if (Positions[i] < Positions[rear]) {
+                    rear = i;
+                }
+            }
+            return rear;
+        }
+
+        private float Frontmost() {
+            float front = Positions[0];
+            for (int i = 1; i < Positions.Length; i++) {
+                front = Mathf.Max(front, Positions[i]);
+            }
+            return front;
+        }
     }
 }

@@ -1,6 +1,8 @@
 using System.Linq;
 using ItRained.Environment;
 using NUnit.Framework;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;   // Unity's Is: NUnit's plus Is.Not.AllocatingGCMemory()
 
 namespace ItRained.Tests {
     public sealed class SegmentRecyclerTests {
@@ -48,6 +50,15 @@ namespace ItRained.Tests {
             var recycler = new SegmentRecycler(4, Length);
             recycler.Update(101f);
             Assert.That(recycler.Update(101f), Is.False);
+        }
+    
+        [Test]
+        public void EveryFrame_AllocatesNothing() {   // it runs each frame of the ride (Gate 2: no garbage per frame)
+            var recycler = new SegmentRecycler(5, Length);
+            float z = 0f;
+            TestDelegate frame = () => recycler.Update(z += 0.3f);
+            frame();   // the lambda's first run compiles it
+            Assert.That(frame, Is.Not.AllocatingGCMemory());
         }
     }
 }
