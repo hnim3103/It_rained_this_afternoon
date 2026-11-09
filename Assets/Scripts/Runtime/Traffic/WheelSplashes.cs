@@ -23,7 +23,8 @@ namespace ItRained.Traffic {
 
         public void Apply(float dt, IReadOnlyList<Vehicle> vehicles, float playerZ, float wetness, BikeTuning bike) {
             var emit = new ParticleSystem.EmitParams();
-            foreach (Vehicle vehicle in vehicles) {
+            for (int v = 0; v < vehicles.Count; v++) {
+                Vehicle vehicle = vehicles[v];
                 float rate = _splashes.PerSecond(wetness, vehicle.Speed, vehicle.Z - playerZ);
                 int count = Mathf.FloorToInt(rate * dt + Random.value);   // whole drops, the fraction by chance
                 if (count == 0) {
