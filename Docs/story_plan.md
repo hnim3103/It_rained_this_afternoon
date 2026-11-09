@@ -8,7 +8,7 @@ The GDD's numbers per level (distance, time, limits, warnings, traffic) do not c
 
 ## 1. The story in one paragraph
 
-Minh, a 25-year-old man, has a dull job at an old trading company and a boss who notices every minute. Over one rainy week in the
+Minh, a 25-year-old man, works at him3107 studio, a small game studio, for a boss who notices every minute. Over one rainy week in the
 monsoon season Minh rides the same kind of Saigon street every day: Monday late to work, Tuesday to a secret interview
 at a bright new company, Wednesday to a first date with Lan at a café, Thursday home through rush hour to a family who
 hears the good news, Friday to a friend's birthday through sudden showers, Saturday to pick Lan up under her father's
@@ -28,7 +28,7 @@ Time of day uses the presets in `Docs/art_direction.md` §5 (that table's level 
 
 | # | Day and time | Ride (GDD title) | Destination | Who waits | Light |
 |---|---|---|---|---|---|
-| 1 | Mon 7:40 | Sáng thứ Hai đi làm | Old trading company office | Mr Hùng, the boss | Morning |
+| 1 | Mon 7:40 | Sáng thứ Hai đi làm | him3107 studio, a game studio | Mr Hùng, the boss | Morning |
 | 2 | Tue 9:00 | Đi phỏng vấn | Glass lobby of a new tech company | Ms Thảo, interviewer; a receptionist | Morning (brighter, Day sky) |
 | 3 | Wed 18:30 | Đi hẹn hò | Garden café with fairy lights | Lan | Sunset |
 | 4 | Thu 17:30 | Giờ tan tầm | Family house down a hẻm (alley) | Mum and Grandma at the gate | Afternoon (golden) |
@@ -38,7 +38,7 @@ Time of day uses the presets in `Docs/art_direction.md` §5 (that table's level 
 
 ### Level 1 — Monday: late for the boss
 - **Intro (draft):** "Tám giờ vào làm. Sếp Hùng đứng cửa điểm danh từng người."
-- **Destination:** the existing `OfficeEntrance` (sign: "CÔNG TY TNHH THƯƠNG MẠI PHÚC AN") against a tired grey office front.
+- **Destination:** the existing `OfficeEntrance` (sign: "him3107 studio", designer, 2026-11-06) against a grey office front.
 - **People:** Mr Hùng (done: the boss); two colleagues hurrying in.
 - **Reactions to design later:** dry — taps his watch, nods; wet — stares at the puddle; poncho on a dry day — stifles a laugh.
 - **Street mood:** ordinary morning, light traffic, shop shutters half up.
@@ -136,7 +136,8 @@ characters stay consistent and cost little each.
 
 1. Minh is male.
 2. Level 3 is at 18:30, so the date happens at sunset.
-3. Company names on signs are invented ("PHÚC AN", "MÂY XANH"); check none collides with a real brand before release.
+3. Company names on signs are invented ("MÂY XANH"); check none collides with a real brand before release. Minh's own company
+   is the designer's him3107 studio (2026-11-06).
 4. Lan rides pillion in level 7 (a seated passenger on the stand-in bike in the arrival shot).
 
 ## 7. Arrival cutscenes (designer, 2026-11-06)
@@ -175,11 +176,86 @@ player stays Minh. This needs one Minh model with a helmet, built with the chara
 | Outcome | Scene |
 |---|---|
 | Victory | The boss stands at the door, arms crossed, tapping his foot, smoking. Then he concedes: "Thời tiết thế này mà vẫn đến đúng giờ. Đúng là xứng đáng với mức lương 5 triệu!" (Despite this weather you made it on time. You really deserve your 5-million-VND salary!) |
-| Late | The boss scolds Minh for being late. |
-| Soaked | Cut to inside the office: the coworkers laugh at Minh, soaked through. Needs an office interior set and two coworker models. |
-| Embarrassed | The boss looks up at the clear sky, then back at Minh's poncho, and asks dryly: "Hôm nay công ty mình có bão riêng à?" (Is there a private storm over our office today?) |
+| Late | The door is empty; Minh walks in. Inside the office the boss, standing in the aisle, scolds him: "Mấy giờ rồi hả? Tháng này trừ lương!" |
+| Soaked | The door is empty; Minh walks in. Inside the office the coworkers laugh at him, soaked through: "Ha ha! Minh bơi tới công ty à?" |
+| Embarrassed | The door is empty; Minh walks in, still in his poncho. Inside the office the boss, hands on hips, asks dryly: "Hôm nay công ty mình có bão riêng à?" (Is there a private storm over our office today?) |
+
+Only on time does the boss wait at the door. On every failure the door is empty: Minh gets off, walks into the
+office, and the scene cuts inside, where he walks in by the office door before the lines (designer, 2026-11-06).
+So the boss is never both outside and inside.
 
 All lines are drafts in the designer's voice, to be polished later.
+
+### Levels 2–7: draft for review (2026-11-06)
+
+**Status: draft by the developer, waiting for the designer's corrections.** Written on level 1's pattern: the
+person waiting greets Minh on time; each failure picks who is there and how they react. Unlike level 1, every scene
+plays at its destination: the café, the eatery and the family home are open to the street, so no new interior is
+needed. "Empty" names who is missing from the door. Pose names marked * are new (list below).
+
+**Level 2: Tuesday, the interview (Chị Thảo, the receptionist, the guard; tech lobby)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | Thảo at the glass door, one hand out (Welcoming*); the guard nods | Thảo: "Đúng giờ ghê! Mời anh vào, mình bắt đầu luôn nhé." |
+| Late | Thảo is gone (empty); the guard at the door, arms crossed | Guard: "Chị Thảo vừa phỏng vấn người khác rồi cậu ơi." |
+| Soaked | The receptionist holds out a towel (HoldingOut*, towel*); Thảo behind, hands on hips | Receptionist: "Anh lau tạm đi ạ." · Thảo: "…Mình dời sang tuần sau nhé." |
+| Embarrassed | The guard reaches to help peel off the poncho (HoldingOut*); Thảo looking up | Guard: "Trời nắng mà cậu mặc áo mưa đi phỏng vấn à?" · Thảo: "Cẩn thận là tốt… nhưng không cần đến thế." |
+
+**Level 3: Wednesday, the first date (Lan, the waiter; garden café)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | Lan stands up at her table and waves (Waving*), two iced coffees on it | Lan: "Anh tới rồi! Em gọi sẵn cà phê sữa đá nè." |
+| Late | Lan seated, looking at her phone (LookingAtPhone*, phone*); the waiter with a tray | Lan: "Em đợi anh nửa tiếng rồi đó…" · Waiter: "Chị ấy gọi ly thứ ba rồi anh." |
+| Soaked | Lan laughing, holding out tissues (HoldingOut*) | Lan: "Trời ơi, ướt hết rồi! Khăn giấy nè anh." |
+| Embarrassed | Lan covers her face, laughing (CoveringFaceLaughing*) | Lan: "Trời có mưa đâu anh… ha ha ha!" |
+
+**Level 4: Thursday, home for dinner (Mẹ, Bà nội; family house)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | Mẹ at the alley gate, ladle up (Waving*, ladle*); Bà on her stool | Mẹ: "Về rồi hả con! Rửa tay rồi ăn cơm, có canh chua." Then the phone rings: the job offer (a text card). |
+| Late | Mẹ, hands on hips; Bà on her stool | Mẹ: "Cơm nguội hết rồi con ơi!" · Bà: "Thôi để bà hâm lại cho." |
+| Soaked | Mẹ points at the floor (Scolding) | Mẹ: "Đứng đó! Nước nhỏ ướt hết nhà rồi kìa." |
+| Embarrassed | Bà looks up at the sky, then at the poncho (LookingUp) | Bà: "Trong nhà mưa hay sao mà mặc áo mưa vậy con?" |
+
+**Level 5: Friday, Tuấn's birthday (Tuấn, Khoa, Vy; street eatery)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | All three raise their glasses at the table (Cheers*, glass*) | Tuấn: "Tới rồi! Dô dô dô!" |
+| Late | Tuấn points at three full glasses (Scolding); the others laugh (SeatedLaughing) | Tuấn: "Trễ rồi, phạt ba ly!" · Khoa: "Ba ly, không thương lượng!" |
+| Soaked | Everyone cheers anyway (Cheers*) | Vy: "Ướt hết rồi thì nhậu luôn! Dô!" |
+| Embarrassed | Khoa and Vy hold up their phones (PhonePhoto*, phone*) | Khoa: "Đứng yên đó, để tụi tao chụp tấm hình!" |
+
+**Level 6: Saturday, picking Lan up (Lan, her father; Lan's house)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | The father at the gate, arms crossed, nods; Lan beside him waves (Waving*) | Bố Lan: "Ừm. Chở con bé cẩn thận." · Lan: "Đi thôi anh!" |
+| Late | Lan has gone back inside (empty); the father alone at the gate, arms crossed | Bố Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." |
+| Soaked | The father holds out an old towel (HoldingOut*, towel*) | Bố Lan: "Lau đi. Đừng để con bé ướt." |
+| Embarrassed | The father holds out his own, nicer raincoat (HoldingOut*) | Bố Lan: "Áo đó cũ rồi, lấy cái của bác mà mặc." |
+
+**Level 7: Sunday, the storm, Lan comes home (Bố, Mẹ, Bà nội, Bi, the dog; Lan rides pillion)**
+
+| Outcome | Who, where, pose | Lines |
+|---|---|---|
+| Victory | The family at the door, clapping (Clapping*); Lan gets off the pillion | Bố: "Về rồi! Cả nhà vỗ tay nào!" · Lan: "Con chào hai bác ạ." Then the closing card. |
+| Late | The family already at the table, eating (Seated) | Mẹ: "Cả nhà ăn xong hết rồi…" · Bi: "Em ăn luôn phần anh rồi!" |
+| Soaked | Mẹ and Bố rush out with towels (HoldingOut*, towel*) | Mẹ: "Lấy khăn! Lấy khăn mau lên!" |
+| Embarrassed | Bi holds up a phone (PhonePhoto*, phone*) | Bi: "Anh hai ơi, cho em chụp hình với!" |
+
+**What this draft needs**
+- **New poses (*):** Welcoming, Waving, HoldingOut, LookingAtPhone, CoveringFaceLaughing, Cheers, PhonePhoto,
+  Clapping.
+- **New props:** a towel, a phone, a beer glass, a ladle.
+- **For the Victory scenes of levels 3, 6 and 7:** Lan's seated table pose, the father's nod, and Lan getting off the
+  pillion.
+- **Open:**
+  - level 7 has Lan arrive on the pillion in every outcome; is that right for the failures too?
+  - the job-offer card (level 4) and the closing card (level 7) are designed with the cutscenes (§2).
 
 **Build order.** Level 1's four scenes first, as the pattern: the camera shots, Minh's dismount, the cast's poses
 and props (the cigarette, the tapping foot), the dialogue box, the office cut. The other six levels follow on the

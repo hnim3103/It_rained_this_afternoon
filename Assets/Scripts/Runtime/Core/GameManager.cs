@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ItRained.Cameras;
 using ItRained.Environment;
 using ItRained.Player;
@@ -6,6 +7,7 @@ using ItRained.Weather;
 using ItRained.Traffic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace ItRained.Core {
     /// <summary>Composition root and the only Update: session keys, then every system in frame order with the session's dt.</summary>
@@ -29,8 +31,18 @@ namespace ItRained.Core {
         [SerializeField] private RaincoatProgressBar _raincoatBar;
         [SerializeField] private DebugHud _hud;
         [SerializeField] private Cockpit _cockpit;
-        [SerializeField] private ArrivalShot _arrivalShot;
+        [SerializeField, FormerlySerializedAs("_arrivalShot")] private CutsceneDirector _director;
         [SerializeField] private DestinationStage _stage;
+        [SerializeField] private NightLights _night;
+        [SerializeField] private ScreenFade _fade;
+        [SerializeField] private StatusBars _statusBars;
+        [SerializeField] private DialogueBox _dialogue;
+        [SerializeField] private VisorDrops _visor;
+        [SerializeField] private TutorialHints _hintTuning;
+        [SerializeField] private HintBar _hintBar;
+
+        private HintSequencer _hints;   // level 1 only
+        [SerializeField] private WheelSplashes _splashes;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -38,7 +50,8 @@ namespace ItRained.Core {
         private InputAction _restart;
         private InputAction _next;
         private AutoPark _park;
-        private ArrivalTimeline _arrival;
+        private CutsceneTimeline _arrival;
+        private ArrivalSceneData _scene;   // null on a level without a story (tests)
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
@@ -52,10 +65,19 @@ namespace ItRained.Core {
         internal TrafficSpawner Traffic => _traffic;
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
+        internal FirstPersonCamera Camera => _camera;
+        internal HintSequencer Hints => _hints;
+        internal HintBar HintBar => _hintBar;
         internal Cockpit Cockpit => _cockpit;
-        internal ArrivalTimeline Arrival => _arrival; // tests
+        internal CutsceneTimeline Arrival => _arrival; // tests
         internal void SkipArrival() => _arrival?.Skip();
         internal DestinationStage Stage => _stage;
+        internal NightLights Night => _night;
+        internal CutsceneDirector Director => _director;
+        internal StatusBars StatusBars => _statusBars;
+        internal DialogueBox Dialogue => _dialogue;
+        internal ScreenFade Fade => _fade;
+        internal DebugHud Hud => _hud;
 
         private void Awake() {
             if (_actions == null) {
@@ -89,33 +111,45 @@ namespace ItRained.Core {
                     _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
                     if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
                         _flash.Play();
+                        _camera.Shake();
                     }
                     _weather.Tick(dt);
                     _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+                    WeatherMachine sky = _weather.Machine;
+                    bool rainComing = sky.Level != WeatherLevel.Clear
+                        || (sky.Phase == WeatherPhase.Warning && sky.Forecast != WeatherLevel.Clear);
+                    _hints?.Tick(_bike.Motion.Speed, _bike.Motion.Lane, _raincoat.Change.CanChange(_bike.Motion), rainComing,
+                        _raincoat.Change.IsWorn);
                     _run.Tick(dt, _bike.Motion.Distance, _status.Meter);
-                    if (_run.Outcome == RunOutcome.Won) {
-                        BeginArrival();
-                    }
-                    else if (_run.Outcome != RunOutcome.Playing) {
-                        _flow.Finish();
+                    if (_run.Outcome != RunOutcome.Playing) {
+                        BeginArrival();   // a loss too: its scene plays at the destination (story_plan.md §7)
                     }
                 }
             }
 
-            if (_flow.State == SessionState.Arriving) {
-                _arrivalShot.Apply(_arrival.CameraBlend, _bike.transform);
+            if (_flow.State == SessionState.Arriving && _arrival.Phase != CutscenePhase.Fade) {
+                _director.Apply(_arrival, _bike.transform, _stage.Cast);
             }
             else {
                 _camera.Apply(_bike.Motion, dt);
             }
             _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn);
-            _weatherView.Apply(_weather.Machine);
+            _weatherView.Apply(_weather.Machine, dt);
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
             _street.Follow(_bike.Motion.Distance);
             _traffic.Apply();
+            _splashes.Apply(dt, _traffic.Flow.Vehicles, _bike.Motion.Distance, _weatherView.Wetness, _tuning.Bike);
             _flash.Apply(dt);
+            _visor.Apply(dt, _weather.Machine.Level, _bike.Motion.Speed, _flow.State != SessionState.Arriving);
+            bool card = _flow.State == SessionState.Arriving && _arrival.Phase == CutscenePhase.Card;
+            _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f, card ? _scene.Card : string.Empty);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
+            _statusBars.gameObject.SetActive(_flow.State != SessionState.Arriving);   // hidden while the scene is filmed
+            _statusBars.Apply(_status.Meter);
+            _dialogue.Apply(Time.deltaTime);
+            string hint = _flow.State == SessionState.Playing && _hints != null ? _hintTuning.TextFor(_hints.Current, _text) : string.Empty;
+            _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
         }
 
         public void StartLevel(LevelConfig level) {
@@ -123,6 +157,8 @@ namespace ItRained.Core {
             _flow = new SessionFlow(_tuning.Session);
             BeginSystems();
             _hud.Begin(_text, _tuning.Session);
+            _statusBars.Begin(_text);
+            _dialogue.Hide();
         }
 
         public void Restart() {
@@ -140,16 +176,19 @@ namespace ItRained.Core {
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
             _street.Begin(_tuning.Road, seed, Spot);
-            _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot);
-            _weatherView.Begin(_level.Story != null ? _level.Story.TimeOfDay : null);
+            _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot, _tuning.Road.SidewalkHeight);   // the set stands on the sidewalk
+            TimeOfDay time = _level.Story != null ? _level.Story.TimeOfDay : null;
+            _weatherView.Begin(time);
+            _night.Apply(time != null && time.LampsOn, _street.transform, _stage.transform);
             _weather.Begin(weather, seed);
-            _clouds.Begin(seed);
+            _clouds.Begin(seed, time != null ? time.SkyTint : Color.white);
             _traffic.Begin(_level, _tuning.Bike, seed);
             _flash.Begin();
+            _hints = _level.Number == 1 ? new HintSequencer(_hintTuning.ThrottleDoneSpeed, _hintTuning.OutwardDoneLane) : null;
             _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
-            _arrivalShot.Begin();
+            _director.Begin();
         }
 
         private void HandleSessionKeys() {
@@ -194,24 +233,60 @@ namespace ItRained.Core {
             }
         }
 
-        // Won: the game takes the bike to the curb; the clock, the stats and crashes stay frozen from here.
+        // The run is over, won or lost: the game takes the bike to the curb and plays the outcome's scene; the clock, the
+        // stats and crashes stay frozen from here. A loss first fades to black and puts the bike just before the spot.
         private void BeginArrival() {
             _flow.Arrive();
-            _bike.Motion.IsLocked = false; // a coat change cut short by the finish must not lock the parking bike
-            _arrival = new ArrivalTimeline(_tuning.Session);
-            ArrivalReaction reaction = ArrivalReactions.Pick(_raincoat.Change.IsWorn, _weather.Machine.Level,
-                _status.Meter.Wetness, _status.Meter.WetLimit, _tuning.Session.WetArrivalShare);
-            _hud.ShowArrival(_level.Story != null ? _level.Story.Line(reaction) : _text.ForArrival(reaction));
-            _arrivalShot.Play(_bike.transform, _raincoat.Change.IsWorn);
+            _raincoat.Change.Stop();   // a change cut short by the run ending: its bar goes, and it no longer locks the bike
+            _bike.Motion.IsLocked = false;
+            ArrivalScene scene = ArrivalScenes.For(_run.Outcome);
+            _scene = _level.Story != null ? _level.Story.Scene(scene) : null;
+            float[] lines = _scene != null ? _scene.Seconds(_tuning.Session.LineTime) : new float[0];
+            _arrival = new CutsceneTimeline(_tuning.Session, ArrivalScenes.Fades(scene), lines, walkIn: _scene != null && _scene.EmptyDoor,
+                card: _scene != null && !string.IsNullOrEmpty(_scene.Card));
+            if (!ArrivalScenes.Fades(scene)) {
+                PlayScene();
+            }
+        }
+
+        private void PlayScene() {
+            Transform set = _stage.Set;
+            var pose = set != null ? new Pose(set.position, set.rotation)
+                : new Pose(new Vector3(_tuning.Road.FacadeX, _tuning.Road.SidewalkHeight, Spot), Quaternion.Euler(0f, -90f, 0f));   // where a set would stand
+            _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set, _stage.Cast, _tuning.Road);
+        }
+
+        // The line's speaker by name (from the cast of where it is said) and its text; no name for a caption.
+        private (string Speaker, string Text) Said(int line) {
+            SceneLine said = _scene.Lines[line];
+            IReadOnlyList<StoryActor> people = _scene.InCut(line) ? _scene.CutCast : _level.Story.Cast;
+            return (said.Speaker >= 0 && said.Speaker < people.Count ? people[said.Speaker].Name : string.Empty, said.Text);
         }
 
         private void TickArrival(float dt, ref RideCommands commands) {
+            if (_arrival.Phase == CutscenePhase.Fade) {
+                _arrival.Tick(dt, false);
+                if (_arrival.FadeJustEnded) {   // black: move the bike before the spot, then ride in like a win
+                    SessionTuning session = _tuning.Session;
+                    _bike.Motion.PlaceAt(Spot - session.ApproachDistance, session.ApproachSpeed);
+                    _bike.Tick(0f, default);
+                    PlayScene();
+                }
+                return;
+            }
             commands = _park.Commands(_bike.Motion, Spot); // the player's keys no longer steer
             _bike.Tick(dt, commands);
             _traffic.Tick(dt, _bike.Motion, _weather.Machine.Level != WeatherLevel.Clear);
             _weather.Tick(dt);
             _arrival.Tick(dt, _park.IsParked(_bike.Motion, Spot));
-            if (_arrival.Done){
+            if (_scene != null && _arrival.Line >= 0) {
+                (string speaker, string text) = Said(_arrival.Line);
+                _dialogue.Show(speaker, text);
+            }
+            else {
+                _dialogue.Hide();
+            }
+            if (_arrival.Done) {
                 _flow.Finish();
             }
         }

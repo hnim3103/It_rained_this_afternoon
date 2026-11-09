@@ -21,6 +21,15 @@ namespace ItRained.Core {
         [Header("Riding (GDD §7)")]
         [SerializeField] private string _pullOverHint = "Mưa rồi! Tấp vào lề (D)";
 
+        [Header("Level 1 hints (phase 2 plan, task 8; drafts but the pull-over line)")]
+        [SerializeField] private string _throttleHint = "Giữ W để chạy";
+        [SerializeField] private string _changeLaneHint = "Giữ A để ra làn ngoài, nhanh hơn";
+        [SerializeField] private string _holdRaincoatHint = "Giữ E để mặc áo mưa";
+        [SerializeField] private string _backToSpeedHint = "Nhìn gương trái trước khi ra làn ngoài";
+
+        [SerializeField, Tooltip("HUD bar label")] private string _wetLabel = "Ướt";
+        [SerializeField, Tooltip("HUD bar label")] private string _embarrassmentLabel = "Quê";
+
         public string Soaked => _soaked;
         public string Embarrassed => _embarrassed;
         public string Late => _late;
@@ -31,12 +40,12 @@ namespace ItRained.Core {
         public string StartHint => _startHint;
         public string Paused => _paused;
         public string PullOverHint => _pullOverHint;
-
-        // draft lines for level 1's boss; per-level lines come with the other scenes (Phase 3)
-        [SerializeField, Tooltip("draft: arrived dry, coat off")] private string _arrivalPerfect = "Sếp nhìn đồng hồ, gật gù: \"Đúng giờ đấy.\"";
-        [SerializeField, Tooltip("draft: arrived soaked")] private string _arrivalWet = "Sếp nhìn vũng nước dưới chân bạn: \"Bơi tới đây hả?\"";
-        [SerializeField, Tooltip("draft: still in the raincoat on a dry day")] private string _arrivalCoated = "Sếp cố nhịn cười: \"Trời nắng chang chang mà...\"";
-
+        public string ThrottleHint => _throttleHint;
+        public string ChangeLaneHint => _changeLaneHint;
+        public string HoldRaincoatHint => _holdRaincoatHint;
+        public string BackToSpeedHint => _backToSpeedHint;
+        public string WetLabel => _wetLabel;
+        public string EmbarrassmentLabel => _embarrassmentLabel;
 
         public string ForOutcome(RunOutcome outcome) {
             switch (outcome) {
@@ -47,8 +56,5 @@ namespace ItRained.Core {
                 default: return string.Empty;
             }
         }
-
-        public string ForArrival(ArrivalReaction reaction) =>
-            reaction == ArrivalReaction.Wet ? _arrivalWet : reaction == ArrivalReaction.Coated ? _arrivalCoated : _arrivalPerfect;
     }
 }

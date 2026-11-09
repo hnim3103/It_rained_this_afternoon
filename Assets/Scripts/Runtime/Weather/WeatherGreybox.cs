@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace ItRained.Weather {
-    /// <summary>Greybox weather view: sun, ambient, sky, fog and rain from WeatherLook; thunder when a warning rumbles.</summary>
+    /// <summary>Weather view: sun, ambient, sky, fog, rain and the wet road from WeatherLook; lightning and thunder when a warning rumbles.</summary>
     public sealed class WeatherGreybox : MonoBehaviour {
         private static readonly int SkyExposure = Shader.PropertyToID("_Exposure");
         private static readonly int SkyTop = Shader.PropertyToID("_SkyGradientTop");        // Stylized/Sky gradient
@@ -11,6 +11,7 @@ namespace ItRained.Weather {
         [SerializeField] private Light _sun;
         [SerializeField] private ParticleSystem _rain;
         [SerializeField] private AudioSource _thunder;
+        [SerializeField, Tooltip("the street's road meshes")] private ItRained.Environment.WetRoad _wetRoad;
 
         private float _clearSunIntensity;
         private Color _clearSkyTop;
@@ -19,7 +20,13 @@ namespace ItRained.Weather {
         private Color _clearAmbientEquator;
         private Color _clearAmbientGround;
         private Material _sky;
+        private Color _tint = Color.white;
         private bool _wasThundering;
+        private RoadWetness _wetness;
+        private LightningFlash _lightning;
+
+        public float Wetness => _wetness.Value;
+        internal float Lightning => _lightning.Light;
 
         private void Awake() {
            _clearSunIntensity = _sun.intensity;
@@ -29,6 +36,9 @@ namespace ItRained.Weather {
            UseSky(RenderSettings.skybox);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
+
+            _wetness = new RoadWetness(_look.WetTime, _look.DryTime);
+            _lightning = new LightningFlash(_look.FlashBoost, _look.FlashTime);
 
             ParticleSystem.MainModule main = _rain.main;
             main.maxParticles = _look.MaxRainParticles;
@@ -43,9 +53,11 @@ namespace ItRained.Weather {
 
         /// <summary>Starts the level from its light; null (test levels) keeps the current one.</summary>
         public void Begin(TimeOfDay time) {
+            _wetness.Reset();   // each level starts on a dry road
             if (time == null) {
                 return;
             }
+            _tint = time.SkyTint;
             _sun.transform.rotation = time.SunRotation;
             _sun.color = time.SunColor;
             _clearSunIntensity = time.SunIntensity;
@@ -67,15 +79,18 @@ namespace ItRained.Weather {
             }
         }
 
-        public void Apply(WeatherMachine machine) {
+        public void Apply(WeatherMachine machine, float dt) {
             WeatherLookValues values = _look.Evaluate(machine.Darkness, machine.Level);
-            _sun.intensity = _clearSunIntensity * values.SunIntensity;
-            RenderSettings.ambientIntensity = values.AmbientScale;   // skybox ambient
-            RenderSettings.ambientSkyColor = _clearAmbientSky * values.AmbientScale;   // gradient ambient
-            RenderSettings.ambientEquatorColor = _clearAmbientEquator * values.AmbientScale;
-            RenderSettings.ambientGroundColor = _clearAmbientGround * values.AmbientScale;
+            _lightning.Tick(dt);
+            float flash = _lightning.Light;
+            _sun.intensity = _clearSunIntensity * values.SunIntensity * flash;
+            float ambient = values.AmbientScale * flash;
+            RenderSettings.ambientIntensity = ambient;   // skybox ambient
+            RenderSettings.ambientSkyColor = _clearAmbientSky * ambient;   // gradient ambient
+            RenderSettings.ambientEquatorColor = _clearAmbientEquator * ambient;
+            RenderSettings.ambientGroundColor = _clearAmbientGround * ambient;
             RenderSettings.fogDensity = values.FogDensity;
-            RenderSettings.fogColor = values.FogColor;
+            RenderSettings.fogColor = values.FogColor * _tint;
             if (_sky != null) {
                 _sky.SetFloat(SkyExposure, values.SkyExposure);   // procedural sky
                 if (_sky.HasProperty(SkyTop)) {   // gradient sky: dims toward the fog colour, the horizon meets the fog
@@ -87,8 +102,12 @@ namespace ItRained.Weather {
             ParticleSystem.EmissionModule emission = _rain.emission;
             emission.rateOverTime = values.RainPerSecond;
 
+            _wetness.Tick(dt, machine.Level != WeatherLevel.Clear);
+            _wetRoad.Apply(_wetness.Value, _look.WetSmoothness, _look.WetDarken);
+
             bool thundering = machine.Phase == WeatherPhase.Warning && machine.Thunder;
             if (thundering && !_wasThundering) {
+                _lightning.Strike();
                 _thunder.Play();
             }
             _wasThundering = thundering;

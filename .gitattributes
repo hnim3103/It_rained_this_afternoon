@@ -28,7 +28,6 @@
 *.guiskin            merge=unityyamlmerge
 *.giparams           merge=unityyamlmerge
 *.meta               merge=unityyamlmerge
-
 # Binary files: no diff, no line-ending conversion, no text merge.
 *.png          binary
 *.jpg          binary
@@ -59,9 +58,9 @@
 *.bytes        binary
 *.unitypackage binary
 LightingData.asset binary
-
 # Source files (Blender, Photoshop, audio masters) live outside Assets/ and are stored with Git LFS.
 RawAssets/** filter=lfs diff=lfs merge=lfs -text
 # Build scripts and their small JSON outputs (joint lists) stay plain text, so their diffs are readable.
 RawAssets/**/*.py !filter !diff !merge text
 RawAssets/**/*.json !filter !diff !merge text
+RawAssets/Audio/CREDITS.md !text !filter !merge !diff

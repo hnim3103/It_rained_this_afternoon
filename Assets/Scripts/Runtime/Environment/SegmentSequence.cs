@@ -22,11 +22,9 @@ namespace ItRained.Environment {
         public int At(int piece) {
             int block = Mathf.FloorToInt((float)piece / _kinds);
             Shuffle(block, _order);
-            if (block > 0) {
-                Shuffle(block - 1, _previous); // its last kind never moves, so its own fix does not matter
-                if (_order[0] == _previous[_kinds - 1]) {
-                    (_order[0], _order[1]) = (_order[1], _order[0]);
-                }
+            Shuffle(block - 1, _previous); // its last kind never moves, so its own fix does not matter
+            if (_order[0] == _previous[_kinds - 1]) {
+                (_order[0], _order[1]) = (_order[1], _order[0]);
             }
             return _order[piece - block * _kinds];
         }

@@ -17,7 +17,7 @@ namespace ItRained.Tests {
 
         [Test]
         public void Defaults_MatchThePlan() {
-            Assert.That(_camera.EyeHeight, Is.EqualTo(1.3f));
+            Assert.That(_camera.EyeHeight, Is.EqualTo(1.42f));   // seated upright on a scooter, level with the other riders (2026-11-06)
             Assert.That(_camera.RestFov, Is.EqualTo(60f));
             Assert.That(_camera.FastFov, Is.EqualTo(72f));
             Assert.That(_camera.MaxRoll, Is.EqualTo(8f));

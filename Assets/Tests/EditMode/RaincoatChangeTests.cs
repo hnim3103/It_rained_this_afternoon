@@ -105,5 +105,16 @@ namespace ItRained.Tests {
             raincoat.Tick(0f, true, true);
             Assert.That(raincoat.Progress, Is.EqualTo(progress));
         }
+
+        [Test]
+        public void Stop_CutsAChangeShort_AndKeepsWhatIsWorn() {   // the run ended mid-change: the bar must go
+            var raincoat = new RaincoatChange(new RaincoatTuning());
+            Hold(raincoat, 0.5f);
+            Assume.That(raincoat.IsChanging, Is.True);
+            raincoat.Stop();
+            Assert.That(raincoat.IsChanging, Is.False);
+            Assert.That(raincoat.Progress, Is.Zero);
+            Assert.That(raincoat.IsWorn, Is.False, "half a change puts nothing on");
+        }
     }
 }

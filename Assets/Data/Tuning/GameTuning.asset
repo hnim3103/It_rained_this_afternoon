@@ -34,8 +34,9 @@ MonoBehaviour:
     _crashImmunity: 1
   _road:
     _curbX: 4.6
-    _segmentCount: 4
+    _segmentCount: 5
     _segmentLength: 50
+    _facadeX: 8
   _status:
     _wetRates:
     - 0
@@ -59,3 +60,8 @@ MonoBehaviour:
   _session:
     _countdownTime: 3
     _timeWarning: 15
+    _parkDistance: 25
+    _arrivalTime: 6
+    _wetArrivalShare: 0.5
+    _arrivalCameraTime: 1.5
+    _reactionTime: 2.5

@@ -16,7 +16,9 @@ namespace ItRained.Player {
         public float Embarrassment { get; private set; }
         public float WetLimit { get; }
         public float EmbarrassmentLimit { get; }
-        public bool IsSoaked => Wetness >= WetLimit;
+        public float WetShare => Mathf.Clamp01(Wetness / WetLimit);                       // 0..1, what the HUD's bar shows
+        public float EmbarrassmentShare => Mathf.Clamp01(Embarrassment / EmbarrassmentLimit);
+                public bool IsSoaked => Wetness >= WetLimit;
         public bool IsEmbarrassed => Embarrassment >= EmbarrassmentLimit;
 
         public void Tick(float dt, WeatherLevel weather, float speed, bool coatOn) {

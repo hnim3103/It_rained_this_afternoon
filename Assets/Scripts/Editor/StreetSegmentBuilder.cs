@@ -25,6 +25,9 @@ namespace ItRained.EditorTools {
         private const int EndSeed = 53;
         private const float GapStart = 20f;
         private const float GapEnd = 30f;
+        // Wider for everything but the houses: no pole, cart, vendor or passer-by crowds the arrival scene's shots.
+        private const float ClearStart = 16f;
+        private const float ClearEnd = 34f;
         private const float Length = 50f;
         private const float FacadeX = 8f;         // back edge of the sidewalk
         private const float SidewalkX = 4.9f;     // front edge of the sidewalk, behind the curb
@@ -32,6 +35,11 @@ namespace ItRained.EditorTools {
         private const float TreeX = -6.9f;        // the riverside promenade, just inside the railing
         private static readonly float[] PoleZ = { 0f, 25f };
         private const float StreetLightYaw = 90f;   // arm over the road
+        private static readonly float[] StreetLightZ = { 12.5f, 37.5f };
+        // The lamp's light, switched on at sunset and night by NightLights: starting values, tune them on the prefab.
+        private static readonly Color LampColor = new Color(1f, 0.85f, 0.63f);   // FFD9A0, art_direction.md §5
+        private const float LampRange = 16f;
+        private const float LampIntensity = 20f;   // URP falls off with distance squared: about 0.8 on the road 5 m below
 
         // "Ours/..." = our palette models under Assets/Art/Models; anything else = a SimplePoly City prefab.
         // The right side is our tube houses A–H (Vietnamese signs) plus the pack's sign-free tower blocks; the pack's
@@ -128,7 +136,7 @@ namespace ItRained.EditorTools {
             AddKit(decoration, "RiverRailing", Vector3.zero, palette);
             AddKit(decoration, "RiverWater", Vector3.zero, AssetDatabase.LoadAssetAtPath<Material>(WaterMaterial));
             foreach (float z in PoleZ) {
-                if (gap && z >= GapStart && z <= GapEnd) {
+                if (gap && z >= ClearStart && z <= ClearEnd) {
                     continue;
                 }
                 AddKit(decoration, "PowerPole", new Vector3(PoleX, 0f, z), palette);
@@ -171,7 +179,14 @@ namespace ItRained.EditorTools {
                 cursor += width + (random.NextDouble() < 0.2 ? 1.5f : 0f);   // now and then a hẻm between houses
             }
 
-            AddPrefab(decoration, "Props/Props_Street Light", StreetLightYaw, b => new Vector3(PoleX - b.center.x, 0.15f - b.min.y, 12.5f - b.center.z));
+            var lamps = new List<Vector3>();
+            foreach (float z in StreetLightZ) {
+                AddPrefab(decoration, "Props/Props_Street Light", StreetLightYaw, b => {
+                    var at = new Vector3(PoleX - b.center.x, 0.15f - b.min.y, z - b.center.z);
+                    lamps.Add(new Vector3(at.x + b.min.x + 0.4f, at.y + b.max.y - 0.3f, z));   // under the head, at the arm's end
+                    return at;
+                });
+            }
 
             // The far bank: tube houses turned +90° so their fronts face the canal (+X), now and then a hẻm between them.
             int lastFar = -1;
@@ -230,6 +245,17 @@ namespace ItRained.EditorTools {
             Part(root, "Road", Merge($"{name}_Road", road, out Material[] roadMaterials), roadMaterials, 0, false);
             Part(root, "Decoration", Merge($"{name}_Decoration", decoration, out Material[] decorationMaterials), decorationMaterials,
                 LayerMask.NameToLayer("Decoration"), true);
+            foreach (Vector3 head in lamps) {
+                var lamp = new GameObject("LampLight").AddComponent<Light>();
+                lamp.transform.SetParent(root.transform, false);
+                lamp.transform.localPosition = head;
+                lamp.type = LightType.Point;
+                lamp.color = LampColor;
+                lamp.range = LampRange;
+                lamp.intensity = LampIntensity;
+                lamp.shadows = LightShadows.None;
+                lamp.enabled = false;
+            }
             PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{name}.prefab");
             Object.DestroyImmediate(root);
         }
@@ -360,7 +386,9 @@ namespace ItRained.EditorTools {
             temp.transform.localScale = Vector3.one * scale;
             temp.transform.position = place(Bounds(temp));
             Bounds placed = Bounds(temp);
-            if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > GapStart && placed.min.z < GapEnd) {
+            bool house = System.Array.IndexOf(Buildings, prefab) >= 0;
+            float clearFrom = house ? GapStart : ClearStart, clearTo = house ? GapEnd : ClearEnd;
+            if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > clearFrom && placed.min.z < clearTo) {
                 Object.DestroyImmediate(temp);
                 return;
             }

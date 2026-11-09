@@ -1,0 +1,360 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db285636db0367a48b60468fde19bd39, type: 3}
+  m_Name: PoseLibrary
+  m_EditorClassIdentifier: ItRained::ItRained.Core.PoseLibrary
+  _poses:
+  - _name: Seated
+    _angles:
+    - _joint: ThighL
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: ThighR
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: ShinL
+      _euler: {x: 85, y: 0, z: 0}
+    - _joint: ShinR
+      _euler: {x: 85, y: 0, z: 0}
+    - _joint: UpperArmL
+      _euler: {x: -55, y: 0, z: 0}
+    - _joint: UpperArmR
+      _euler: {x: -55, y: 0, z: 0}
+    - _joint: ForearmL
+      _euler: {x: -25, y: 0, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -25, y: 0, z: 0}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: ArmsCrossedSmoking
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: -15, y: 0, z: -8}
+    - _joint: UpperArmR
+      _euler: {x: -15, y: 0, z: 8}
+    - _joint: ForearmL
+      _euler: {x: -100, y: 70, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -100, y: -70, z: 0}
+    _loops:
+    - _angles:
+      - _joint: UpperArmR
+        _euler: {x: -40, y: -25, z: 10}
+      - _joint: ForearmR
+        _euler: {x: -140, y: -30, z: 0}
+      _period: 4
+    - _angles:
+      - _joint: ShinR
+        _euler: {x: -10, y: 0, z: 0}
+      _period: 0.5
+    _prop: {fileID: 1257398298274945962, guid: 26969e2310ebe2b47bffeb954bf62233, type: 3}
+    _propJoint: ForearmR
+    _propPosition: {x: 0, y: -0.27, z: 0.03}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: Scolding
+    _angles:
+    - _joint: UpperArmR
+      _euler: {x: -80, y: 0, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -10, y: 0, z: 0}
+    - _joint: UpperArmL
+      _euler: {x: 0, y: 0, z: -10}
+    - _joint: Head
+      _euler: {x: 5, y: 0, z: 0}
+    _loops:
+    - _angles:
+      - _joint: UpperArmR
+        _euler: {x: -70, y: 0, z: 0}
+      _period: 0.5
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: HandsOnHips
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: 0, y: 0, z: -35}
+    - _joint: UpperArmR
+      _euler: {x: 0, y: 0, z: 35}
+    - _joint: ForearmL
+      _euler: {x: -30, y: 0, z: 70}
+    - _joint: ForearmR
+      _euler: {x: -30, y: 0, z: -70}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: Walking
+    _angles:
+    - _joint: ThighL
+      _euler: {x: 22, y: 0, z: 0}
+    - _joint: ThighR
+      _euler: {x: -22, y: 0, z: 0}
+    - _joint: ShinL
+      _euler: {x: 5, y: 0, z: 0}
+    - _joint: ShinR
+      _euler: {x: 20, y: 0, z: 0}
+    - _joint: UpperArmL
+      _euler: {x: -18, y: 0, z: 0}
+    - _joint: UpperArmR
+      _euler: {x: 18, y: 0, z: 0}
+    - _joint: ForearmL
+      _euler: {x: -15, y: 0, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -15, y: 0, z: 0}
+    _loops:
+    - _angles:
+      - _joint: ThighL
+        _euler: {x: -22, y: 0, z: 0}
+      - _joint: ThighR
+        _euler: {x: 22, y: 0, z: 0}
+      - _joint: ShinL
+        _euler: {x: 20, y: 0, z: 0}
+      - _joint: ShinR
+        _euler: {x: 5, y: 0, z: 0}
+      - _joint: UpperArmL
+        _euler: {x: 18, y: 0, z: 0}
+      - _joint: UpperArmR
+        _euler: {x: -18, y: 0, z: 0}
+      _period: 0.9
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: LookingUp
+    _angles:
+    - _joint: Head
+      _euler: {x: -35, y: 0, z: 0}
+    - _joint: Torso
+      _euler: {x: -5, y: 0, z: 0}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: SeatedLookingUp
+    _angles:
+    - _joint: ThighL
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: ThighR
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: ShinL
+      _euler: {x: 85, y: 0, z: 0}
+    - _joint: ShinR
+      _euler: {x: 85, y: 0, z: 0}
+    - _joint: Head
+      _euler: {x: -35, y: 0, z: 0}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: ArmsCrossed
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: -15, y: 0, z: -8}
+    - _joint: UpperArmR
+      _euler: {x: -15, y: 0, z: 8}
+    - _joint: ForearmL
+      _euler: {x: -100, y: 70, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -100, y: -70, z: 0}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: Welcoming
+    _angles:
+    - _joint: UpperArmR
+      _euler: {x: -50, y: 0, z: 25}
+    - _joint: ForearmR
+      _euler: {x: -30, y: 0, z: 0}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: Waving
+    _angles:
+    - _joint: UpperArmR
+      _euler: {x: 0, y: 0, z: 140}
+    - _joint: ForearmR
+      _euler: {x: 0, y: 0, z: 20}
+    _loops:
+    - _angles:
+      - _joint: ForearmR
+        _euler: {x: 0, y: 0, z: -20}
+      _period: 0.6
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: HoldingOut
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: -70, y: 0, z: -5}
+    - _joint: UpperArmR
+      _euler: {x: -70, y: 0, z: 5}
+    - _joint: ForearmL
+      _euler: {x: -15, y: 0, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -15, y: 0, z: 0}
+    _loops: []
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: HoldingOutTowel
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: -70, y: 0, z: -5}
+    - _joint: UpperArmR
+      _euler: {x: -70, y: 0, z: 5}
+    - _joint: ForearmL
+      _euler: {x: -15, y: 0, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -15, y: 0, z: 0}
+    _loops: []
+    _prop: {fileID: 7317371904306120303, guid: ea0ae1f19d0c7194f84de2b1f0abd8e0, type: 3}
+    _propJoint: ForearmR
+    _propPosition: {x: 0, y: -0.27, z: 0.03}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: LookingAtPhone
+    _angles:
+    - _joint: Head
+      _euler: {x: 20, y: 0, z: 0}
+    - _joint: UpperArmR
+      _euler: {x: -20, y: 0, z: 5}
+    - _joint: ForearmR
+      _euler: {x: -95, y: -20, z: 0}
+    _loops: []
+    _prop: {fileID: 8578328399675588786, guid: 95ed9bc403abed34c99e5e9942ec6f6f, type: 3}
+    _propJoint: ForearmR
+    _propPosition: {x: 0, y: -0.27, z: 0.03}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: CoveringFaceLaughing
+    _angles:
+    - _joint: Head
+      _euler: {x: -10, y: 0, z: 0}
+    - _joint: UpperArmL
+      _euler: {x: -30, y: 0, z: -5}
+    - _joint: UpperArmR
+      _euler: {x: -30, y: 0, z: 5}
+    - _joint: ForearmL
+      _euler: {x: -130, y: 40, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -130, y: -40, z: 0}
+    _loops:
+    - _angles:
+      - _joint: Torso
+        _euler: {x: -8, y: 0, z: 0}
+      _period: 0.4
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: Cheers
+    _angles:
+    - _joint: UpperArmR
+      _euler: {x: -140, y: 0, z: 10}
+    - _joint: ForearmR
+      _euler: {x: -20, y: 0, z: 0}
+    _loops:
+    - _angles:
+      - _joint: UpperArmR
+        _euler: {x: -150, y: 0, z: 10}
+      _period: 0.6
+    _prop: {fileID: 8939843361911989760, guid: 97ad75eab28c1d4469c5765ca2ee2268, type: 3}
+    _propJoint: ForearmR
+    _propPosition: {x: 0, y: -0.27, z: 0.03}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: PhonePhoto
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: -75, y: 0, z: -15}
+    - _joint: UpperArmR
+      _euler: {x: -75, y: 0, z: 15}
+    - _joint: ForearmL
+      _euler: {x: -40, y: 30, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -40, y: -30, z: 0}
+    _loops: []
+    _prop: {fileID: 8578328399675588786, guid: 95ed9bc403abed34c99e5e9942ec6f6f, type: 3}
+    _propJoint: ForearmR
+    _propPosition: {x: 0, y: -0.27, z: 0.03}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: Clapping
+    _angles:
+    - _joint: UpperArmL
+      _euler: {x: -55, y: 0, z: -5}
+    - _joint: UpperArmR
+      _euler: {x: -55, y: 0, z: 5}
+    - _joint: ForearmL
+      _euler: {x: -50, y: 40, z: 0}
+    - _joint: ForearmR
+      _euler: {x: -50, y: -40, z: 0}
+    _loops:
+    - _angles:
+      - _joint: ForearmL
+        _euler: {x: -50, y: 20, z: 0}
+      - _joint: ForearmR
+        _euler: {x: -50, y: -20, z: 0}
+      _period: 0.35
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: SeatedLaughing
+    _angles:
+    - _joint: ThighL
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: ThighR
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: ShinL
+      _euler: {x: 85, y: 0, z: 0}
+    - _joint: ShinR
+      _euler: {x: 85, y: 0, z: 0}
+    - _joint: Head
+      _euler: {x: -20, y: 0, z: 0}
+    - _joint: UpperArmR
+      _euler: {x: -80, y: 0, z: 0}
+    _loops:
+    - _angles:
+      - _joint: Torso
+        _euler: {x: -12, y: 0, z: 0}
+      _period: 0.4
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}
+  - _name: LaughingPointing
+    _angles:
+    - _joint: Head
+      _euler: {x: -15, y: 0, z: 0}
+    - _joint: UpperArmR
+      _euler: {x: -85, y: 0, z: 0}
+    - _joint: UpperArmL
+      _euler: {x: -20, y: 0, z: 0}
+    - _joint: ForearmL
+      _euler: {x: -90, y: 50, z: 0}
+    _loops:
+    - _angles:
+      - _joint: Torso
+        _euler: {x: -10, y: 0, z: 0}
+      _period: 0.4
+    _prop: {fileID: 0}
+    _propJoint: 
+    _propPosition: {x: 0, y: 0, z: 0}
+    _propEuler: {x: 0, y: 0, z: 0}

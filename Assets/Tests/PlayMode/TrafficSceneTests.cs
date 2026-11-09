@@ -56,7 +56,7 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
-        public IEnumerator ACrash_CostsControlAndFlashesRed() {
+        public IEnumerator ACrash_CostsControlFlashesRedAndShakesTheView() {
             _rider.Commands = new RideCommands { Throttle = true };
             yield return WaitUntil(() => _game.Bike.Motion.Speed > 5f, "speed");
             BikeMotion bike = _game.Bike.Motion;
@@ -64,7 +64,9 @@ namespace ItRained.Tests {
             yield return null;
             Assert.That(bike.HasControl, Is.False, "control lost");
             Assert.That(_game.Flash.Alpha, Is.GreaterThan(0f), "red flash");
+            Assert.That(_game.Camera.ShakeState.Trauma, Is.GreaterThan(0f), "the view shakes");
             yield return WaitUntil(() => _game.Flash.Alpha == 0f, "the flash to fade");
+            yield return WaitUntil(() => _game.Camera.ShakeState.Trauma == 0f, "the shake to die out");
         }
 
         [UnityTest]

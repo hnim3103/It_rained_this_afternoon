@@ -125,6 +125,44 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void StillTouchingTheSameVehicle_IsNotANewHit() {   // one bump is one crash
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 1f);
+            flow.Add(VehicleKind.Car, 1, 2f, 0f);
+            Assert.That(flow.Hits(player), Is.True);
+            Assert.That(flow.Hits(player), Is.False, "the same car, still touching");
+        }
+
+        [Test]
+        public void TouchingAnotherVehicle_OrTheSameOneAgainAfterLeavingIt_IsANewHit() {
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 1f);
+            Vehicle car = flow.Add(VehicleKind.Car, 1, 2f, 0f);
+            Assert.That(flow.Hits(player), Is.True);
+            car.Z = 40f;                                         // apart
+            Assert.That(flow.Hits(player), Is.False);
+            car.Z = 2f;                                          // back on the bike
+            Assert.That(flow.Hits(player), Is.True, "the same car, a new bump");
+            flow.Add(VehicleKind.Car, 1, 3f, 0f);
+            Assert.That(flow.Hits(player), Is.True, "a second car");
+        }
+
+        [Test]
+        public void ACarStoppedOverTheBike_DoesNotTrapIt() {   // the bug: crash, the car stops on the bike, crash again forever
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 0f);
+            flow.Add(VehicleKind.Car, 0, 0.5f, 12f);            // rammed from behind: its front over the bike, just short of its nose
+            for (float t = 0f; t < 6f; t += Frame) {
+                flow.Tick(Frame, player);
+                if (flow.Hits(player)) {
+                    player.Crash();
+                }
+                player.Tick(Frame, true, false, 0f);
+            }
+            Assert.That(player.Distance, Is.GreaterThan(15f), "rode away once control came back");
+        }
+
+        [Test]
         public void VehiclesOutsideTheWindow_AreRemoved() {   // window: 40 m behind to 120 m ahead, plus a 10 m margin
             TrafficFlow flow = Flow();
             var removed = new List<Vehicle>();
@@ -164,6 +202,48 @@ namespace ItRained.Tests {
             Vehicle car = flow.Add(VehicleKind.Car, 1, 60f, 8f);
             Run(flow, new BikeMotion(_bike, 0f), 1.6f);   // 0.5 s wait, then 1 s at 1 lane/s; the next check is at 2 s
             Assert.That(car.LanePosition, Is.EqualTo(0f).Or.EqualTo(2f));
+        }
+
+        [Test]
+        public void ALaneChange_EasesInAndOut_AndStillTakesASecondPerLane() {   // 2026-11-06: no more sliding at a constant rate
+            AlwaysCutIn(0.5f);
+            TrafficFlow flow = Flow();
+            Vehicle car = flow.Add(VehicleKind.Car, 1, 60f, 8f);
+            var steps = new List<float>();
+            float last = car.LanePosition;
+            Run(flow, new BikeMotion(_bike, 0f), 1.6f, () => {
+                if (car.LanePosition != last) {
+                    steps.Add(Mathf.Abs(car.LanePosition - last));
+                }
+                last = car.LanePosition;
+            });
+            Assert.That(car.LanePosition, Is.EqualTo(0f).Or.EqualTo(2f), "done within the second");
+            Assert.That(steps.First(), Is.LessThan(steps.Max() / 3f), "starts gently");
+            Assert.That(steps.Last(), Is.LessThan(steps.Max() / 3f), "settles gently");
+        }
+
+        [Test]
+        public void WhileChangingLane_AVehicleTurnsTowardItsNewLane_ThenStraightens() {
+            AlwaysCutIn(0.5f);
+            TrafficFlow flow = Flow();
+            Vehicle car = flow.Add(VehicleKind.Car, 1, 60f, 8f);
+            float most = 0f;
+            Run(flow, new BikeMotion(_bike, 0f), 1.6f, () => {
+                if (car.IsChangingLane) {
+                    Assert.That(Mathf.Sign(car.Heading), Is.EqualTo(Mathf.Sign(car.TargetLane - car.LanePosition)).Or.EqualTo(0f),
+                        "heading + is toward the higher lane, as for the player");
+                    most = Mathf.Max(most, Mathf.Abs(car.Heading));
+                }
+            });
+            Assert.That(most, Is.InRange(4f, 15f), "a visible turn, not a spin");
+            Run(flow, new BikeMotion(_bike, 0f), 0.1f);
+            Assert.That(car.Heading, Is.Zero, "straight again in its new lane");
+        }
+
+        [Test]
+        public void NewTuning_LeansMotorbikesIntoTheirLaneChanges() {
+            Assert.That(_tuning.BikeLean, Is.EqualTo(1.5f));
+            Assert.That(_tuning.TurnShare, Is.EqualTo(0.35f));
         }
 
         [Test]

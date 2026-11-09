@@ -15,14 +15,89 @@ MonoBehaviour:
   _destination: {fileID: 2991862269081518513, guid: 150c6a1db9ddbd64fb58f7bc4f5697ab, type: 3}
   _cast:
   - _prefab: {fileID: 4914193521086612580, guid: 9bf2dda8f8a749c4ba79aeddea764ce5, type: 3}
+    _name: Lan
     _position: {x: -0.85, y: 0.06, z: -3.12}
     _yaw: 0
+    _ridesWithMinh: 0
   - _prefab: {fileID: 9171632150274741603, guid: fe61cea27b257794585a141ca42ef69c, type: 3}
+    _name: "Ph\u1EE5c v\u1EE5"
     _position: {x: 0.55, y: 0.06, z: -1.9}
     _yaw: -40
+    _ridesWithMinh: 0
   _timeOfDay: {fileID: 11400000, guid: 6bf1450e8aeae954cb0139f2dffeddfd, type: 2}
-  _perfectLine: "Anh t\u1EDBi r\u1ED3i! Em g\u1ECDi s\u1EB5n c\xE0 ph\xEA s\u1EEFa
-    \u0111\xE1 n\xE8."
-  _wetLine: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt h\u1EBFt r\u1ED3i! Kh\u0103n gi\u1EA5y
-    n\xE8 anh."
-  _coatedLine: "Tr\u1EDDi c\xF3 m\u01B0a \u0111\xE2u anh\u2026 ha ha ha!"
+  _signText: "C\xC0 PH\xCA V\u01AF\u1EDCN HOA GI\u1EA4Y"
+  _cameraPosition: {x: 0, y: 1.5, z: -3}
+  _cameraLookAt: {x: 0, y: 1, z: 4}
+  _victory:
+    _lines:
+    - _speaker: 0
+      _text: "Anh t\u1EDBi r\u1ED3i! Em g\u1ECDi s\u1EB5n c\xE0 ph\xEA s\u1EEFa \u0111\xE1
+        n\xE8."
+      _seconds: 0
+    _emptyDoor: 0
+    _absent: 
+    _card: 
+    _poses:
+    - Waving
+    - 
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutPoses: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _late:
+    _lines:
+    - _speaker: 0
+      _text: "Em \u0111\u1EE3i anh n\u1EEDa ti\u1EBFng r\u1ED3i \u0111\xF3\u2026"
+      _seconds: 0
+    - _speaker: 1
+      _text: "Ch\u1ECB \u1EA5y g\u1ECDi ly th\u1EE9 ba r\u1ED3i anh."
+      _seconds: 0
+    _emptyDoor: 0
+    _absent: 
+    _card: 
+    _poses:
+    - LookingAtPhone
+    - 
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutPoses: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _soaked:
+    _lines:
+    - _speaker: 0
+      _text: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt h\u1EBFt r\u1ED3i! Kh\u0103n gi\u1EA5y
+        n\xE8 anh."
+      _seconds: 0
+    _emptyDoor: 0
+    _absent: 
+    _card: 
+    _poses:
+    - HoldingOutTowel
+    - 
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutPoses: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}
+  _embarrassed:
+    _lines:
+    - _speaker: 0
+      _text: "Tr\u1EDDi c\xF3 m\u01B0a \u0111\xE2u anh\u2026 ha ha ha!"
+      _seconds: 0
+    _emptyDoor: 0
+    _absent: 
+    _card: 
+    _poses:
+    - CoveringFaceLaughing
+    - 
+    _cutSet: {fileID: 0}
+    _cutCast: []
+    _cutPoses: []
+    _cutFrom: -1
+    _cutCamera: {x: 0, y: 0, z: 0}
+    _cutMinh: {x: 0, y: 0, z: 0}

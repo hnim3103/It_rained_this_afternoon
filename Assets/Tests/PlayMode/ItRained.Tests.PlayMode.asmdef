@@ -3,6 +3,7 @@
     "rootNamespace": "ItRained.Tests",
     "references": [
         "ItRained",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.InputSystem",
