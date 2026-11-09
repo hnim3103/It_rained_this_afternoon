@@ -24,9 +24,12 @@ namespace ItRained.Weather {
         private bool _wasThundering;
         private RoadWetness _wetness;
         private LightningFlash _lightning;
+        private float _rainShare = 1f;
 
         public float Wetness => _wetness.Value;
+
         internal float Lightning => _lightning.Light;
+        internal ParticleSystem Rain => _rain;
 
         private void Awake() {
            _clearSunIntensity = _sun.intensity;
@@ -100,7 +103,7 @@ namespace ItRained.Weather {
             }
 
             ParticleSystem.EmissionModule emission = _rain.emission;
-            emission.rateOverTime = values.RainPerSecond;
+            emission.rateOverTime = values.RainPerSecond * _rainShare;
 
             _wetness.Tick(dt, machine.Level != WeatherLevel.Clear);
             _wetRoad.Apply(_wetness.Value, _look.WetSmoothness, _look.WetDarken);
@@ -111,6 +114,12 @@ namespace ItRained.Weather {
                 _thunder.Play();
             }
             _wasThundering = thundering;
+        }
+
+        public void UseQuality(float rainShare) {
+            _rainShare = rainShare;
+            ParticleSystem.MainModule main = _rain.main;
+            main.maxParticles = Mathf.RoundToInt(_look.MaxRainParticles * rainShare);
         }
     }
 }

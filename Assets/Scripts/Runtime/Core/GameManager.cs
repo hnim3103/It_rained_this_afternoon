@@ -17,6 +17,8 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("in order; Enter on a won result goes to the next")] private LevelConfig[] _levels;
         [SerializeField, Tooltip("the level played first")] private LevelConfig _level;
         [SerializeField, Tooltip("leave empty to use the project-wide actions")] private InputActionAsset _actions;
+        [SerializeField, Tooltip("QualityHigh first: the fallback")] private QualityProfile[] _qualities;
+        [SerializeField, Tooltip("renders the side mirrors")] private Camera _mirror;
         [SerializeField] private RideInputSource _input;
         [SerializeField] private BikeController _bike;
         [SerializeField] private RaincoatController _raincoat;
@@ -52,6 +54,7 @@ namespace ItRained.Core {
         private AutoPark _park;
         private CutsceneTimeline _arrival;
         private ArrivalSceneData _scene;   // null on a level without a story (tests)
+        private QualityProfile _quality;
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
@@ -78,6 +81,7 @@ namespace ItRained.Core {
         internal DialogueBox Dialogue => _dialogue;
         internal ScreenFade Fade => _fade;
         internal DebugHud Hud => _hud;
+        internal QualityProfile Quality => _quality;
 
         private void Awake() {
             if (_actions == null) {
@@ -92,7 +96,11 @@ namespace ItRained.Core {
 
         private void OnDisable() => _actions.FindActionMap("Session", throwIfNotFound: true).Disable();
 
-        private void Start() => StartLevel(_level);
+        private void Start() {
+            _quality = QualityProfile.Pick(_qualities, QualitySettings.names[QualitySettings.GetQualityLevel()]);
+            _weatherView.UseQuality(_quality.RainShare);
+            StartLevel(_level);
+        }
 
         private void Update() {
             HandleSessionKeys();
@@ -141,7 +149,7 @@ namespace ItRained.Core {
             _traffic.Apply();
             _splashes.Apply(dt, _traffic.Flow.Vehicles, _bike.Motion.Distance, _weatherView.Wetness, _tuning.Bike);
             _flash.Apply(dt);
-            _visor.Apply(dt, _weather.Machine.Level, _bike.Motion.Speed, _flow.State != SessionState.Arriving);
+            _visor.Apply(dt, _weather.Machine.Level, _bike.Motion.Speed, _flow.State != SessionState.Arriving && _quality.VisorDrops);
             bool card = _flow.State == SessionState.Arriving && _arrival.Phase == CutscenePhase.Card;
             _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f, card ? _scene.Card : string.Empty);
             _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
@@ -150,6 +158,7 @@ namespace ItRained.Core {
             _dialogue.Apply(Time.deltaTime);
             string hint = _flow.State == SessionState.Playing && _hints != null ? _hintTuning.TextFor(_hints.Current, _text) : string.Empty;
             _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
+            _mirror.enabled = _quality.RendersMirror(Time.frameCount); // a skipped frame keeps the last mirror image
         }
 
         public void StartLevel(LevelConfig level) {
