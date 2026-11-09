@@ -19,6 +19,8 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("leave empty to use the project-wide actions")] private InputActionAsset _actions;
         [SerializeField, Tooltip("QualityHigh first: the fallback")] private QualityProfile[] _qualities;
         [SerializeField, Tooltip("renders the side mirrors")] private Camera _mirror;
+        [SerializeField, Tooltip("the Gate 2 worst case, started by ?stress in the Web address")] private LevelConfig _stressLevel;
+        [SerializeField] private PerfOverlay _perf;
         [SerializeField] private RideInputSource _input;
         [SerializeField] private BikeController _bike;
         [SerializeField] private RaincoatController _raincoat;
@@ -99,7 +101,9 @@ namespace ItRained.Core {
         private void Start() {
             _quality = QualityProfile.Pick(_qualities, QualitySettings.names[QualitySettings.GetQualityLevel()]);
             _weatherView.UseQuality(_quality.RainShare);
-            StartLevel(_level);
+            bool stress = UrlFlag.Has(Application.absoluteURL, "stress");
+            _perf.gameObject.SetActive(stress);
+            StartLevel(stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level);
         }
 
         private void Update() {
@@ -132,6 +136,9 @@ namespace ItRained.Core {
                     if (_run.Outcome != RunOutcome.Playing) {
                         BeginArrival();   // a loss too: its scene plays at the destination (story_plan.md §7)
                     }
+                }
+                if (_perf.isActiveAndEnabled) {
+                    _perf.Apply(Time.unscaledDeltaTime, _flow.State == SessionState.Playing && _weather.Machine.Level == WeatherLevel.Downpour);
                 }
             }
 
