@@ -26,6 +26,14 @@ namespace ItRained.Weather {
         [SerializeField, Range(0f, 1f), Tooltip("road smoothness when soaked (dry keeps the material's own)")] private float _wetSmoothness = 0.85f;
         [SerializeField, Range(0f, 1f), Tooltip("× the road colour when soaked")] private float _wetDarken = 0.7f;
 
+        [Header("Splashes at the traffic's wheels")]
+        [SerializeField, Range(0f, 1f), Tooltip("road wetness the spray starts at")] private float _splashMinWetness = 0.5f;
+        [SerializeField, Min(0f), Tooltip("drops a second per m/s of the vehicle on a soaked road")] private float _splashPerSpeed = 6f;
+        [SerializeField, Min(0f), Tooltip("m from the player, ahead or behind, that vehicles spray")] private float _splashRange = 40f;
+        [SerializeField, Min(0), Tooltip("splash particles alive at once (the pool)")] private int _maxSplashParticles = 200;
+        [SerializeField, Tooltip("m/s up a drop leaves the road at")] private FloatRange _splashRise = new FloatRange(1.2f, 2.6f);
+        [SerializeField, Range(0f, 1f), Tooltip("share of the vehicle's speed the spray keeps (it falls behind the wheel)")] private float _splashCarry = 0.5f;
+
         [Header("Visor drops")]
         [SerializeField, Tooltip("drop alpha: clear, drizzle, rain, downpour")] private float[] _visorAlpha = { 0f, 0.3f, 0.45f, 0.6f };
         [SerializeField, Min(0.01f), Tooltip("s for the alpha to change by 1")] private float _visorFadeTime = 2f;
@@ -61,6 +69,12 @@ namespace ItRained.Weather {
         public float DryTime => _dryTime;
         public float WetSmoothness => _wetSmoothness;
         public float WetDarken => _wetDarken;
+        public float SplashMinWetness => _splashMinWetness;
+        public float SplashPerSpeed => _splashPerSpeed;
+        public float SplashRange => _splashRange;
+        public int MaxSplashParticles => _maxSplashParticles;
+        public FloatRange SplashRise => _splashRise;
+        public float SplashCarry => _splashCarry;
         public float[] VisorAlpha => _visorAlpha;
         public float VisorFadeTime => _visorFadeTime;
         public float VisorSlide => _visorSlide;

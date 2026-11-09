@@ -31,6 +31,8 @@ namespace ItRained.Tests {
             Assert.That(_look.WetDarken, Is.EqualTo(0.7f));
             Assert.That(_look.FlashBoost, Is.EqualTo(3f));   // lightning × 3 for 0.1 s
             Assert.That(_look.FlashTime, Is.EqualTo(0.1f));
+            Assert.That(_look.SplashMinWetness, Is.EqualTo(0.5f));   // splashes while _Wetness > 0.5, at most 200 particles
+            Assert.That(_look.MaxSplashParticles, Is.EqualTo(200));
             Assert.That(_look.VisorAlpha, Is.EqualTo(new[] { 0f, 0.3f, 0.45f, 0.6f }));   // visor drops alpha up to 0.6
         }
 

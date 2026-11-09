@@ -25,7 +25,7 @@ namespace ItRained.Weather {
         private RoadWetness _wetness;
         private LightningFlash _lightning;
 
-        internal float Wetness => _wetness.Value;   // tests
+        public float Wetness => _wetness.Value;
         internal float Lightning => _lightning.Light;
 
         private void Awake() {
