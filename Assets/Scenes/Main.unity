@@ -9249,6 +9249,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 11c3595da65685845abf0524e8875ba5, type: 2}
   _level: {fileID: 11400000, guid: 322bdab1a0c6a7744811ca8b024378ea, type: 2}
   _actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  _qualities:
+  - {fileID: 11400000, guid: 88c53383cef15a141b96af02d7ed7b4e, type: 2}
+  - {fileID: 11400000, guid: 5211bd6d2966a61439dd3ffd447aade5, type: 2}
+  _mirror: {fileID: 947870843}
   _input: {fileID: 1333201391}
   _bike: {fileID: 1333201390}
   _raincoat: {fileID: 1333201394}
