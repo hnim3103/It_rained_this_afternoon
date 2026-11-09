@@ -17,6 +17,10 @@ namespace ItRained.Cameras {
 
         [SerializeField, Range(0f, 1f), Tooltip("red alpha right after a crash")] private float _crashFlashAlpha = 0.5f;
         [SerializeField, Min(0f), Tooltip("s to fade it out")] private float _crashFlashTime = 0.4f;
+        [SerializeField, Min(0.01f), Tooltip("s a crash shake takes to die out")] private float _shakeTime = 0.3f;
+        [SerializeField, Min(0f), Tooltip("m the eye moves at most, sideways and up")] private float _shakeOffset = 0.06f;
+        [SerializeField, Range(0f, 15f), Tooltip("degrees of roll at most")] private float _shakeRoll = 3f;
+        [SerializeField, Min(0.1f), Tooltip("how fast the shake wobbles (noise steps a second)")] private float _shakeFrequency = 25f;
 
         public float EyeHeight => _eyeHeight;
         public float RestFov => _restFov;
@@ -26,6 +30,10 @@ namespace ItRained.Cameras {
         public float ThrottleTwist => _throttleTwist;
         public float CrashFlashAlpha => _crashFlashAlpha;
         public float CrashFlashTime => _crashFlashTime;
+        public float ShakeTime => _shakeTime;
+        public float ShakeOffset => _shakeOffset;
+        public float ShakeRoll => _shakeRoll;
+        public float ShakeFrequency => _shakeFrequency;
                 public float ThrottleTwistTime => _throttleTwistTime;
         public float SpeedoMaxKmh => _speedoMaxKmh;
         public float SpeedoSweep => _speedoSweep;
