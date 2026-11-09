@@ -32,6 +32,9 @@ namespace ItRained.Tests {
             Assert.That(_wet.Materials, Is.Not.Empty);
             foreach (MeshRenderer road in _roads) {
                 foreach (Material material in road.sharedMaterials) {
+                    if (material == null) {
+                        continue;   // an Asset Store pack's material, absent in CI (Assets/ThirdParty is not in Git)
+                    }
                     Assert.That(_wet.Materials, Does.Contain(material), $"{road.transform.parent.name}: {material.name}");
                 }
             }
@@ -39,7 +42,7 @@ namespace ItRained.Tests {
 
         [Test]
         public void Soaked_IsSmoothAndDark_AndDryingRestoresTheMaterial() {
-            Material copy = _wet.Materials.First(m => m.name.StartsWith("Road"));
+            Material copy = _wet.Materials.First();   // the asphalt (pack) locally, the kit's Palette in CI
             _wet.Apply(0f, 0.85f, 0.7f);
             float drySmoothness = copy.GetFloat(Smoothness);
             Color dryColor = copy.GetColor(BaseColor);

@@ -135,7 +135,8 @@ namespace ItRained.Tests {
             Assert.That(lamps.Select(lamp => lamp.enabled), Is.All.EqualTo(on), "street lamps");
             string palette = on ? "PaletteNight" : "Palette";
             foreach (Transform shown in _game.Street.Shown) {
-                Assert.That(shown.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials).Select(m => m.name),
+                // null: a material from an Asset Store pack, absent in CI (Assets/ThirdParty is not in Git)
+                Assert.That(shown.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials).Where(m => m != null).Select(m => m.name),
                     Has.Member(palette).And.No.Member(on ? "Palette" : "PaletteNight"), shown.name);
             }
             Assert.That(_game.Stage.Set.GetComponent<Renderer>().sharedMaterial.name, Is.EqualTo(palette), "the destination set");
