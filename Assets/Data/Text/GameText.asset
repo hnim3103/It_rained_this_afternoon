@@ -17,9 +17,17 @@ MonoBehaviour:
   _late: "Tr\u1EC5 gi\u1EDD! S\u1EBFp \u0111ang g\u1ECDi \u0111i\u1EC7n..."
   _won: "T\u1EDBi n\u01A1i r\u1ED3i! Kh\xF4 r\xE1o, \u0111\xFAng gi\u1EDD."
   _stars: '{0} / 3 sao'
-  _resultHint: "R: ch\u01A1i l\u1EA1i    Enter: m\xE0n ti\u1EBFp"
+  _resultHint: "R: ch\u01A1i l\u1EA1i    Enter: m\xE0n ti\u1EBFp    M: v\u1EC1 menu"
+  _paused: "T\u1EA1m d\u1EEBng\nEsc: ch\u01A1i ti\u1EBFp    R: ch\u01A1i l\u1EA1i   
+    M: v\u1EC1 menu"
   _goals: "Qu\xE3ng \u0111\u01B0\u1EDDng {0:0} m, th\u1EDDi gian {1:0} gi\xE2y\n\u01AF\u1EDBt
     t\u1ED1i \u0111a {2:0}, qu\xEA t\u1ED1i \u0111a {3:0}"
   _startHint: "Nh\u1EA5n Enter \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u"
-  _paused: "T\u1EA1m d\u1EEBng\nEsc: ch\u01A1i ti\u1EBFp    R: ch\u01A1i l\u1EA1i"
   _pullOverHint: "M\u01B0a r\u1ED3i! T\u1EA5p v\xE0o l\u1EC1 (D)"
+  _throttleHint: "Gi\u1EEF W \u0111\u1EC3 ch\u1EA1y"
+  _changeLaneHint: "Gi\u1EEF A \u0111\u1EC3 ra l\xE0n ngo\xE0i, nhanh h\u01A1n"
+  _holdRaincoatHint: "Gi\u1EEF E \u0111\u1EC3 m\u1EB7c \xE1o m\u01B0a"
+  _backToSpeedHint: "Nh\xECn g\u01B0\u01A1ng tr\xE1i tr\u01B0\u1EDBc khi ra l\xE0n
+    ngo\xE0i"
+  _wetLabel: "\u01AF\u1EDBt"
+  _embarrassmentLabel: "Qu\xEA"

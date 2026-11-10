@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace ItRained.Core {
-    /// <sumary>What one quality level costs in the ride; Data/Tuning/QualityHigh.asset and QualityLow.asset. Shadow distance lives in each level's URP asset.</sumary>
+    /// <summary>What one quality level costs in the ride; Data/Tuning/QualityHigh.asset and QualityLow.asset. Shadow distance lives in each level's URP asset.</summary>
     [CreateAssetMenu(menuName = "It Rained/Quality Profile", fileName = "QualityHigh")]
     public sealed class QualityProfile : ScriptableObject {
         [SerializeField, Tooltip("the Unity quality level it goes with (Project Settings > Quality)")] private string _qualityLevel = "PC";
