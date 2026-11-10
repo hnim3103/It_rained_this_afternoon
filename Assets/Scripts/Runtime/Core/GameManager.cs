@@ -8,10 +8,12 @@ using ItRained.Traffic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
+using UnityEngine.SceneManagement;
 
 namespace ItRained.Core {
     /// <summary>Composition root and the only Update: session keys, then every system in frame order with the session's dt.</summary>
     public sealed class GameManager : MonoBehaviour {
+        private const string MenuScene = "Menu";
         [SerializeField] private GameTuning _tuning;
         [SerializeField] private GameTextTable _text;
         [SerializeField, Tooltip("in order; Enter on a won result goes to the next")] private LevelConfig[] _levels;
@@ -58,6 +60,8 @@ namespace ItRained.Core {
         private ArrivalSceneData _scene;   // null on a level without a story (tests)
         private QualityProfile _quality;
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
+        private Progress _progress;
+        private InputAction _menu;
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -84,6 +88,7 @@ namespace ItRained.Core {
         internal ScreenFade Fade => _fade;
         internal DebugHud Hud => _hud;
         internal QualityProfile Quality => _quality;
+        internal static IProgressStore StoreOverride { get; set; }
 
         private void Awake() {
             if (_actions == null) {
@@ -92,6 +97,8 @@ namespace ItRained.Core {
             _pause = _actions.FindAction("Session/Pause", throwIfNotFound: true);
             _restart = _actions.FindAction("Session/Restart", throwIfNotFound: true);
             _next = _actions.FindAction("Session/Next", throwIfNotFound: true);
+            _menu = _actions.FindAction("Session/Menu", throwIfNotFound: true);
+            _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
         }
 
         private void OnEnable() => _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
@@ -221,6 +228,9 @@ namespace ItRained.Core {
                     else if (_next.WasPressedThisFrame()) {
                         NextLevel();
                     }
+                    else if (_menu.WasPressedThisFrame()) {
+                        BackToMenu();
+                    }
                     break;
                 case SessionState.Arriving:
                     if (_next.WasPressedThisFrame()) {
@@ -233,6 +243,9 @@ namespace ItRained.Core {
                     }
                     else if (_restart.WasPressedThisFrame()) {
                         Restart();
+                    }
+                    else if (_flow.State == SessionState.Paused && _menu.WasPressedThisFrame()) {
+                        BackToMenu();
                     }
                     break;
             }
@@ -252,6 +265,9 @@ namespace ItRained.Core {
         // The run is over, won or lost: the game takes the bike to the curb and plays the outcome's scene; the clock, the
         // stats and crashes stay frozen from here. A loss first fades to black and puts the bike just before the spot.
         private void BeginArrival() {
+            if (_run.Outcome == RunOutcome.Won && _level != _stressLevel) {
+                _progress.Record(_level.Number, _run.Stars); // the best stars stay; stars on this level open the next one
+            }
             _flow.Arrive();
             _raincoat.Change.Stop();   // a change cut short by the run ending: its bar goes, and it no longer locks the bike
             _bike.Motion.IsLocked = false;
@@ -306,5 +322,7 @@ namespace ItRained.Core {
                 _flow.Finish();
             }
         }
+
+        internal void BackToMenu() => SceneManager.LoadScene(MenuScene);
     }
 }
