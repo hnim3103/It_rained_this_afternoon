@@ -163,7 +163,7 @@ Where each GDD rule lives in code. Values in *italics* are not in the GDD; this 
 | Clear and rain spell lengths, rain mix, intensity changes | *section 4.3* | `LevelConfig` weather |
 | Traffic speed | ahead 30–80 %, behind 105–125 % of the lane max; a random lane change 15 % every 2–5 s | `LevelConfig` traffic (task 1.7) |
 | Vehicle lengths | motorbike 2 m, car 4.5 m, bus 10 m | vehicle type assets |
-| Camera | eye at 1.3 m, FOV 60° → 72° with speed, tilt up to 8° while steering | `FirstPersonCamera` |
+| Camera | eye at 1.3 m, FOV 70° → 82° with speed, tilt up to 8° while steering | `FirstPersonCamera` |
 
 ### 3.1 Tuning data — everything editable without code
 
@@ -178,7 +178,7 @@ asset, which makes tuning fast — runtime code never writes to them.
 | `TrafficTuning` | `Data/Traffic/TrafficTuning.asset` | Spawn 120 m ahead and 40 m behind; 8 m clear around a spawn; following gap 6 m; horn within 8 m when closing faster than 3 m/s, at most every 4 s; curb riders pull over with chance 0.3 within 80 m and stop 5–8 s; pool warm-up per vehicle type |
 | `VehicleType` × 3 | `Data/Traffic/Motorbike, Car, Bus.asset` | Prefab, length 2 / 4.5 / 10 m, width 0.3 / 0.6 / 0.8 lane, horn sound |
 | `WeatherLook` | `Data/Weather/WeatherLook.asset` | Rain particles per second per level 0 / 300 / 900 / 2500, cap 3000; sun and ambient at full darkness 0.25 / 0.45; fog 0.002 → 0.02; wet road smoothness 0.2 → 0.85, wets in 5 s, dries in 20 s; visor drops alpha up to 0.6; lightning × 3 for 0.1 s, thunder 0.5–2 s later |
-| `CameraTuning` | `Data/Tuning/CameraTuning.asset` | Eye height 1.3 m; FOV 60° → 72° at top speed; tilt up to 8°, smoothing 0.15 s; crash shake 0.3 s, 0.12 m, 25 Hz; red flash alpha 0.5 over 0.4 s; throttle twist up to 25°, 0.15 s in, 0.1 s back; mirror texture 320 × 160 |
+| `CameraTuning` | `Data/Tuning/CameraTuning.asset` | Eye height 1.3 m; FOV 70° → 82° at top speed; tilt up to 8°, smoothing 0.15 s; crash shake 0.3 s, 0.12 m, 25 Hz; red flash alpha 0.5 over 0.4 s; throttle twist up to 25°, 0.15 s in, 0.1 s back; mirror texture 320 × 160 |
 | `AudioMix` | `Data/Audio/AudioMix.asset` | Rain loop volume per level 0 / 0.3 / 0.6 / 1.0; music 0.7, 0.4 in rain, 0.25 in a downpour, 0.35 paused; traffic bed 0.2 + 0.25 × density; fade speed 1 per second |
 | `QualityProfile` × 2 | `Data/Tuning/QualityHigh, QualityLow.asset` | Rain particle share 1 / 0.5; visor drops on / off; mirror renders every 1 / 2 frames; shadow distance 60 / 30 m |
 | `LightingPreset` × 5 | `Data/Lighting/*.asset` | Sun angle, colour and intensity, ambient, fog colour, sky tint, street lights and headlights on or off |

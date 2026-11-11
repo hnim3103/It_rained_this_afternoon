@@ -7,7 +7,7 @@ namespace ItRained.Tests {
     /// <summary>The speedometer needle and the throttle grip of the first-person cockpit.</summary>
     public sealed class CockpitGaugesTests {
         private const float Frame = 0.02f;
-        private const float Zero = -135f;   // needle angle, degrees clockwise from straight up as the rider sees it
+        private const float Zero = -100f;   // needle angle, degrees clockwise from straight up as the rider sees it
 
         private CameraTuning _tuning;
 
@@ -26,7 +26,7 @@ namespace ItRained.Tests {
         [Test]
         public void NewTuning_DefaultsMatchThePlan() {
             Assert.That(_tuning.SpeedoMaxKmh, Is.EqualTo(120f));
-            Assert.That(_tuning.SpeedoSweep, Is.EqualTo(270f));
+            Assert.That(_tuning.SpeedoSweep, Is.EqualTo(200f));   // the Dream cluster's arc (SpeedoDial.png)
             Assert.That(_tuning.NeedleLag, Is.EqualTo(0.12f));
             Assert.That(_tuning.ThrottleTwist, Is.EqualTo(25f));
             Assert.That(_tuning.ThrottleTwistTime, Is.EqualTo(0.08f));
@@ -43,28 +43,28 @@ namespace ItRained.Tests {
         public void AfterSettling_ThePointerShowsTheSpeed() {   // 16 m/s = 57.6 km/h, just left of the top
             var gauges = new CockpitGauges(_tuning);
             Run(gauges, 2f, 16f, true);
-            Assert.That(gauges.NeedleAngle, Is.EqualTo(Zero + 270f * 57.6f / 120f).Within(0.2f));
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(Zero + 200f * 57.6f / 120f).Within(0.2f));
         }
 
         [Test]
         public void AboveTheTopOfTheScale_ItStopsAt120() {
             var gauges = new CockpitGauges(_tuning);
             Run(gauges, 2f, 50f, true);
-            Assert.That(gauges.NeedleAngle, Is.EqualTo(135f).Within(0.2f));
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(100f).Within(0.2f));
         }
 
         [Test]
         public void TheNeedle_LagsBehindASuddenChange() {
             var gauges = new CockpitGauges(_tuning);
             gauges.Tick(Frame, 16f, true);
-            Assert.That(gauges.NeedleAngle, Is.GreaterThan(Zero + 1f).And.LessThan(-5.4f - 1f));
+            Assert.That(gauges.NeedleAngle, Is.GreaterThan(Zero + 1f).And.LessThan(-4f - 1f));
         }
 
         [Test]
         public void ALongFrame_LandsOnTheSpeedWithoutOvershooting() {
             var gauges = new CockpitGauges(_tuning);
             gauges.Tick(10f, 16f, true);
-            Assert.That(gauges.NeedleAngle, Is.EqualTo(-5.4f).Within(0.01f));
+            Assert.That(gauges.NeedleAngle, Is.EqualTo(-4f).Within(0.01f));
             Assert.That(gauges.ThrottleAngle, Is.EqualTo(25f).Within(0.01f));
         }
 
