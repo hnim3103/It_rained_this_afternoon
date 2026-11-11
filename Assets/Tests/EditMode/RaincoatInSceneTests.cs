@@ -56,7 +56,7 @@ namespace ItRained.Tests {
             for (int i = 0; i < frames; i++) {
                 _raincoat.Tick(Dt, commands.HoldRaincoat, _bike.Motion);
                 _bike.Tick(Dt, commands);
-                _status.Tick(Dt, weather, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+                _status.Tick(Dt, weather, _bike.Motion.Speed, _raincoat.Change.Cover);
             }
         }
 
@@ -142,18 +142,18 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void ThePlayerGetsWetDuringThePutOn_NotDuringTheTakeOff() {   // development plan §8 question 1
+        public void ThePutOnLetsHalfTheRainThrough_TheTakeOffNone() {   // development plan §8 question 1
             float before = _status.Meter.Wetness;
             Ride(4.1f, HoldE, WeatherLevel.Rain);
             float duringPutOn = _status.Meter.Wetness - before;
-            Assert.That(duringPutOn, Is.GreaterThan(15f), "4 s uncovered at 4/s");
+            Assert.That(duringPutOn, Is.InRange(7f, 9f), "the cover rises with the progress: half of 4 s at 4/s");
 
             Ride(Dt, new RideCommands(), WeatherLevel.Rain);
             before = _status.Meter.Wetness;
             Ride(2.04f, HoldE, WeatherLevel.Rain);   // just past the 2 s, so almost no uncovered frames
             Assume.That(_raincoat.Change.IsWorn, Is.False, "setup: the coat came off");
             float duringTakeOff = _status.Meter.Wetness - before;
-            Assert.That(duringTakeOff, Is.LessThan(1f), "still covered (3 % leak) until the 2 s finish");
+            Assert.That(duringTakeOff, Is.LessThan(1f), "fully covered until the 2 s finish");
         }
 
         [Test]

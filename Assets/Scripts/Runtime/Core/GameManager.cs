@@ -133,7 +133,7 @@ namespace ItRained.Core {
                         _camera.Shake();
                     }
                     _weather.Tick(dt);
-                    _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.IsWorn);
+                    _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.Cover);
                     WeatherMachine sky = _weather.Machine;
                     bool rainComing = sky.Level != WeatherLevel.Clear
                         || (sky.Phase == WeatherPhase.Warning && sky.Forecast != WeatherLevel.Clear);

@@ -11,6 +11,6 @@ namespace ItRained.Player {
             Meter = new StatusMeter(tuning.Status, level.WetLimit, level.EmbarrassmentLimit);
         }
 
-        public void Tick(float dt, WeatherLevel weather, float speed, bool coatOn) => Meter.Tick(dt, weather, speed, coatOn);
+        public void Tick(float dt, WeatherLevel weather, float speed, float coatCover) => Meter.Tick(dt, weather, speed, coatCover);
     }
 }

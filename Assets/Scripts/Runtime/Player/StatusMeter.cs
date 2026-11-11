@@ -18,12 +18,14 @@ namespace ItRained.Player {
         public float EmbarrassmentLimit { get; }
         public float WetShare => Mathf.Clamp01(Wetness / WetLimit);                       // 0..1, what the HUD's bar shows
         public float EmbarrassmentShare => Mathf.Clamp01(Embarrassment / EmbarrassmentLimit);
-                public bool IsSoaked => Wetness >= WetLimit;
+        public bool IsSoaked => Wetness >= WetLimit;
         public bool IsEmbarrassed => Embarrassment >= EmbarrassmentLimit;
 
-        public void Tick(float dt, WeatherLevel weather, float speed, bool coatOn) {
-            Wetness = Mathf.Min(StatusTuning.MaxValue, Wetness + _tuning.WetPerSecond(weather, speed, coatOn) * dt);
-            Embarrassment = Mathf.Min(StatusTuning.MaxValue, Embarrassment + _tuning.EmbarrassmentPerSecond(weather, coatOn) * dt);
+        /// <param name="coatCover">RaincoatChange.Cover: 1 while worn (embarrassing in light rain), part-way while putting it on</param>
+        public void Tick(float dt, WeatherLevel weather, float speed, float coatCover) {
+            Wetness = Mathf.Min(StatusTuning.MaxValue, Wetness + _tuning.WetPerSecond(weather, speed, coatCover) * dt);
+            Embarrassment = Mathf.Min(StatusTuning.MaxValue,
+                Embarrassment + _tuning.EmbarrassmentPerSecond(weather, coatCover >= 1f) * dt);
         }
     }
 }

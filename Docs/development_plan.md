@@ -18,7 +18,7 @@ Decided with the designer after the GDD was written; where the GDD says otherwis
 | Mirrors (§4, §7, §9) | One mirror on the handlebar at the top edge of the screen | **Two side mirrors** on stalks at both ends of the handlebar, like a real motorbike: the left one shows the outer lanes behind, the right one the curb side; one rear camera and one 320×160 RenderTexture feed both |
 | Hands (§4) | Two hands holding the throttle | Kept, with the speedometer; **holding W twists the right-hand throttle grip back toward the rider**, and it springs back on release |
 | Fixed seeds (§10) | Levels 1 and 2 use fixed seeds so every playtest sees the same weather | **Only level 2** is fixed; level 1 is random too, with rain spells of 8–35 s, so even the first level has Saigon showers that are sometimes short, sometimes long |
-| Raincoat (§3) | Under the raincoat the rider still gets wetter slowly: 8 % of the rain (0.12 / 0.32 / 0.72 per second) | **The raincoat leaks 3 %** (0.045 / 0.12 / 0.27 per second, more with speed): wetness still creeps up under the coat, but far slower than the GDD's leak |
+| Raincoat (§3) | Under the raincoat the rider still gets wetter slowly: 8 % of the rain (0.12 / 0.32 / 0.72 per second) | **A worn raincoat blocks all the rain** (designer, 2026-11-12); while putting it on, the share blocked rises with the progress (half-way on, half the rain gets through), and taking it off stays fully covered until the 2 s finish |
 | Player's bike (§4, §8) | One motorbike | **The player will choose a classic Vietnamese bike** (Dream, Wave, Vision, Cub): **look only**, every bike rides with the same `BikeTuning`, so balance is unchanged. Each bike is a cockpit prefab (`Prefabs/Player/Cockpit<Bike>`) carrying the `Cockpit` component; a later bike-select screen picks one from a `BikeChoice` list in `Data/` and saves it with `PlayerPrefs` (Phase 3 or 4) |
 | Arrival (§3, §7) | The level ends the moment the distance is covered | **A fixed destination per level**: on reaching it the game takes over and parks the bike at the curb (`SessionState.Arriving`, `AutoPark`), then a short story scene shows who waits there reacting to how you arrive (dry / wet / still in the coat on a dry day), then the result. Level 1's scene in Phase 2, levels 2–7 in Phase 3 |
 
@@ -154,7 +154,7 @@ Where each GDD rule lives in code. Values in *italics* are not in the GDD; this 
 | Slowing when moving into a slower lane | 6 m/s² | `GameTuning` bike |
 | Throttle, brake, coast, steering | *3 m/s², 8 m/s², 1 m/s²; steering turns 60°/s up to 20°, straightens at 90°/s, sideways speed = speed × sin(heading)* — outer lane → curb → coat on takes about 7 s, the top of the GDD's 6–7 s | `GameTuning` bike |
 | Raincoat | 4 s on, 2 s off, curb lane only, below 0.5 m/s, released key resets | `GameTuning` raincoat |
-| Wetness per second (clear, drizzle, rain, downpour) | 0 / 1.5 / 4.0 / 9.0, +4 % per m/s, raincoat blocks 92 % | `GameTuning` status |
+| Wetness per second (clear, drizzle, rain, downpour) | 0 / 1.5 / 4.0 / 9.0, +4 % per m/s; a worn raincoat blocks all of it, part-way while putting it on | `GameTuning` status, `RaincoatChange.Cover` |
 | Embarrassment per second with the raincoat | 3.0 / 0.4 / 0 / 0 | `GameTuning` status |
 | Crash | speed × 0.15, 1 s without control, 1 s immunity, red flash | `GameTuning` bike |
 | Stars | finish; at least 20 % of the time left; both stats below half their limits | `StarRating` |
@@ -172,7 +172,7 @@ asset, which makes tuning fast — runtime code never writes to them.
 
 | Asset (type) | Path | Holds (defaults) |
 |---|---|---|
-| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s, raincoat blocks 92 %; embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s |
+| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s (a worn raincoat blocks all of it); embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s |
 | `LevelConfig` × 7 | `Data/Levels/Level01–07.asset` | Number, title, intro line, distance, time limit, wet and embarrassment limits; **weather** (clear and rain spell lengths, warning time, false-alarm chance, drizzle : rain : downpour mix, intensity-change chance, cloud linger, fixed seed); **traffic** (density in vehicles/s, share from behind, ahead and behind speed ranges, cut-in interval and chance, motorbike : car : bus mix); lighting preset; tutorial on or off |
 | `TrafficTuning` | `Data/Traffic/TrafficTuning.asset` | Spawn 120 m ahead and 40 m behind; 8 m clear around a spawn; following gap 6 m; horn within 8 m when closing faster than 3 m/s, at most every 4 s; curb riders pull over with chance 0.3 within 80 m and stop 5–8 s; pool warm-up per vehicle type |
 | `VehicleType` × 3 | `Data/Traffic/Motorbike, Car, Bus.asset` | Prefab, length 2 / 4.5 / 10 m, width 0.3 / 0.6 / 0.8 lane, horn sound |
@@ -479,8 +479,8 @@ The GDD's own risks (§10) stand; these come from the implementation.
 
 | # | Question | Assumed in this plan | Decide by |
 |---|---|---|---|
-| 1 | Is the rider protected while putting the raincoat on, and while taking it off? | No while putting it on (protected once the 4 s finish); yes while taking it off (until the 2 s finish) | Gate 1 |
-| 2 | Does the 4 % per m/s speed factor also apply under the raincoat? | Yes: the 3 % leak grows with speed like bare rain (section 0) | Decided |
+| 1 | Is the rider protected while putting the raincoat on, and while taking it off? | Partly while putting it on (the cover rises with the progress), fully while taking it off (until the 2 s finish) | Decided (2026-11-12) |
+| 2 | Does the 4 % per m/s speed factor also apply under the raincoat? | Moot: a worn raincoat lets no rain through (section 0); while putting it on, the uncovered share grows with speed like bare rain | Decided |
 | 3 | Can a false alarm thunder? | Yes: a false alarm looks like any warning (pillar 2) | Gate 1 |
 | 4 | Does an intensity change get a warning? | No: "lất phất bỗng thành rào" | Gate 1 |
 | 5 | Does crash immunity run from the crash or from when control returns? | From the crash, 1 s (GDD wording); raise it if chained crashes show up | Gate 1 |
