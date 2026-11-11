@@ -18,7 +18,7 @@ namespace ItRained.EditorTools {
         private const int RushHourLevel = 4;                // development plan §4.4
         private const float RushHourBehindShare = 0.45f;
 
-        // GDD §6 + development plan §4.3. Starting values only: once an asset exists, tune it in the Inspector.
+        // GDD §6 as tuned in development plan §4.3 (task 3.3, balance simulator). Starting values only: once an asset exists, tune it in the Inspector.
         // Intro lines other than level 3 are drafts for the designer to replace.
         private static readonly LevelRow[] Levels = {
             new LevelRow(1, "Sáng thứ Hai đi làm", "Tám giờ vào làm. Trời trong xanh… chắc không sao đâu.",
@@ -26,15 +26,15 @@ namespace ItRained.EditorTools {
             new LevelRow(2, "Đi phỏng vấn", "Phỏng vấn lúc chín giờ. Ướt nhẹp mà bước vào phòng là coi như xong.",
                 1000f, 110f, 40f, 50f, 1.0f, Weather(15f, 25f, 8f, 35f, 4f, 0.10f, 1f, 2f, 1f, 0.10f, 2)),
             new LevelRow(3, "Đi hẹn hò", "Hẹn 7 giờ ở quán cà phê. Trùm áo mưa kín mít lúc trời tạnh là hết cơ hội.",
-                1000f, 100f, 60f, 25f, 1.0f, Weather(10f, 20f, 4f, 25f, 4f, 0.15f, 3f, 1f, 0f, 0.20f, 0)),
+                1000f, 90f, 70f, 25f, 1.0f, Weather(15f, 25f, 4f, 25f, 4f, 0.15f, 3f, 1f, 0f, 0.20f, 0)),
             new LevelRow(4, "Giờ tan tầm", "Tan tầm, đường kẹt cứng. Xe phía sau chẳng ai nhường ai.",
-                1200f, 120f, 60f, 50f, 2.0f, Weather(15f, 25f, 6f, 30f, 4f, 0.15f, 1f, 2f, 1f, 0.15f, 0)),
+                1200f, 108f, 70f, 50f, 2.0f, Weather(20f, 30f, 6f, 30f, 4f, 0.15f, 1f, 2f, 1f, 0.15f, 0)),
             new LevelRow(5, "Cơn rào bất chợt", "Trời Sài Gòn chiều nay đổi mặt nhanh hơn người yêu cũ.",
-                1300f, 110f, 50f, 50f, 1.4f, Weather(10f, 15f, 3f, 20f, 2f, 0.10f, 0f, 1f, 2f, 0.20f, 0)),
+                1300f, 115f, 50f, 50f, 1.4f, Weather(25f, 35f, 5f, 35f, 2f, 0.10f, 0f, 1f, 2f, 0.20f, 0)),
             new LevelRow(6, "Đón người yêu", "Đón người yêu lúc sáu giờ. Mây đen dọa hoài mà chẳng chịu mưa.",
-                1500f, 130f, 45f, 35f, 1.5f, Weather(10f, 20f, 4f, 25f, 3f, 0.35f, 1f, 2f, 1f, 0.15f, 0)),
+                1500f, 130f, 45f, 35f, 1.5f, Weather(25f, 35f, 8f, 35f, 3f, 0.35f, 1f, 2f, 1f, 0.15f, 0)),
             new LevelRow(7, "Bão về", "Bão về. Lần này trời chơi thật.",
-                1800f, 150f, 55f, 60f, 1.8f, Weather(8f, 15f, 8f, 35f, 2f, 0.25f, 1f, 1f, 2f, 0.40f, 0)),
+                1800f, 160f, 55f, 60f, 1.8f, Weather(25f, 35f, 8f, 35f, 2f, 0.25f, 0f, 1f, 2f, 0.40f, 0)),
         };
 
         [MenuItem("It Rained/Data/Create Missing Level Assets")]

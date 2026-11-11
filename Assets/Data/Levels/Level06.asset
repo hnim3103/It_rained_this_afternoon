@@ -23,11 +23,11 @@ MonoBehaviour:
   _trafficDensity: 1.5
   _weather:
     _clearTime:
-      _min: 10
-      _max: 20
+      _min: 25
+      _max: 35
     _rainTime:
-      _min: 4
-      _max: 25
+      _min: 8
+      _max: 35
     _warningTime: 3
     _falseAlarmChance: 0.35
     _intensityChangeChance: 0.15

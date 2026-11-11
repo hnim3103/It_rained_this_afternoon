@@ -17,14 +17,14 @@ MonoBehaviour:
   _intro: "H\u1EB9n 7 gi\u1EDD \u1EDF qu\xE1n c\xE0 ph\xEA. Tr\xF9m \xE1o m\u01B0a
     k\xEDn m\xEDt l\xFAc tr\u1EDDi t\u1EA1nh l\xE0 h\u1EBFt c\u01A1 h\u1ED9i."
   _distance: 1000
-  _timeLimit: 100
-  _wetLimit: 60
+  _timeLimit: 90
+  _wetLimit: 70
   _embarrassmentLimit: 25
   _trafficDensity: 1
   _weather:
     _clearTime:
-      _min: 10
-      _max: 20
+      _min: 15
+      _max: 25
     _rainTime:
       _min: 4
       _max: 25
