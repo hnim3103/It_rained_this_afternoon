@@ -4,9 +4,10 @@ using UnityEngine;
 
 namespace ItRained.EditorTools {
     /// <summary>
-    /// Assembles the four 50 m street segments and merges each into a Road and a Decoration mesh, one submesh per
-    /// material. Buildings, props and trees come from SimplePoly City (Assets/ThirdParty, imported from the Asset Store,
-    /// not in Git); the road, power poles and wires from our kit (RawAssets/Street/build_street_kit.py).
+    /// Assembles the 50 m street segments of every level's street (its theme, Docs/plans/2026-11-12-level-streets.md)
+    /// and merges each into a Road and a Decoration mesh, one submesh per material. Buildings, props and trees come
+    /// from SimplePoly City (Assets/ThirdParty, imported from the Asset Store, not in Git); the road, power poles and
+    /// wires from our kit (RawAssets/Street/build_street_kit.py).
     /// Layout rules: Docs/art_direction.md.
     /// </summary>
     public static class StreetSegmentBuilder {
@@ -17,8 +18,15 @@ namespace ItRained.EditorTools {
         private const string PrefabFolder = "Assets/Prefabs/Environment";
         private const string PaletteMaterial = "Assets/Art/Materials/Palette.mat";
 
-        // Authoring layout, not game tuning: a different seed gives a different street.
-        private static readonly (string Name, int Seed)[] Segments = { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) };
+        /// <summary>One level's street: what stands along it. Authoring layout, not game tuning: a different seed gives a different street.</summary>
+        private sealed class Theme {
+            public (string Name, int Seed)[] Segments;
+            public int[] Levels;
+            public string[] Buildings;   // the curb side; "Ours/Houses/..." stand with their facade on the sidewalk's back edge
+            public string[] FarSide;     // across the canal
+            public string[] Trees;       // on the promenade
+        }
+
         // The segment where a level ends: the curb side leaves a gap at its middle for the destination set
         // (Docs/story_plan.md §4; sets are at most 9.4 m wide, the bike parks at z 25).
         private const string EndSegment = "SegmentEnd";
@@ -44,11 +52,7 @@ namespace ItRained.EditorTools {
         // "Ours/..." = our palette models under Assets/Art/Models; anything else = a SimplePoly City prefab.
         // The right side is our tube houses A–H (Vietnamese signs) plus the pack's sign-free tower blocks; the pack's
         // English-sign shops are left out.
-        private static readonly string[] TubeHouses = {
-            "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD",
-            "Ours/Houses/TubeHouseE", "Ours/Houses/TubeHouseF", "Ours/Houses/TubeHouseG", "Ours/Houses/TubeHouseH",
-        };
-        private static readonly string[] Buildings = {
+        private static readonly string[] ShophouseBuildings = {
             "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD",
             "Ours/Houses/TubeHouseE", "Ours/Houses/TubeHouseF", "Ours/Houses/TubeHouseG", "Ours/Houses/TubeHouseH",
             "Buildings/Building Sky_small_color01", "Buildings/Building Sky_small_color02",
@@ -63,7 +67,7 @@ namespace ItRained.EditorTools {
             };
         // The left side is a canal side (RawAssets/Street/build_river_kit.py): a promenade, a railing, the bank and the
         // water, and across it the far bank's row of tube houses, the far-view versions of A–H (build_far_houses.py).
-        private static readonly string[] FarSide = {
+        private static readonly string[] FarHouses = {
             "Ours/Houses/FarHouseA", "Ours/Houses/FarHouseB", "Ours/Houses/FarHouseC", "Ours/Houses/FarHouseD",
             "Ours/Houses/FarHouseE", "Ours/Houses/FarHouseF", "Ours/Houses/FarHouseG", "Ours/Houses/FarHouseH",
         };
@@ -83,9 +87,20 @@ namespace ItRained.EditorTools {
         private static readonly string[] Standers = { "Ours/People/Ped03", "Ours/People/Ped07" };
         private const string SignMaterial = "Assets/Art/Materials/SignAtlas.mat";
         private const string SignTexture = "Assets/Art/Textures/SignAtlas.png";
-        private static readonly string[] Trees = { "Natures/Natures_Big Tree", "Natures/Natures_Big Tree", "Natures/Natures_Bush_01" };
+        private static readonly string[] BigTrees = { "Natures/Natures_Big Tree", "Natures/Natures_Big Tree", "Natures/Natures_Bush_01" };
         private static readonly string[] Awnings = { "Ours/Props/AwningTarpBlue", "Ours/Props/AwningTarpOrange" };
         private static readonly string[] Stools = { "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticBlue" };
+
+        // Level 1's street is the first one built; a level no theme names rides it too.
+        private static readonly Theme[] Themes = {
+            new Theme {
+                Segments = new[] { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) },
+                Levels = new[] { 1, 2, 3, 4, 5, 6, 7 },
+                Buildings = ShophouseBuildings, FarSide = FarHouses, Trees = BigTrees,
+            },
+        };
+        private const string StoryFolder = "Assets/Data/Levels/Story";
+        private static Theme _theme;   // the one being built
 
         private sealed class Batch {
             public readonly Dictionary<Material, List<CombineInstance>> ByMaterial = new Dictionary<Material, List<CombineInstance>>();
@@ -99,15 +114,36 @@ namespace ItRained.EditorTools {
             if (!AssetDatabase.IsValidFolder(MeshFolder)) {
                 AssetDatabase.CreateFolder(KitFolder, "Segments");
             }
-            foreach (var (name, seed) in Segments) {
-                Build(name, seed, gap: false);
+            foreach (Theme theme in Themes) {
+                for (int i = 0; i < theme.Segments.Length; i++) {
+                    Build(theme, theme.Segments[i].Name, theme.Segments[i].Seed, gap: false, crosswalk: i == 2);
+                }
             }
-            Build(EndSegment, EndSeed, gap: true);
+            Build(Themes[0], EndSegment, EndSeed, gap: true, crosswalk: false);   // shared: the destination set makes each ending
+            AssignStreets();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Gives every level's story the segments of its theme (LevelStory.StreetSegments).</summary>
+        [MenuItem("It Rained/Art/Assign Level Streets")]
+        public static void AssignStreets() {
+            foreach (Theme theme in Themes) {
+                Transform[] segments = System.Array.ConvertAll(theme.Segments,
+                    segment => AssetDatabase.LoadAssetAtPath<Transform>($"{PrefabFolder}/{segment.Name}.prefab"));
+                Debug.Assert(System.Array.TrueForAll(segments, segment => segment != null), "build the street segments first");
+                foreach (int level in theme.Levels) {
+                    var story = AssetDatabase.LoadAssetAtPath<ItRained.Core.LevelStory>($"{StoryFolder}/Level{level:00}Story.asset");
+                    story.ConfigureStreet(segments);
+                    EditorUtility.SetDirty(story);
+                }
+            }
             AssetDatabase.SaveAssets();
         }
 
         private static void ConfigureKitImport() {
-            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { ModelFolder })) {
+            // the street's own models only: the characters and destination sets keep their import settings
+            string[] folders = { KitFolder, $"{ModelFolder}/Houses", $"{ModelFolder}/Props", $"{ModelFolder}/People" };
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", folders)) {
                 var importer = (ModelImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
                 if (importer.materialImportMode == ModelImporterMaterialImportMode.None && !importer.importAnimation) {
                     continue;
@@ -121,7 +157,8 @@ namespace ItRained.EditorTools {
             }
         }
 
-        private static void Build(string name, int seed, bool gap) {
+        private static void Build(Theme theme, string name, int seed, bool gap, bool crosswalk) {
+            _theme = theme;
             var random = new System.Random(seed);
             var road = new Batch();
             var decoration = new Batch { KeepGapClear = gap };
@@ -150,9 +187,9 @@ namespace ItRained.EditorTools {
             while (cursor < Length) {
                 int pick;
                 do {
-                    pick = random.Next(Buildings.Length);
+                    pick = random.Next(theme.Buildings.Length);
                 } while (pick == last);
-                float width = Size(Buildings[pick], -90f).z;
+                float width = Size(theme.Buildings[pick], -90f).z;
                 if (gap && cursor < GapEnd && cursor + width > GapStart) {
                     cursor = GapEnd;   // the destination set stands here
                     continue;
@@ -164,12 +201,12 @@ namespace ItRained.EditorTools {
                     continue;
                 }
                 float start = cursor;
-                bool tubeHouse = System.Array.IndexOf(TubeHouses, Buildings[pick]) >= 0;
+                bool tubeHouse = theme.Buildings[pick].StartsWith("Ours/Houses/");
                 // tube houses: facade (pivot) on the back edge of the sidewalk; pack shops: their front bound there
-                AddPrefab(decoration, Buildings[pick], -90f, tubeHouse
+                AddPrefab(decoration, theme.Buildings[pick], -90f, tubeHouse
                     ? (System.Func<Bounds, Vector3>)(b => new Vector3(FacadeX, 0f, start + width / 2f))
                     : b => new Vector3(FacadeX + 0.2f - b.min.x, -b.min.y, start - b.min.z));
-                if (HouseSigns.TryGetValue(Buildings[pick], out var sign)) {
+                if (HouseSigns.TryGetValue(theme.Buildings[pick], out var sign)) {
                     // the mount is in the house's own space (facade faces +Z); the house is turned -90° onto the street
                     Vector3 mount = Quaternion.Euler(0f, -90f, 0f) * sign.Mount;
                     AddPrefab(decoration, sign.Sign, -90f, b => new Vector3(FacadeX, 0f, start + width / 2f) + mount, sign.Scale);
@@ -193,15 +230,15 @@ namespace ItRained.EditorTools {
             for (float farCursor = 0f; farCursor < Length;) {
                 int pick;
                 do {
-                    pick = random.Next(FarSide.Length);
+                    pick = random.Next(theme.FarSide.Length);
                 } while (pick == lastFar);
-                float width = Size(FarSide[pick], 90f).z;
+                float width = Size(theme.FarSide[pick], 90f).z;
                 if (farCursor + width > Length + 1f || decoration.Triangles + FarBlockTriangles + LaterReserve > TriangleBudget) {   // the far row before the dressing: it is seen more
                     break;
                 }
                 float centre = farCursor + width / 2f;
-                AddPrefab(decoration, FarSide[pick], 90f, b => new Vector3(FarFacadeX, 0f, centre));
-                if (HouseSigns.TryGetValue(FarSide[pick].Replace("FarHouse", "TubeHouse"), out var sign)) {
+                AddPrefab(decoration, theme.FarSide[pick], 90f, b => new Vector3(FarFacadeX, 0f, centre));
+                if (HouseSigns.TryGetValue(theme.FarSide[pick].Replace("FarHouse", "TubeHouse"), out var sign)) {
                     Vector3 mount = Quaternion.Euler(0f, 90f, 0f) * sign.Mount;
                     AddPrefab(decoration, sign.Sign, 90f, b => new Vector3(FarFacadeX, 0f, centre) + mount, sign.Scale);
                 }
@@ -228,7 +265,7 @@ namespace ItRained.EditorTools {
                     AddShopFront(decoration, random, start, width, tubeHouse);
                 }
             }
-            Dress(name, seed, road, decoration, houses);
+            Dress(seed, crosswalk, road, decoration, houses);
 
             // A vendor squats at the curb now and then, baskets on the ground.
             if (random.NextDouble() < 0.5) {
@@ -236,7 +273,7 @@ namespace ItRained.EditorTools {
                 AddPrefab(decoration, Vendor, -90f, b => new Vector3(5.6f - b.center.x, 0.15f - b.min.y, z - b.center.z));
             }
             for (float z = 4f + (float)random.NextDouble() * 4f; z < Length - 2f; z += 9f + (float)random.NextDouble() * 5f) {
-                string tree = Trees[random.Next(Trees.Length)];
+                string tree = theme.Trees[random.Next(theme.Trees.Length)];
                 float zz = z;
                 AddPrefab(decoration, tree, random.Next(4) * 90f, b => new Vector3(TreeX - b.center.x, -b.min.y, zz - b.center.z));
             }
@@ -265,7 +302,7 @@ namespace ItRained.EditorTools {
         /// and power boxes on the sidewalk, wire knots on the poles, manholes and drains in the road, planters on the median.
         /// Its own random, so adding dressing never reshuffles the houses and people already laid out.
         /// </summary>
-        private static void Dress(string name, int seed, Batch road, Batch decoration, List<(float Start, float Width, bool TubeHouse)> houses) {
+        private static void Dress(int seed, bool crosswalk, Batch road, Batch decoration, List<(float Start, float Width, bool TubeHouse)> houses) {
             var random = new System.Random(seed + 1000);
             const string kit = "Ours/Props/Dressing/";
             // Most visible first, so a full segment drops the small clutter rather than the planters and flags.
@@ -312,7 +349,7 @@ namespace ItRained.EditorTools {
                 float zz = z;
                 AddPrefab(road, kit + "DrainGrate", 90f, b => new Vector3(4.45f - b.center.x, -b.min.y + 0.002f, zz - b.center.z));
             }
-            if (name == "SegmentC") {   // one crossing on the whole loop of four segments is plenty
+            if (crosswalk) {   // one crossing on a street's whole loop of segments is plenty
                 AddPrefab(road, kit + "Crosswalk", 0f, b => new Vector3(-b.center.x, -b.min.y + 0.002f, 40f - b.center.z));
             }
         }
@@ -386,7 +423,7 @@ namespace ItRained.EditorTools {
             temp.transform.localScale = Vector3.one * scale;
             temp.transform.position = place(Bounds(temp));
             Bounds placed = Bounds(temp);
-            bool house = System.Array.IndexOf(Buildings, prefab) >= 0;
+            bool house = System.Array.IndexOf(_theme.Buildings, prefab) >= 0;
             float clearFrom = house ? GapStart : ClearStart, clearTo = house ? GapEnd : ClearEnd;
             if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > clearFrom && placed.min.z < clearTo) {
                 Object.DestroyImmediate(temp);

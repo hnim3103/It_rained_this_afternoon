@@ -1,6 +1,6 @@
 # A street of its own for each level — design
 
-**Status:** draft for the designer's review (2026-11-12). Piece 2 of three asked for on 2026-11-12 ("each level has
+**Status:** approved by the designer (2026-11-12); task 1 of §6 is built. Piece 2 of three asked for on 2026-11-12 ("each level has
 its own model following its theme; keep the curb on the right and the river on the left"); piece 1 (the player's bike
 and the wider view) is built, piece 3 (new sounds) gets its own spec. The seven themes were agreed in chat the same day.
 
@@ -41,37 +41,34 @@ sequence's minimum), each from its own seed; theme 1 keeps its four.
 Theme 7 reuses theme 6's houses; its three segments differ in their dressing only. New signs join `SignAtlas.png`
 (it has room for 8 today; a second 1024 × 512 page holds 8 more).
 
-## 4. Size and memory — the open risk
+## 4. Size and memory — measured
 
-The Web build is 14.2 MB (Gate 2) against a 30 MB budget. One merged `Decoration` mesh is about 5 MB on disk; its
-share of the compressed download is not measured yet. 6 themes × 3 new segments = 18 more meshes. If each costs
-0.8 MB compressed, that is about 14 MB: over the budget with the music and sounds still to come.
+The Web build is 14.2 MB (Gate 2) against a 30 MB budget. **Measured 2026-11-12:** a merged `Decoration` mesh is
+46 k vertices and 2.5 MB of vertex and index data, which Brotli packs to **0.31 MB**; a `Road` mesh to 0.01 MB.
+18 new segments therefore add about 5.8 MB to the download: three segments per theme stands. (The raw buffers were
+compressed with `brotli -q 9`; the build uses a higher level, so the real figure is a little lower. A Web build
+confirms it when the first theme is in.)
 
-**So the first task measures** (a build with one theme 2 segment, compared against today's build report) and picks
-one of these before the other themes are built:
-- **Under 0.5 MB a segment:** three segments per theme as above.
-- **Over:** mesh compression High on the merged meshes, and fewer triangles for distant parts (the far bank and the
-  upper floors are already cheap); then, if needed, themes 4–7 share houses and differ in shop fronts and dressing.
-
-Memory in the browser follows from the same numbers (all levels' segments load with the scene); it is checked in the
-same build.
+In the browser all levels' segments load with the scene: 23 segments are about 60 MB of mesh memory. A quarter of
+each vertex is a tangent the palette material never reads; dropping it is the first cut if memory becomes a problem.
 
 ## 5. Code changes
 
 - `LevelStory` (it already holds the level's destination and time of day) gets `_streetSegments`: the segment
   prefabs of the level's theme (three, or four for theme 1).
-- `StreetTreadmill.Begin` takes the level's segments instead of its own `_segmentPrefabs`, and rebuilds its pool when
-  they change from the last level. Test: `StreetTreadmillTests.ANewLevel_ShowsOnlyItsOwnSegments` (EditMode or
-  PlayMode, as the existing treadmill tests are).
-- `StreetSegmentBuilder`: the hard-coded pools become a `Theme` recipe (houses, signs, shop fronts, sidewalk dressing,
-  promenade, far bank, three seeds) and it builds every theme into `Assets/Prefabs/Environment/<Theme>/`. Today's
-  street is theme 1 and must come out unchanged (same seeds, same meshes).
-- `StorySeeder` ("Seed Level Stories") fills each `LevelStory._streetSegments`.
+- `StreetTreadmill.Begin` takes the level's segments (its own `_segmentPrefabs` when the story names none), and
+  rebuilds its pool when they change from the last level. Test: `StreetSceneTests.ANewLevelsStreet_ReplacesTheLastLevels`
+  (PlayMode), and `StoryTests.EveryLevel_HasAStreetOfItsOwn_OfAtLeastThreeSegments` (EditMode).
+- `StreetSegmentBuilder`: the hard-coded pools become a `Theme` recipe (segments and seeds, the levels that ride it,
+  curb-side buildings, far bank, trees; shop fronts and dressing join it as the themes need them). It builds every
+  theme's segments into `Assets/Prefabs/Environment/` under their own names and, with "It Rained/Art/Assign Level
+  Streets", writes each `LevelStory._streetSegments` (not `StorySeeder`: re-seeding the stories would overwrite the
+  hand-tuned poses). Today's street is theme 1 and comes out unchanged (same seeds, same meshes: checked).
 - No new tuning numbers: the recipes are authoring layout, like today's seeds.
 
 ## 6. Order of work (one branch and PR each)
 
-1. Theme recipes in the builder, theme 1 unchanged, the treadmill per level; one theme 2 segment; **measure** (§4).
+1. Theme recipes in the builder, theme 1 unchanged, the treadmill per level; **measure** (§4). Done.
 2. Theme 2 models and segments.
 3. Themes 3 and 4.
 4. Themes 5 and 6.

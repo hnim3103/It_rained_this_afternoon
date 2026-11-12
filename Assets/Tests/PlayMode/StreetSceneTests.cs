@@ -69,6 +69,19 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
+        public IEnumerator ANewLevelsStreet_ReplacesTheLastLevels() {   // LevelStory.StreetSegments
+            Transform[] own = { new GameObject("ThemeX").transform, new GameObject("ThemeY").transform, new GameObject("ThemeZ").transform };
+            _game.Street.Begin(new RoadTuning(), seed: 1, endZ: 1000f, own);
+            Assert.That(_game.Street.Shown, Has.Count.EqualTo(5));
+            Assert.That(_game.Street.Shown.All(segment => segment.name.StartsWith("Theme")), Is.True, "only the new level's segments");
+            yield return null;   // the last level's copies are destroyed at the end of the frame
+            Assert.That(_game.Street.transform.childCount, Is.EqualTo(own.Length * 2 + 1), "two copies of each, and the end segment");
+
+            _game.Street.Begin(new RoadTuning(), seed: 1, endZ: 1000f);
+            AssertStreet();   // a level whose story names no street gets the scene's own
+        }
+
+        [UnityTest]
         public IEnumerator OnlyTheShownCopiesAreActive() {   // two copies per segment are pooled; the spare ones stay hidden
             _rider.Commands = new RideCommands { Throttle = true, Steer = 1f };
             yield return WaitUntil(() => _game.Bike.Motion.Distance > 220f, "220 m of riding");

@@ -31,6 +31,11 @@ MonoBehaviour:
     _ridesWithMinh: 0
   _timeOfDay: {fileID: 11400000, guid: fd2d49b55e3ebd9479363e0d5546b003, type: 2}
   _signText: "QU\xC1N NH\u1EACU BA T\xC8O\nL\u1EA8U - N\u01AF\u1EDANG - BIA"
+  _streetSegments:
+  - {fileID: 5976969000046946860, guid: eaa823a89427115448c15b340b954477, type: 3}
+  - {fileID: 7139439998975776264, guid: 44f58eba1828dee4db95c122d6c9f4f2, type: 3}
+  - {fileID: 1162914577356380953, guid: c6c93ca5c48c6ff4a89e40afa76b4eea, type: 3}
+  - {fileID: 5348207665461072164, guid: f86c09312e49d0c4d8e6e082bec9d4c8, type: 3}
   _cameraPosition: {x: 0, y: 1.5, z: -3}
   _cameraLookAt: {x: 0, y: 1, z: 4}
   _victory:
