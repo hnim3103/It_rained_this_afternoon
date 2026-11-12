@@ -5,7 +5,6 @@ using UnityEngine;
 namespace ItRained.Traffic {
     /// <summary>Shows one Vehicle: pivot at the middle of its footprint.</summary>
     public sealed class TrafficVehicle : MonoBehaviour {
-        [SerializeField] private AudioSource _horn;
         [SerializeField, Tooltip("one child per model; Dress shows one")] private GameObject[] _looks;
         [SerializeField, Tooltip("motorbikes only")] private GameObject _plainRider;
         [SerializeField, Tooltip("motorbikes only: blue, yellow")] private GameObject[] _ponchos;
@@ -46,7 +45,5 @@ namespace ItRained.Traffic {
             transform.SetPositionAndRotation(
                 new Vector3(LaneLayout.X(vehicle.LanePosition, bike), 0f, vehicle.Z - vehicle.Type.Length / 2f),
                 Quaternion.Euler(0f, -vehicle.Heading, vehicle.Kind == VehicleKind.Motorbike ? vehicle.Heading * tuning.BikeLean : 0f));
-
-        public void Honk() => _horn.Play();
     }
 }
