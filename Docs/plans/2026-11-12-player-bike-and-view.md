@@ -39,11 +39,13 @@ screen at 90° sees 67° to each side, far past the mirrors.
 Honda Astrea / Dream, a Wave and Super Cubs, links only). On these bikes the gauge is set flush into the top of the
 handlebar cover behind a glass window with a thin chrome rim. So:
 - `meter_pod` replaces the upright panel and round dial: a low housing rising out of the cover, its face leaning back
-  75° from vertical (it lies in the cover; the rider looks down onto it), with a wide rounded-trapezoid window (0.19 × 0.095 m) and a chrome rim. Both the Dream and the
-  Cub get it, in their own body colour.
-- `SpeedoDial.png` (512 × 256, `build_speedo_dial.py`) is the Dream family's face: an arc speedometer 0–120 km/h over
-  200°, the odometer under it, a fuel gauge on the right, indicator lamps along the top.
-- The needle pivots at the arc's centre, left of the window's middle; `CameraTuning._speedoSweep` is 200°, and the
+  75° from vertical (it lies in the cover; the rider looks down onto it). The window follows the designer's photo
+  from the seat of a Honda underbone (2026-11-12): a large six-sided shield (0.21 × 0.15 m), widest near its far edge
+  and narrowing toward the rider, with a chrome rim. Both the Dream and the Cub get it, in their own body colour.
+- `SpeedoDial.png` (512 × 366, `build_speedo_dial.py`) follows the same photo: the speedometer 0–120 km/h over 200°
+  in the middle, the odometer under its pivot, the gear positions on the left, the fuel gauge on the right, the
+  indicator lamps in a strip along the top.
+- The needle pivots at the arc's centre, on the window's centre line; `CameraTuning._speedoSweep` is 200°, and the
   cockpit prefabs carry the new pivot and axis.
 
 **Body** (`build_player_bike.py`): the rider-facing side of the handlebar cover is body-coloured, and the leg shield

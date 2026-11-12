@@ -219,27 +219,31 @@ def rounded_rect(cx, cy, z, w, h, r, steps=3):
 
 # ---------------------------------------------------------------- speedometer (shared by both fronts)
 
-# A Dream-family cluster (reference photos: Honda Astrea / Dream, Super Cub): a wide window set flush into the
-# handlebar cover and leaning well back, not a dial standing up to face the rider.
+# The cluster as the rider sees it on a Honda underbone (the designer's photo from the seat, 2026-11-12): a large
+# shield-shaped window lying in the handlebar cover, widest near its far edge and narrowing toward the rider.
 DIAL_TILT = 75.0                                   # degrees the face leans back from vertical
 DIAL_N = Vector((0, math.sin(math.radians(DIAL_TILT)), -math.cos(math.radians(DIAL_TILT))))   # out of the glass
 DIAL_UP = X.cross(DIAL_N).normalized()             # "up" in the face's plane: away from the rider
-DIAL_RIM = Vector((0.0, 1.060, 0.635))             # centre of the window, on the rim's plane
-FACE_W, FACE_H = 0.19, 0.095                       # the face's bounding rectangle, 2:1 like SpeedoDial.png
-FACE_BOTTOM = 0.078                                # half width of the edge near the rider (the far edge is FACE_W / 2)
+DIAL_RIM = Vector((0.0, 1.045, 0.625))             # centre of the window, on the rim's plane
+FACE_W, FACE_H = 0.21, 0.15                        # the face's bounding rectangle, the shape of SpeedoDial.png
+FACE_TOP, FACE_BOTTOM = 0.075, 0.042               # half widths of the far edge and of the edge near the rider
+FACE_SHOULDER = 0.3                                # where the window is widest, as a share of FACE_H / 2 above centre
 FACE_CENTRE = DIAL_RIM - DIAL_N * 0.004            # the face's plane, sunk behind the rim
-DIAL_PIVOT_UV = (-0.25, -0.62)                     # the needle's pivot on the texture (x -2..2, y -1..1)
+DIAL_PIVOT_UV = (0.0, -0.55)                       # the needle's pivot on the texture (x -2..2, same scale in y)
 DIAL_CENTRE = (FACE_CENTRE + X * (DIAL_PIVOT_UV[0] * FACE_W / 4)
-               + DIAL_UP * (DIAL_PIVOT_UV[1] * FACE_H / 2))            # the needle's pivot
+               + DIAL_UP * (DIAL_PIVOT_UV[1] * FACE_W / 4))            # the needle's pivot
 
 
 def face_outline(grow=0.0, radius=0.014):
-    """The window: a rounded trapezoid in the face's plane, as (along X, along DIAL_UP) points, counter-clockwise."""
-    top, bottom, h = FACE_W / 2 + grow, FACE_BOTTOM + grow, FACE_H / 2 + grow
-    corners = [Vector((-bottom, -h)), Vector((bottom, -h)), Vector((top, h)), Vector((-top, h))]
+    """The window: a rounded six-sided shield in the face's plane, as (along X, along DIAL_UP) points,
+    counter-clockwise."""
+    wide, top, bottom, h = FACE_W / 2 + grow, FACE_TOP + grow, FACE_BOTTOM + grow, FACE_H / 2 + grow
+    mid = FACE_SHOULDER * FACE_H / 2
+    corners = [Vector((-bottom, -h)), Vector((bottom, -h)), Vector((wide, mid)), Vector((top, h)),
+               Vector((-top, h)), Vector((-wide, mid))]
     pts = []
     for i, c in enumerate(corners):
-        before, after = corners[i - 1], corners[(i + 1) % 4]
+        before, after = corners[i - 1], corners[(i + 1) % len(corners)]
         p1 = c + (before - c).normalized() * radius
         p2 = c + (after - c).normalized() * radius
         pts += [p1, c + ((p1 - c) + (p2 - c)) * 0.3, p2]
@@ -269,7 +273,7 @@ def speedo_needle():
     b = Builder()
     side = X
     n = DIAL_N
-    base, tip = -DIAL_UP * 0.008, DIAL_UP * 0.05
+    base, tip = -DIAL_UP * 0.008, DIAL_UP * 0.052
     z0, z1 = n * 0.0012, n * 0.0028
     ring = [base - side * 0.0032, tip - side * 0.0009, tip + side * 0.0009, base + side * 0.0032]
     b.loft([[p + z0 for p in ring], [p + z1 for p in ring]], RED)
@@ -327,7 +331,7 @@ def meter_pod(b, body_colour):
     far = low + DIAL_UP * (FACE_H / 2 + frame_w)
     lip = far + DIAL_UP * 0.008 + DIAL_N * 0.011             # a small visor over the far edge
     profile = [(near.z - 0.03, 1.0), (near.z, near.y), (far.z, far.y), (lip.z, lip.y), (lip.z + 0.03, lip.y - 0.03),
-               (lip.z + 0.085, 1.012), (lip.z + 0.085, 0.985), (near.z - 0.03, 0.985)]      # (z, y), centre section
+               (lip.z + 0.06, 1.012), (lip.z + 0.06, 0.985), (near.z - 0.03, 0.985)]      # (z, y), centre section
     half = FACE_W / 2 + frame_w
 
     blend = 0.06                                             # the sides fall away into the cover over this width

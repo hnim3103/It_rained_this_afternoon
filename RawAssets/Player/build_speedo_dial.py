@@ -1,11 +1,13 @@
-"""Render the instrument cluster's face texture (Assets/Art/Textures/SpeedoDial.png, 512 x 256).
+"""Render the instrument cluster's face texture (Assets/Art/Textures/SpeedoDial.png, 512 x 366).
 
 Run headless:
   blender --background --factory-startup --python RawAssets/Player/build_speedo_dial.py
 
-The face is the wide window of a Dream-family cluster (reference: Honda Astrea / Dream, Super Cub): an arc
-speedometer, the odometer under it and a fuel gauge on the right. It is drawn on the XY plane in a 4 x 2 rectangle
-(x -2..2, y -1..1, +Y = image top), which build_player_bike.py maps onto the face mesh's bounding rectangle.
+The face is the shield-shaped window of a Honda underbone's cluster (the designer's photo from the seat): the
+speedometer in the middle with the odometer under its pivot, the gear positions on the left, the fuel gauge on the
+right and the indicator lamps along the top. It is drawn on the XY plane in a 4 x 2.86 rectangle (x -2..2,
+y -1.43..1.43, +Y = image top), which build_player_bike.py maps onto the face mesh's bounding rectangle
+(FACE_W x FACE_H there).
 Scale: 0..120 km/h over 200 deg clockwise about PIVOT; angle from up = -100 + v * 200 / 120. Keep PIVOT and the
 sweep equal to DIAL_PIVOT_UV in build_player_bike.py and CameraTuning._speedoSweep.
 """
@@ -16,7 +18,7 @@ import bpy
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Art", "Textures", "SpeedoDial.png")
 FONT = "C:/Windows/Fonts/ARIALNB.TTF"  # Arial Narrow Bold; falls back to Blender's default if missing
-PIVOT = (-0.25, -0.62)                  # the needle's pivot
+PIVOT = (0.0, -0.55)                    # the needle's pivot
 SWEEP = 200.0                           # degrees from 0 to 120 km/h
 
 
@@ -97,26 +99,26 @@ WHITE, GREY, BG, RED = "F2F2EE", "B4B6B8", "141518", "C8281E"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
-GREEN = "3FA45B"
+GREEN = "3FC08A"
 
-rect("bg", 0, 0, 4.2, 2.2, 0.0, BG)
+rect("bg", 0, 0, 4.2, 3.1, 0.0, BG)
 
-# speedometer: a thin arc with bar ticks outside it and the numbers inside, as on the Dream's cluster
-arc_band("scale", 0.955, 0.975, angle(0), angle(120), 0.02, GREY, seg=128)
+# speedometer: a thin arc with bar ticks outside it and the numbers inside
+arc_band("scale", 0.90, 0.92, angle(0), angle(120), 0.02, GREY, seg=128)
 for v in range(0, 121, 5):
     if v % 20 == 0:
-        tick(angle(v), 0.975, 1.20, 0.045, WHITE)
+        tick(angle(v), 0.92, 1.10, 0.05, WHITE)
     elif v % 10 == 0:
-        tick(angle(v), 0.975, 1.15, 0.032, WHITE)
+        tick(angle(v), 0.92, 1.06, 0.032, GREEN)
     else:
-        tick(angle(v), 0.975, 1.11, 0.022, GREY)
+        tick(angle(v), 0.92, 1.02, 0.022, GREEN)
 for v in range(0, 121, 20):
-    x, y, _ = polar(0.76, angle(v), 0)
+    x, y, _ = polar(0.69, angle(v), 0)
     text(str(v), x, y, 0.19, WHITE)
-text("km/h", PIVOT[0], PIVOT[1] + 0.44, 0.11, GREY)
+text("km/h", PIVOT[0], PIVOT[1] + 0.36, 0.11, GREEN)
 
-# odometer: dark window, five cells, white digits
-ox, oy = PIVOT[0], PIVOT[1] + 0.22
+# odometer under the pivot: dark window, five cells, white digits
+ox, oy = PIVOT[0], PIVOT[1] - 0.42
 rect("odo_frame", ox, oy, 0.50, 0.14, 0.02, "5A5C60")
 rect("odo_bg", ox, oy, 0.48, 0.12, 0.025, "08090A")
 for i, d in enumerate("01234"):
@@ -124,8 +126,16 @@ for i, d in enumerate("01234"):
     rect(f"odo_cell_{i}", cx, oy, 0.084, 0.11, 0.03, "202226")
     text(d, cx, oy, 0.11, WHITE)
 
+# gear positions on the left: N beside a small arc, 1 to 4 round it
+GEAR = (-1.55, 0.12)
+arc_band("gear_arc", 0.20, 0.215, math.radians(10), math.radians(170), 0.02, GREY, seg=32, centre=GEAR)
+for i, a in enumerate((20, 65, 115, 160)):
+    gx, gy, _ = polar(0.36, math.radians(a), 0, GEAR)
+    text(str(i + 1), gx, gy, 0.15, WHITE)
+text("N", GEAR[0] - 0.13, GEAR[1], 0.15, GREEN)
+
 # fuel gauge on the right: E to F, with its own needle painted at three quarters
-FUEL = (1.42, -0.60)
+FUEL = (1.38, -0.05)
 fuel_a = [math.radians(-50 + 90 * i / 4) for i in range(5)]
 arc_band("fuel_scale", 0.50, 0.515, fuel_a[0], fuel_a[-1], 0.02, GREY, seg=32, centre=FUEL)
 for i, a in enumerate(fuel_a):
@@ -134,19 +144,18 @@ ex, ey, _ = polar(0.36, fuel_a[0], 0, FUEL)
 fx, fy, _ = polar(0.36, fuel_a[-1], 0, FUEL)
 text("E", ex, ey, 0.13, WHITE)
 text("F", fx, fy, 0.13, WHITE)
-text("FUEL", FUEL[0] - 0.02, FUEL[1] - 0.14, 0.09, GREY)
+text("FUEL", FUEL[0] - 0.02, FUEL[1] - 0.14, 0.09, GREEN)
 tick(math.radians(18), 0.0, 0.47, 0.03, RED, FUEL)
 arc_band("fuel_hub", 0.0, 0.05, 0, 2 * math.pi, 0.035, "303236", seg=16, centre=FUEL)
 
-# indicator lamps along the top: turn arrows and neutral
+# indicator lamps in a strip along the top: turn arrows and the high beam
+rect("lamp_strip", 0, 0.86, 3.0, 0.02, 0.02, "5A5C60")
 for sx in (-1, 1):
-    cx = sx * 1.25
-    mesh(f"arrow_{sx}", [(cx + sx * 0.13, 0.74, 0.03), (cx - sx * 0.02, 0.84, 0.03), (cx - sx * 0.02, 0.64, 0.03)],
+    cx = sx * 0.85
+    mesh(f"arrow_{sx}", [(cx + sx * 0.13, 1.13, 0.03), (cx - sx * 0.02, 1.23, 0.03), (cx - sx * 0.02, 1.03, 0.03)],
          [(0, 1, 2)], GREEN)
-    rect(f"arrow_tail_{sx}", cx - sx * 0.08, 0.74, 0.12, 0.08, 0.03, GREEN)
-arc_band("neutral", 0.0, 0.085, 0, 2 * math.pi, 0.03, GREEN, seg=24, centre=(0.95, 0.74))
-text("N", 0.95, 0.735, 0.12, BG, z=0.05)
-arc_band("beam", 0.0, 0.06, 0, 2 * math.pi, 0.03, "3A6FB0", seg=24, centre=(0.62, 0.74))
+    rect(f"arrow_tail_{sx}", cx - sx * 0.08, 1.13, 0.12, 0.08, 0.03, GREEN)
+arc_band("beam", 0.0, 0.085, 0, 2 * math.pi, 0.03, "3A6FB0", seg=24, centre=(0.0, 1.13))
 
 cam_data = bpy.data.cameras.new("cam")
 cam_data.type = "ORTHO"
@@ -162,7 +171,7 @@ scene.display.shading.color_type = "MATERIAL"
 scene.display.render_aa = "32"
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "None"
-scene.render.resolution_x, scene.render.resolution_y = 512, 256
+scene.render.resolution_x, scene.render.resolution_y = 512, 366
 scene.render.resolution_percentage = 100
 scene.render.film_transparent = False
 scene.render.image_settings.file_format = "PNG"
