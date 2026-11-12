@@ -10,7 +10,7 @@ Game lái xe máy góc nhìn thứ nhất, người chơi phải đến đích �
 
 | Mục | Nội dung |
 | --- | --- |
-| Tên tạm | Mưa Ơi Đừng Rơi |
+| Tên game | It rained this afternoon (tên tạm trước đây: Mưa Ơi Đừng Rơi) |
 | Thể loại | Casual arcade, lái xe, quản lý rủi ro |
 | Góc nhìn | Thứ nhất, trên yên xe máy, có gương chiếu hậu |
 | Nền tảng | Trình duyệt PC (Unity WebGL); mobile web là mục tiêu phụ |

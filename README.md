@@ -1,7 +1,7 @@
-# It Rained This Afternoon
+# It rained this afternoon
 
 A first-person motorbike game for the browser: get where you are going on time through a Saigon afternoon rain,
-without getting soaked or looking silly in a raincoat. Working title *Mưa Ơi Đừng Rơi*; the design is in
+without getting soaked or looking silly in a raincoat. The game is called *It rained this afternoon* (working title before: *Mưa Ơi Đừng Rơi*); the design is in
 [`Docs/GDD.md`](Docs/GDD.md) (Vietnamese).
 
 Unity **6000.4.7f1** (Unity 6), C#, URP, Web (WebGL 2) build, keyboard controls.

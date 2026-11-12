@@ -1,4 +1,4 @@
-# Development Plan — Mưa Ơi Đừng Rơi
+# Development Plan — It rained this afternoon
 
 > Status: **setup done** (repository, rules, skills, folders); tasks 0.4 and 0.5 done on their branches. Each phase has
 > its own implementation plan — see [`plans/README.md`](plans/README.md).
@@ -500,7 +500,7 @@ The GDD's own risks (§10) stand; these come from the implementation.
 | 9 | Throttle, brake, coast and steering values | Section 3 | Gate 1 |
 | 10 | Weather spells, rain mix and intensity changes per level | Section 4.3 | Task 3.3 |
 | 11 | Levels 3–4 time limits versus the GDD §6 rule | Unchanged until the simulator runs (section 6.1) | Task 1.1 |
-| 12 | Final name of the game (GDD open question) | Working title *Mưa Ơi Đừng Rơi*; code and repo names stay neutral | Task 5.1 |
+| 12 | Final name of the game (GDD open question) | *It rained this afternoon* (designer, 2026-11-13): the product name and the menu title; code namespaces stay `ItRained` | Decided |
 | 13 | Where the game's own page is hosted | Unknown; Brotli with decompression fallback works on any host | Task 5.2 |
 | 14 | The GDD's three lost diagrams | Rebuilt in sections 1, 2 and 4 | Before task 1.1 |
 

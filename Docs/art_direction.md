@@ -1,4 +1,4 @@
-# Art direction — Mưa Ơi Đừng Rơi
+# Art direction — It rained this afternoon
 
 Phase 2, task 1. The GDD (§8) sets low-poly flat colour; this brief turns that into rules every asset follows.
 **Status: draft, waiting for the designer's approval.** The first scripted kit of plain boxes was rejected as
