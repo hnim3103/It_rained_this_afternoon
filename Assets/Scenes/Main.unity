@@ -9314,6 +9314,7 @@ MonoBehaviour:
   _raincoatBar: {fileID: 43067758}
   _hud: {fileID: 43067763}
   _cockpit: {fileID: 1866795805}
+  _bikes: {fileID: 11400000, guid: 5bf14c91643a2da4ab3e052886b89750, type: 2}
   _director: {fileID: 841896651}
   _stage: {fileID: 1236330351}
   _night: {fileID: 1381242635}

@@ -54,6 +54,7 @@ namespace ItRained.Cameras {
         private Transform _cutMinh;
         private Camera _lens;
         private bool _snap;
+        private int _look;   // the stand-in's model: the player's bike
         private Vector3 _from;
         private Vector3 _subject;
         private Vector3 _fromVelocity;
@@ -61,9 +62,16 @@ namespace ItRained.Cameras {
 
         internal Transform Minh { get; private set; }   // tests
         internal TrafficVehicle StandIn => _standIn;
+        internal int Look => _look;   // tests
         internal Vector3 ShotFrom { get; private set; }     // the shot the camera eases toward
         internal Vector3 ShotSubject { get; private set; }
         internal int ShotSide { get; private set; }
+
+        /// <summary>The player's bike: the cockpit hidden while filming, and the stand-in's look of the same name (0 if none).</summary>
+        public void UseBike(GameObject cockpit, string id) {
+            _cockpit = cockpit;
+            _look = Mathf.Max(0, System.Array.FindIndex(_standIn.Looks, look => look.name == id));
+        }
 
         public void Begin() {
             foreach (GameObject spawned in _spawned) {
@@ -94,7 +102,7 @@ namespace ItRained.Cameras {
             _snap = true;
             _cockpit.SetActive(false);
             _standIn.gameObject.SetActive(true);
-            _standIn.Dress(0, coatWorn); // look 0 is the Dream, like the player's cockpit
+            _standIn.Dress(_look, coatWorn);
             _standIn.HideRider();
             GameObject minh = coatWorn ? _minhPoncho : _minh;
             Minh = Spawn(minh, bike.TransformPoint(_seat), bike.rotation).transform;
