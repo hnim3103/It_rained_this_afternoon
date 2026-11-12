@@ -69,7 +69,8 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
 ## 6. Order of work (one branch and PR each)
 
 1. Theme recipes in the builder, theme 1 unchanged, the treadmill per level; **measure** (§4). Done.
-2. Theme 2 models and segments.
+2. Theme 2 models and segments. Built (`build_office_blocks.py`, `BusinessA`–`C`: 10–14 k triangles each); its own
+   signs and the designer's look are open.
 3. Themes 3 and 4.
 4. Themes 5 and 6.
 5. Theme 7 (dressing only), then a Gate 2 re-measure on level 7 at night.
