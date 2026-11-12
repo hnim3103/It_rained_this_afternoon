@@ -12,7 +12,6 @@ namespace ItRained.Cameras {
         [SerializeField, Range(0f, 90f), Tooltip("degrees the throttle grip turns (Phase 2 hands)")] private float _throttleTwist = 25f;
         [SerializeField, Min(0.01f), Tooltip("s for the grip to twist or spring back")] private float _throttleTwistTime = 0.08f;
         [SerializeField, Min(1f), Tooltip("km/h at the end of the speedometer scale")] private float _speedoMaxKmh = 120f;
-        [SerializeField, Range(90f, 360f), Tooltip("degrees from 0 to the end of the scale")] private float _speedoSweep = 200f;
         [SerializeField, Min(0.01f), Tooltip("s the needle takes to catch up (a real gauge lags a little)")] private float _needleLag = 0.12f;
 
         [SerializeField, Range(0f, 1f), Tooltip("red alpha right after a crash")] private float _crashFlashAlpha = 0.5f;
@@ -36,7 +35,6 @@ namespace ItRained.Cameras {
         public float ShakeFrequency => _shakeFrequency;
                 public float ThrottleTwistTime => _throttleTwistTime;
         public float SpeedoMaxKmh => _speedoMaxKmh;
-        public float SpeedoSweep => _speedoSweep;
         public float NeedleLag => _needleLag;
 
     }
