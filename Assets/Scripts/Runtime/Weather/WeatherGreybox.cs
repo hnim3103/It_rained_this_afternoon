@@ -1,7 +1,8 @@
+using System;
 using UnityEngine;
 
 namespace ItRained.Weather {
-    /// <summary>Weather view: sun, ambient, sky, fog, rain and the wet road from WeatherLook; lightning and thunder when a warning rumbles.</summary>
+    /// <summary>Weather view: sun, ambient, sky, fog, rain and the wet road from WeatherLook; lightning when a warning rumbles (AudioDirector adds the thunder).</summary>
     public sealed class WeatherGreybox : MonoBehaviour {
         private static readonly int SkyExposure = Shader.PropertyToID("_Exposure");
         private static readonly int SkyTop = Shader.PropertyToID("_SkyGradientTop");        // Stylized/Sky gradient
@@ -10,7 +11,6 @@ namespace ItRained.Weather {
         [SerializeField] private WeatherLook _look;
         [SerializeField] private Light _sun;
         [SerializeField] private ParticleSystem _rain;
-        [SerializeField] private AudioSource _thunder;
         [SerializeField, Tooltip("the street's road meshes")] private ItRained.Environment.WetRoad _wetRoad;
 
         private float _clearSunIntensity;
@@ -25,6 +25,8 @@ namespace ItRained.Weather {
         private RoadWetness _wetness;
         private LightningFlash _lightning;
         private float _rainShare = 1f;
+
+        public event Action LightningStruck;
 
         public float Wetness => _wetness.Value;
 
@@ -111,7 +113,7 @@ namespace ItRained.Weather {
             bool thundering = machine.Phase == WeatherPhase.Warning && machine.Thunder;
             if (thundering && !_wasThundering) {
                 _lightning.Strike();
-                _thunder.Play();
+                LightningStruck?.Invoke();
             }
             _wasThundering = thundering;
         }
