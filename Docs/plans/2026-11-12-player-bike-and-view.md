@@ -39,7 +39,7 @@ screen at 90° sees 67° to each side, far past the mirrors.
 Honda Astrea / Dream, a Wave and Super Cubs, links only). On these bikes the gauge is set flush into the top of the
 handlebar cover behind a glass window with a thin chrome rim. So:
 - `meter_pod` replaces the upright panel and round dial: a low housing rising out of the cover, its face leaning back
-  48° from vertical, with a wide rounded-trapezoid window (0.19 × 0.095 m) and a chrome rim. Both the Dream and the
+  75° from vertical (it lies in the cover; the rider looks down onto it), with a wide rounded-trapezoid window (0.19 × 0.095 m) and a chrome rim. Both the Dream and the
   Cub get it, in their own body colour.
 - `SpeedoDial.png` (512 × 256, `build_speedo_dial.py`) is the Dream family's face: an arc speedometer 0–120 km/h over
   200°, the odometer under it, a fuel gauge on the right, indicator lamps along the top.

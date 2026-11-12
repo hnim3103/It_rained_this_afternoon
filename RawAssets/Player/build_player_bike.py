@@ -221,7 +221,7 @@ def rounded_rect(cx, cy, z, w, h, r, steps=3):
 
 # A Dream-family cluster (reference photos: Honda Astrea / Dream, Super Cub): a wide window set flush into the
 # handlebar cover and leaning well back, not a dial standing up to face the rider.
-DIAL_TILT = 48.0                                   # degrees the face leans back from vertical
+DIAL_TILT = 75.0                                   # degrees the face leans back from vertical
 DIAL_N = Vector((0, math.sin(math.radians(DIAL_TILT)), -math.cos(math.radians(DIAL_TILT))))   # out of the glass
 DIAL_UP = X.cross(DIAL_N).normalized()             # "up" in the face's plane: away from the rider
 DIAL_RIM = Vector((0.0, 1.060, 0.635))             # centre of the window, on the rim's plane
