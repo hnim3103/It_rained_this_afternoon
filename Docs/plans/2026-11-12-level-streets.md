@@ -1,6 +1,6 @@
 # A street of its own for each level — design
 
-**Status:** approved by the designer (2026-11-12); task 1 of §6 is built. Piece 2 of three asked for on 2026-11-12 ("each level has
+**Status:** approved by the designer (2026-11-12); tasks 1–3 of §6 are built. Piece 2 of three asked for on 2026-11-12 ("each level has
 its own model following its theme; keep the curb on the right and the river on the left"); piece 1 (the player's bike
 and the wider view) is built, piece 3 (new sounds) gets its own spec. The seven themes were agreed in chat the same day.
 
@@ -71,7 +71,15 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
 1. Theme recipes in the builder, theme 1 unchanged, the treadmill per level; **measure** (§4). Done.
 2. Theme 2 models and segments. Built (`build_office_blocks.py`, `BusinessA`–`C`: 10–14 k triangles each); its own
    signs and the designer's look are open.
-3. Themes 3 and 4.
+3. Themes 3 and 4. Built, the designer's look open:
+   - Theme 3 (`build_cafe_street.py`, `CafeA`–`C`: 22.8–23.4 k triangles). `CafeHouseA`–`B` and `BoutiqueFront`
+     between tube houses A and B; string lights 0.8 m out from the first floor (clear of the balcony rails), café
+     tables, a flower stand; lamp posts (`PromenadeLamp`, unlit) and benches on the promenade.
+   - Theme 4 (`build_market_street.py`, `MarketA`–`C`: 23.2–24.8 k triangles). Fruit and vegetable stalls, crates, a
+     cane-juice cart, a `HemGateSmall` among the signed tube houses E–H, both rows without alley gaps. Two changes to
+     the recipe: the curb row mixes in `CafeHouseA`–`B` and drops the parked bikes. The tube houses are ~1,400
+     triangles each and a parked bike 1,200, so an all-tube-house row with bikes left no budget for the stalls.
+     `Theme.ShopFrontCost` (500 for the market) lets a theme with light shop fronts add them closer to the budget.
 4. Themes 5 and 6.
 5. Theme 7 (dressing only), then a Gate 2 re-measure on level 7 at night.
 

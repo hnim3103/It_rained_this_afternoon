@@ -26,6 +26,8 @@ namespace ItRained.EditorTools {
             public string[] FarSide;     // across the canal
             public string[] Trees;       // on the promenade
             public bool Homely = true;   // lanterns, trash bags, a vendor squatting at the curb
+            public double AlleyChance = 0.2;   // a hẻm between two houses, on both rows
+            public int ShopFrontCost = ShopFrontEstimate;   // the theme's heaviest shop front: what must be left to add one
             public System.Action<Batch, System.Random, float, float, bool> ShopFront = AddShopFront;   // the sidewalk in front of one building
             public System.Action<Batch, System.Random> Sidewalk;   // what else stands along the street, after the houses
         }
@@ -98,7 +100,7 @@ namespace ItRained.EditorTools {
         private static readonly Theme[] Themes = {
             new Theme {
                 Segments = new[] { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) },
-                Levels = new[] { 1, 3, 4, 5, 6, 7 },
+                Levels = new[] { 1, 5, 6, 7 },
                 Buildings = ShophouseBuildings, FarSide = FarHouses, Trees = BigTrees,
             },
             // Level 2, the interview: a business street (RawAssets/Houses/build_office_blocks.py).
@@ -112,6 +114,31 @@ namespace ItRained.EditorTools {
                 FarSide = new[] { "Ours/Houses/FarOfficeA", "Ours/Houses/FarOfficeB", "Ours/Houses/FarHouseB", "Ours/Houses/FarHouseF" },
                 Trees = new[] { "Natures/Natures_Cube Tree", "Natures/Natures_Cube Tree", "Natures/Natures_Bush_01" },
                 Homely = false, ShopFront = AddOfficeFront, Sidewalk = AddBusinessSidewalk,
+            },
+            // Level 3, the date at sunset: cafés and boutiques under string lights (RawAssets/Houses/build_cafe_street.py).
+            new Theme {
+                Segments = new[] { ("CafeA", 73), ("CafeB", 79), ("CafeC", 83) },
+                Levels = new[] { 3 },
+                Buildings = new[] {
+                    "Ours/Houses/CafeHouseA", "Ours/Houses/CafeHouseB", "Ours/Houses/BoutiqueFront",
+                    "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB",
+                },
+                FarSide = FarHouses, Trees = BigTrees,
+                Homely = false, ShopFront = AddCafeFront, Sidewalk = AddPromenade,
+            },
+            // Level 4, rush hour home: a market street, stalls under tarps, a hẻm gate every few houses
+            // (RawAssets/Houses/build_market_street.py). Its gates are its alleys: both rows stand shoulder to shoulder.
+            new Theme {
+                Segments = new[] { ("MarketA", 89), ("MarketB", 97), ("MarketC", 101) },
+                Levels = new[] { 4 },
+                // The open-fronted café houses (~600 triangles) between the signed tube houses (~1,400): a row of tube
+                // houses alone leaves no budget for the stalls, which are what makes it a market.
+                Buildings = new[] {
+                    "Ours/Houses/TubeHouseE", "Ours/Houses/TubeHouseF", "Ours/Houses/TubeHouseG", "Ours/Houses/TubeHouseH",
+                    "Ours/Houses/CafeHouseA", "Ours/Houses/CafeHouseB", "Ours/Houses/HemGateSmall",
+                },
+                FarSide = FarHouses, Trees = BigTrees, AlleyChance = 0.0,
+                ShopFront = AddMarketFront, ShopFrontCost = 500, Sidewalk = AddMarketSidewalk,
             },
         };
         private const string StoryFolder = "Assets/Data/Levels/Story";
@@ -228,7 +255,7 @@ namespace ItRained.EditorTools {
                 }
                 houses.Add((start, width, tubeHouse));
                 last = pick;
-                cursor += width + (random.NextDouble() < 0.2 ? 1.5f : 0f);   // now and then a hẻm between houses
+                cursor += width + (random.NextDouble() < theme.AlleyChance ? 1.5f : 0f);   // now and then a hẻm between houses
             }
 
             var lamps = new List<Vector3>();
@@ -258,7 +285,7 @@ namespace ItRained.EditorTools {
                     AddPrefab(decoration, sign.Sign, 90f, b => new Vector3(FarFacadeX, 0f, centre) + mount, sign.Scale);
                 }
                 lastFar = pick;
-                farCursor += width + (random.NextDouble() < 0.2 ? 1.5f : 0f);
+                farCursor += width + (random.NextDouble() < theme.AlleyChance ? 1.5f : 0f);
             }
 
             // On the water: a moored sampan now and then near our bank, hyacinth drifting anywhere.
@@ -275,7 +302,7 @@ namespace ItRained.EditorTools {
             // Both rows of houses stand first; the shop fronts, then the dressing, fill what budget is left.
             foreach (var (start, width, tubeHouse) in houses) {
                 float centre = start + width / 2f;
-                bool room = decoration.Triangles + ShopFrontEstimate + LaterReserve <= TriangleBudget;
+                bool room = decoration.Triangles + theme.ShopFrontCost + LaterReserve <= TriangleBudget;
                 if (room && Mathf.Abs(centre - 25f) > 3f && centre > 3f && centre < Length - 3f) {
                     theme.ShopFront(decoration, random, start, width, tubeHouse);
                 }
@@ -454,6 +481,76 @@ namespace ItRained.EditorTools {
             for (float z = 10f + (float)random.NextDouble() * 6f; z < Length - 4f; z += 16f + (float)random.NextDouble() * 6f) {
                 float zz = z;
                 AddPrefab(decoration, "Ours/Props/Bench", -90f, b => new Vector3(-5.9f - b.center.x, 0.15f - b.min.y, zz - b.center.z));
+            }
+        }
+
+        /// <summary>
+        /// In front of a café or boutique: string lights across the first floor, a table or two with chairs, a flower
+        /// stand against the wall, a pot.
+        /// </summary>
+        private static void AddCafeFront(Batch decoration, System.Random random, float start, float width, bool tubeHouse) {
+            float centre = start + width / 2f;
+            if (width >= 4f && random.NextDouble() < 0.6) {   // the hook 0.8 m out: clear of the balcony rails (TubeHouseA's is 1 m deep)
+                float from = centre - 2f;
+                AddPrefab(decoration, "Ours/Props/StringLights", -90f, b => new Vector3(FacadeX - 0.8f, 4.9f, from));
+            }
+            double roll = random.NextDouble();
+            if (roll < 0.55) {
+                int sets = width >= 4.5f ? 2 : 1;
+                for (int i = 0; i < sets; i++) {
+                    float z = centre + (sets == 1 ? 0f : (i - 0.5f) * 2f);
+                    AddPrefab(decoration, "Ours/Props/CafeChairSet", random.Next(2) * 90f,
+                        b => new Vector3(6.5f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+                }
+            }
+            else if (roll < 0.8) {   // beside the door, facing the road
+                AddPrefab(decoration, "Ours/Props/FlowerStand", -90f,
+                    b => new Vector3(FacadeX - 0.1f - b.max.x, 0.15f - b.min.y, start + 1f - b.center.z));
+            }
+            if (random.NextDouble() < 0.5) {
+                string pot = random.NextDouble() < 0.5 ? "Ours/Props/PlantPotLarge" : "Ours/Props/PlantPotSmall";
+                AddPrefab(decoration, pot, 0f, b => new Vector3(FacadeX - 0.4f - b.center.x, 0.15f - b.min.y, start + width - 0.5f - b.center.z));
+            }
+        }
+
+        /// <summary>The promenade on a date: lamp posts along the railing and benches between them, facing the canal.</summary>
+        private static void AddPromenade(Batch decoration, System.Random random) {
+            for (float z = 6f; z < Length; z += 12.5f) {
+                float zz = z;
+                AddPrefab(decoration, "Ours/Props/PromenadeLamp", 0f, b => new Vector3(-5.3f - b.center.x, 0.15f - b.min.y, zz - b.center.z));
+            }
+            foreach (float z in new[] { 12.5f, 37.5f }) {
+                if (random.NextDouble() < 0.75) {
+                    AddPrefab(decoration, "Ours/Props/Bench", -90f, b => new Vector3(-5.9f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+                }
+            }
+        }
+
+        /// <summary>
+        /// In front of a market house: a fruit or vegetable stall, crates against the wall. No parked bikes: at 1,200
+        /// triangles each they would crowd the stalls out of the segment's budget.
+        /// </summary>
+        private static void AddMarketFront(Batch decoration, System.Random random, float start, float width, bool tubeHouse) {
+            if (width < 3f) {
+                return;   // the hẻm gate: its mouth stays open
+            }
+            float centre = start + width / 2f;
+            bool stall = random.NextDouble() < 0.8;
+            if (stall) {
+                string kind = random.NextDouble() < 0.6 ? "Ours/Props/MarketStallA" : "Ours/Props/MarketStallB";
+                AddPrefab(decoration, kind, -90f, b => new Vector3(6.5f - b.center.x, 0.15f - b.min.y, centre - b.center.z));
+            }
+            if (!stall || random.NextDouble() < 0.5) {
+                AddPrefab(decoration, "Ours/Props/CrateStack", -90f + (float)random.NextDouble() * 20f - 10f,
+                    b => new Vector3(FacadeX - 0.2f - b.max.x, 0.15f - b.min.y, start + 0.7f - b.center.z));
+            }
+        }
+
+        /// <summary>A sugar-cane juice cart at the curb on some segments, between the poles and the lamps.</summary>
+        private static void AddMarketSidewalk(Batch decoration, System.Random random) {
+            if (random.NextDouble() < 0.6) {
+                float z = new[] { 6.5f, 18.5f, 31.5f, 43.5f }[random.Next(4)];
+                AddPrefab(decoration, "Ours/Props/CaneJuiceCart", -90f, b => new Vector3(5.75f - b.center.x, 0.15f - b.min.y, z - b.center.z));
             }
         }
 
