@@ -32,7 +32,7 @@ Transform:
   - {fileID: 7710684295643606146}
   - {fileID: 2643165233857357981}
   - {fileID: 129446651719874309}
-  - {fileID: 2701454915465575439}
+  - {fileID: 3419632154764464832}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3111716409453278164
@@ -291,8 +291,8 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 5b3729e62a2f5584b86a5013a42641c9, type: 2}
   - {fileID: 2100000, guid: 87b6041228db7124aa21fe746be6e42d, type: 2}
-  - {fileID: 2100000, guid: 0ea03c6aa98d5224cb797d69c8ef34ca, type: 2}
   - {fileID: 2100000, guid: 87c3bfa0b542cea4ebc644e8d04529d0, type: 2}
+  - {fileID: 2100000, guid: 0ea03c6aa98d5224cb797d69c8ef34ca, type: 2}
   - {fileID: 2100000, guid: 39f651e340882304fa6f21b321d3bea5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -317,7 +317,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8103277776067520864
+--- !u!1 &7257801674774838985
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -325,8 +325,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2701454915465575439}
-  - component: {fileID: 1202058244620182406}
+  - component: {fileID: 3419632154764464832}
+  - component: {fileID: 290310312650970063}
   m_Layer: 0
   m_Name: LampLight
   m_TagString: Untagged
@@ -334,13 +334,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2701454915465575439
+--- !u!4 &3419632154764464832
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8103277776067520864}
+  m_GameObject: {fileID: 7257801674774838985}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 5.2999997, y: 6.277493, z: 37.5}
@@ -349,13 +349,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3018468936469783908}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &1202058244620182406
+--- !u!108 &290310312650970063
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8103277776067520864}
+  m_GameObject: {fileID: 7257801674774838985}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 2

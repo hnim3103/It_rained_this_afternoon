@@ -82,9 +82,9 @@ def eatery_b():
 
 
 def tarp_roof_long():
-    """A 4.4 m tarp roof hung from the wall at 3.1 m, sloping out 2.4 m over the sidewalk to two front poles."""
+    """A 4.4 m tarp roof hung from the wall at 2.85 m, sloping out 2.4 m over the sidewalk to two front poles."""
     m = Mesh("TarpRoofLong")
-    hw, out, hi, lo = 2.2, 2.4, 3.1, 2.45
+    hw, out, hi, lo = 2.2, 2.4, 2.85, 2.3   # under the shop signs (their bottoms are at 2.9 m and up)
     m.extrude([(0.05, hi), (out, lo), (out, lo - 0.04), (0.05, hi - 0.04)], "x", -hw, hw, TARP_BLUE)
     m.box((-hw, lo - 0.3, out - 0.02), (hw, lo - 0.02, out + 0.02), TARP_ORANGE)        # the valance
     m.box((-hw, hi - 0.06, 0.0), (hw, hi + 0.02, 0.08), METAL)                          # batten on the wall

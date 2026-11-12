@@ -159,8 +159,8 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 5b3729e62a2f5584b86a5013a42641c9, type: 2}
   - {fileID: 2100000, guid: 87b6041228db7124aa21fe746be6e42d, type: 2}
-  - {fileID: 2100000, guid: 0ea03c6aa98d5224cb797d69c8ef34ca, type: 2}
   - {fileID: 2100000, guid: 87c3bfa0b542cea4ebc644e8d04529d0, type: 2}
+  - {fileID: 2100000, guid: 0ea03c6aa98d5224cb797d69c8ef34ca, type: 2}
   - {fileID: 2100000, guid: 39f651e340882304fa6f21b321d3bea5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -217,10 +217,10 @@ Transform:
   - {fileID: 7493836561677300185}
   - {fileID: 2675273940891435143}
   - {fileID: 3604065441467121271}
-  - {fileID: 7007864977582102975}
+  - {fileID: 2722757752482598793}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2753843226212935165
+--- !u!1 &6745721339320023066
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -228,8 +228,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7007864977582102975}
-  - component: {fileID: 4966703709022565784}
+  - component: {fileID: 2722757752482598793}
+  - component: {fileID: 4028726638769809031}
   m_Layer: 0
   m_Name: LampLight
   m_TagString: Untagged
@@ -237,13 +237,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7007864977582102975
+--- !u!4 &2722757752482598793
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2753843226212935165}
+  m_GameObject: {fileID: 6745721339320023066}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 5.2999997, y: 6.277493, z: 37.5}
@@ -252,13 +252,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6142553831902644954}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &4966703709022565784
+--- !u!108 &4028726638769809031
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2753843226212935165}
+  m_GameObject: {fileID: 6745721339320023066}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 2

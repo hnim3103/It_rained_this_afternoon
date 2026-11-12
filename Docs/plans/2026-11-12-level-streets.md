@@ -39,7 +39,7 @@ sequence's minimum), each from its own seed; theme 1 keeps its four.
 | 7 | Sunday storm night | Theme 6's houses with lit windows | Storm debris: fallen branches, a toppled stool, a flying plastic bag, flooded gutters | Wind-bent trees | `FallenBranch`, `PlasticBag`, `TreeBent`, `GutterFlood` |
 
 Theme 7 reuses theme 6's houses; its three segments differ in their dressing only. New signs join `SignAtlas.png`
-(it has room for 8 today; a second 1024 × 512 page holds 8 more).
+(it had room for 8; it grew to 1024 × 1024 for 16, one texture and material, so no extra draw call).
 
 ## 4. Size and memory — measured
 
@@ -69,8 +69,8 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
 ## 6. Order of work (one branch and PR each)
 
 1. Theme recipes in the builder, theme 1 unchanged, the treadmill per level; **measure** (§4). Done.
-2. Theme 2 models and segments. Built (`build_office_blocks.py`, `BusinessA`–`C`: 10–14 k triangles each); its own
-   signs and the designer's look are open.
+2. Theme 2 models and segments. Built (`build_office_blocks.py`, `BusinessA`–`C`: 10–14 k triangles each); the
+   designer's look is open.
 3. Themes 3 and 4. Built, the designer's look open:
    - Theme 3 (`build_cafe_street.py`, `CafeA`–`C`: 22.8–23.4 k triangles). `CafeHouseA`–`B` and `BoutiqueFront`
      between tube houses A and B; string lights 0.8 m out from the first floor (clear of the balcony rails), café
@@ -84,7 +84,7 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
    - Theme 5 (`build_eatery_street.py`, `EateryA`–`C`: 23.3–24.0 k triangles). `EateryFrontA` carries the existing
      `SignComTam`; `EateryFrontB`, a beer-and-snail shop, has a painted board. Both stand among tube houses C, E and
      G. Long tarps over rows of `PlasticTableSet` (92 triangles, against 192 for one of the old stools), grills and
-     a drinks cart. No new atlas signs: the bún bò, ốc and beer names wait for the second atlas page, like theme 2's.
+     a drinks cart. Its beer-and-snail shop later got `SignQuanOc` (see the signs below).
    - Theme 6 (`build_villa_street.py`, `ResidentialA`–`C`: 13.8–15.9 k triangles). `VillaA`–`C` behind their front
      walls and gates (folding iron or sliding steel), each with its bougainvillea (part of the villa: only the villa
      knows which stretch of wall is clear of its gate), a scooter in VillaA's yard. `TubeHouseG` is the one shop. A
@@ -113,3 +113,14 @@ designer before it goes into a segment.
 
 New traffic per level (Phase 3 task 5), the sidewalk crowd that reacts to rain (`SidewalkLife`, same task), music, a
 second street layout (crossroads, bridges), changing the destination sets.
+
+## 9. Signs for the level streets (2026-11-12)
+
+`build_signs.py` renders `SignAtlas.png` at 1024 × 1024 (2 × 8 cells) with eight new made-up names, hung by
+`StreetSegmentBuilder.HouseSigns` over the painted boards and sign bands of the new houses: `SignNhaThuocAnTam`,
+`SignNganHang`, `SignBaoHiem` (OfficeBlockA–C), `SignDienThoai` (GlassShopFront), `SignQuanOc` (EateryFrontB),
+`SignCaPheMoc`, `SignTraSen` (CafeHouseA–B), `SignThoiTrang` (BoutiqueFront). The atlas is full again: a ninth sign
+needs a third column or a second page. The eight old cells were re-rendered with Liberation Sans Bold (Arial's metrics,
+on Linux), no visible change. Every segment was rebuilt, since each bakes its signs' atlas UVs into its merged mesh;
+the eatery tarp now hangs from 2.85 m, under the signs. Heaviest segment: `MarketC`, 24.9 k triangles.
+

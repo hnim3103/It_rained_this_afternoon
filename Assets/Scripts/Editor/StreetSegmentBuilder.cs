@@ -71,6 +71,16 @@ namespace ItRained.EditorTools {
                 { "Ours/Houses/TubeHouseG", ("Ours/Street/Signs/SignTapHoa", new Vector3(0f, 3.00f, 0.18f), 0.85f) },
                 { "Ours/Houses/TubeHouseH", ("Ours/Street/Signs/SignTiemVang", new Vector3(0f, 3.05f, 0.18f), 1f) },
                 { "Ours/Houses/EateryFrontA", ("Ours/Street/Signs/SignComTam", new Vector3(0f, 2.90f, 0.18f), 1f) },   // build_eatery_street.py
+                // Over the painted boards and sign bands of the level streets' houses (RawAssets/Houses/build_*_street.py,
+                // build_office_blocks.py): the board's back on their face, its bottom on their bottom edge.
+                { "Ours/Houses/OfficeBlockA", ("Ours/Street/Signs/SignNhaThuocAnTam", new Vector3(0f, 3.52f, 0.34f), 0.9f) },
+                { "Ours/Houses/OfficeBlockB", ("Ours/Street/Signs/SignNganHang", new Vector3(0f, 3.32f, 0.34f), 0.9f) },
+                { "Ours/Houses/OfficeBlockC", ("Ours/Street/Signs/SignBaoHiem", new Vector3(0f, 3.52f, 0.34f), 0.9f) },
+                { "Ours/Houses/GlassShopFront", ("Ours/Street/Signs/SignDienThoai", new Vector3(0f, 5.2f, 0.34f), 0.9f) },
+                { "Ours/Houses/EateryFrontB", ("Ours/Street/Signs/SignQuanOc", new Vector3(0f, 3.05f, 0.25f), 0.7f) },
+                { "Ours/Houses/CafeHouseA", ("Ours/Street/Signs/SignCaPheMoc", new Vector3(0f, 2.85f, 0.25f), 0.7f) },
+                { "Ours/Houses/CafeHouseB", ("Ours/Street/Signs/SignTraSen", new Vector3(0f, 2.95f, 0.25f), 0.7f) },
+                { "Ours/Houses/BoutiqueFront", ("Ours/Street/Signs/SignThoiTrang", new Vector3(0f, 3.15f, 0.23f), 0.6f) },
             };
         // The left side is a canal side (RawAssets/Street/build_river_kit.py): a promenade, a railing, the bank and the
         // water, and across it the far bank's row of tube houses, the far-view versions of A–H (build_far_houses.py).
