@@ -46,8 +46,16 @@ handlebar cover behind a glass window with a thin chrome rim. So:
 - `SpeedoDial.png` (512 × 366, `build_speedo_dial.py`) follows the same photo: the speedometer 0–120 km/h over 200°
   in the middle, the odometer under its pivot, the gear positions on the left, the fuel gauge on the right, the
   indicator lamps in a strip along the top.
-- The needle pivots at the arc's centre, on the window's centre line; `CameraTuning._speedoSweep` is 200°, and the
-  cockpit prefabs carry the new pivot and axis.
+- The needle pivots at the arc's centre, on the window's centre line; the Dream's `Cockpit._speedoSweep` is 200°, and
+  the cockpit prefabs carry the new pivot and axis.
+- **Cub** (designer's photo from the seat of a Super Cub, 2026-11-13): its own small TV-shaped window (0.13 × 0.085 m,
+  wider at the far edge) with a thick chrome bezel, lying in the top of a wide, low handlebar cover with a soft hump
+  (Tarp blue, the palette's nearest to the photo's dark teal), at the Dream's 75° lean. `SpeedoDialCub.png`
+  (512 × 335, `build_speedo_dial.py -- --cub`): black, 0–120 km/h over 120° across the top, a white odometer strip
+  under the orange needle's pivot; so the sweep is per cockpit (`Cockpit._speedoSweep`, 120° on `CockpitCub`), a fact
+  of the dial's art like the needle axis. Round orange indicators on the cover's ends, chrome switch housings, big
+  round mirrors (round glass, same render texture) and a black wire basket in front. **It Rained → Art → Build Cub
+  Cockpit** (`CockpitCubBuilder`) points `CockpitCub.prefab` at the Cub's face, needle and glass.
 
 **Body** (`build_player_bike.py`): the rider-facing side of the handlebar cover is body-coloured, and the leg shield
 is as wide as the cover (0.19 m each side, as on a real Dream), so the bottom of a wide view ends on one body. The
