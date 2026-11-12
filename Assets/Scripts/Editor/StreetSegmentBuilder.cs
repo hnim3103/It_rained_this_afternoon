@@ -26,6 +26,7 @@ namespace ItRained.EditorTools {
             public string[] FarSide;     // across the canal
             public string[] Trees;       // on the promenade
             public bool Homely = true;   // lanterns, trash bags, a vendor squatting at the curb
+            public bool Flags = true;    // a flag by the first balcony of the houses; not where they stand behind walls
             public double AlleyChance = 0.2;   // a hẻm between two houses, on both rows
             public int ShopFrontCost = ShopFrontEstimate;   // the theme's heaviest shop front: what must be left to add one
             public System.Action<Batch, System.Random, float, float, bool> ShopFront = AddShopFront;   // the sidewalk in front of one building
@@ -69,6 +70,7 @@ namespace ItRained.EditorTools {
                 { "Ours/Houses/TubeHouseF", ("Ours/Street/Signs/SignNhaThuoc", new Vector3(0f, 3.19f, 0.18f), 1f) },
                 { "Ours/Houses/TubeHouseG", ("Ours/Street/Signs/SignTapHoa", new Vector3(0f, 3.00f, 0.18f), 0.85f) },
                 { "Ours/Houses/TubeHouseH", ("Ours/Street/Signs/SignTiemVang", new Vector3(0f, 3.05f, 0.18f), 1f) },
+                { "Ours/Houses/EateryFrontA", ("Ours/Street/Signs/SignComTam", new Vector3(0f, 2.90f, 0.18f), 1f) },   // build_eatery_street.py
             };
         // The left side is a canal side (RawAssets/Street/build_river_kit.py): a promenade, a railing, the bank and the
         // water, and across it the far bank's row of tube houses, the far-view versions of A–H (build_far_houses.py).
@@ -100,7 +102,7 @@ namespace ItRained.EditorTools {
         private static readonly Theme[] Themes = {
             new Theme {
                 Segments = new[] { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) },
-                Levels = new[] { 1, 5, 6, 7 },
+                Levels = new[] { 1, 7 },
                 Buildings = ShophouseBuildings, FarSide = FarHouses, Trees = BigTrees,
             },
             // Level 2, the interview: a business street (RawAssets/Houses/build_office_blocks.py).
@@ -139,6 +141,27 @@ namespace ItRained.EditorTools {
                 },
                 FarSide = FarHouses, Trees = BigTrees, AlleyChance = 0.0,
                 ShopFront = AddMarketFront, ShopFrontCost = 500, Sidewalk = AddMarketSidewalk,
+            },
+            // Level 5, the birthday at noon: eateries under long tarps, plastic tables in rows (build_eatery_street.py).
+            new Theme {
+                Segments = new[] { ("EateryA", 103), ("EateryB", 107), ("EateryC", 109) },
+                Levels = new[] { 5 },
+                Buildings = new[] {
+                    "Ours/Houses/EateryFrontA", "Ours/Houses/EateryFrontB", "Ours/Houses/TubeHouseE",
+                    "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseG",
+                },
+                FarSide = FarHouses, Trees = BigTrees,
+                ShopFront = AddEateryFront, ShopFrontCost = 500, Sidewalk = AddEaterySidewalk,
+            },
+            // Level 6, picking Lan up at dusk: two-storey houses behind walls and gates, one grocery, trees on both
+            // sides, low houses across the canal (build_villa_street.py). Theme 7 will reuse its houses.
+            new Theme {
+                Segments = new[] { ("ResidentialA", 113), ("ResidentialB", 127), ("ResidentialC", 131) },
+                Levels = new[] { 6 },
+                Buildings = new[] { "Ours/Houses/VillaA", "Ours/Houses/VillaB", "Ours/Houses/VillaC", "Ours/Houses/TubeHouseG" },
+                FarSide = new[] { "Ours/Houses/FarLowHouseA", "Ours/Houses/FarLowHouseB", "Ours/Houses/FarHouseD" },
+                Trees = new[] { "Natures/Natures_Big Tree", "Ours/Props/StreetTree", "Ours/Props/StreetTree" },
+                Homely = false, Flags = false, ShopFront = AddVillaFront, Sidewalk = AddResidentialSidewalk,
             },
         };
         private const string StoryFolder = "Assets/Data/Levels/Story";
@@ -354,7 +377,7 @@ namespace ItRained.EditorTools {
                 float centre = start + width / 2f;
                 var facade = new Vector3(FacadeX, 0f, centre);
                 Vector3 OnHouse(Vector3 local) => facade + Quaternion.Euler(0f, -90f, 0f) * local;   // house space: facade faces +Z
-                if (tubeHouse && random.NextDouble() < 0.3) {   // a flag on a bracket by the first balcony
+                if (tubeHouse && _theme.Flags && random.NextDouble() < 0.3) {   // a flag on a bracket by the first balcony
                     Vector3 mount = OnHouse(new Vector3((random.NextDouble() < 0.5 ? -1f : 1f) * (width / 2f - 0.4f), 5.2f, 0.05f));
                     Optional(decoration, kit + "FlagVietnam", -90f, b => mount);
                 }
@@ -551,6 +574,61 @@ namespace ItRained.EditorTools {
             if (random.NextDouble() < 0.6) {
                 float z = new[] { 6.5f, 18.5f, 31.5f, 43.5f }[random.Next(4)];
                 AddPrefab(decoration, "Ours/Props/CaneJuiceCart", -90f, b => new Vector3(5.75f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+            }
+        }
+
+        /// <summary>Under an eatery's long tarp: plastic tables in a row along the street, now and then the grill.</summary>
+        private static void AddEateryFront(Batch decoration, System.Random random, float start, float width, bool tubeHouse) {
+            float centre = start + width / 2f;
+            if (width >= 4f && random.NextDouble() < 0.75) {
+                AddPrefab(decoration, "Ours/Props/TarpRoofLong", -90f, b => new Vector3(FacadeX, 0.15f, centre));
+                for (float z = start + 1f; z < start + width - 0.5f; z += 1.7f) {
+                    float zz = z;
+                    AddPrefab(decoration, "Ours/Props/PlasticTableSet", random.Next(2) * 90f,
+                        b => new Vector3(6.7f - b.center.x, 0.15f - b.min.y, zz - b.center.z));
+                }
+                if (random.NextDouble() < 0.5) {   // at the tarp's curb corner, where the smoke blows off
+                    AddPrefab(decoration, "Ours/Props/Grill", 0f, b => new Vector3(6.0f - b.center.x, 0.15f - b.min.y, start + 0.4f - b.center.z));
+                }
+            }
+            else if (random.NextDouble() < 0.5) {
+                string pot = random.NextDouble() < 0.5 ? "Ours/Props/PlantPotLarge" : "Ours/Props/PlantPotSmall";
+                AddPrefab(decoration, pot, 0f, b => new Vector3(FacadeX - 0.4f - b.center.x, 0.15f - b.min.y, start + width - 0.5f - b.center.z));
+            }
+        }
+
+        /// <summary>A drinks cart at the curb on some segments, between the poles and the lamps.</summary>
+        private static void AddEaterySidewalk(Batch decoration, System.Random random) {
+            if (random.NextDouble() < 0.5) {
+                float z = new[] { 6.5f, 18.5f, 31.5f, 43.5f }[random.Next(4)];
+                AddPrefab(decoration, "Ours/Props/DrinkCart", -90f, b => new Vector3(5.75f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+            }
+        }
+
+        /// <summary>
+        /// In front of a villa: now and then a pot by its wall (the villa brings its own gate and bougainvillea). The
+        /// street's one grocery, a tube house, gets the usual shop front.
+        /// </summary>
+        private static void AddVillaFront(Batch decoration, System.Random random, float start, float width, bool tubeHouse) {
+            if (width < 5f) {   // the villas are 5–7 m wide, TubeHouseG 3.5 m
+                AddShopFront(decoration, random, start, width, tubeHouse);
+                return;
+            }
+            if (random.NextDouble() < 0.4) {
+                AddPrefab(decoration, "Ours/Props/PlantPotLarge", 0f, b => new Vector3(FacadeX - 0.4f - b.center.x, 0.15f - b.min.y, start + 0.5f - b.center.z));
+            }
+        }
+
+        /// <summary>Street trees along the curb, between the poles and the lamps, and more along the promenade.</summary>
+        private static void AddResidentialSidewalk(Batch decoration, System.Random random) {
+            foreach (float z in new[] { 6.25f, 18.75f, 31.25f, 43.75f }) {
+                if (random.NextDouble() < 0.8) {
+                    AddPrefab(decoration, "Ours/Props/StreetTree", random.Next(4) * 90f, b => new Vector3(5.7f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+                }
+            }
+            for (float z = 2f + (float)random.NextDouble() * 6f; z < Length - 2f; z += 10f + (float)random.NextDouble() * 6f) {
+                float zz = z;
+                AddPrefab(decoration, "Ours/Props/StreetTree", random.Next(4) * 90f, b => new Vector3(-5.6f - b.center.x, 0.15f - b.min.y, zz - b.center.z));
             }
         }
 

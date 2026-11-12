@@ -1,6 +1,6 @@
 # A street of its own for each level — design
 
-**Status:** approved by the designer (2026-11-12); tasks 1–3 of §6 are built. Piece 2 of three asked for on 2026-11-12 ("each level has
+**Status:** approved by the designer (2026-11-12); tasks 1–4 of §6 are built. Piece 2 of three asked for on 2026-11-12 ("each level has
 its own model following its theme; keep the curb on the right and the river on the left"); piece 1 (the player's bike
 and the wider view) is built, piece 3 (new sounds) gets its own spec. The seven themes were agreed in chat the same day.
 
@@ -80,7 +80,16 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
      the recipe: the curb row mixes in `CafeHouseA`–`B` and drops the parked bikes. The tube houses are ~1,400
      triangles each and a parked bike 1,200, so an all-tube-house row with bikes left no budget for the stalls.
      `Theme.ShopFrontCost` (500 for the market) lets a theme with light shop fronts add them closer to the budget.
-4. Themes 5 and 6.
+4. Themes 5 and 6. Built, the designer's look open:
+   - Theme 5 (`build_eatery_street.py`, `EateryA`–`C`: 23.3–24.0 k triangles). `EateryFrontA` carries the existing
+     `SignComTam`; `EateryFrontB`, a beer-and-snail shop, has a painted board. Both stand among tube houses C, E and
+     G. Long tarps over rows of `PlasticTableSet` (92 triangles, against 192 for one of the old stools), grills and
+     a drinks cart. No new atlas signs: the bún bò, ốc and beer names wait for the second atlas page, like theme 2's.
+   - Theme 6 (`build_villa_street.py`, `ResidentialA`–`C`: 13.8–15.9 k triangles). `VillaA`–`C` behind their front
+     walls and gates (folding iron or sliding steel), each with its bougainvillea (part of the villa: only the villa
+     knows which stretch of wall is clear of its gate), a scooter in VillaA's yard. `TubeHouseG` is the one shop. A
+     light `StreetTree` lines the curb and the promenade. `FarLowHouseA`–`B` and `FarHouseD` across the canal.
+     `Theme.Flags` keeps the flags off houses that stand behind walls.
 5. Theme 7 (dressing only), then a Gate 2 re-measure on level 7 at night.
 
 Each model is a headless Blender script under `RawAssets/<Group>/` like today's houses, with a preview render for the
