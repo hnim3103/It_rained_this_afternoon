@@ -1,6 +1,6 @@
 # A street of its own for each level — design
 
-**Status:** approved by the designer (2026-11-12); tasks 1–4 of §6 are built. Piece 2 of three asked for on 2026-11-12 ("each level has
+**Status:** approved by the designer (2026-11-12); tasks 1–5 of §6 are built; the Gate 2 re-measure is open. Piece 2 of three asked for on 2026-11-12 ("each level has
 its own model following its theme; keep the curb on the right and the river on the left"); piece 1 (the player's bike
 and the wider view) is built, piece 3 (new sounds) gets its own spec. The seven themes were agreed in chat the same day.
 
@@ -90,7 +90,13 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
      knows which stretch of wall is clear of its gate), a scooter in VillaA's yard. `TubeHouseG` is the one shop. A
      light `StreetTree` lines the curb and the promenade. `FarLowHouseA`–`B` and `FarHouseD` across the canal.
      `Theme.Flags` keeps the flags off houses that stand behind walls.
-5. Theme 7 (dressing only), then a Gate 2 re-measure on level 7 at night.
+5. Theme 7 (dressing only), then a Gate 2 re-measure on level 7 at night. Built (`build_storm_dressing.py`,
+   `StormA`–`C`: 16.3–18.0 k triangles, under level 1's 23.7 k). Theme 6's houses and far bank; the lit windows need
+   no model of their own (PaletteNight.mat makes the window swatch glow). `TreeBent` on both sides, all leaning
+   toward the canal (one wind), `FallenBranch`, `PlasticBag`, `StoolToppled` and `GutterFlood` (standing water on the
+   asphalt against the kerb). Every level now rides its own street; level 1 keeps theme 1.
+   **Open:** the Gate 2 re-measure: a Web build opened on level 7 in a downpour, on the integrated-GPU laptop, at High
+   and Low. The segments cost less than level 1's, the lamps are the same, so no new cost is expected from the street.
 
 Each model is a headless Blender script under `RawAssets/<Group>/` like today's houses, with a preview render for the
 designer before it goes into a segment.

@@ -98,11 +98,15 @@ namespace ItRained.EditorTools {
         private static readonly string[] Awnings = { "Ours/Props/AwningTarpBlue", "Ours/Props/AwningTarpOrange" };
         private static readonly string[] Stools = { "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticBlue" };
 
+        // Themes 6 and 7: the quiet residential street, by day and in the storm (RawAssets/Houses/build_villa_street.py).
+        private static readonly string[] Villas = { "Ours/Houses/VillaA", "Ours/Houses/VillaB", "Ours/Houses/VillaC", "Ours/Houses/TubeHouseG" };
+        private static readonly string[] LowFarHouses = { "Ours/Houses/FarLowHouseA", "Ours/Houses/FarLowHouseB", "Ours/Houses/FarHouseD" };
+
         // Level 1's street is the first one built; a level no theme names rides it too.
         private static readonly Theme[] Themes = {
             new Theme {
                 Segments = new[] { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) },
-                Levels = new[] { 1, 7 },
+                Levels = new[] { 1 },
                 Buildings = ShophouseBuildings, FarSide = FarHouses, Trees = BigTrees,
             },
             // Level 2, the interview: a business street (RawAssets/Houses/build_office_blocks.py).
@@ -158,10 +162,18 @@ namespace ItRained.EditorTools {
             new Theme {
                 Segments = new[] { ("ResidentialA", 113), ("ResidentialB", 127), ("ResidentialC", 131) },
                 Levels = new[] { 6 },
-                Buildings = new[] { "Ours/Houses/VillaA", "Ours/Houses/VillaB", "Ours/Houses/VillaC", "Ours/Houses/TubeHouseG" },
-                FarSide = new[] { "Ours/Houses/FarLowHouseA", "Ours/Houses/FarLowHouseB", "Ours/Houses/FarHouseD" },
+                Buildings = Villas, FarSide = LowFarHouses,
                 Trees = new[] { "Natures/Natures_Big Tree", "Ours/Props/StreetTree", "Ours/Props/StreetTree" },
                 Homely = false, Flags = false, ShopFront = AddVillaFront, Sidewalk = AddResidentialSidewalk,
+            },
+            // Level 7, the storm at night: theme 6's houses (PaletteNight lights their windows), bent trees, branches
+            // down, a bag blown along, water standing in the gutter (RawAssets/Props/build_storm_dressing.py).
+            new Theme {
+                Segments = new[] { ("StormA", 137), ("StormB", 139), ("StormC", 149) },
+                Levels = new[] { 7 },
+                Buildings = Villas, FarSide = LowFarHouses,
+                Trees = new[] { "Natures/Natures_Big Tree" },   // the bent trees come with the sidewalk: they all lean one way
+                Homely = false, Flags = false, ShopFront = AddVillaFront, Sidewalk = AddStormSidewalk,
             },
         };
         private const string StoryFolder = "Assets/Data/Levels/Story";
@@ -629,6 +641,44 @@ namespace ItRained.EditorTools {
             for (float z = 2f + (float)random.NextDouble() * 6f; z < Length - 2f; z += 10f + (float)random.NextDouble() * 6f) {
                 float zz = z;
                 AddPrefab(decoration, "Ours/Props/StreetTree", random.Next(4) * 90f, b => new Vector3(-5.6f - b.center.x, 0.15f - b.min.y, zz - b.center.z));
+            }
+        }
+
+        /// <summary>
+        /// The storm: trees bent toward the canal on both sides (one wind, so all turned 180°: the models lean +X),
+        /// branches down, a plastic bag, a stool knocked over, water standing along the kerb. Placed by their pivots.
+        /// </summary>
+        private static void AddStormSidewalk(Batch decoration, System.Random random) {
+            const string kit = "Ours/Props/";
+            foreach (float z in new[] { 6.25f, 18.75f, 31.25f, 43.75f }) {
+                if (random.NextDouble() < 0.8) {
+                    AddPrefab(decoration, kit + "TreeBent", 180f, b => new Vector3(5.7f, 0.15f, z));
+                }
+            }
+            for (float z = 2f + (float)random.NextDouble() * 6f; z < Length - 2f; z += 9f + (float)random.NextDouble() * 6f) {
+                float zz = z;
+                AddPrefab(decoration, kit + "TreeBent", 180f, b => new Vector3(-5.6f, 0.15f, zz));
+            }
+            for (int i = 0, n = 1 + random.Next(2); i < n; i++) {
+                float z = 5f + (float)random.NextDouble() * 40f;
+                AddPrefab(decoration, kit + "FallenBranch", random.Next(360), b => new Vector3(6.4f, 0.15f, z));
+            }
+            if (random.NextDouble() < 0.5) {
+                float z = 5f + (float)random.NextDouble() * 40f;
+                AddPrefab(decoration, kit + "FallenBranch", random.Next(360), b => new Vector3(-6.0f, 0.15f, z));
+            }
+            for (int i = 0, n = 1 + random.Next(2); i < n; i++) {   // caught against the kerb or the railing
+                float z = (float)random.NextDouble() * Length;
+                float x = random.NextDouble() < 0.5 ? 5.1f : -7.5f;
+                AddPrefab(decoration, kit + "PlasticBag", random.Next(360), b => new Vector3(x, 0.15f, z));
+            }
+            if (random.NextDouble() < 0.5) {
+                float z = 5f + (float)random.NextDouble() * 40f;
+                AddPrefab(decoration, kit + "StoolToppled", random.Next(360), b => new Vector3(7.1f, 0.15f, z));
+            }
+            for (int i = 0, n = 1 + random.Next(2); i < n; i++) {   // on the asphalt against the kerb (the model's +X edge)
+                float z = 4f + (float)random.NextDouble() * 42f;
+                AddPrefab(decoration, kit + "GutterFlood", 0f, b => new Vector3(4.45f, 0.002f, z));
             }
         }
 

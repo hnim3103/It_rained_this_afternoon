@@ -47,10 +47,9 @@ MonoBehaviour:
   _timeOfDay: {fileID: 11400000, guid: 9f6f42bf0d1751443b4bd24419fba943, type: 2}
   _signText: "H\u1EBAM 42"
   _streetSegments:
-  - {fileID: 5976969000046946860, guid: eaa823a89427115448c15b340b954477, type: 3}
-  - {fileID: 7139439998975776264, guid: 44f58eba1828dee4db95c122d6c9f4f2, type: 3}
-  - {fileID: 1162914577356380953, guid: c6c93ca5c48c6ff4a89e40afa76b4eea, type: 3}
-  - {fileID: 5348207665461072164, guid: f86c09312e49d0c4d8e6e082bec9d4c8, type: 3}
+  - {fileID: 1023527900764231119, guid: 0fd87497953f7c2ffb00983e3cd9ce41, type: 3}
+  - {fileID: 1777362036670882424, guid: 16cd255ff3cca6ed4be6eafa389b4aa8, type: 3}
+  - {fileID: 5386349103742301365, guid: a0fa8c55f8a4a9a0ea7e26ae23e4da18, type: 3}
   _cameraPosition: {x: 0, y: 1.5, z: -3}
   _cameraLookAt: {x: 0, y: 1, z: 4}
   _victory:
