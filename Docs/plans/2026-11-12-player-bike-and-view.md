@@ -41,7 +41,8 @@ handlebar cover behind a glass window with a thin chrome rim. So:
 - `meter_pod` replaces the upright panel and round dial: a low housing rising out of the cover, its face leaning back
   75° from vertical (it lies in the cover; the rider looks down onto it). The window follows the designer's photo
   from the seat of a Honda underbone (2026-11-12): a large six-sided shield (0.21 × 0.15 m), widest near its far edge
-  and narrowing toward the rider, with a chrome rim. Both the Dream and the Cub get it, in their own body colour.
+  and narrowing toward the rider, with a chrome rim. The Dream's handlebar cover is dark plastic all round it, as in
+  the photo, with the body colour on the leg shield below; the Cub's stays cream.
 - `SpeedoDial.png` (512 × 366, `build_speedo_dial.py`) follows the same photo: the speedometer 0–120 km/h over 200°
   in the middle, the odometer under its pivot, the gear positions on the left, the fuel gauge on the right, the
   indicator lamps in a strip along the top.

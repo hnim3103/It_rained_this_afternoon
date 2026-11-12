@@ -420,9 +420,11 @@ def front_body(b, shield_colour, fender_colour, shield_width):
 
 def bike_front_dream():
     b = Builder()
-    cowl(b, dream_ring, [-0.205, -0.18, -0.12, 0.0, 0.12, 0.18, 0.205], BODY, DARK,
+    # the handlebar cover is dark plastic all round the cluster, as from the seat of a real one; the body colour
+    # shows on the leg shield below it
+    cowl(b, dream_ring, [-0.205, -0.18, -0.12, 0.0, 0.12, 0.18, 0.205], DARK, DARK,
          lens_test=lambda f, c: abs(c.x) < 0.12 and c.z > 0.79 and 0.91 < c.y < 0.99)
-    meter_pod(b, BODY)
+    meter_pod(b, DARK)
     # Honda-style wing badge on the nose
     b.box((0, 1.02, 0.745), (0.05, 0.006, 0.022), METAL, axes=(X, Vector((0, 1, 0.3)), Vector((0, -0.3, 1))),
           bevel=0.002)
