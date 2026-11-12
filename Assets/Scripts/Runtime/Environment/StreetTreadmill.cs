@@ -9,10 +9,6 @@ namespace ItRained.Environment {
     /// SegmentSequence's order.
     /// </summary>
     public sealed class StreetTreadmill : MonoBehaviour {
-        // Any four pieces in a row show a segment at most twice (SegmentSequence), so two copies each are enough
-        // while RoadTuning keeps four segments alive.
-        private const int CopiesPerKind = 2;
-
         [SerializeField, Tooltip("SegmentA–D: the street of a level whose story names none")] private Transform[] _segmentPrefabs;
         [SerializeField, Tooltip("SegmentEnd; leaves a gap on the curb side for the destination set")] private Transform _endSegmentPrefab;
 
@@ -33,7 +29,8 @@ namespace ItRained.Environment {
             if (segments == null || segments.Count == 0) {
                 segments = _segmentPrefabs;
             }
-            if (_pooled == null || !_pooled.SequenceEqual(segments)) {
+            int copiesPerKind = CopiesPerKind(segments.Count, road.SegmentCount);
+            if (_pooled == null || !_pooled.SequenceEqual(segments) || _copies[0].Length != copiesPerKind) {
                 if (_copies != null) {   // the last level's street
                     foreach (Transform copy in _copies.SelectMany(kind => kind)) {
                         copy.gameObject.SetActive(false);   // Destroy waits for the end of the frame
@@ -44,8 +41,8 @@ namespace ItRained.Environment {
                 _copies = new Transform[segments.Count][];
                 _used = new int[segments.Count];
                 for (int kind = 0; kind < segments.Count; kind++) {
-                    _copies[kind] = new Transform[CopiesPerKind];
-                    for (int c = 0; c < CopiesPerKind; c++) {
+                    _copies[kind] = new Transform[copiesPerKind];
+                    for (int c = 0; c < copiesPerKind; c++) {
                         _copies[kind][c] = Instantiate(segments[kind], transform);
                     }
                 }
@@ -59,6 +56,12 @@ namespace ItRained.Environment {
             _sequence = new SegmentSequence(_copies.Length, seed);
             Place();
         }
+
+        /// <summary>
+        /// Copies of each kind the street can show at once. SegmentSequence shows every kind once per block of
+        /// `kinds` pieces, so `shown` pieces in a row hold a kind once per block they touch.
+        /// </summary>
+        internal static int CopiesPerKind(int kinds, int shown) => (kinds - 1 + shown + kinds - 1) / kinds;
 
         public void Follow(float playerZ) {
             if (_recycler.Update(playerZ)) {

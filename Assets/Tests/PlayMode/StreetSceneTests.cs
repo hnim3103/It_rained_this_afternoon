@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using ItRained.Core;
+using ItRained.Environment;
 using ItRained.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -75,7 +76,8 @@ namespace ItRained.Tests {
             Assert.That(_game.Street.Shown, Has.Count.EqualTo(5));
             Assert.That(_game.Street.Shown.All(segment => segment.name.StartsWith("Theme")), Is.True, "only the new level's segments");
             yield return null;   // the last level's copies are destroyed at the end of the frame
-            Assert.That(_game.Street.transform.childCount, Is.EqualTo(own.Length * 2 + 1), "two copies of each, and the end segment");
+            int copies = StreetTreadmill.CopiesPerKind(own.Length, new RoadTuning().SegmentCount);   // three: five shown from three kinds
+            Assert.That(_game.Street.transform.childCount, Is.EqualTo(own.Length * copies + 1), "the pooled copies of each, and the end segment");
 
             _game.Street.Begin(new RoadTuning(), seed: 1, endZ: 1000f);
             AssertStreet();   // a level whose story names no street gets the scene's own
