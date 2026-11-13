@@ -134,7 +134,7 @@ MonoBehaviour:
     _absent: 
     _card: 
     _poses:
-    - 
+    - LaughingPointing
     - PhonePhoto
     - PhonePhoto
     _cutSet: {fileID: 0}

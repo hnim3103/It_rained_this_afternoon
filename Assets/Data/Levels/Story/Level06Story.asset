@@ -20,7 +20,7 @@ MonoBehaviour:
     _yaw: 0
     _ridesWithMinh: 0
   - _prefab: {fileID: 1505878785469271461, guid: 062af4c1b41ec504e98d9b97a2b3f059, type: 3}
-    _name: "B\u1ED1 Lan"
+    _name: Ba Lan
     _position: {x: -0.6, y: 0.06, z: -0.55}
     _yaw: 0
     _ridesWithMinh: 0
@@ -97,7 +97,7 @@ MonoBehaviour:
     _absent: 
     _card: 
     _poses:
-    - 
+    - HoldingOut
     - HoldingOutTowel
     _cutSet: {fileID: 0}
     _cutCast: []
@@ -123,7 +123,7 @@ MonoBehaviour:
     _absent: 
     _card: 
     _poses:
-    - 
+    - CoveringFaceLaughing
     - HoldingOut
     _cutSet: {fileID: 0}
     _cutCast: []

@@ -53,7 +53,7 @@ MonoBehaviour:
     _card: 
     _poses:
     - Waving
-    - 
+    - Welcoming
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -77,7 +77,7 @@ MonoBehaviour:
     _card: 
     _poses:
     - LookingAtPhone
-    - 
+    - HandsOnHips
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -101,7 +101,7 @@ MonoBehaviour:
     _card: 
     _poses:
     - HoldingOutTowel
-    - 
+    - HoldingOutTowel
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -125,7 +125,7 @@ MonoBehaviour:
     _card: 
     _poses:
     - CoveringFaceLaughing
-    - 
+    - LaughingPointing
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
