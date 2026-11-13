@@ -65,12 +65,15 @@ namespace ItRained.Tests {
             return time;
         }
 
-        // ---- Level data (story_plan.md §2–3) ----
+        // ---- Level data (Story v2, story_plan.md §2, "Changes from v1" and §2a) ----
 
+        private static readonly string[] Titles =
+            { "Sáng thứ Hai đi chợ", "Đi phỏng vấn", "Đi hẹn hò", "Ngày đầu đi làm", "Cơn rào bất chợt", "Đón người yêu", "Bão về" };
         private static readonly string[] Destinations =
-            { "OfficeEntrance", "TechLobby", "GardenCafe", "FamilyHouse", "QuanNhau", "LanHouse", "FamilyHouseNight" };
-        private static readonly string[] Light = { "Morning", "Morning", "Sunset", "Afternoon", "Noon", "Sunset", "Night" };
-        private static readonly string[] WhoWaits = { "Boss", "Thao", "Lan", "Mum", "Tuan", "LanFather", "Dad" };
+            { "FamilyHouse", "TechLobby", "GardenCafe", "OfficeEntrance", "QuanNhau", "LanHouse", "FamilyHouseNight" };
+        private static readonly string[] Light = { "Morning", "Noon", "Sunset", "Morning", "Afternoon", "Dusk", "Night" };
+        private static readonly string[] WhoWaits = { "Mum", "Thao", "Lan", "Boss", "Tuan", "LanFather", "Dad" };
+        private const int OfficeLevel = 4;
 
         [Test]
         public void EveryLevel_HasAStory_WithADestinationACastALightAndFourScenes() {
@@ -107,8 +110,8 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void Level1_FollowsTheDesign() {   // story_plan.md §7, level 1 table
-            LevelStory story = TestAssets.Levels()[0].Story;
+        public void Level4_FollowsTheDesign() {   // story_plan.md §7, v1's level 1 table, moved to level 4 in Story v2
+            LevelStory story = TestAssets.Levels()[OfficeLevel - 1].Story;
             Assert.That(story.Scene(ArrivalScene.Victory).Lines[0].Text, Does.Contain("5 triệu"));
             Assert.That(story.Scene(ArrivalScene.Victory).Poses[0], Is.EqualTo("ArmsCrossedSmoking"), "the boss smokes, arms crossed");
             Assert.That(story.Scene(ArrivalScene.Victory).EmptyDoor, Is.False, "only on time does the boss wait at the door");
@@ -146,7 +149,7 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void Levels2To7_FollowTheDraft() {   // story_plan.md §7, "Levels 2–7", approved 2026-11-06
+        public void EveryLevelButTheOffice_FollowsTheDraft() {   // story_plan.md §7, "Levels 2–7", approved 2026-11-06
             LevelConfig[] levels = TestAssets.Levels();
             Assert.That(levels[1].Story.Scene(ArrivalScene.Late).Absent, Is.EqualTo(new[] { 0 }), "level 2 late: Thảo is gone");
             Assert.That(levels[5].Story.Scene(ArrivalScene.Late).Absent, Is.EqualTo(new[] { 0 }), "level 6 late: Lan went inside");
@@ -154,7 +157,7 @@ namespace ItRained.Tests {
             int lan = Enumerable.Range(0, home.Cast.Count).Single(i => home.Cast[i].Prefab.name == "Lan");
             Assert.That(home.Cast[lan].RidesWithMinh, Is.True, "level 7: Lan rides pillion");
             Assert.That(home.Scene(ArrivalScene.Victory).Lines.Select(line => line.Speaker), Has.Member(lan), "and greets the family");
-            foreach (LevelConfig level in levels.Skip(1)) {
+            foreach (LevelConfig level in levels.Where(level => level.Number != OfficeLevel)) {
                 foreach (ArrivalScene outcome in System.Enum.GetValues(typeof(ArrivalScene))) {
                     ArrivalSceneData scene = level.Story.Scene(outcome);
                     Assert.That(scene.Poses.Count, Is.EqualTo(level.Story.Cast.Count), $"level {level.Number} {outcome}: a pose per person");
@@ -164,13 +167,27 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void TheStoryCards_ComeAfterLevel4AndLevel7() {   // story_plan.md §2: the job offer; the closing card
+        public void TheStoryCards_ComeAfterLevels1_2And7() {   // story_plan.md §2a: Tuấn's tip, the job offer, the closing card
             LevelConfig[] levels = TestAssets.Levels();
-            Assert.That(levels[3].Story.Scene(ArrivalScene.Victory).Card, Does.Contain("MÂY XANH"), "the job offer");
+            Assert.That(levels[0].Story.Scene(ArrivalScene.Victory).Card, Does.Contain("Tuấn").And.Contain("Mây Xanh"), "the tip");
+            Assert.That(levels[1].Story.Scene(ArrivalScene.Victory).Card, Does.Contain("MÂY XANH").And.Contain("him3107 studio"),
+                "the job offer follows the interview");
             Assert.That(levels[6].Story.Scene(ArrivalScene.Victory).Card, Is.Not.Empty, "the closing card");
             int cards = levels.SelectMany(level => System.Enum.GetValues(typeof(ArrivalScene)).Cast<ArrivalScene>()
                 .Select(outcome => level.Story.Scene(outcome).Card)).Count(card => !string.IsNullOrEmpty(card));
-            Assert.That(cards, Is.EqualTo(2), "only those two");
+            Assert.That(cards, Is.EqualTo(3), "only those three");
+        }
+
+        [Test]
+        public void Titles_FollowTheStoryPlan() {   // GDD §6 as changed by Story v2
+            Assert.That(TestAssets.Levels().Select(level => level.Title), Is.EqualTo(Titles));
+        }
+
+        [Test]
+        public void Level7_Victory_AnswersGrandmasMondayQuestions() {   // story_plan.md §1: the family opens and closes the week
+            LevelStory home = TestAssets.Levels()[6].Story;
+            ArrivalSceneData won = home.Scene(ArrivalScene.Victory);
+            Assert.That(won.Lines.Select(line => home.Cast[line.Speaker].Prefab.name), Has.Member("Grandma"));
         }
 
         [Test]
@@ -239,10 +256,10 @@ namespace ItRained.Tests {
         }
 
         [Test]
-        public void Lamps_ComeOnFromSunset_AndNightTurnsTheSunOff() {
+        public void Lamps_ComeOnFromSunset_AndNightTurnsTheSunOff() {   // Sunset, Dusk (level 6) and Night
             foreach (LevelConfig level in TestAssets.Levels()) {
                 TimeOfDay time = level.Story.TimeOfDay;
-                Assert.That(time.LampsOn, Is.EqualTo(time.name == "Sunset" || time.name == "Night"), time.name);
+                Assert.That(time.LampsOn, Is.EqualTo(time.name == "Sunset" || time.name == "Dusk" || time.name == "Night"), time.name);
                 Assert.That(time.SunIntensity, time.name == "Night" ? Is.Zero : Is.GreaterThan(0f), time.name);
                 Assert.That(time.Sky, Is.Not.Null, time.name);
             }

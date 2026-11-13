@@ -30,7 +30,7 @@ namespace ItRained.Tests {
             _rider = new GameObject("ScriptedRider").AddComponent<ScriptedRideInput>();
             _game.Input = _rider;
             yield return null;
-            _story = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelConfig>("Assets/Data/Levels/Level01.asset").Story;
+            _story = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelConfig>("Assets/Data/Levels/Level04.asset").Story;   // the office (Story v2)
             _level = ScriptableObject.CreateInstance<LevelConfig>();
             _level.Configure(1, "Test", "Test", LevelDistance, 100f, 100f, 100f, 0f, _game.Level.Weather, new TrafficSettings());
             var serialized = new UnityEditor.SerializedObject(_level);
@@ -227,8 +227,8 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
-        public IEnumerator Level4_EndsOnTheJobOfferCard() {
-            yield return Arrive("Assets/Data/Levels/Level04.asset");
+        public IEnumerator Level2_EndsOnTheJobOfferCard() {   // Story v2: the offer follows the interview
+            yield return Arrive("Assets/Data/Levels/Level02.asset");
             yield return WaitUntil(() => _game.Arrival.Phase == CutscenePhase.Card, "the card");
             Time.timeScale = 1f;
             yield return new WaitForSeconds(0.8f);
