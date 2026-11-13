@@ -10,7 +10,7 @@ namespace ItRained.Tests.Balance {
     public sealed class BalanceTests {
         private static readonly int[] Seeds = Enumerable.Range(1, 20).ToArray();
 
-        [Test, Ignore("Levels 3-4: the middle lane alone arrives 7-9 s early - development_plan.md §6.1")]
+        [Test]
         public void MiddleLaneNoStops_IsLateFromLevel3() {   // GDD §6, on time alone
             foreach (LevelConfig level in TestAssets.Levels().Where(level => level.Number >= 3)) {
                 var outcomes = Seeds.Select(seed =>
@@ -19,12 +19,14 @@ namespace ItRained.Tests.Balance {
             }
         }
 
-        [Test, Ignore("Levels 2-7: wetness never dries and the coat leaks, so a careful rider is soaked by the second rain - development_plan.md §6.4")]
-        public void ACarefulRider_WinsEveryLevelOnMostSeeds() {
+        [Test]
+        public void ACarefulRider_WinsEveryLevelOnMostSeeds_AndCanReach3Stars() {   // phase 3 plan, task 3
             foreach (LevelConfig level in TestAssets.Levels()) {
-                int wins = Seeds.Count(seed =>
-                    BalanceSim.Run(level, TestAssets.Tuning(), RiderPolicies.Careful, seed).Outcome == RunOutcome.Won);
+                List<SimResult> results = Seeds.Select(seed =>
+                    BalanceSim.Run(level, TestAssets.Tuning(), RiderPolicies.Careful, seed)).ToList();
+                int wins = results.Count(r => r.Outcome == RunOutcome.Won);
                 Assert.That(wins, Is.GreaterThanOrEqualTo(12), $"Level {level.Number}: {wins} of 20");
+                Assert.That(results.Any(r => r.Stars == 3), $"Level {level.Number}: no 3-star seed");
             }
         }
 

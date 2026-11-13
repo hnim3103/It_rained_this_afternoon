@@ -16,21 +16,21 @@ MonoBehaviour:
   _title: "B\xE3o v\u1EC1"
   _intro: "B\xE3o v\u1EC1. L\u1EA7n n\xE0y tr\u1EDDi ch\u01A1i th\u1EADt."
   _distance: 1800
-  _timeLimit: 150
+  _timeLimit: 160
   _wetLimit: 55
   _embarrassmentLimit: 60
   _trafficDensity: 1.8
   _weather:
     _clearTime:
-      _min: 8
-      _max: 15
+      _min: 25
+      _max: 35
     _rainTime:
       _min: 8
       _max: 35
     _warningTime: 2
     _falseAlarmChance: 0.25
     _intensityChangeChance: 0.4
-    _drizzleWeight: 1
+    _drizzleWeight: 0
     _rainWeight: 1
     _downpourWeight: 2
     _cloudLingerTime: 6

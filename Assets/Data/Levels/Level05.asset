@@ -17,17 +17,17 @@ MonoBehaviour:
   _intro: "Tr\u1EDDi S\xE0i G\xF2n chi\u1EC1u nay \u0111\u1ED5i m\u1EB7t nhanh h\u01A1n
     ng\u01B0\u1EDDi y\xEAu c\u0169."
   _distance: 1300
-  _timeLimit: 110
+  _timeLimit: 115
   _wetLimit: 50
   _embarrassmentLimit: 50
   _trafficDensity: 1.4
   _weather:
     _clearTime:
-      _min: 10
-      _max: 15
+      _min: 25
+      _max: 35
     _rainTime:
-      _min: 3
-      _max: 20
+      _min: 5
+      _max: 35
     _warningTime: 2
     _falseAlarmChance: 0.1
     _intensityChangeChance: 0.2

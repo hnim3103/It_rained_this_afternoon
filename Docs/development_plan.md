@@ -21,6 +21,7 @@ Decided with the designer after the GDD was written; where the GDD says otherwis
 | Raincoat (§3) | Under the raincoat the rider still gets wetter slowly: 8 % of the rain (0.12 / 0.32 / 0.72 per second) | **A worn raincoat blocks all the rain** (designer, 2026-11-12); while putting it on, the share blocked rises with the progress (half-way on, half the rain gets through), and taking it off stays fully covered until the 2 s finish |
 | Player's bike (§4, §8) | One motorbike | **The player will choose a classic Vietnamese bike** (Dream, Wave, Vision, Cub): **look only**, every bike rides with the same `BikeTuning`, so balance is unchanged. Each bike is a cockpit prefab (`Prefabs/Player/Cockpit<Bike>`) carrying the `Cockpit` component; a later bike-select screen picks one from a `BikeChoice` list in `Data/` and saves it with `PlayerPrefs` (Phase 3 or 4) |
 | Arrival (§3, §7) | The level ends the moment the distance is covered | **A fixed destination per level**: on reaching it the game takes over and parks the bike at the curb (`SessionState.Arriving`, `AutoPark`), then a short story scene shows who waits there reacting to how you arrive (dry / wet / still in the coat on a dry day), then the result. Level 1's scene in Phase 2, levels 2–7 in Phase 3 |
+| Level numbers (§6) | The §6 table's time and wet limits | **Tuned with the balance simulator (task 3.3, 2026-11-12):** time limits of level 3 100 → 90 s, level 4 120 → 108 s (so riding only the middle lane is late, as §6 asks), level 5 110 → 115 s, level 7 150 → 160 s; wet limits of levels 3 and 4 60 → 70. Weather per level in section 4.3 |
 
 ## 1. Summary
 
@@ -222,19 +223,24 @@ flowchart TD
 
 Four outcomes when rain threatens, one trap when it stops; no branch is free.
 
-### 4.3 Proposed weather per level
+### 4.3 Weather per level (tuned in task 3.3)
 
-Starting values for the `LevelConfig` assets; the balance simulator (section 6) settles them before task 3.3.
+The `LevelConfig` values after task 3.3 (balance simulator, section 6.4); changed values in bold. Every level keeps
+short showers (rain spells from 8 s or less, `LevelAssetTests`).
 
 | Level | Clear spells (s) | Rain spells (s) | Warning (s) | False alarms | Drizzle : rain : downpour | Intensity change | Seed |
 |---|---|---|---|---|---|---|---|
 | 1 Sáng thứ Hai đi làm | 25–35 | 8–35 | 5 | 10 % | 0 : 1 : 0 | 0 % | random |
 | 2 Đi phỏng vấn | 15–25 | 8–35 | 4 | 10 % | 1 : 2 : 1 | 10 % | fixed |
-| 3 Đi hẹn hò | 10–20 | 4–25 | 4 | 15 % | 3 : 1 : 0 | 20 % | random |
-| 4 Giờ tan tầm | 15–25 | 6–30 | 4 | 15 % | 1 : 2 : 1 | 15 % | random |
-| 5 Cơn rào bất chợt | 10–15 | 3–20 | 2 | 10 % | 0 : 1 : 2 | 20 % | random |
-| 6 Đón người yêu | 10–20 | 4–25 | 3 | 35 % | 1 : 2 : 1 | 15 % | random |
-| 7 Bão về | 8–15 | 8–35 | 2 | 25 % | 1 : 1 : 2 | 40 % | random |
+| 3 Đi hẹn hò | **15–25** | 4–25 | 4 | 15 % | 3 : 1 : 0 | 20 % | random |
+| 4 Giờ tan tầm | **20–30** | 6–30 | 4 | 15 % | 1 : 2 : 1 | 15 % | random |
+| 5 Cơn rào bất chợt | **25–35** | **5–35** | 2 | 10 % | 0 : 1 : 2 | 20 % | random |
+| 6 Đón người yêu | **25–35** | **8–35** | 3 | 35 % | 1 : 2 : 1 | 15 % | random |
+| 7 Bão về | **25–35** | 8–35 | 2 | 25 % | **0 : 1 : 2** | 40 % | random |
+
+Clear spells got longer on levels 3–7: with the 10–20 s spells a careful rider stopped for every cycle and ran out of
+time, and the stop-and-take-off after each rain added up past the embarrassment limits. Level 7 has no drizzle: in a
+storm the rain changes between rain and downpour, and drizzle (which the careful rider rides through) soaked every run.
 
 Level 1 keeps the gentlest weather (5 s warnings, Rain only, no intensity changes) but its seed is random (section 0).
 Rain spells range from a few seconds to half a minute (Saigon showers, GDD §1): a short one stops
@@ -360,7 +366,8 @@ Travel time alone, starting from a standstill, with no traffic and no stops (sec
 | 6 | 1,500 | 130 | 138.2 — late | 96.4 | 115.6 |
 | 7 | 1,800 | 150 | 165.5 — late | 115.2 | 138.2 |
 
-**Finding:** on levels 3 and 4 a rider who never leaves the middle lane and never stops arrives 7–9 s early, so the
+**Resolved in task 3.3:** the limits of levels 3 and 4 are now 90 s and 108 s, so the middle lane alone is late on every level from 3
+(`BalanceTests.MiddleLaneNoStops_IsLateFromLevel3`). **Original finding:** on levels 3 and 4 a rider who never leaves the middle lane and never stops arrives 7–9 s early, so the
 rule only holds if traffic or the raincoat costs that time. To make it hold regardless, lower the limits to about 90 s
 and 108 s, or lengthen the levels to about 1,100 m and 1,350 m. Decide after the simulator runs.
 
@@ -409,58 +416,61 @@ rides the outer lane, pulls over for a thundering warning or Rain and worse, and
 *coats for drizzle* also covers drizzle and every warning; *no stops* never touches the coat; *time only* ignores both
 limits. Levels 1 and 2 use a fixed seed, so their 20 runs are identical.
 
-| Level | Rider | Wins / 20 | Time left (s) | Wetness | Embarrassment | Stars | Losses |
-|---|---|---|---|---|---|---|---|
-| 1 | Careful | 20 | 59.5 | 20 | 0 | 3.0 |  |
-| 1 | Careful, coats for drizzle | 20 | 59.5 | 20 | 0 | 3.0 |  |
-| 1 | Outer lane, no stops | 0 | 76.8 | 70 | 0 | 0.0 | Soaked 20 |
-| 1 | Middle lane, no stops | 0 | 75.3 | 70 | 0 | 0.0 | Soaked 20 |
-| 1 | Middle lane, time only | 20 | 45.4 | 100 | 0 | 3.0 |  |
-| 2 | Careful | 0 | 29.6 | 40 | 14 | 0.0 | Soaked 20 |
-| 2 | Careful, coats for drizzle | 0 | 29.6 | 40 | 14 | 0.0 | Soaked 20 |
-| 2 | Outer lane, no stops | 0 | 77.2 | 40 | 0 | 0.0 | Soaked 20 |
-| 2 | Middle lane, no stops | 0 | 76.3 | 40 | 0 | 0.0 | Soaked 20 |
-| 2 | Middle lane, time only | 20 | 17.2 | 100 | 0 | 2.0 |  |
-| 3 | Careful | 9 | 35.2 | 55 | 4 | 0.9 | Soaked 11 |
-| 3 | Careful, coats for drizzle | 3 | 31.3 | 16 | 25 | 0.2 | Embarrassed 17 |
-| 3 | Outer lane, no stops | 3 | 51.1 | 59 | 0 | 0.3 | Soaked 17 |
-| 3 | Middle lane, no stops | 0 | 46.5 | 60 | 0 | 0.0 | Soaked 20 |
-| 3 | Middle lane, time only | 20 | 7.2 | 95 | 0 | 2.0 |  |
-| 4 | Careful | 4 | 41.3 | 52 | 15 | 0.3 | Soaked 14, Embarrassed 2 |
-| 4 | Careful, coats for drizzle | 13 | 24.4 | 41 | 30 | 0.8 | Soaked 4, Embarrassed 3 |
-| 4 | Outer lane, no stops | 0 | 76.8 | 60 | 0 | 0.0 | Soaked 20 |
-| 4 | Middle lane, no stops | 0 | 75.8 | 60 | 0 | 0.0 | Soaked 20 |
-| 4 | Middle lane, time only | 20 | 9.0 | 100 | 0 | 2.0 |  |
-| 5 | Careful | 0 | 69.9 | 50 | 8 | 0.0 | Soaked 20 |
-| 5 | Careful, coats for drizzle | 0 | 69.9 | 50 | 8 | 0.0 | Soaked 20 |
-| 5 | Outer lane, no stops | 0 | 89.1 | 50 | 0 | 0.0 | Soaked 20 |
-| 5 | Middle lane, no stops | 0 | 88.4 | 50 | 0 | 0.0 | Soaked 20 |
-| 5 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | Late 20 |
-| 6 | Careful | 0 | 81.1 | 32 | 17 | 0.0 | Soaked 14, Embarrassed 6 |
-| 6 | Careful, coats for drizzle | 0 | 76.9 | 28 | 24 | 0.0 | Embarrassed 9, Soaked 11 |
-| 6 | Outer lane, no stops | 2 | 88.4 | 43 | 0 | 0.3 | Soaked 18 |
-| 6 | Middle lane, no stops | 0 | 85.8 | 45 | 0 | 0.0 | Soaked 20 |
-| 6 | Middle lane, time only | 0 | 0.0 | 99 | 0 | 0.0 | Late 20 |
-| 7 | Careful | 0 | 104.6 | 55 | 5 | 0.0 | Soaked 20 |
-| 7 | Careful, coats for drizzle | 0 | 88.1 | 55 | 16 | 0.0 | Soaked 20 |
-| 7 | Outer lane, no stops | 0 | 120.7 | 55 | 0 | 0.0 | Soaked 20 |
-| 7 | Middle lane, no stops | 0 | 119.9 | 55 | 0 | 0.0 | Soaked 20 |
-| 7 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | Late 20 |
+Results after task 3.3 (raincoat blocks all rain once worn, the cover rising while it goes on; tuned levels; 3★ seeds
+= seeds won with three stars):
 
-**Findings** (no numbers tuned here; both balance tests are `[Ignore]`d until task 3.3 retunes):
+| Level | Rider | Wins / 20 | Time left (s) | Wetness | Embarrassment | Stars | 3★ seeds | Losses |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Careful | 20 | 56.7 | 1 | 7 | 3.0 | 20 |  |
+| 1 | Careful, coats for drizzle | 20 | 56.7 | 1 | 7 | 3.0 | 20 |  |
+| 1 | Outer lane, no stops | 3 | 73.1 | 63 | 0 | 0.4 | 2 | Soaked 17 |
+| 1 | Middle lane, no stops | 4 | 67.4 | 64 | 0 | 0.5 | 2 | Soaked 16 |
+| 1 | Middle lane, time only | 20 | 45.4 | 85 | 0 | 3.0 | 20 |  |
+| 2 | Careful | 20 | 31.0 | 4 | 14 | 3.0 | 20 |  |
+| 2 | Careful, coats for drizzle | 20 | 31.0 | 4 | 14 | 3.0 | 20 |  |
+| 2 | Outer lane, no stops | 0 | 77.2 | 40 | 0 | 0.0 | 0 | Soaked 20 |
+| 2 | Middle lane, no stops | 0 | 76.3 | 40 | 0 | 0.0 | 0 | Soaked 20 |
+| 2 | Middle lane, time only | 20 | 17.2 | 100 | 0 | 2.0 | 0 |  |
+| 3 | Careful | 18 | 20.3 | 44 | 5 | 1.4 | 1 | Soaked 2 |
+| 3 | Careful, coats for drizzle | 6 | 12.1 | 3 | 23 | 0.4 | 0 | Embarressed 13, Late 1 |
+| 3 | Outer lane, no stops | 11 | 32.3 | 59 | 0 | 1.2 | 1 | Soaked 9 |
+| 3 | Middle lane, no stops | 0 | 20.6 | 67 | 0 | 0.0 | 0 | Late 5, Soaked 15 |
+| 3 | Middle lane, time only | 0 | 0.0 | 82 | 0 | 0.0 | 0 | Late 20 |
+| 4 | Careful | 18 | 14.0 | 31 | 14 | 1.5 | 1 | Late 1, Soaked 1 |
+| 4 | Careful, coats for drizzle | 19 | 7.6 | 8 | 24 | 1.5 | 1 | Late 1 |
+| 4 | Outer lane, no stops | 4 | 56.6 | 68 | 0 | 0.4 | 0 | Soaked 16 |
+| 4 | Middle lane, no stops | 0 | 53.2 | 70 | 0 | 0.0 | 0 | Soaked 20 |
+| 4 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | 0 | Late 20 |
+| 5 | Careful | 17 | 14.0 | 33 | 16 | 1.1 | 1 | Soaked 3 |
+| 5 | Careful, coats for drizzle | 17 | 14.0 | 33 | 16 | 1.1 | 1 | Soaked 3 |
+| 5 | Outer lane, no stops | 0 | 74.8 | 50 | 0 | 0.0 | 0 | Soaked 20 |
+| 5 | Middle lane, no stops | 0 | 74.1 | 50 | 0 | 0.0 | 0 | Soaked 20 |
+| 5 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | 0 | Late 20 |
+| 6 | Careful | 14 | 26.4 | 24 | 11 | 1.2 | 1 | Soaked 5, Late 1 |
+| 6 | Careful, coats for drizzle | 15 | 14.3 | 13 | 20 | 1.2 | 0 | Embarressed 4, Late 1 |
+| 6 | Outer lane, no stops | 4 | 71.7 | 36 | 0 | 0.6 | 4 | Soaked 16 |
+| 6 | Middle lane, no stops | 0 | 65.4 | 38 | 0 | 0.0 | 0 | Soaked 17, Late 3 |
+| 6 | Middle lane, time only | 0 | 0.0 | 85 | 0 | 0.0 | 0 | Late 20 |
+| 7 | Careful | 18 | 22.5 | 36 | 19 | 1.4 | 2 | Soaked 2 |
+| 7 | Careful, coats for drizzle | 18 | 22.5 | 36 | 19 | 1.4 | 2 | Soaked 2 |
+| 7 | Outer lane, no stops | 0 | 112.7 | 55 | 0 | 0.0 | 0 | Soaked 20 |
+| 7 | Middle lane, no stops | 0 | 112.0 | 55 | 0 | 0.0 | 0 | Soaked 20 |
+| 7 | Middle lane, time only | 0 | 0.0 | 100 | 0 | 0.0 | 0 | Late 20 |
 
-1. **§6.1 confirmed.** Ignoring the limits, the middle lane wins every seed of levels 3 and 4 with 7.2 s and 9.0 s
-   left; levels 5–7 are late as intended.
-2. **Nobody can win levels 2–7.** The careful rider wins level 1 only (and 9/20 on level 3, 4/20 on level 4); every
-   level from 5 on is 0/20. A traced run of level 2 shows why: the warning gives just enough time to reach the curb,
-   so the rain starts mid-change (+9 in Rain, about +25 in a downpour while standing); the coat lets 8 % through, about
-   0.5/s in Rain at 16 m/s, so a 25 s spell adds about 13 more; and wetness never dries. One coated rain spell costs
-   about 25, so the second one soaks any limit of 50 or less (levels 2, 5, 6, 7).
-3. **Drizzle alone soaks.** Uncoated drizzle at full speed is 1.5 × 1.64 ≈ 2.5/s, 50–75 per 20–30 s spell, more than
-   most limits; coating for drizzle instead trades it for embarrassment (levels 3, 6 lose that way).
-4. **Levers, cheapest first:** let wetness dry slowly in clear weather (a new `StatusTuning` rate), raise `_coatBlock`
-   toward 0.97–1, lengthen the warnings so a change finishes before the rain, and raise the wet limits of levels 2
-   and 5–7. Re-run `WriteReport` after each change; the target is a careful rider winning ≥ 12/20 on every level.
+**Findings** (task 3.3, 2026-11-12; the task 8 results before tuning are in Git history):
+
+1. **Targets met.** A careful rider wins at least 14 of 20 seeds on every level and reaches 3 stars on at least one;
+   riding only the middle lane is late on levels 3–7. Both balance tests run again and pass.
+2. **What changed the most** was the raincoat (section 0): with no leak and partial cover while it goes on, one rain
+   spell no longer costs about 25 wetness. Wetness still never dries (GDD §10).
+3. **Each level keeps its pressure:** level 2 is lost by anyone who skips the coat (wet limit 40); level 3 punishes
+   coating for drizzle (Embarrassed 13 of 20); level 5's losses are downpours (Soaked); level 6 keeps its 35 %
+   false alarms, so a careful rider pulls over for many warnings that bring no rain; level 7 is the longest and only the careful rider survives it.
+4. **The simulator has no traffic.** Level 4's pressure (2.0 vehicles/s) and every crash's lost time are not in these
+   numbers, so real win rates will be lower; Phase 4's playtests (task 4.1) check them.
+5. **Rider fix:** the scripted rider used to keep E held after a change and never released it, so it could not start
+   the next change (a false alarm clearing mid-change left it coated and stuck). It now lets go of a change it no
+   longer wants and releases E between changes, as a player does. Earlier reports were too pessimistic because of it.
 
 ## 7. Risks added by this plan
 
