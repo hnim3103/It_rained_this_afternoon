@@ -16,6 +16,15 @@ MonoBehaviour:
   _title: "S\xE1ng th\u1EE9 Hai \u0111i ch\u1EE3"
   _intro: "M\u1EB9 sai \u0111i ch\u1EE3 s\u1EDBm. Tr\u1EDDi xanh trong, m\xE0 m\u1EB9
     v\u1EABn d\u1EB7n \u0111em theo \xE1o m\u01B0a."
+  _monologue:
+  - "Tr\u1EDDi \u0111\u1EA5t, m\u1EDBi b\u1EA3y gi\u1EDD s\xE1ng m\xE0 m\u1EB9 \u0111\xE3
+    sai \u0111i ch\u1EE3 r\u1ED3i."
+  - "Rau, c\xE0, n\u1EEDa k\xFD th\u1ECBt\u2026 v\u1EC1 tr\u1EC5 l\xE0 c\u1EA3 nh\xE0
+    kh\u1ECFi \u0103n s\xE1ng."
+  - "Tr\u1EDDi xanh r\u1EDDn v\u1EA7y m\xE0 m\u1EB9 c\u1EE9 b\u1EAFt \u0111em \xE1o
+    m\u01B0a. Th\xF4i k\u1EC7, \u0111em th\xEC \u0111em."
+  - "V\u1EC1 l\u1EB9 l\u1EB9 c\xF2n n\xE9 n\u1ED9i, ch\u1EE9 n\u1ED9i h\u1ECFi chuy\u1EC7n
+    \u0111i l\xE0m ho\xE0i, m\u1EC7t gh\xEA."
   _distance: 800
   _timeLimit: 120
   _wetLimit: 70

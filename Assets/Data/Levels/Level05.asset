@@ -16,6 +16,14 @@ MonoBehaviour:
   _title: "C\u01A1n r\xE0o b\u1EA5t ch\u1EE3t"
   _intro: "Sinh nh\u1EADt Tu\u1EA5n \u1EDF qu\xE1n nh\u1EADu. Tr\u1EDDi chi\u1EC1u
     S\xE0i G\xF2n \u0111\u1ED5i m\u1EB7t nhanh h\u01A1n ng\u01B0\u1EDDi y\xEAu c\u0169."
+  _monologue:
+  - "Tan ca r\u1ED3i! Sinh nh\u1EADt th\u1EB1ng Tu\u1EA5n, nh\u1EDD n\xF3 m\xE0 m\xECnh
+    c\xF3 vi\u1EC7c."
+  - "B\u1EEFa nay m\xECnh bao. T\u1EDBi tr\u1EC5 l\xE0 t\u1EE5i n\xF3 ph\u1EA1t ba
+    ly cho coi."
+  - "Chi\u1EC1u th\u1EE9 S\xE1u tr\u1EDDi \u0111\u1ED5i m\u1EB7t l\u1EB9 h\u01A1n
+    ng\u01B0\u1EDDi y\xEAu c\u0169. M\xE2y k\xE9o t\u1EDBi l\xE0 m\u01B0a li\u1EC1n
+    \u0111\xF3."
   _distance: 1300
   _timeLimit: 115
   _wetLimit: 50
