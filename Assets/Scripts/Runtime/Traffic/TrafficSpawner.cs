@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ItRained.Core;
 using ItRained.Player;
@@ -13,6 +14,8 @@ namespace ItRained.Traffic {
         private Pool<TrafficVehicle>[] _pools;
         private BikeTuning _bike;
         private bool _raining;
+
+        public event Action<VehicleKind> Honked;   // every honk of every attempt
 
         public TrafficFlow Flow { get; private set; }
         public int Active => _shown.Count;
@@ -68,6 +71,6 @@ namespace ItRained.Traffic {
             _shown.Remove(vehicle);
         }
 
-        private void Honk(Vehicle vehicle) => _shown[vehicle].Honk();
+        private void Honk(Vehicle vehicle) => Honked?.Invoke(vehicle.Kind);
     }
 }

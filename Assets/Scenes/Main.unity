@@ -1207,6 +1207,51 @@ Material:
     - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &576296501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 576296503}
+  - component: {fileID: 576296502}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &576296502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576296501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c56c649151e44838b08acbf90f327d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Audio.AudioDirector
+  _mix: {fileID: 11400000, guid: de4f4957322be40d3bb8ee45d56a99b3, type: 2}
+--- !u!4 &576296503
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 576296501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &658916747
 GameObject:
   m_ObjectHideFlags: 0
@@ -1338,7 +1383,6 @@ MonoBehaviour:
   _look: {fileID: 11400000, guid: bd1b89925e2b31643b66cc8ecd580345, type: 2}
   _sun: {fileID: 1060042414}
   _rain: {fileID: 1333201392}
-  _thunder: {fileID: 658916748}
   _wetRoad: {fileID: 1639859735}
 --- !u!114 &658916750
 MonoBehaviour:
@@ -9280,6 +9324,7 @@ MonoBehaviour:
   _hintTuning: {fileID: 11400000, guid: 49d0662ecc082204aa8c950fa811eea7, type: 2}
   _hintBar: {fileID: 716339866}
   _splashes: {fileID: 963237913}
+  _audio: {fileID: 576296502}
 --- !u!4 &2072742488
 Transform:
   m_ObjectHideFlags: 0
@@ -9668,3 +9713,4 @@ SceneRoots:
   - {fileID: 1236330352}
   - {fileID: 1381242636}
   - {fileID: 963237916}
+  - {fileID: 576296503}

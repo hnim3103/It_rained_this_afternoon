@@ -20,6 +20,7 @@ namespace ItRained.UI {
         internal bool IsOpen { get; private set; }   // tests
         internal string Speaker => _name.text;
         internal string Line => _line.text;
+        internal int Typed => _line.maxVisibleCharacters;   // letters showing of the line
 
         /// <summary>Opens on a line; the same line again keeps typing where it is.</summary>
         public void Show(string speaker, string line) {

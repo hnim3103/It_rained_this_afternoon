@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ItRained.Audio;
 using ItRained.Core;
 using ItRained.Player;
 using TMPro;
@@ -18,6 +19,7 @@ namespace ItRained.UI {
         [SerializeField] private MenuText _text;
         [SerializeField, Tooltip("levels 1–7 in order")] private LevelConfig[] _levels;
         [SerializeField] private BikeCatalog _bikes;
+        [SerializeField, Tooltip("the button click")] private AudioMix _mix;
 
         [Header("Screens")]
         [SerializeField] private GameObject _titleScreen;
@@ -54,6 +56,7 @@ namespace ItRained.UI {
         private readonly Dictionary<GameObject, GameObject> _firstFocus = new Dictionary<GameObject, GameObject>();
         private ScreenStack<GameObject> _screens;
         private Progress _progress;
+        private AudioSource _clicks;
 
         internal static IProgressStore StoreOverride { get; set; }   // tests swap in a memory store
         internal Progress Progress => _progress;
@@ -63,6 +66,8 @@ namespace ItRained.UI {
         private void Awake() {
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
             ApplySettings();
+            _clicks = new GameObject("UiClicks").AddComponent<AudioSource>();
+            DontDestroyOnLoad(_clicks.gameObject);   // the Play button's click sounds on while the game scene loads
 
             _screens = new ScreenStack<GameObject>(_titleScreen);
             _screens.Changed += (hide, show) => {
@@ -106,6 +111,12 @@ namespace ItRained.UI {
 
         private void Start() => Open(_titleScreen);
 
+        private void OnDestroy() {
+            if (_clicks != null) {
+                Destroy(_clicks.gameObject, _mix.Clip(Cue.UiClick).length);   // after the last click has sounded
+            }
+        }
+
         internal void Back() => _screens.Back();
 
         internal void Play(LevelConfig level) {
@@ -146,7 +157,7 @@ namespace ItRained.UI {
                 }
                 LevelConfig level = _levels[i];
                 _levelCards[i].Show(string.Format(_text.LevelNumber, level.Number), level.Title,
-                    _progress.Stars(level.Number), _progress.IsOpen(level.Number), _text.Locked, () => Play(level));
+                    _progress.Stars(level.Number), _progress.IsOpen(level.Number), _text.Locked, () => { Click(); Play(level); });
             }
         }
 
@@ -187,10 +198,15 @@ namespace ItRained.UI {
             }
         }
 
-        private static void Wire(UnityEngine.UI.Button button, string label, System.Action click) {
+        private void Wire(UnityEngine.UI.Button button, string label, System.Action click) {
             button.GetComponentInChildren<TMP_Text>().SetText(label);
             button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() => {
+                Click();
+                click();
+            });
         }
+
+        private void Click() => _clicks.PlayOneShot(_mix.Clip(Cue.UiClick), _mix.Volume(Cue.UiClick));
     }
 }

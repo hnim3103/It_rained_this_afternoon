@@ -209,6 +209,7 @@ namespace ItRained.EditorTools {
             so.FindProperty("_text").objectReferenceValue = text;
             Array(so, "_levels", levels);
             so.FindProperty("_bikes").objectReferenceValue = bikes;
+            so.FindProperty("_mix").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItRained.Audio.AudioMix>(AudioWiring.MixPath);
             so.FindProperty("_titleScreen").objectReferenceValue = title.gameObject;
             so.FindProperty("_levelScreen").objectReferenceValue = levelScreen.gameObject;
             so.FindProperty("_bikeScreen").objectReferenceValue = bikeScreen.gameObject;

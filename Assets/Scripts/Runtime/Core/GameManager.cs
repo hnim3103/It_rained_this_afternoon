@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ItRained.Audio;
 using ItRained.Cameras;
 using ItRained.Environment;
 using ItRained.Player;
@@ -49,6 +50,7 @@ namespace ItRained.Core {
 
         private HintSequencer _hints;   // level 1 only
         [SerializeField] private WheelSplashes _splashes;
+        [SerializeField] private AudioDirector _audio;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -87,6 +89,7 @@ namespace ItRained.Core {
         internal DialogueBox Dialogue => _dialogue;
         internal ScreenFade Fade => _fade;
         internal DebugHud Hud => _hud;
+        internal AudioDirector AudioDirector => _audio;
         internal QualityProfile Quality => _quality;
         internal static IProgressStore StoreOverride { get; set; }
 
@@ -101,9 +104,17 @@ namespace ItRained.Core {
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
         }
 
-        private void OnEnable() => _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
+        private void OnEnable() {
+            _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
+            _weatherView.LightningStruck += _audio.Lightning;
+            _traffic.Honked += _audio.Horn;
+        }
 
-        private void OnDisable() => _actions.FindActionMap("Session", throwIfNotFound: true).Disable();
+        private void OnDisable() {
+            _actions.FindActionMap("Session", throwIfNotFound: true).Disable();
+            _weatherView.LightningStruck -= _audio.Lightning;
+            _traffic.Honked -= _audio.Horn;
+        }
 
         private void Start() {
             _quality = QualityProfile.Pick(_qualities, QualitySettings.names[QualitySettings.GetQualityLevel()]);
@@ -131,6 +142,7 @@ namespace ItRained.Core {
                     if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
                         _flash.Play();
                         _camera.Shake();
+                        _audio.Crash();
                     }
                     _weather.Tick(dt);
                     _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.Cover);
@@ -173,6 +185,16 @@ namespace ItRained.Core {
             string hint = _flow.State == SessionState.Playing && _hints != null ? _hintTuning.TextFor(_hints.Current, _text) : string.Empty;
             _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
             _mirror.enabled = _quality.RendersMirror(Time.frameCount); // a skipped frame keeps the last mirror image
+            _audio.Typing(_dialogue.IsOpen ? _dialogue.Typed : 0);
+            _audio.Tick(Time.unscaledDeltaTime, new MixState {
+                Weather = _weather.Machine.Level,
+                Paused = _flow.State == SessionState.Paused,
+                TrafficDensity = _level.TrafficDensity,
+                Speed = _bike.Motion.Speed / _tuning.Bike.LaneMaxSpeed(BikeTuning.LaneCount - 1),
+                Throttle = dt > 0f && commands.Throttle,
+                EngineOn = _arrival == null || _arrival.Phase <= CutscenePhase.RideIn,   // switched off once parked
+                ChangingCoat = _raincoat.Change.IsChanging,
+            });
         }
 
         public void StartLevel(LevelConfig level) {
@@ -212,6 +234,7 @@ namespace ItRained.Core {
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
             _director.Begin();
+            _audio.Begin(seed);
         }
 
         private void HandleSessionKeys() {
@@ -286,6 +309,9 @@ namespace ItRained.Core {
             var pose = set != null ? new Pose(set.position, set.rotation)
                 : new Pose(new Vector3(_tuning.Road.FacadeX, _tuning.Road.SidewalkHeight, Spot), Quaternion.Euler(0f, -90f, 0f));   // where a set would stand
             _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set, _stage.Cast, _tuning.Road);
+            if (ArrivalScenes.For(_run.Outcome) == ArrivalScene.Late) {
+                _audio.PhoneRing();   // whoever is waiting calls
+            }
         }
 
         // The line's speaker by name (from the cast of where it is said) and its text; no name for a caption.
