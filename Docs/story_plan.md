@@ -397,10 +397,10 @@ Only on time does Hùng wait at the door; every failure is said inside the offic
 
 | Outcome | Lines |
 |---|---|
-| Victory | Bố Lan: "Ừm. Đúng giờ. Nghe nói cháu mới đi làm hả?" · Lan: "Dạ, ảnh làm bên studio game đó ba." · Bố Lan: "Ừm. Chở con bé cẩn thận. Chín giờ phải về." · Lan: "Đi thôi anh!" |
-| Late | (Lan gone in) Bố Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." · Bố Lan: "Đi làm mà giờ giấc vầy, sếp cháu chịu nổi hả?" |
-| Soaked | Bố Lan: "Lau đi. Ướt vầy sao chở con bé được." · Lan: "Ba, để ảnh vô nhà thay áo cái đã." · Bố Lan: "Ừm. Lần sau thấy mây là mặc áo mưa liền." |
-| Embarrassed | Lan: "Trời có mưa đâu anh, lại cái áo mưa hôm bữa nữa hả?" · Bố Lan: "Chưa mưa thì cởi ra. Mà cái áo đó cũng rách rồi." · Bố Lan: "Cầm cái của bác nè. Chừng nào mưa thiệt thì mặc." |
+| Victory | Ba Lan: "Ừm. Đúng giờ. Nghe nói cháu mới đi làm hả?" · Lan: "Dạ, ảnh làm bên studio game đó ba." · Ba Lan: "Ừm. Chở con bé cẩn thận. Chín giờ phải về." · Lan: "Đi thôi anh!" |
+| Late | (Lan gone in) Ba Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." · Ba Lan: "Đi làm mà giờ giấc vầy, sếp cháu chịu nổi hả?" |
+| Soaked | Ba Lan: "Lau đi. Ướt vầy sao chở con bé được." · Lan: "Ba, để ảnh vô nhà thay áo cái đã." · Ba Lan: "Ừm. Lần sau thấy mây là mặc áo mưa liền." |
+| Embarrassed | Lan: "Trời có mưa đâu anh, lại cái áo mưa hôm bữa nữa hả?" · Ba Lan: "Chưa mưa thì cởi ra. Mà cái áo đó cũng rách rồi." · Ba Lan: "Cầm cái của bác nè. Chừng nào mưa thiệt thì mặc." |
 
 ### Level 7 — Bão về (Bố, Bi, Bà nội, Mẹ, Lu; Lan rides pillion; family house at night)
 
@@ -413,7 +413,7 @@ Only on time does Hùng wait at the door; every failure is said inside the offic
 | Embarrassed | Bi: "Anh hai ơi, đứng yên cho em chụp hình với!" · Lan: "Áo mưa ba em cho mượn đó, ảnh mặc hoài không chịu cởi." · Bố: "Hết mưa nãy giờ rồi con ơi." · Bà nội: "Kệ nó, cẩn thận vậy mới có vợ được." |
 
 **Notes for the designer.**
-- Lan calls her father *ba*, as a Saigon girl would, while his on-screen name is "Bố Lan" (v1's cast name, kept: the
+- Lan calls her father *ba*, as a Saigon girl would, while his on-screen name is "Ba Lan" (v1's cast name, kept: the
   applier changes only lines). "Ba Lan" would match; one Inspector edit on `Level06Story`'s cast if you want it.
 - The cards are shown on black after the Victory lines; level 1's is Tuấn's text, level 2's the offer (moved from v1
   level 4), level 7's the closing card.
@@ -610,10 +610,10 @@ needed. "Empty" names who is missing from the door. Pose names marked * are new 
 
 | Outcome | Who, where, pose | Lines |
 |---|---|---|
-| Victory | The father at the gate, arms crossed, nods; Lan beside him waves (Waving*) | Bố Lan: "Ừm. Chở con bé cẩn thận." · Lan: "Đi thôi anh!" |
-| Late | Lan has gone back inside (empty); the father alone at the gate, arms crossed | Bố Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." |
-| Soaked | The father holds out an old towel (HoldingOut*, towel*) | Bố Lan: "Lau đi. Đừng để con bé ướt." |
-| Embarrassed | The father holds out his own, nicer raincoat (HoldingOut*) | Bố Lan: "Áo đó cũ rồi, lấy cái của bác mà mặc." |
+| Victory | The father at the gate, arms crossed, nods; Lan beside him waves (Waving*) | Ba Lan: "Ừm. Chở con bé cẩn thận." · Lan: "Đi thôi anh!" |
+| Late | Lan has gone back inside (empty); the father alone at the gate, arms crossed | Ba Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." |
+| Soaked | The father holds out an old towel (HoldingOut*, towel*) | Ba Lan: "Lau đi. Đừng để con bé ướt." |
+| Embarrassed | The father holds out his own, nicer raincoat (HoldingOut*) | Ba Lan: "Áo đó cũ rồi, lấy cái của bác mà mặc." |
 
 **Level 7: Sunday, the storm, Lan comes home (Bố, Mẹ, Bà nội, Bi, the dog; Lan rides pillion)**
 

@@ -133,7 +133,7 @@ MonoBehaviour:
     _absent: 
     _card: 
     _poses:
-    - 
+    - CoveringFaceLaughing
     - SeatedLookingUp
     _cutSet: {fileID: 0}
     _cutCast: []

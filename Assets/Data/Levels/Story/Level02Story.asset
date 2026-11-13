@@ -59,7 +59,7 @@ MonoBehaviour:
       studio, s\u1EBD \u0111\xF3n anh.\""
     _poses:
     - Welcoming
-    - 
+    - Waving
     - 
     _cutSet: {fileID: 0}
     _cutCast: []
@@ -87,7 +87,7 @@ MonoBehaviour:
     _poses:
     - 
     - ArmsCrossed
-    - 
+    - LookingAtPhone
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []

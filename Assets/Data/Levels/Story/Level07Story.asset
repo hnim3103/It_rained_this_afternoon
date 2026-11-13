@@ -81,7 +81,7 @@ MonoBehaviour:
     - Seated
     - Clapping
     - 
-    - 
+    - Waving
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -108,11 +108,11 @@ MonoBehaviour:
     _card: 
     _poses:
     - HandsOnHips
-    - 
+    - LaughingPointing
     - Seated
+    - HandsOnHips
     - 
-    - 
-    - 
+    - Waving
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -145,7 +145,7 @@ MonoBehaviour:
     - Seated
     - HoldingOutTowel
     - 
-    - 
+    - HoldingOut
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -171,12 +171,12 @@ MonoBehaviour:
     _absent: 
     _card: 
     _poses:
-    - 
+    - LaughingPointing
     - PhonePhoto
     - Seated
     - 
     - 
-    - 
+    - CoveringFaceLaughing
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []

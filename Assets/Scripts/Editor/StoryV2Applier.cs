@@ -130,7 +130,7 @@ namespace ItRained.EditorTools {
                     "Sáu giờ đón Lan, mà lần đầu ra mắt ba của Lan. Nghe nói ổng khó lắm.",
                     "Ướt nhẹp cũng chết, trùm áo mưa cũng chết. Bữa trước Lan cười cái áo mưa muốn xỉu.",
                     "Mây đen dọa nãy giờ mà hổng thấy mưa. Chắc lại hù nữa thôi… hông biết nữa." },
-                // 0 Lan, 1 Bố Lan; late: Lan is absent
+                // 0 Lan, 1 Ba Lan; late: Lan is absent
                 Victory = new[] { (1, "Ừm. Đúng giờ. Nghe nói cháu mới đi làm hả?"), (0, "Dạ, ảnh làm bên studio game đó ba."),
                     (1, "Ừm. Chở con bé cẩn thận. Chín giờ phải về."), (0, "Đi thôi anh!") },
                 Late = new[] { (1, "Sáu giờ là sáu giờ. Con bé vào nhà rồi."), (1, "Đi làm mà giờ giấc vầy, sếp cháu chịu nổi hả?") },
