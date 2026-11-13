@@ -77,7 +77,8 @@ namespace ItRained.Tests {
             Assert.That(_game.Street.Shown.All(segment => segment.name.StartsWith("Theme")), Is.True, "only the new level's segments");
             yield return null;   // the last level's copies are destroyed at the end of the frame
             int copies = StreetTreadmill.CopiesPerKind(own.Length, new RoadTuning().SegmentCount);   // three: five shown from three kinds
-            Assert.That(_game.Street.transform.childCount, Is.EqualTo(own.Length * copies + 1), "the pooled copies of each, and the end segment");
+            int segments = _game.Street.transform.Cast<Transform>().Count(child => child.name != "Sheltering");   // the rain crowd lives under the street too
+            Assert.That(segments, Is.EqualTo(own.Length * copies + 1), "the pooled copies of each, and the end segment");
 
             _game.Street.Begin(new RoadTuning(), seed: 1, endZ: 1000f);
             AssertStreet();   // a level whose story names no street gets the scene's own
