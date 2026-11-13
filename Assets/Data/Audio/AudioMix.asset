@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Audio.AudioMix
   _rainLoop: {fileID: 8300000, guid: 17b8ceae9d94c9a40a73eec38cb9479d, type: 3}
   _engineLoop: {fileID: 8300000, guid: 05b7f98e9b48fc843a2cc686a6089dd7, type: 3}
+  _engineIdleLoop: {fileID: 8300000, guid: 3c3d7602d8be485b89d159a212f7f649, type: 3}
   _trafficLoop: {fileID: 8300000, guid: caffbfa9f96d2584bbc62b5752c8fb22, type: 3}
   _rustleLoop: {fileID: 8300000, guid: 9a2a2aa2fbbd9bc418eb1b1c13153e28, type: 3}
   _musicLoop: {fileID: 0}
@@ -22,6 +23,7 @@ MonoBehaviour:
   _hornHigh: {fileID: 8300000, guid: 1ab1bfbadc1dd39478ca9c4bea000296, type: 3}
   _hornLow: {fileID: 8300000, guid: 95ae8e01293d71d468fc132c2f05024f, type: 3}
   _crash: {fileID: 8300000, guid: 403bf93da0d47ff43a35d24b52222d57, type: 3}
+  _gearShift: {fileID: 8300000, guid: bdde10059b0e4ae8a7c1e0e390be5828, type: 3}
   _phoneRing: {fileID: 8300000, guid: 221c806538c990848a92df578f5d77ea, type: 3}
   _typeBlip: {fileID: 8300000, guid: 325f3da65368d8148ad0a63ccdf84371, type: 3}
   _uiClick: {fileID: 8300000, guid: 5316e2b1d72a49b44abbcdb80a22948b, type: 3}
@@ -39,8 +41,23 @@ MonoBehaviour:
   _engineIdleVolume: 0.25
   _engineMaxVolume: 0.55
   _throttleBoost: 0.1
-  _engineIdlePitch: 0.8
-  _engineMaxPitch: 1.6
+  _gearTopSpeeds:
+  - 0.35
+  - 0.59
+  - 0.81
+  - 1
+  _downshift: 0.8
+  _idleRpm: 1400
+  _shiftRpm: 5500
+  _clutchRpm: 2600
+  _revSpeed: 9000
+  _idleLoopRpm: 1400
+  _runLoopRpm: 4000
+  _crossfadeRpm:
+    _min: 1800
+    _max: 2800
+  _shiftTime: 0.25
+  _shiftDip: 0.35
   _rustleVolume: 0.6
   _pausedWorld: 0.3
   _fadeSpeed: 1
@@ -50,6 +67,7 @@ MonoBehaviour:
     _max: 2
   _hornVolume: 0.6
   _crashVolume: 0.9
+  _gearShiftVolume: 0.35
   _phoneVolume: 0.7
   _typeBlipVolume: 0.4
   _lettersPerBlip: 3
