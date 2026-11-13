@@ -36,7 +36,8 @@ namespace ItRained.Core {
         [SerializeField] private CrashFlash _flash;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
         [SerializeField] private DebugHud _hud;
-        [SerializeField] private Cockpit _cockpit;
+        [SerializeField, Tooltip("the scene's cockpit: replaced by the bike picked in the menu")] private Cockpit _cockpit;
+        [SerializeField] private BikeCatalog _bikes;
         [SerializeField, FormerlySerializedAs("_arrivalShot")] private CutsceneDirector _director;
         [SerializeField] private DestinationStage _stage;
         [SerializeField] private NightLights _night;
@@ -99,6 +100,20 @@ namespace ItRained.Core {
             _next = _actions.FindAction("Session/Next", throwIfNotFound: true);
             _menu = _actions.FindAction("Session/Menu", throwIfNotFound: true);
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
+            RideTheChosenBike();
+        }
+
+        private void RideTheChosenBike() {
+            BikeCatalog.Entry bike = _bikes.Find(_progress.Bike);
+            if (bike.Cockpit.name != _cockpit.name) {   // the scene holds the Dream
+                Cockpit chosen = Instantiate(bike.Cockpit, _cockpit.transform.parent);
+                chosen.transform.SetLocalPositionAndRotation(_cockpit.transform.localPosition, _cockpit.transform.localRotation);
+                chosen.name = bike.Cockpit.name;
+                _cockpit.gameObject.SetActive(false);   // Destroy waits for the end of the frame
+                Destroy(_cockpit.gameObject);
+                _cockpit = chosen;
+            }
+            _director.UseBike(_cockpit.gameObject, bike.Id);
         }
 
         private void OnEnable() => _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
