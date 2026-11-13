@@ -3,6 +3,7 @@ using ItRained.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;   // the AllocatingGCMemory extension
 using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace ItRained.Tests {
@@ -51,8 +52,8 @@ namespace ItRained.Tests {
         [Test]
         public void FormattingAllocatesNothing() {
             HudFormat.WriteTime(42f);   // warm-up: static buffer
-            Assert.That(() => HudFormat.WriteTime(42f), Is.Not.AllocatingGCMemory());
-            Assert.That(() => HudFormat.WriteDistance(1234f), Is.Not.AllocatingGCMemory());
+            Assert.That(() => { HudFormat.WriteTime(42f); }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { HudFormat.WriteDistance(1234f); }, Is.Not.AllocatingGCMemory());
         }
     }
 }
