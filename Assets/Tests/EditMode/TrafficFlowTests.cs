@@ -58,9 +58,15 @@ namespace ItRained.Tests {
         private TrafficFlow Flow(float density = 0f, int seed = 1) =>
             new TrafficFlow(density, new TrafficSettings(), _tuning, _types, _bike, seed);
 
-        private static void Run(TrafficFlow flow, BikeMotion player, float seconds, System.Action eachFrame = null) {
+        private void AlwaysPullOver() {
+            var so = new SerializedObject(_tuning);
+            so.FindProperty("_curbChance").floatValue = 1f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void Run(TrafficFlow flow, BikeMotion player, float seconds, System.Action eachFrame = null, bool raining = false) {
             for (float t = 0f; t < seconds; t += Frame) {
-                flow.Tick(Frame, player);
+                flow.Tick(Frame, player, raining);
                 eachFrame?.Invoke();
             }
         }
@@ -153,7 +159,7 @@ namespace ItRained.Tests {
             var player = new BikeMotion(_bike, 0f);
             flow.Add(VehicleKind.Car, 0, 0.5f, 12f);            // rammed from behind: its front over the bike, just short of its nose
             for (float t = 0f; t < 6f; t += Frame) {
-                flow.Tick(Frame, player);
+                flow.Tick(Frame, player, false);
                 if (flow.Hits(player)) {
                     player.Crash();
                 }
@@ -170,7 +176,7 @@ namespace ItRained.Tests {
             Vehicle farBehind = flow.Add(VehicleKind.Car, 0, -55f, 0f);
             Vehicle farAhead = flow.Add(VehicleKind.Car, 2, 140f, 0f);
             Vehicle near = flow.Add(VehicleKind.Car, 1, -45f, 0f);
-            flow.Tick(Frame, new BikeMotion(_bike, 0f));
+            flow.Tick(Frame, new BikeMotion(_bike, 0f), false);
             Assert.That(removed, Is.EquivalentTo(new[] { farBehind, farAhead }));
             Assert.That(flow.Vehicles, Is.EqualTo(new[] { near }));
         }
@@ -295,6 +301,110 @@ namespace ItRained.Tests {
             Assert.That(Looks(4), Is.EqualTo(Looks(4)), "same seed, same looks");
             Assert.That(Looks(4).Distinct().Count(), Is.GreaterThan(3), "the looks vary");
             Assert.That(Looks(4), Is.All.GreaterThanOrEqualTo(0));
+        }
+
+        [Test]
+        public void NewTuning_CurbRiderDefaultsMatchThePlan() {   // development plan §3.1
+            Assert.That(_tuning.CurbDistance, Is.EqualTo(80f));
+            Assert.That(_tuning.CurbChance, Is.EqualTo(0.3f));
+            Assert.That(_tuning.CurbStopTime.Min, Is.EqualTo(5f));
+            Assert.That(_tuning.CurbStopTime.Max, Is.EqualTo(8f));
+            Assert.That(_tuning.CurbBraking, Is.EqualTo(3f));
+            Assert.That(_tuning.CurbOffset, Is.EqualTo(0.2f));
+        }
+
+        [Test]
+        public void CurbRider_PullsOverOnlyWhenRainStarts() {
+            AlwaysPullOver();
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 2f);
+            Vehicle rider = flow.Add(VehicleKind.Motorbike, 0, 30f, 5f);
+            Run(flow, player, 2f);
+            Assert.That(rider.PulledOver, Is.False, "dry");
+            Assert.That(rider.Speed, Is.EqualTo(5f));
+            Run(flow, player, Frame, raining: true);   // the rain starts
+            Vehicle late = flow.Add(VehicleKind.Motorbike, 0, 70f, 5f);
+            Run(flow, player, 3f, raining: true);
+            Assert.That(rider.Speed, Is.Zero, "stopped at the curb");
+            Assert.That(rider.LanePosition, Is.EqualTo(-_tuning.CurbOffset).Within(1e-4f), "at the curb edge of lane 0");
+            Assert.That(late.PulledOver, Is.False, "came along in the rain: already in a poncho");
+            Assert.That(late.Coated, Is.True);
+            Assert.That(late.Speed, Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void CurbRider_OnlyLaneZeroMotorbikesWithinTheDistanceAhead() {
+            AlwaysPullOver();
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 2f);
+            Vehicle near = flow.Add(VehicleKind.Motorbike, 0, 30f, 5f);
+            Vehicle otherLane = flow.Add(VehicleKind.Motorbike, 1, 30f, 5f);
+            Vehicle tooFar = flow.Add(VehicleKind.Motorbike, 0, 100f, 5f);
+            Vehicle behind = flow.Add(VehicleKind.Motorbike, 0, -10f, 5f);
+            Vehicle car = flow.Add(VehicleKind.Car, 0, 50f, 5f);
+            Vehicle bus = flow.Add(VehicleKind.Bus, 0, 70f, 5f);
+            Run(flow, player, Frame);
+            Run(flow, player, Frame, raining: true);
+            Assert.That(near.PulledOver, Is.True);
+            Assert.That(new[] { otherLane, tooFar, behind, car, bus }.Select(vehicle => vehicle.PulledOver), Is.All.False);
+        }
+
+        [Test]
+        public void CurbRider_ChanceIsRespected_AndTheSameSeedPicksTheSameRiders() {
+            List<bool> PulledOver(int seed) {
+                TrafficFlow flow = Flow(seed: seed);
+                var player = new BikeMotion(_bike, 2f);
+                List<Vehicle> riders = Enumerable.Range(0, 40).Select(i => flow.Add(VehicleKind.Motorbike, 0, 2f + i * 1.9f, 5f)).ToList();
+                Run(flow, player, Frame);
+                Run(flow, player, Frame, raining: true);
+                return riders.Select(rider => rider.PulledOver).ToList();
+            }
+            List<bool> all = Enumerable.Range(0, 50).SelectMany(seed => PulledOver(seed)).ToList();   // 2000 riders
+            Assert.That(all.Count(pulled => pulled) / (float)all.Count, Is.InRange(0.25f, 0.35f), "chance 0.3");
+            Assert.That(PulledOver(7), Is.EqualTo(PulledOver(7)), "same seed, same riders");
+        }
+
+        [Test]
+        public void CurbRider_StopsBetween5And8Seconds_ThenPutsItsPonchoOnAndRejoins() {
+            AlwaysPullOver();
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 2f);
+            Vehicle rider = flow.Add(VehicleKind.Motorbike, 0, 30f, 5f);
+            var coated = new List<Vehicle>();
+            float stopped = 0f;
+            flow.CoatOn += vehicle => {
+                coated.Add(vehicle);
+                Assert.That(vehicle.Speed, Is.Zero, "the poncho goes on at the end of the stop");
+            };
+            Run(flow, player, Frame);
+            Run(flow, player, 15f, () => {
+                if (rider.Speed == 0f) {
+                    stopped += Frame;
+                }
+                Assert.That(rider.Coated, Is.EqualTo(coated.Count == 1), "bare until the stop ends");
+            }, raining: true);
+            Assert.That(stopped, Is.InRange(5f - Frame, 8f + 3f * Frame));
+            Assert.That(coated, Is.EqualTo(new[] { rider }));
+            Assert.That(rider.PulledOver, Is.False, "back on the road");
+            Assert.That(rider.LanePosition, Is.Zero);
+            Assert.That(rider.Speed, Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void CurbRider_IsAnObstacle_AVehicleBehindStopsWithoutHittingIt() {
+            AlwaysPullOver();
+            TrafficFlow flow = Flow();
+            var player = new BikeMotion(_bike, 2f);
+            Vehicle rider = flow.Add(VehicleKind.Motorbike, 0, 30f, 5f);
+            Vehicle car = flow.Add(VehicleKind.Car, 0, 10f, 5f);
+            Run(flow, player, Frame);
+            Run(flow, player, 5f, () =>
+                Assert.That(TrafficCollision.Overlaps(car.Body, rider.Body), Is.False, $"car at {car.Z}, rider at {rider.Z}"),
+                raining: true);
+            Assert.That(rider.Speed, Is.Zero);
+            Assert.That(car.Speed, Is.EqualTo(0f).Within(0.01f));
+            Assert.That(TrafficCollision.InLine(rider.Body, flow.PlayerBody(new BikeMotion(_bike, 0f))), Is.True,
+                "a player riding lane 0 hits it");
         }
     }
 }

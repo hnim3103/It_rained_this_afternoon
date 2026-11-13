@@ -13,7 +13,6 @@ namespace ItRained.Traffic {
         private readonly Dictionary<Vehicle, TrafficVehicle> _shown = new Dictionary<Vehicle, TrafficVehicle>();
         private Pool<TrafficVehicle>[] _pools;
         private BikeTuning _bike;
-        private bool _raining;
 
         public event Action<VehicleKind> Honked;   // every honk of every attempt
 
@@ -47,11 +46,11 @@ namespace ItRained.Traffic {
             Flow.Spawned += Show;
             Flow.Removed += Hide;
             Flow.Honked += Honk;
+            Flow.CoatOn += PutCoatOn;
         }
 
         public void Tick(float dt, BikeMotion player, bool raining) {
-            _raining = raining;
-            Flow.Tick(dt, player);
+            Flow.Tick(dt, player, raining);
         }
 
         public void Apply() {
@@ -62,7 +61,7 @@ namespace ItRained.Traffic {
 
         private void Show(Vehicle vehicle) {
             TrafficVehicle view = _pools[(int)vehicle.Kind].Get();
-            view.Dress(vehicle.Look, _raining);
+            view.Dress(vehicle.Look, vehicle.Coated);
             _shown.Add(vehicle, view);
         } 
 
@@ -70,6 +69,8 @@ namespace ItRained.Traffic {
             _pools[(int)vehicle.Kind].Release(_shown[vehicle]);
             _shown.Remove(vehicle);
         }
+
+        private void PutCoatOn(Vehicle vehicle) => _shown[vehicle].Dress(vehicle.Look, true);
 
         private void Honk(Vehicle vehicle) => Honked?.Invoke(vehicle.Kind);
     }
