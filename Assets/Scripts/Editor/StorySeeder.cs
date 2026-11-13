@@ -125,7 +125,7 @@ namespace ItRained.EditorTools {
                 Say(new[] { "Cheers", "Cheers", "Cheers" }, (2, "Ướt hết rồi thì nhậu luôn! Dô!")),
                 Say(new[] { "", "PhonePhoto", "PhonePhoto" }, (1, "Đứng yên đó, để tụi tao chụp tấm hình!")));
             Seed(6, "LanHouse", sunset,
-                new[] { Actor("Lan", "Lan", -0.75f, 0f, 0.65f, 0f), Actor("LanFather", "Bố Lan", -0.6f, 0.06f, -0.55f, 0f) },
+                new[] { Actor("Lan", "Lan", -0.75f, 0f, 0.65f, 0f), Actor("LanFather", "Ba Lan", -0.6f, 0.06f, -0.55f, 0f) },
                 Say(new[] { "Waving", "ArmsCrossed" }, (1, "Ừm. Chở con bé cẩn thận."), (0, "Đi thôi anh!")),
                 Say(new[] { "", "ArmsCrossed" }, new[] { 0 }, (1, "Sáu giờ là sáu giờ. Con bé vào nhà rồi.")),
                 Say(new[] { "", "HoldingOutTowel" }, (1, "Lau đi. Đừng để con bé ướt.")),
