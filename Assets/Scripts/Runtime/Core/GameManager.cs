@@ -36,8 +36,9 @@ namespace ItRained.Core {
         [SerializeField] private TrafficSpawner _traffic;
         [SerializeField] private CrashFlash _flash;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
-        [SerializeField] private DebugHud _hud;
-        [SerializeField] private Cockpit _cockpit;
+        [SerializeField] private Hud _hud;
+        [SerializeField, Tooltip("the scene's cockpit: replaced by the bike picked in the menu")] private Cockpit _cockpit;
+        [SerializeField] private BikeCatalog _bikes;
         [SerializeField, FormerlySerializedAs("_arrivalShot")] private CutsceneDirector _director;
         [SerializeField] private DestinationStage _stage;
         [SerializeField] private NightLights _night;
@@ -88,10 +89,16 @@ namespace ItRained.Core {
         internal StatusBars StatusBars => _statusBars;
         internal DialogueBox Dialogue => _dialogue;
         internal ScreenFade Fade => _fade;
-        internal DebugHud Hud => _hud;
+        internal Hud Hud => _hud;
         internal AudioDirector AudioDirector => _audio;
         internal QualityProfile Quality => _quality;
         internal static IProgressStore StoreOverride { get; set; }
+        internal bool CanGoNext {   // a won level with one after it
+            get {
+                int index = System.Array.IndexOf(_levels, _level);
+                return _run.Outcome == RunOutcome.Won && index >= 0 && index + 1 < _levels.Length;
+            }
+        }
 
         private void Awake() {
             if (_actions == null) {
@@ -102,6 +109,20 @@ namespace ItRained.Core {
             _next = _actions.FindAction("Session/Next", throwIfNotFound: true);
             _menu = _actions.FindAction("Session/Menu", throwIfNotFound: true);
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
+            RideTheChosenBike();
+        }
+
+        private void RideTheChosenBike() {
+            BikeCatalog.Entry bike = _bikes.Find(_progress.Bike);
+            if (bike.Cockpit.name != _cockpit.name) {   // the scene holds the Dream
+                Cockpit chosen = Instantiate(bike.Cockpit, _cockpit.transform.parent);
+                chosen.transform.SetLocalPositionAndRotation(_cockpit.transform.localPosition, _cockpit.transform.localRotation);
+                chosen.name = bike.Cockpit.name;
+                _cockpit.gameObject.SetActive(false);   // Destroy waits for the end of the frame
+                Destroy(_cockpit.gameObject);
+                _cockpit = chosen;
+            }
+            _director.UseBike(_cockpit.gameObject, bike.Id);
         }
 
         private void OnEnable() {
@@ -178,11 +199,14 @@ namespace ItRained.Core {
             _visor.Apply(dt, _weather.Machine.Level, _bike.Motion.Speed, _flow.State != SessionState.Arriving && _quality.VisorDrops);
             bool card = _flow.State == SessionState.Arriving && _arrival.Phase == CutscenePhase.Card;
             _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f, card ? _scene.Card : string.Empty);
-            _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
+            _hud.Apply(_flow, _level, _run, _status.Meter, _weather.Machine, _raincoat.Change);
             _statusBars.gameObject.SetActive(_flow.State != SessionState.Arriving);   // hidden while the scene is filmed
             _statusBars.Apply(_status.Meter);
             _dialogue.Apply(Time.deltaTime);
-            string hint = _flow.State == SessionState.Playing && _hints != null ? _hintTuning.TextFor(_hints.Current, _text) : string.Empty;
+            string hint = _flow.State != SessionState.Playing ? string.Empty
+                : _hints != null ? _hintTuning.TextFor(_hints.Current, _text)
+                : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn ? _text.PullOverHint   // levels 2-7
+                : string.Empty;
             _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
             _mirror.enabled = _quality.RendersMirror(Time.frameCount); // a skipped frame keeps the last mirror image
             _audio.Typing(_dialogue.IsOpen ? _dialogue.Typed : 0);
@@ -201,7 +225,7 @@ namespace ItRained.Core {
             _level = level;
             _flow = new SessionFlow(_tuning.Session);
             BeginSystems();
-            _hud.Begin(_text, _tuning.Session);
+            _hud.Begin(this, _text, _tuning.Session);
             _statusBars.Begin(_text);
             _dialogue.Hide();
         }
@@ -274,11 +298,9 @@ namespace ItRained.Core {
             }
         }
 
-        private void NextLevel() {
-            int index = System.Array.IndexOf(_levels, _level);
-            bool hasNext = _run.Outcome == RunOutcome.Won && index >= 0 && index + 1 < _levels.Length;
-            if (hasNext) {
-                StartLevel(_levels[index + 1]);
+        internal void NextLevel() {
+            if (CanGoNext) {
+                StartLevel(_levels[System.Array.IndexOf(_levels, _level) + 1]);
             }
             else {
                 Restart();   // lost, or the last level: Enter plays this one again

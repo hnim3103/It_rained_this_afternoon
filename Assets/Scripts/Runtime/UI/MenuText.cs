@@ -4,7 +4,7 @@ namespace ItRained.UI {
     /// <summary>Every line the menu shows; edit Data/Text/MenuText.asset. Lines marked draft await the designer.</summary>
     [CreateAssetMenu(menuName = "It Rained/Menu Text", fileName = "MenuText")]
     public sealed class MenuText : ScriptableObject {
-        [SerializeField] private string _gameTitle = "Mưa Ơi Đừng Rơi";
+        [SerializeField] private string _gameTitle = "It rained this afternoon";
         [SerializeField, Tooltip("draft")] private string _tagline = "Một chiều Sài Gòn, trời đổ mưa…";
         [SerializeField] private string _play = "Chơi";
         [SerializeField] private string _levels = "Chọn màn";

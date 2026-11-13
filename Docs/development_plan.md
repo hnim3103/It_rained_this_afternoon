@@ -1,4 +1,4 @@
-# Development Plan — Mưa Ơi Đừng Rơi
+# Development Plan — It rained this afternoon
 
 > Status: **setup done** (repository, rules, skills, folders); tasks 0.4 and 0.5 done on their branches. Each phase has
 > its own implementation plan — see [`plans/README.md`](plans/README.md).
@@ -173,7 +173,7 @@ asset, which makes tuning fast — runtime code never writes to them.
 
 | Asset (type) | Path | Holds (defaults) |
 |---|---|---|
-| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s (a worn raincoat blocks all of it); embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s |
+| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s (a worn raincoat blocks all of it); embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s, storm icon blinks at 2 Hz during a warning |
 | `LevelConfig` × 7 | `Data/Levels/Level01–07.asset` | Number, title, intro line, distance, time limit, wet and embarrassment limits; **weather** (clear and rain spell lengths, warning time, false-alarm chance, drizzle : rain : downpour mix, intensity-change chance, cloud linger, fixed seed); **traffic** (density in vehicles/s, share from behind, ahead and behind speed ranges, cut-in interval and chance, motorbike : car : bus mix); lighting preset; tutorial on or off |
 | `TrafficTuning` | `Data/Traffic/TrafficTuning.asset` | Spawn 120 m ahead and 40 m behind; 8 m clear around a spawn; following gap 6 m; horn within 8 m when closing faster than 3 m/s, at most every 4 s; curb riders pull over with chance 0.3 within 80 m and stop 5–8 s; pool warm-up per vehicle type |
 | `VehicleType` × 3 | `Data/Traffic/Motorbike, Car, Bus.asset` | Prefab, length 2 / 4.5 / 10 m, width 0.3 / 0.6 / 0.8 lane, horn sound |
@@ -500,7 +500,7 @@ The GDD's own risks (§10) stand; these come from the implementation.
 | 9 | Throttle, brake, coast and steering values | Section 3 | Gate 1 |
 | 10 | Weather spells, rain mix and intensity changes per level | Section 4.3 | Task 3.3 |
 | 11 | Levels 3–4 time limits versus the GDD §6 rule | Unchanged until the simulator runs (section 6.1) | Task 1.1 |
-| 12 | Final name of the game (GDD open question) | Working title *Mưa Ơi Đừng Rơi*; code and repo names stay neutral | Task 5.1 |
+| 12 | Final name of the game (GDD open question) | *It rained this afternoon* (designer, 2026-11-13): the product name and the menu title; code namespaces stay `ItRained` | Decided |
 | 13 | Where the game's own page is hosted | Unknown; Brotli with decompression fallback works on any host | Task 5.2 |
 | 14 | The GDD's three lost diagrams | Rebuilt in sections 1, 2 and 4 | Before task 1.1 |
 

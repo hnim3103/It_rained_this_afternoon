@@ -1,7 +1,7 @@
 # It Rained This Afternoon — Agent Rules
 
 Unity 6 (6000.4.7f1), C#, URP, Web (WebGL 2) build. A first-person motorbike game set in a Saigon afternoon rain
-(working title *Mưa Ơi Đừng Rơi*). These rules apply to every agent (Codex, Claude Code, …).
+(*It rained this afternoon*; working title before: *Mưa Ơi Đừng Rơi*). These rules apply to every agent (Codex, Claude Code, …).
 They are a summary — the linked docs are the full source and win on conflict, including over skill examples.
 
 ## Git workflow — [`Docs/CONTRIBUTING.md`](Docs/CONTRIBUTING.md)

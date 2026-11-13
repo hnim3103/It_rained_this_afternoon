@@ -23,11 +23,11 @@ namespace ItRained.EditorTools {
         private const string BikesPath = "Assets/Data/Bikes/BikeCatalog.asset";
         private const string FontPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
 
-        private static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
-        private static readonly Color Panel = new Color(0.06f, 0.08f, 0.13f, 0.72f);
-        private static readonly Color Focus = new Color(0.878f, 0.478f, 0.184f, 1f);        // palette 13, tarp orange
-        private static readonly Color Cream = new Color(0.91f, 0.863f, 0.769f, 1f);         // palette 0
-        private static readonly Color Yellow = new Color(0.961f, 0.773f, 0.094f, 1f);       // palette 30
+        internal static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
+        internal static readonly Color Panel = new Color(0.06f, 0.08f, 0.13f, 0.72f);
+        internal static readonly Color Focus = new Color(0.878f, 0.478f, 0.184f, 1f);        // palette 13, tarp orange
+        internal static readonly Color Cream = new Color(0.91f, 0.863f, 0.769f, 1f);         // palette 0
+        internal static readonly Color Yellow = new Color(0.961f, 0.773f, 0.094f, 1f);       // palette 30
 
         private static TMP_FontAsset _font;
         private static Sprite _sprite;
@@ -245,9 +245,15 @@ namespace ItRained.EditorTools {
 
         // ---- building blocks ------------------------------------------------------------------------------------------
 
+        /// <summary>For other builders (HudBuilder): the font and button sprite the blocks below use.</summary>
+        internal static void UseStyle(TMP_FontAsset font) {
+            _font = font;
+            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+        }
+
         private static RectTransform Screen(RectTransform parent, string name) => Stretch(parent, name, Vector2.zero, Vector2.one);
 
-        private static RectTransform Stretch(Transform parent, string name, Vector2 min, Vector2 max) {
+        internal static RectTransform Stretch(Transform parent, string name, Vector2 min, Vector2 max) {
             var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.anchorMin = min;
@@ -256,7 +262,7 @@ namespace ItRained.EditorTools {
             return rt;
         }
 
-        private static RectTransform Box(Transform parent, string name, Color color, Vector2 min, Vector2 max) {
+        internal static RectTransform Box(Transform parent, string name, Color color, Vector2 min, Vector2 max) {
             RectTransform rt = Stretch(parent, name, min, max);
             var image = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
             image.color = color;
@@ -264,7 +270,7 @@ namespace ItRained.EditorTools {
             return rt;
         }
 
-        private static Transform Column(Transform parent, float spacing, RectOffset padding) {
+        internal static Transform Column(Transform parent, float spacing, RectOffset padding) {
             var layout = parent.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             layout.spacing = spacing;
             layout.padding = padding;
@@ -276,7 +282,7 @@ namespace ItRained.EditorTools {
             return parent;
         }
 
-        private static TMP_Text Label(Transform parent, string name, string content, float size, Color color, float height) {
+        internal static TMP_Text Label(Transform parent, string name, string content, float size, Color color, float height) {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI), typeof(UnityEngine.UI.LayoutElement));
             go.transform.SetParent(parent, false);
             var label = go.GetComponent<TextMeshProUGUI>();
@@ -296,7 +302,7 @@ namespace ItRained.EditorTools {
             go.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = height;
         }
 
-        private static UnityEngine.UI.Button Button(Transform parent, string name, float height, float fontSize, float width = -1f) {
+        internal static UnityEngine.UI.Button Button(Transform parent, string name, float height, float fontSize, float width = -1f) {
             var go = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button),
                 typeof(UnityEngine.UI.LayoutElement));
             go.transform.SetParent(parent, false);
@@ -380,7 +386,7 @@ namespace ItRained.EditorTools {
         }
 
         /// <summary>A white five-point star, drawn once into Assets/Art/UI/Star.png (the font has no star glyph).</summary>
-        private static Sprite StarSprite() {
+        internal static Sprite StarSprite() {
             const string path = "Assets/Art/UI/Star.png";
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite != null) {
@@ -416,7 +422,7 @@ namespace ItRained.EditorTools {
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        private static bool Inside(Vector2[] polygon, Vector2 p) {   // even-odd rule
+        internal static bool Inside(Vector2[] polygon, Vector2 p) {   // even-odd rule
             bool inside = false;
             for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++) {
                 if ((polygon[i].y > p.y) != (polygon[j].y > p.y)
@@ -462,7 +468,7 @@ namespace ItRained.EditorTools {
             return (toggle, label);
         }
 
-        private static void Array(SerializedObject so, string property, Object[] values) {
+        internal static void Array(SerializedObject so, string property, Object[] values) {
             SerializedProperty list = so.FindProperty(property);
             list.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) {
