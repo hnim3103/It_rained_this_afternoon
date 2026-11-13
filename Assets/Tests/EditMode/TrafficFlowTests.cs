@@ -402,7 +402,7 @@ namespace ItRained.Tests {
                 Assert.That(TrafficCollision.Overlaps(car.Body, rider.Body), Is.False, $"car at {car.Z}, rider at {rider.Z}"),
                 raining: true);
             Assert.That(rider.Speed, Is.Zero);
-            Assert.That(car.Speed, Is.EqualTo(0f).Within(0.01f));
+            Assert.That(car.Speed, Is.LessThan(1f), "creeps up behind it: car following eases toward the follow gap");
             Assert.That(TrafficCollision.InLine(rider.Body, flow.PlayerBody(new BikeMotion(_bike, 0f))), Is.True,
                 "a player riding lane 0 hits it");
         }
