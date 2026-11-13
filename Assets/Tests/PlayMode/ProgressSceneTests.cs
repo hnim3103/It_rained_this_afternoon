@@ -25,7 +25,7 @@ namespace ItRained.Tests {
 
         [TearDown]
         public void TearDown() {
-            GameManager.StoreOverride = null;
+            GameManager.StoreOverride = new MemoryStore();
             Time.timeScale = 1f;
         }
 
