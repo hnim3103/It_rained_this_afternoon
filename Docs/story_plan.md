@@ -318,6 +318,107 @@ Sunset 3; Dusk or Sunset 6; Night 7), follow once the designer approves.
 5. **The colonial street** is the only new art. If it costs too much, level 3 keeps theme 3 and only its light brief
    applies.
 
+## 2a. Dialogue (Story v2)
+
+**Status: written 2026-11-13, for the designer's read.** Every title, intro, arrival line and story card of Story v2,
+in the levels' order. The speakers are the cast each scene already has (§7's casts, unchanged), so no pose, position or
+cut set moves; "It Rained/Story/Apply Story v2" (`Assets/Scripts/Editor/StoryV2Applier.cs`) writes exactly these into
+the level data. Speech is southern and everyday: Mum and Grandma say *con*, Grandma calls herself *nội*; Thảo and the
+receptionist say *anh*; the guard and Lan's father, older, say *con* / *cháu*; Lan and Minh are *anh* / *em*; the mates
+say *mày* / *tao*, Vy *ông*; at the office Hùng, Toàn and Mai are seniors who call Minh *em*. Minh never speaks: the
+player is Minh, so the others answer for him (Lan tells her father about the job).
+
+**Callbacks across the week.** Grandma's two questions (Mon) are answered in one line on Sunday; Mum's "take the
+raincoat" (Mon) → Lan laughs at the poncho (Wed) and remembers it (Sat) → her father lends his (Sat) → Lan tells the
+family it is her father's (Sun); Tuấn's text (Mon) → Thảo's studio needs people (Tue) → Lan heard it from Tuấn (Wed) →
+Minh pays for Tuấn's birthday (Fri); the 8:00 start in the offer → the boss at the door (Thu) → Lan's father asks how
+the boss puts up with lateness (Sat).
+
+| # | Title | Intro |
+|---|---|---|
+| 1 | Sáng thứ Hai đi chợ | Mẹ sai đi chợ sớm. Trời xanh trong, mà mẹ vẫn dặn đem theo áo mưa. |
+| 2 | Đi phỏng vấn | Phỏng vấn lúc một giờ rưỡi. Ướt nhẹp mà bước vào sảnh là coi như xong. |
+| 3 | Đi hẹn hò | Hẹn Lan sáu rưỡi ở quán cà phê phố cũ. Trùm áo mưa lúc trời tạnh là hết cơ hội. |
+| 4 | Ngày đầu đi làm | Ngày đầu đi làm, tám giờ đúng. Mà cả Sài Gòn cũng đang ra đường cùng lúc. |
+| 5 | Cơn rào bất chợt | Sinh nhật Tuấn ở quán nhậu. Trời chiều Sài Gòn đổi mặt nhanh hơn người yêu cũ. |
+| 6 | Đón người yêu | Đón Lan lúc sáu giờ, ra mắt bố Lan lần đầu. Mây đen dọa hoài mà chẳng chịu mưa. |
+| 7 | Bão về | Bão về thật rồi. Chở Lan về ăn cơm Chủ nhật, cả nhà đang đợi. |
+
+### Level 1 — Sáng thứ Hai đi chợ (Mẹ, Bà nội; family house, Morning)
+
+| Outcome | Lines |
+|---|---|
+| Victory | Mẹ: "Về rồi hả con! Đưa rau đây mẹ nấu liền, cả nhà đói meo rồi." · Bà nội: "Thằng Minh siêng ghê. Mà chừng nào con mới đi làm, hả con?" · Bà nội: "Rồi chừng nào mới dẫn bạn gái về cho nội coi mặt?" · Mẹ: "Đó, nội hỏi kìa. Trả lời đi con." |
+| Card | Điện thoại rung. Tin nhắn từ Tuấn: "Ê Minh, tao gửi CV của mày qua Mây Xanh rồi nha. Mai 1 giờ rưỡi phỏng vấn. Đừng có tới mà ướt như chuột lột đó!" |
+| Late | Mẹ: "Đi chợ gì mà giờ này mới về hả con? Bữa sáng thành bữa trưa luôn rồi!" · Bà nội: "Thôi, nội ăn đỡ ổ bánh mì rồi. Nấu luôn bữa trưa đi." · Mẹ: "Ở nhà mà còn trễ vậy, mai mốt đi làm sao nổi con ơi." |
+| Soaked | Mẹ: "Đứng đó! Nước nhỏ ướt hết cái nhà mẹ mới lau rồi kìa!" · Mẹ: "Mẹ dặn đem áo mưa rồi mà. Rau cũng ướt nhẹp luôn!" · Bà nội: "Thôi, rau ướt rồi thì khỏi rửa, đỡ tốn nước." |
+| Embarrassed | Bà nội: "Trời xanh trong vầy, mặc áo mưa chi vậy con?" · Bà nội: "Hay trong nhà mình mưa mà nội không hay?" · Mẹ: "Mẹ dặn đem theo thôi, chứ có biểu mặc hoài đâu con!" |
+
+### Level 2 — Đi phỏng vấn (Chị Thảo, chú bảo vệ, lễ tân; Mây Xanh's lobby, Noon)
+
+| Outcome | Lines |
+|---|---|
+| Victory | Chị Thảo: "Anh Minh phải không? Đúng giờ ghê!" · Chú bảo vệ: "Mưa gió vậy mà khô re, được đó nghen." · Chị Thảo: "Mời anh vô. Studio game bên chị đang cần người gấp lắm." |
+| Card (the offer) | Tối đó, email từ CÔNG NGHỆ MÂY XANH: "Chúc mừng anh Minh đã trúng tuyển vị trí lập trình viên tại him3107 studio. Anh bắt đầu làm việc lúc 8 giờ sáng thứ Năm. Anh Hùng, trưởng studio, sẽ đón anh." |
+| Late | (Thảo gone) Chú bảo vệ: "Chị Thảo phỏng vấn người khác rồi con ơi." · Lễ tân: "Để em xin chị Thảo lịch khác cho anh, mà em không hứa trước được đâu ạ." · Chú bảo vệ: "Lần sau đi sớm. Trời Sài Gòn đâu có chờ ai." |
+| Soaked | Lễ tân: "Trời ơi, anh lau tạm đi ạ." · Chị Thảo: "Ướt vầy mà ngồi phòng máy lạnh là cảm liền đó anh." · Chị Thảo: "Thôi, mình dời qua tuần sau nha." |
+| Embarrassed | Chú bảo vệ: "Nắng chang chang mà mặc áo mưa đi phỏng vấn hả con? Cởi ra chú cầm cho." · Chị Thảo: "Cẩn thận vậy cũng tốt… mà hơi quá rồi đó anh." |
+
+### Level 3 — Đi hẹn hò (Lan, phục vụ; garden café, Sunset)
+
+| Outcome | Lines |
+|---|---|
+| Victory | Lan: "Anh tới rồi! Em gọi sẵn hai ly cà phê sữa đá nè." · Lan: "Nghe Tuấn nói anh đậu phỏng vấn rồi hả? Chúc mừng nha!" · Lan: "Vậy bữa nay anh bao em đó nha." · Phục vụ: "Dạ, vậy em tính tiền bàn này cho anh nha." |
+| Late | Lan: "Em đợi anh nửa tiếng rồi đó…" · Phục vụ: "Chị ấy kêu tới ly thứ ba rồi anh." · Lan: "Chưa đi làm mà đã trễ hẹn, mai mốt đi làm chắc em khỏi gặp anh luôn." |
+| Soaked | Lan: "Trời ơi, ướt như chuột lột luôn! Khăn giấy nè anh." · Lan: "Có áo mưa mà không chịu mặc hả anh?" · Phục vụ: "Để em lấy thêm khăn cho anh nha." |
+| Embarrassed | Lan: "Trời có mưa đâu anh… ha ha ha!" · Phục vụ: "Anh ơi, áo mưa để ngoài xe giùm em nha." · Lan: "Thôi cởi ra đi anh, người ta nhìn quá trời kìa." |
+
+### Level 4 — Ngày đầu đi làm (Sếp Hùng; inside: anh Toàn, chị Mai; him3107 studio, Morning)
+
+Only on time does Hùng wait at the door; every failure is said inside the office (§7).
+
+| Outcome | Lines |
+|---|---|
+| Victory | Sếp Hùng: "Minh hả? Ngày đầu, mưa gió vậy mà tới đúng giờ." · Sếp Hùng: "Được. Xứng đáng với mức lương thử việc 5 triệu!" · Sếp Hùng: "Vô đi, anh giới thiệu em với cả team." |
+| Late | Sếp Hùng: "Mấy giờ rồi hả? Ngày đầu đi làm mà trễ!" · Sếp Hùng: "Tháng này trừ lương. Thử việc mà vầy là khỏi thử luôn." · Chị Mai: "Kẹt xe dữ lắm anh ơi, sáng nay em cũng xém trễ." |
+| Soaked | Anh Toàn: "Ha ha! Minh bơi tới công ty hả em?" · Chị Mai: "Trời ơi, ướt như chuột lột kìa! Ngày đầu ra mắt hoành tráng ghê." · Anh Toàn: "Lau khô lẹ đi, sếp đang kiếm em đó." |
+| Embarrassed | Sếp Hùng: "Hôm nay công ty mình có bão riêng hả?" · Anh Toàn: "Ha ha, lính mới cẩn thận ghê!" · Sếp Hùng: "Cởi ra đi em. Áo mưa không phải đồng phục công ty đâu." |
+
+### Level 5 — Cơn rào bất chợt (Tuấn, Khoa, Vy; quán nhậu, Afternoon)
+
+| Outcome | Lines |
+|---|---|
+| Victory | Tuấn: "Tới rồi! Thằng nhờ tao mà có việc tới rồi tụi bây!" · Khoa: "Có lương rồi thì bữa nay mày bao nha!" · Vy: "Chúc mừng sinh nhật Tuấn, chúc mừng Minh có việc!" · Tuấn: "Một trăm phần trăm! Dô dô dô!" |
+| Late | Tuấn: "Sinh nhật tao mà mày tới trễ? Phạt ba ly!" · Khoa: "Ba ly, không thương lượng!" · Vy: "Có lương rồi thì bao luôn bàn này chuộc lỗi đi ông." |
+| Soaked | Vy: "Ướt hết rồi thì thôi, nhậu luôn! Dô!" · Khoa: "Mưa chiều thứ Sáu, ai mà né cho nổi." · Tuấn: "Ngồi xuống, làm ly cho ấm bụng cái đã!" |
+| Embarrassed | Khoa: "Đứng yên đó! Để tụi tao chụp tấm hình." · Vy: "Trời nắng mà mặc áo mưa, đăng nhóm lớp liền!" · Tuấn: "Quà sinh nhật tao đây hả? Một tấm ảnh dìm hàng!" |
+
+### Level 6 — Đón người yêu (Lan, bố Lan; Lan's house, Dusk)
+
+| Outcome | Lines |
+|---|---|
+| Victory | Bố Lan: "Ừm. Đúng giờ. Nghe nói cháu mới đi làm hả?" · Lan: "Dạ, ảnh làm bên studio game đó ba." · Bố Lan: "Ừm. Chở con bé cẩn thận. Chín giờ phải về." · Lan: "Đi thôi anh!" |
+| Late | (Lan gone in) Bố Lan: "Sáu giờ là sáu giờ. Con bé vào nhà rồi." · Bố Lan: "Đi làm mà giờ giấc vầy, sếp cháu chịu nổi hả?" |
+| Soaked | Bố Lan: "Lau đi. Ướt vầy sao chở con bé được." · Lan: "Ba, để ảnh vô nhà thay áo cái đã." · Bố Lan: "Ừm. Lần sau thấy mây là mặc áo mưa liền." |
+| Embarrassed | Lan: "Trời có mưa đâu anh, lại cái áo mưa hôm bữa nữa hả?" · Bố Lan: "Chưa mưa thì cởi ra. Mà cái áo đó cũng rách rồi." · Bố Lan: "Cầm cái của bác nè. Chừng nào mưa thiệt thì mặc." |
+
+### Level 7 — Bão về (Bố, Bi, Bà nội, Mẹ, Lu; Lan rides pillion; family house at night)
+
+| Outcome | Lines |
+|---|---|
+| Victory | Bố: "Về rồi! Bão vậy mà khô ráo, cả nhà vỗ tay nào!" · Lan: "Con chào bà, con chào hai bác ạ." · Bà nội: "Có việc làm, có bạn gái. Vậy là nội hỏi gì cũng có rồi." · Mẹ: "Vô ăn cơm đi hai đứa, cả nhà đợi nãy giờ." |
+| Card (closing) | Một tuần mưa Sài Gòn. Đi chợ, phỏng vấn, hẹn hò, ngày đầu đi làm, sinh nhật Tuấn, ra mắt nhà Lan, bữa cơm Chủ nhật. Chiều nay trời mưa. Mà có mưa… cũng chẳng sao. |
+| Late | Mẹ: "Cả nhà ăn xong hết rồi…" · Bi: "Em ăn luôn phần anh hai rồi!" · Lan: "Dạ con xin lỗi, tại đường ngập quá bác ơi." · Bà nội: "Thôi, để nội hâm lại cho hai đứa." |
+| Soaked | Mẹ: "Trời đất ơi! Lấy khăn, lấy khăn mau lên!" · Bố: "Chở con gái người ta mà để ướt vầy hả Minh?" · Lan: "Dạ không sao đâu bác, tại bão lớn quá." · Bà nội: "Vô thay đồ đi, nội nấu nồi nước gừng cho." |
+| Embarrassed | Bi: "Anh hai ơi, đứng yên cho em chụp hình với!" · Lan: "Áo mưa ba em cho mượn đó, ảnh mặc hoài không chịu cởi." · Bố: "Hết mưa nãy giờ rồi con ơi." · Bà nội: "Kệ nó, cẩn thận vậy mới có vợ được." |
+
+**Notes for the designer.**
+- Lan calls her father *ba*, as a Saigon girl would, while his on-screen name is "Bố Lan" (v1's cast name, kept: the
+  applier changes only lines). "Ba Lan" would match; one Inspector edit on `Level06Story`'s cast if you want it.
+- The cards are shown on black after the Victory lines; level 1's is Tuấn's text, level 2's the offer (moved from v1
+  level 4), level 7's the closing card.
+- Level 4 Late gives Mai a line while she stands at rest (her v1 pose is empty); the cast poses are untouched.
+
 ## 3. Models per level
 
 **Stale since Story v2 (2026-11-13):** this v1 table numbers the levels as v1 did (office = 1, family house = 4); all
