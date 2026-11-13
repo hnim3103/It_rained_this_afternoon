@@ -24,6 +24,21 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void Cover_RisesWhilePuttingOn_StaysFullWhileTakingOff_AndDropsOnLettingGo() {
+            var raincoat = new RaincoatChange(new RaincoatTuning());
+            Assert.That(raincoat.Cover, Is.Zero);
+            Hold(raincoat, 2f);
+            Assert.That(raincoat.Cover, Is.EqualTo(0.5f).Within(0.01f));
+            Hold(raincoat, 0.02f, holding: false);
+            Assert.That(raincoat.Cover, Is.Zero, "letting go resets the progress, so the cover too");
+            Hold(raincoat, 4.02f);
+            Hold(raincoat, 0.02f, holding: false);
+            Hold(raincoat, 1f);
+            Assert.That(raincoat.IsChanging, Is.True);
+            Assert.That(raincoat.Cover, Is.EqualTo(1f), "dry until the coat is fully off");
+        }
+
+        [Test]
         public void TakingOff_Takes2SecondsOfHolding() {
             var raincoat = new RaincoatChange(new RaincoatTuning(), startWorn: true);
             Hold(raincoat, 1.9f);

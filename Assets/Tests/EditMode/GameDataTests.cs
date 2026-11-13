@@ -34,18 +34,18 @@ namespace ItRained.Tests {
         }
 
         [TestCase(WeatherLevel.Clear, 0f, 0f)]
-        [TestCase(WeatherLevel.Drizzle, 1.5f, 0.045f)]   // coated: a 3 % leak instead of the GDD's 8 % (development plan §0)
-        [TestCase(WeatherLevel.Rain, 4f, 0.12f)]
-        [TestCase(WeatherLevel.Downpour, 9f, 0.27f)]
+        [TestCase(WeatherLevel.Drizzle, 1.5f, 0f)]   // coated: fully dry instead of the GDD's 8 % (development plan §0)
+        [TestCase(WeatherLevel.Rain, 4f, 0f)]
+        [TestCase(WeatherLevel.Downpour, 9f, 0f)]
         public void WetPerSecond_AtAStandstill_MatchesTheGddTable(WeatherLevel weather, float bare, float coated) {
             var status = new StatusTuning();
-            Assert.That(status.WetPerSecond(weather, 0f, false), Is.EqualTo(bare).Within(1e-4f));
-            Assert.That(status.WetPerSecond(weather, 0f, true), Is.EqualTo(coated).Within(1e-4f));
+            Assert.That(status.WetPerSecond(weather, 0f, 0f), Is.EqualTo(bare).Within(1e-4f));
+            Assert.That(status.WetPerSecond(weather, 0f, 1f), Is.EqualTo(coated).Within(1e-4f));
         }
 
         [Test]
         public void WetPerSecond_InADownpourAt16MetresPerSecond_Is14_76() {   // GDD §3: "khoảng 14,8/giây"
-            Assert.That(new StatusTuning().WetPerSecond(WeatherLevel.Downpour, 16f, false), Is.EqualTo(14.76f).Within(1e-3f));
+            Assert.That(new StatusTuning().WetPerSecond(WeatherLevel.Downpour, 16f, 0f), Is.EqualTo(14.76f).Within(1e-3f));
         }
 
         [TestCase(WeatherLevel.Clear, 3f)]

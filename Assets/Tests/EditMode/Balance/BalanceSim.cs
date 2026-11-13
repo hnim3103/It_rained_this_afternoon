@@ -21,7 +21,7 @@ namespace ItRained.Tests.Balance {
                 bike.IsLocked = raincoat.IsChanging;
                 bike.Tick(dt, input.Throttle, input.Brake, input.Steer);
                 weather.Tick(dt);
-                status.Tick(dt, weather.Level, bike.Speed, raincoat.IsWorn);
+                status.Tick(dt, weather.Level, bike.Speed, raincoat.Cover);
                 run.Tick(dt, bike.Distance, status);
             }
 

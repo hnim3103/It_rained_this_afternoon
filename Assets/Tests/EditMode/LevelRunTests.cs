@@ -9,14 +9,14 @@ namespace ItRained.Tests {
 
         private static StatusMeter Soaked() {
             var meter = new StatusMeter(new StatusTuning(), 40f, 60f);
-            meter.Tick(10f, WeatherLevel.Downpour, 0f, false);       // 90 ≥ 40
+            meter.Tick(10f, WeatherLevel.Downpour, 0f, 0f);       // 90 ≥ 40
             return meter;
         }
 
         private static StatusMeter SoakedAndEmbarrassed() {
             var meter = new StatusMeter(new StatusTuning(), 40f, 25f);
-            meter.Tick(10f, WeatherLevel.Downpour, 0f, false);
-            meter.Tick(10f, WeatherLevel.Clear, 0f, true);           // 30 ≥ 25
+            meter.Tick(10f, WeatherLevel.Downpour, 0f, 0f);
+            meter.Tick(10f, WeatherLevel.Clear, 0f, 1f);           // 30 ≥ 25
             return meter;
         }
 
