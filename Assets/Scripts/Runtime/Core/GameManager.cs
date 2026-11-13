@@ -198,7 +198,7 @@ namespace ItRained.Core {
             _cockpit.Begin();
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
-            _street.Begin(_tuning.Road, seed, Spot);
+            _street.Begin(_tuning.Road, seed, Spot, _level.Story != null ? _level.Story.StreetSegments : null);
             _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot, _tuning.Road.SidewalkHeight);   // the set stands on the sidewalk
             TimeOfDay time = _level.Story != null ? _level.Story.TimeOfDay : null;
             _weatherView.Begin(time);

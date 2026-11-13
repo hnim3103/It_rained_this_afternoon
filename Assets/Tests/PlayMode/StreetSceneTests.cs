@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using ItRained.Core;
+using ItRained.Environment;
 using ItRained.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -66,6 +67,20 @@ namespace ItRained.Tests {
             _rider.Commands = new RideCommands { Throttle = true, Steer = 1f };   // out to the fast lane: 16 m/s, not the curb lane's 7
             yield return WaitUntil(() => _game.Bike.Motion.Distance > 220f, "220 m of riding (two segments recycled)");
             AssertStreet();
+        }
+
+        [UnityTest]
+        public IEnumerator ANewLevelsStreet_ReplacesTheLastLevels() {   // LevelStory.StreetSegments
+            Transform[] own = { new GameObject("ThemeX").transform, new GameObject("ThemeY").transform, new GameObject("ThemeZ").transform };
+            _game.Street.Begin(new RoadTuning(), seed: 1, endZ: 1000f, own);
+            Assert.That(_game.Street.Shown, Has.Count.EqualTo(5));
+            Assert.That(_game.Street.Shown.All(segment => segment.name.StartsWith("Theme")), Is.True, "only the new level's segments");
+            yield return null;   // the last level's copies are destroyed at the end of the frame
+            int copies = StreetTreadmill.CopiesPerKind(own.Length, new RoadTuning().SegmentCount);   // three: five shown from three kinds
+            Assert.That(_game.Street.transform.childCount, Is.EqualTo(own.Length * copies + 1), "the pooled copies of each, and the end segment");
+
+            _game.Street.Begin(new RoadTuning(), seed: 1, endZ: 1000f);
+            AssertStreet();   // a level whose story names no street gets the scene's own
         }
 
         [UnityTest]

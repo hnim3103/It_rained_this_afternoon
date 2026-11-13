@@ -218,6 +218,14 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void EveryLevel_HasAStreetOfItsOwn_OfAtLeastThreeSegments() {   // SegmentSequence needs three kinds
+            foreach (LevelConfig level in TestAssets.Levels()) {
+                Assert.That(level.Story.StreetSegments.Count, Is.GreaterThanOrEqualTo(3), $"level {level.Number}");
+                Assert.That(level.Story.StreetSegments, Has.None.Null.And.Unique, $"level {level.Number}");
+            }
+        }
+
+        [Test]
         public void NewRoadTuning_PutsTheHouseFrontsEightMetresFromTheCentreLine() {   // StreetSegmentBuilder.FacadeX
             Assert.That(new RoadTuning().FacadeX, Is.EqualTo(8f));
             Assert.That(new RoadTuning().SidewalkHeight, Is.EqualTo(0.15f), "the curb and sidewalk top (build_street_kit.py)");
