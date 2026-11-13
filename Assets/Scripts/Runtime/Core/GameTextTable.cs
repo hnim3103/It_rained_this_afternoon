@@ -14,7 +14,7 @@ namespace ItRained.Core {
 
         [Header("Intro and pause")]
         [SerializeField, Tooltip("{0} m, {1} s, {2} wet limit, {3} embarrassment limit")]
-        private string _goals = "Quãng đường {0:0} m, thời gian {1:0} giây\nƯớt tối đa {2:0}, quê tối đa {3:0}";
+        private string _goals = "Quãng đường {0:0} m, thời gian {1:0} giây";
         [SerializeField] private string _startHint = "Nhấn Enter để bắt đầu";
         [SerializeField, Tooltip("draft")] private string _pauseTitle = "Tạm dừng";
 
