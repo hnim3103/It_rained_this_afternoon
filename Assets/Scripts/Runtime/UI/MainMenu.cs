@@ -29,7 +29,6 @@ namespace ItRained.UI {
 
         [Header("Title")]
         [SerializeField] private TMP_Text _gameTitle;
-        [SerializeField] private TMP_Text _tagline;
         [SerializeField] private UnityEngine.UI.Button _playButton;
         [SerializeField] private UnityEngine.UI.Button _levelsButton;
         [SerializeField] private UnityEngine.UI.Button _bikeButton;
@@ -80,7 +79,6 @@ namespace ItRained.UI {
             }
 
             _gameTitle.SetText(_text.GameTitle);
-            _tagline.SetText(_text.Tagline);
             Wire(_playButton, _text.Play, () => Play(NextLevel()));
             Wire(_levelsButton, _text.Levels, () => { FillLevels(); _screens.Push(_levelScreen); });
             Wire(_bikeButton, _text.Bike, () => { FillBikes(); _screens.Push(_bikeScreen); });

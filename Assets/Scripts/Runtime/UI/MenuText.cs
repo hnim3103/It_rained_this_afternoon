@@ -5,7 +5,6 @@ namespace ItRained.UI {
     [CreateAssetMenu(menuName = "It Rained/Menu Text", fileName = "MenuText")]
     public sealed class MenuText : ScriptableObject {
         [SerializeField] private string _gameTitle = "It rained this afternoon";
-        [SerializeField, Tooltip("draft")] private string _tagline = "Một chiều Sài Gòn, trời đổ mưa…";
         [SerializeField] private string _play = "Chơi";
         [SerializeField] private string _levels = "Chọn màn";
         [SerializeField] private string _bike = "Chọn xe";
@@ -20,7 +19,6 @@ namespace ItRained.UI {
         [SerializeField, Tooltip("draft; before the colour's name on the bike screen")] private string _colour = "Màu";
 
         public string GameTitle => _gameTitle;
-        public string Tagline => _tagline;
         public string Play => _play;
         public string Levels => _levels;
         public string Bike => _bike;
