@@ -6,6 +6,7 @@ namespace ItRained.Audio {
         HornHigh,
         HornLow,
         Crash,
+        GearShift,
         PhoneRing,
         TypeBlip,
         UiClick,
