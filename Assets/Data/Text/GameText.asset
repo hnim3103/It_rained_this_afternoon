@@ -19,6 +19,7 @@ MonoBehaviour:
   _resultStats: "C\xF2n {0}:{1:00}    \u01AF\u1EDBt {2}%    Qu\xEA {3}%"
   _goals: "Qu\xE3ng \u0111\u01B0\u1EDDng {0:0} m, th\u1EDDi gian {1:0} gi\xE2y"
   _startHint: "Nh\u1EA5n Enter \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u"
+  _playerName: Minh
   _pauseTitle: "T\u1EA1m d\u1EEBng"
   _resume: "Ti\u1EBFp t\u1EE5c (Esc)"
   _retry: "Ch\u01A1i l\u1EA1i (R)"

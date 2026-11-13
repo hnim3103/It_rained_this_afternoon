@@ -419,6 +419,40 @@ Only on time does Hùng wait at the door; every failure is said inside the offic
   level 4), level 7's the closing card.
 - Level 4 Late gives Mai a line while she stands at rest (her v1 pose is empty); the cast poses are untouched.
 
+## 2b. Intro monologues (Story v2)
+
+**Status: written 2026-11-13, for the designer's read.** The designer's request the same day: the intro card becomes a
+short dialogue, Minh talking to himself (grumbling, sighing, half-joking), that both sets the scene and tells the
+player where he is going and what is at stake. This is the one place Minh speaks (§2a: the arrival scenes stay as
+they are, the others answer for him). The card shows the level's title, then each line in the dialogue box under the
+name "Minh" (`GameTextTable._playerName`), typed out; Enter finishes the typing, the next Enter the next line; after
+the last line the goals and "Nhấn Enter để bắt đầu" appear, and Enter starts the 3-2-1. A restart goes straight to the
+3-2-1 as before. The lines replace the one-line intro on the card (`LevelConfig._intro` stays as the fallback for a
+level without a monologue); "It Rained/Story/Apply Story v2" writes them into `LevelConfig._monologue`.
+
+Speech: a 25-year-old Saigon guy on his bike, southern and everyday (*vầy*, *hông*, *nè*, *thôi kệ*, *ổng*); he
+calls Grandma *nội*, Lan's father *ba của Lan* (not "ba Lan", which also means Poland), his boss *anh Hùng*.
+**Callbacks:** Mum's raincoat (1) → Lan laughed at it (6) → her father's raincoat (7); Grandma's question about the
+job (1) → "let's see what she asks now" (7); Tuấn's warning about arriving soaked (Mon card → 2) → the birthday round
+Minh owes him (5); the "người yêu cũ" joke from level 5's old intro; level 4's line repeats the tutorial's mirror
+hint.
+
+| # | Where, and the pressure | Minh's lines |
+|---|---|---|
+| 1 | Mon 7:00, home from the market; only breakfast waits | "Trời đất, mới bảy giờ sáng mà mẹ đã sai đi chợ rồi." · "Rau, cà, nửa ký thịt… về trễ là cả nhà khỏi ăn sáng." · "Trời xanh rờn vầy mà mẹ cứ bắt đem áo mưa. Thôi kệ, đem thì đem." · "Về lẹ lẹ còn né nội, chứ nội hỏi chuyện đi làm hoài, mệt ghê." |
+| 2 | Tue 13:30, the interview; arriving wet loses | "Một giờ rưỡi phỏng vấn ở Mây Xanh. Áo sơ mi ủi thẳng thớm rồi nè." · "Thằng Tuấn dặn rồi: ướt như chuột lột mà bước vô là coi như xong." · "Trưa nắng chang chang, chắc hông mưa đâu… mà trời Sài Gòn ai biết được." · "Thấy mây là tấp vô mặc áo mưa liền. Lần này phải đậu." |
+| 3 | Wed 18:30, the first date; a poncho on a dry evening is the disaster | "Sáu rưỡi hẹn Lan ở quán cà phê phố cũ. Thích người ta từ hồi năm nhất lận…" · "Có việc rồi mới dám rủ. Trễ hẹn bữa đầu là khỏi có bữa sau." · "Trời tạnh mà trùm áo mưa vô là quê một cục. Lất phất thì ráng chịu đi Minh." |
+| 4 | Thu 7:40, the first day; rush hour, the boss at the door | "Bảy giờ bốn mươi rồi! Tám giờ đúng là anh Hùng đứng chờ ở cửa." · "Ngày đầu đi làm, mà nguyên Sài Gòn cũng ra đường y chang mình." · "Làn ngoài chạy lẹ hơn, nhớ ngó gương. Thử việc mà trễ bữa đầu là toi." |
+| 5 | Fri 17:30, Tuấn's birthday; sudden showers | "Tan ca rồi! Sinh nhật thằng Tuấn, nhờ nó mà mình có việc." · "Bữa nay mình bao. Tới trễ là tụi nó phạt ba ly cho coi." · "Chiều thứ Sáu trời đổi mặt lẹ hơn người yêu cũ. Mây kéo tới là mưa liền đó." |
+| 6 | Sat 18:15, picking Lan up under her father's eye; clouds that bluff | "Sáu giờ đón Lan, mà lần đầu ra mắt ba của Lan. Nghe nói ổng khó lắm." · "Ướt nhẹp cũng chết, trùm áo mưa cũng chết. Bữa trước Lan cười cái áo mưa muốn xỉu." · "Mây đen dọa nãy giờ mà hổng thấy mưa. Chắc lại hù nữa thôi… hông biết nữa." |
+| 7 | Sun 19:00, the storm; bringing Lan home to the family | "Bão về thiệt rồi. Lan ngồi sau, cả nhà đang chờ cơm." · "Bữa nay dẫn Lan về, coi nội còn hỏi gì nữa hông." · "May có cái áo mưa ba của Lan cho. Mưa là mặc liền, tạnh là cởi ra." · "Nước ngập cỡ nào cũng phải chở Lan về khô ráo. Đi thôi!" |
+
+**Notes for the designer.**
+- Level 7's raincoat line follows the Embarrassed ending of level 6 (her father lends his); after another ending of
+  level 6 it still reads as a loan, which Lan confirms in level 7's Embarrassed scene.
+- Every character of these lines is in the Vietnamese font's static atlas (checked against the Regular and Bold SDF
+  assets; `GameTextTests` checks it on every run).
+
 ## 3. Models per level
 
 **Stale since Story v2 (2026-11-13):** this v1 table numbers the levels as v1 did (office = 1, family house = 4); all

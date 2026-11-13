@@ -93,12 +93,14 @@ namespace ItRained.EditorTools {
             TMP_Text countdown = Text(hud.transform, "Countdown", bold, 220f, Color.white, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(400f, 300f), outlined);
 
-            // Intro card: the level's line and its four goals; Enter starts.
+            // Intro card: the title, then Minh's monologue in the dialogue box (or the level's line), then the goals; Enter starts.
             Transform intro = Screen(hud.transform, "IntroCard", new Vector2(0.2f, 0.2f), new Vector2(0.8f, 0.8f), out GameObject introRoot);
             TMP_Text introTitle = Centred(Blocks.Label(intro, "Title", "", 72f, Blocks.Yellow, 100f));
             TMP_Text introLine = Centred(Blocks.Label(intro, "Line", "", 36f, Blocks.Cream, 130f), regular);
             TMP_Text introGoals = Centred(Blocks.Label(intro, "Goals", "", 34f, Color.white, 100f), regular);
             TMP_Text introStart = Centred(Blocks.Label(intro, "Start", "", 36f, Blocks.Focus, 60f));
+            var dialogue = (DialogueBox)gameSo.FindProperty("_dialogue").objectReferenceValue;
+            dialogue.transform.SetAsLastSibling();   // over the card's dim; pause and result, built next, go over it
 
             // Pause: three buttons, the first selected on open (arrows and Enter, or the mouse).
             Transform pause = Screen(hud.transform, "PauseScreen", new Vector2(0.35f, 0.25f), new Vector2(0.65f, 0.75f), out GameObject pauseRoot);

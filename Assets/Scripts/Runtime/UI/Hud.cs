@@ -56,11 +56,14 @@ namespace ItRained.UI {
         private int _shownDistance = -1;
         private int _shownWeather = -1;
         private int _shownCount = -1;
+        private int _shownGoals = -1;   // 1 once the intro's goals and start prompt show (after Minh's monologue)
 
         internal bool ShowsRideInfo => _ride.activeSelf;   // tests
         internal string TimeText => _time.text;
         internal Color TimeColor => _time.color;
         internal bool IsIntroOpen => _intro.activeSelf;
+        internal string GoalsText => _introGoals.text;
+        internal string StartText => _introStart.text;
         internal bool IsPauseOpen => _pause.activeSelf;
         internal bool IsResultOpen => _result.activeSelf;
         internal bool ShowsNext => _next.gameObject.activeSelf;
@@ -80,8 +83,7 @@ namespace ItRained.UI {
             _game = game;
             _text = text;
             _session = session;
-            _shownState = _shownTime = _shownDistance = _shownWeather = _shownCount = -1;
-            _introStart.SetText(text.StartHint);
+            _shownState = _shownTime = _shownDistance = _shownWeather = _shownCount = _shownGoals = -1;
             _pauseTitle.SetText(text.PauseTitle);
             Label(_resume, text.Resume);
             Label(_pauseRetry, text.Retry);
@@ -96,6 +98,10 @@ namespace ItRained.UI {
             if ((int)flow.State != _shownState) {
                 _shownState = (int)flow.State;
                 Show(flow.State, level, run, status);
+            }
+            if (flow.State == SessionState.Intro && (_game.InMonologue ? 0 : 1) != _shownGoals) {
+                _shownGoals = _game.InMonologue ? 0 : 1;
+                ShowGoals(_shownGoals == 1, level);
             }
             if (flow.State == SessionState.Countdown) {
                 int count = Mathf.CeilToInt(flow.CountdownLeft);
@@ -138,8 +144,7 @@ namespace ItRained.UI {
             switch (state) {
                 case SessionState.Intro:
                     _introTitle.SetText(level.Title);
-                    _introLine.SetText(level.Intro);
-                    _introGoals.SetText(string.Format(_text.Goals, level.Distance, level.TimeLimit, level.WetLimit, level.EmbarrassmentLimit));
+                    _introLine.SetText(level.Monologue.Count > 0 ? string.Empty : level.Intro);   // the monologue says it instead
                     break;
                 case SessionState.Countdown:
                     _title.SetText(level.Title);
@@ -154,6 +159,13 @@ namespace ItRained.UI {
             if (EventSystem.current != null) {
                 EventSystem.current.SetSelectedGameObject(selected);
             }
+        }
+
+        // Emptied rather than hidden, so the title does not move when they appear.
+        private void ShowGoals(bool show, LevelConfig level) {
+            _introGoals.SetText(show ? string.Format(_text.Goals, level.Distance, level.TimeLimit, level.WetLimit, level.EmbarrassmentLimit)
+                : string.Empty);
+            _introStart.SetText(show ? _text.StartHint : string.Empty);
         }
 
         private void ShowResult(LevelRun run, StatusMeter status) {

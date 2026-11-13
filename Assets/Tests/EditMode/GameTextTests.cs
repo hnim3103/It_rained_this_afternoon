@@ -48,6 +48,11 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TheIntroMonologue_IsSaidByMinh() {   // story_plan.md §2b
+            Assert.That(Text().PlayerName, Is.EqualTo("Minh"));
+        }
+
+        [Test]
         public void EveryLine_IsFilledIn() {
             foreach (string line in Lines(Text())) {
                 Assert.That(line, Is.Not.Empty);
@@ -63,6 +68,7 @@ namespace ItRained.Tests {
             foreach (LevelConfig level in TestAssets.Levels()) {
                 lines.Add(level.Title);
                 lines.Add(level.Intro);
+                lines.AddRange(level.Monologue);
                 foreach (ArrivalScene outcome in System.Enum.GetValues(typeof(ArrivalScene))) {   // the arrival lines and cards
                     ArrivalSceneData scene = level.Story.Scene(outcome);
                     lines.AddRange(scene.Lines.Select(line => line.Text));

@@ -14,8 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 2
   _title: "\u0110i ph\u1ECFng v\u1EA5n"
-  _intro: "Ph\u1ECFng v\u1EA5n l\xFAc ch\xEDn gi\u1EDD. \u01AF\u1EDBt nh\u1EB9p m\xE0
-    b\u01B0\u1EDBc v\xE0o ph\xF2ng l\xE0 coi nh\u01B0 xong."
+  _intro: "Ph\u1ECFng v\u1EA5n l\xFAc m\u1ED9t gi\u1EDD r\u01B0\u1EE1i. \u01AF\u1EDBt
+    nh\u1EB9p m\xE0 b\u01B0\u1EDBc v\xE0o s\u1EA3nh l\xE0 coi nh\u01B0 xong."
+  _monologue:
+  - "M\u1ED9t gi\u1EDD r\u01B0\u1EE1i ph\u1ECFng v\u1EA5n \u1EDF M\xE2y Xanh. \xC1o
+    s\u01A1 mi \u1EE7i th\u1EB3ng th\u1EDBm r\u1ED3i n\xE8."
+  - "Th\u1EB1ng Tu\u1EA5n d\u1EB7n r\u1ED3i: \u01B0\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t
+    m\xE0 b\u01B0\u1EDBc v\xF4 l\xE0 coi nh\u01B0 xong."
+  - "Tr\u01B0a n\u1EAFng chang chang, ch\u1EAFc h\xF4ng m\u01B0a \u0111\xE2u\u2026
+    m\xE0 tr\u1EDDi S\xE0i G\xF2n ai bi\u1EBFt \u0111\u01B0\u1EE3c."
+  - "Th\u1EA5y m\xE2y l\xE0 t\u1EA5p v\xF4 m\u1EB7c \xE1o m\u01B0a li\u1EC1n. L\u1EA7n
+    n\xE0y ph\u1EA3i \u0111\u1EADu."
   _distance: 1000
   _timeLimit: 110
   _wetLimit: 40

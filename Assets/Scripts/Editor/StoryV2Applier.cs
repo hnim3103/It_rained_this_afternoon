@@ -5,8 +5,9 @@ using UnityEngine;
 
 namespace ItRained.EditorTools {
     /// <summary>
-    /// Applies Story v2 (Docs/story_plan.md, approved 2026-11-13; lines in §2a) to the level data: which LevelStory each
-    /// level ends on, its title and intro, each story's light, and every scene's lines and card. It swaps references and
+    /// Applies Story v2 (Docs/story_plan.md, approved 2026-11-13; lines in §2a, intro monologues in §2b) to the level data:
+    /// which LevelStory each level ends on, its title, intro and Minh's intro monologue, each story's light, and every
+    /// scene's lines and card. It swaps references and
     /// writes only those fields, so the seeded and hand-tuned casts, poses, cut sets and streets stay. Safe to rerun.
     /// </summary>
     public static class StoryV2Applier {
@@ -21,6 +22,7 @@ namespace ItRained.EditorTools {
             public string Light;   // a TimeOfDay asset in Data/Lighting
             public string Title;
             public string Intro;
+            public string[] Monologue;   // Minh to himself on the intro card (§2b)
             public string Card = "";   // after the Victory lines, on black
             public (int Speaker, string Text)[] Victory, Late, Soaked, Embarrassed;   // speaker = cast index (the cut's cast in a cut)
         }
@@ -30,6 +32,11 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level04Story", Light = "Morning", Title = "Sáng thứ Hai đi chợ",
                 Intro = "Mẹ sai đi chợ sớm. Trời xanh trong, mà mẹ vẫn dặn đem theo áo mưa.",
+                Monologue = new[] {
+                    "Trời đất, mới bảy giờ sáng mà mẹ đã sai đi chợ rồi.",
+                    "Rau, cà, nửa ký thịt… về trễ là cả nhà khỏi ăn sáng.",
+                    "Trời xanh rờn vầy mà mẹ cứ bắt đem áo mưa. Thôi kệ, đem thì đem.",
+                    "Về lẹ lẹ còn né nội, chứ nội hỏi chuyện đi làm hoài, mệt ghê." },
                 // 0 Mẹ, 1 Bà nội
                 Victory = new[] { (0, "Về rồi hả con! Đưa rau đây mẹ nấu liền, cả nhà đói meo rồi."),
                     (1, "Thằng Minh siêng ghê. Mà chừng nào con mới đi làm, hả con?"),
@@ -46,6 +53,11 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level02Story", Light = "Noon", Title = "Đi phỏng vấn",
                 Intro = "Phỏng vấn lúc một giờ rưỡi. Ướt nhẹp mà bước vào sảnh là coi như xong.",
+                Monologue = new[] {
+                    "Một giờ rưỡi phỏng vấn ở Mây Xanh. Áo sơ mi ủi thẳng thớm rồi nè.",
+                    "Thằng Tuấn dặn rồi: ướt như chuột lột mà bước vô là coi như xong.",
+                    "Trưa nắng chang chang, chắc hông mưa đâu… mà trời Sài Gòn ai biết được.",
+                    "Thấy mây là tấp vô mặc áo mưa liền. Lần này phải đậu." },
                 // 0 Chị Thảo, 1 Chú bảo vệ, 2 Lễ tân; late: Thảo is absent
                 Victory = new[] { (0, "Anh Minh phải không? Đúng giờ ghê!"), (1, "Mưa gió vậy mà khô re, được đó nghen."),
                     (0, "Mời anh vô. Studio game bên chị đang cần người gấp lắm.") },
@@ -61,6 +73,10 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level03Story", Light = "Sunset", Title = "Đi hẹn hò",
                 Intro = "Hẹn Lan sáu rưỡi ở quán cà phê phố cũ. Trùm áo mưa lúc trời tạnh là hết cơ hội.",
+                Monologue = new[] {
+                    "Sáu rưỡi hẹn Lan ở quán cà phê phố cũ. Thích người ta từ hồi năm nhất lận…",
+                    "Có việc rồi mới dám rủ. Trễ hẹn bữa đầu là khỏi có bữa sau.",
+                    "Trời tạnh mà trùm áo mưa vô là quê một cục. Lất phất thì ráng chịu đi Minh." },
                 // 0 Lan, 1 Phục vụ
                 Victory = new[] { (0, "Anh tới rồi! Em gọi sẵn hai ly cà phê sữa đá nè."),
                     (0, "Nghe Tuấn nói anh đậu phỏng vấn rồi hả? Chúc mừng nha!"), (0, "Vậy bữa nay anh bao em đó nha."),
@@ -75,6 +91,10 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level01Story", Light = "Morning", Title = "Ngày đầu đi làm",
                 Intro = "Ngày đầu đi làm, tám giờ đúng. Mà cả Sài Gòn cũng đang ra đường cùng lúc.",
+                Monologue = new[] {
+                    "Bảy giờ bốn mươi rồi! Tám giờ đúng là anh Hùng đứng chờ ở cửa.",
+                    "Ngày đầu đi làm, mà nguyên Sài Gòn cũng ra đường y chang mình.",
+                    "Làn ngoài chạy lẹ hơn, nhớ ngó gương. Thử việc mà trễ bữa đầu là toi." },
                 // Victory: 0 Sếp Hùng at the door. The failures are said inside the office, to its cut cast:
                 // late and embarrassed 0 Hùng, 1 Toàn, 2 Mai; soaked 0 Toàn, 1 Mai.
                 Victory = new[] { (0, "Minh hả? Ngày đầu, mưa gió vậy mà tới đúng giờ."),
@@ -89,6 +109,10 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level05Story", Light = "Afternoon", Title = "Cơn rào bất chợt",
                 Intro = "Sinh nhật Tuấn ở quán nhậu. Trời chiều Sài Gòn đổi mặt nhanh hơn người yêu cũ.",
+                Monologue = new[] {
+                    "Tan ca rồi! Sinh nhật thằng Tuấn, nhờ nó mà mình có việc.",
+                    "Bữa nay mình bao. Tới trễ là tụi nó phạt ba ly cho coi.",
+                    "Chiều thứ Sáu trời đổi mặt lẹ hơn người yêu cũ. Mây kéo tới là mưa liền đó." },
                 // 0 Tuấn, 1 Khoa, 2 Vy
                 Victory = new[] { (0, "Tới rồi! Thằng nhờ tao mà có việc tới rồi tụi bây!"), (1, "Có lương rồi thì bữa nay mày bao nha!"),
                     (2, "Chúc mừng sinh nhật Tuấn, chúc mừng Minh có việc!"), (0, "Một trăm phần trăm! Dô dô dô!") },
@@ -102,6 +126,10 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level06Story", Light = "Dusk", Title = "Đón người yêu",
                 Intro = "Đón Lan lúc sáu giờ, ra mắt bố Lan lần đầu. Mây đen dọa hoài mà chẳng chịu mưa.",
+                Monologue = new[] {
+                    "Sáu giờ đón Lan, mà lần đầu ra mắt ba của Lan. Nghe nói ổng khó lắm.",
+                    "Ướt nhẹp cũng chết, trùm áo mưa cũng chết. Bữa trước Lan cười cái áo mưa muốn xỉu.",
+                    "Mây đen dọa nãy giờ mà hổng thấy mưa. Chắc lại hù nữa thôi… hông biết nữa." },
                 // 0 Lan, 1 Ba Lan; late: Lan is absent
                 Victory = new[] { (1, "Ừm. Đúng giờ. Nghe nói cháu mới đi làm hả?"), (0, "Dạ, ảnh làm bên studio game đó ba."),
                     (1, "Ừm. Chở con bé cẩn thận. Chín giờ phải về."), (0, "Đi thôi anh!") },
@@ -114,6 +142,11 @@ namespace ItRained.EditorTools {
             new Day {
                 Story = "Level07Story", Light = "Night", Title = "Bão về",
                 Intro = "Bão về thật rồi. Chở Lan về ăn cơm Chủ nhật, cả nhà đang đợi.",
+                Monologue = new[] {
+                    "Bão về thiệt rồi. Lan ngồi sau, cả nhà đang chờ cơm.",
+                    "Bữa nay dẫn Lan về, coi nội còn hỏi gì nữa hông.",
+                    "May có cái áo mưa ba của Lan cho. Mưa là mặc liền, tạnh là cởi ra.",
+                    "Nước ngập cỡ nào cũng phải chở Lan về khô ráo. Đi thôi!" },
                 // 0 Bố, 1 Bi, 2 Bà nội, 3 Mẹ, 4 Lu (the dog), 5 Lan (pillion)
                 Victory = new[] { (0, "Về rồi! Bão vậy mà khô ráo, cả nhà vỗ tay nào!"), (5, "Con chào bà, con chào hai bác ạ."),
                     (2, "Có việc làm, có bạn gái. Vậy là nội hỏi gì cũng có rồi."), (3, "Vô ăn cơm đi hai đứa, cả nhà đợi nãy giờ.") },
@@ -138,6 +171,11 @@ namespace ItRained.EditorTools {
                 level.FindProperty("_story").objectReferenceValue = story;
                 level.FindProperty("_title").stringValue = day.Title;
                 level.FindProperty("_intro").stringValue = day.Intro;
+                SerializedProperty monologue = level.FindProperty("_monologue");
+                monologue.arraySize = day.Monologue.Length;
+                for (int line = 0; line < day.Monologue.Length; line++) {
+                    monologue.GetArrayElementAtIndex(line).stringValue = day.Monologue[line];
+                }
                 level.ApplyModifiedPropertiesWithoutUndo();
 
                 var data = new SerializedObject(story);

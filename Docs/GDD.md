@@ -186,7 +186,7 @@ HUD ít chữ, để mắt người chơi ở trên đường; thông tin quan t
 
 1. Màn hình tiêu đề: Chơi, Chọn màn, Cài đặt.
 2. Chọn màn: 7 ô, hiện số sao đã đạt, màn chưa mở bị khóa.
-3. Giới thiệu màn: bối cảnh một câu, ba mục tiêu (quãng đường, thời gian, hai ngưỡng).
+3. Giới thiệu màn: tên màn, rồi Minh tự nói 2–4 câu trong khung thoại (đi đâu, vì sao hôm nay quan trọng; Enter qua từng câu), rồi ba mục tiêu (quãng đường, thời gian, hai ngưỡng). Câu thoại ở `Docs/story_plan.md` §2b.
 4. Đếm ngược 3-2-1 rồi chơi.
 5. Kết quả: thắng (sao, thời gian còn lại, hai chỉ số) hoặc thua (lý do hài hước), nút Chơi lại và Màn tiếp.
 
