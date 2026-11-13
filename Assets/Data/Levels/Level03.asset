@@ -17,6 +17,13 @@ MonoBehaviour:
   _intro: "H\u1EB9n Lan s\xE1u r\u01B0\u1EE1i \u1EDF qu\xE1n c\xE0 ph\xEA ph\u1ED1
     c\u0169. Tr\xF9m \xE1o m\u01B0a l\xFAc tr\u1EDDi t\u1EA1nh l\xE0 h\u1EBFt c\u01A1
     h\u1ED9i."
+  _monologue:
+  - "S\xE1u r\u01B0\u1EE1i h\u1EB9n Lan \u1EDF qu\xE1n c\xE0 ph\xEA ph\u1ED1 c\u0169.
+    Th\xEDch ng\u01B0\u1EDDi ta t\u1EEB h\u1ED3i n\u0103m nh\u1EA5t l\u1EADn\u2026"
+  - "C\xF3 vi\u1EC7c r\u1ED3i m\u1EDBi d\xE1m r\u1EE7. Tr\u1EC5 h\u1EB9n b\u1EEFa
+    \u0111\u1EA7u l\xE0 kh\u1ECFi c\xF3 b\u1EEFa sau."
+  - "Tr\u1EDDi t\u1EA1nh m\xE0 tr\xF9m \xE1o m\u01B0a v\xF4 l\xE0 qu\xEA m\u1ED9t
+    c\u1EE5c. L\u1EA5t ph\u1EA5t th\xEC r\xE1ng ch\u1ECBu \u0111i Minh."
   _distance: 1000
   _timeLimit: 90
   _wetLimit: 70
