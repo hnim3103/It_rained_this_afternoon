@@ -25,6 +25,7 @@ namespace ItRained.EditorTools {
             public string[] Buildings;   // the curb side; "Ours/Houses/..." stand with their facade on the sidewalk's back edge
             public string[] FarSide;     // across the canal
             public string[] Trees;       // on the promenade
+            public string Landmark;      // opens the theme's last segment, after the mouth of a side street
             public bool Homely = true;   // lanterns, trash bags, a vendor squatting at the curb
             public bool Flags = true;    // a flag by the first balcony of the houses; not where they stand behind walls
             public double AlleyChance = 0.2;   // a hẻm between two houses, on both rows
@@ -42,6 +43,7 @@ namespace ItRained.EditorTools {
         // Wider for everything but the houses: no pole, cart, vendor or passer-by crowds the arrival scene's shots.
         private const float ClearStart = 16f;
         private const float ClearEnd = 34f;
+        private const float SideStreet = 3f;   // the mouth of a side street before a theme's landmark
         private const float Length = 50f;
         private const float FacadeX = 8f;         // back edge of the sidewalk
         private const float SidewalkX = 4.9f;     // front edge of the sidewalk, behind the curb
@@ -81,6 +83,8 @@ namespace ItRained.EditorTools {
                 { "Ours/Houses/CafeHouseA", ("Ours/Street/Signs/SignCaPheMoc", new Vector3(0f, 2.85f, 0.25f), 0.7f) },
                 { "Ours/Houses/CafeHouseB", ("Ours/Street/Signs/SignTraSen", new Vector3(0f, 2.95f, 0.25f), 0.7f) },
                 { "Ours/Houses/BoutiqueFront", ("Ours/Street/Signs/SignThoiTrang", new Vector3(0f, 3.15f, 0.23f), 0.6f) },
+                // build_colonial_street.py: the café's painted board, flat on the wall over its open front
+                { "Ours/Houses/ColonialShophouseB", ("Ours/Street/Signs/PaintedSignBoard", new Vector3(0f, 3.0f, 0.12f), 1f) },
             };
         // The left side is a canal side (RawAssets/Street/build_river_kit.py): a promenade, a railing, the bank and the
         // water, and across it the far bank's row of tube houses, the far-view versions of A–H (build_far_houses.py).
@@ -98,7 +102,12 @@ namespace ItRained.EditorTools {
         private const int ShopFrontEstimate = 2000; // the heaviest shop front (café: awning, table, stools, two people)
         private const int LaterReserve = 2500;     // the trees and the vendor come after the far side
         private const int OptionalEstimate = 800;  // the heaviest dressing piece, with margin
-        // People who belong to any weather; the rain-only ones (newspaper, ponchos) wait for a weather-aware crowd.
+        // Shelter spots: against the house fronts, under the balconies and tarps, where nothing low stands already.
+        private const float ShelterX = 7.45f;
+        private const float ShelterSpacing = 1.5f;   // along the street; a poncho is about 1.1 m across
+        private static readonly Vector3 ShelterSize = new Vector3(0.6f, 1.5f, 1.2f);   // the room a figure takes
+        private const float OverheadY = 2.2f;   // a piece whose top is higher (tarp, stall roof, sign) leaves room under it
+        // People who belong to any weather; the rain-only ones (newspaper, ponchos) stand at the shelter spots (SidewalkLife).
         private const string Vendor = "Ours/People/Ped01";
         private static readonly string[] Sitters = { "Ours/People/Ped02", "Ours/People/Ped08" };
         private static readonly string[] Standers = { "Ours/People/Ped03", "Ours/People/Ped07" };
@@ -131,16 +140,18 @@ namespace ItRained.EditorTools {
                 Trees = new[] { "Natures/Natures_Cube Tree", "Natures/Natures_Cube Tree", "Natures/Natures_Bush_01" },
                 Homely = false, ShopFront = AddOfficeFront, Sidewalk = AddBusinessSidewalk,
             },
-            // Level 3, the date at sunset: cafés and boutiques under string lights (RawAssets/Houses/build_cafe_street.py).
+            // Level 3, the first date at sunset: the French colonial old quarter, the only street with no tube houses
+            // (RawAssets/Houses/build_colonial_street.py; Docs/story_plan.md, level 3's theme brief). It rebuilds the
+            // café street's segments under their names, so Level03Story keeps its references. The corner building, the
+            // one landmark, opens the last segment; old trees line the curb and the promenade.
             new Theme {
-                Segments = new[] { ("CafeA", 73), ("CafeB", 79), ("CafeC", 83) },
+                Segments = new[] { ("CafeA", 151), ("CafeB", 157), ("CafeC", 163) },
                 Levels = new[] { 3 },
-                Buildings = new[] {
-                    "Ours/Houses/CafeHouseA", "Ours/Houses/CafeHouseB", "Ours/Houses/BoutiqueFront",
-                    "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB",
-                },
-                FarSide = FarHouses, Trees = BigTrees,
-                Homely = false, ShopFront = AddCafeFront, Sidewalk = AddPromenade,
+                Buildings = new[] { "Ours/Houses/ColonialShophouseA", "Ours/Houses/ColonialShophouseB", "Ours/Houses/ColonialVilla" },
+                Landmark = "Ours/Houses/ColonialCorner",
+                FarSide = new[] { "Ours/Houses/FarLowHouseA", "Ours/Houses/FarLowHouseB" },
+                Trees = new[] { "Ours/Props/OldStreetTree" },
+                Homely = false, Flags = false, ShopFront = AddColonialFront, Sidewalk = AddColonialSidewalk,
             },
             // Level 4, rush hour home: a market street, stalls under tarps, a hẻm gate every few houses
             // (RawAssets/Houses/build_market_street.py). Its gates are its alleys: both rows stand shoulder to shoulder.
@@ -193,6 +204,7 @@ namespace ItRained.EditorTools {
             public readonly Dictionary<Material, List<CombineInstance>> ByMaterial = new Dictionary<Material, List<CombineInstance>>();
             public int Triangles;   // running count, to keep a segment inside its budget
             public bool KeepGapClear;   // the end segment's decoration: nothing on the curb side inside the gap
+            public readonly List<Bounds> Ground = new List<Bounds>();   // the low pieces on the curb side, where nobody can shelter
         }
 
         [MenuItem("It Rained/Art/Build Street Segments")]
@@ -203,7 +215,8 @@ namespace ItRained.EditorTools {
             }
             foreach (Theme theme in Themes) {
                 for (int i = 0; i < theme.Segments.Length; i++) {
-                    Build(theme, theme.Segments[i].Name, theme.Segments[i].Seed, gap: false, crosswalk: i == 2);
+                    Build(theme, theme.Segments[i].Name, theme.Segments[i].Seed, gap: false, crosswalk: i == 2,
+                        landmark: i == theme.Segments.Length - 1);
                 }
             }
             Build(Themes[0], EndSegment, EndSeed, gap: true, crosswalk: false);   // shared: the destination set makes each ending
@@ -244,7 +257,7 @@ namespace ItRained.EditorTools {
             }
         }
 
-        private static void Build(Theme theme, string name, int seed, bool gap, bool crosswalk) {
+        private static void Build(Theme theme, string name, int seed, bool gap, bool crosswalk, bool landmark = false) {
             _theme = theme;
             var random = new System.Random(seed);
             var road = new Batch();
@@ -270,13 +283,19 @@ namespace ItRained.EditorTools {
             // Shopfronts face +Z in the pack; turned -90° they face the road (-X), their width runs along the street.
             var houses = new List<(float Start, float Width, bool TubeHouse)>();
             int last = -1;
-            float cursor = 0f;
+            string first = landmark ? theme.Landmark : null;
+            float cursor = first != null ? SideStreet : 0f;
             while (cursor < Length) {
-                int pick;
-                do {
-                    pick = random.Next(theme.Buildings.Length);
-                } while (pick == last);
-                float width = Size(theme.Buildings[pick], -90f).z;
+                int pick = -1;
+                string building = first;
+                first = null;
+                if (building == null) {
+                    do {
+                        pick = random.Next(theme.Buildings.Length);
+                    } while (pick == last);
+                    building = theme.Buildings[pick];
+                }
+                float width = Size(building, -90f).z;
                 if (gap && cursor < GapEnd && cursor + width > GapStart) {
                     cursor = GapEnd;   // the destination set stands here
                     continue;
@@ -288,12 +307,12 @@ namespace ItRained.EditorTools {
                     continue;
                 }
                 float start = cursor;
-                bool tubeHouse = theme.Buildings[pick].StartsWith("Ours/Houses/");
+                bool tubeHouse = building.StartsWith("Ours/Houses/");
                 // tube houses: facade (pivot) on the back edge of the sidewalk; pack shops: their front bound there
-                AddPrefab(decoration, theme.Buildings[pick], -90f, tubeHouse
+                AddPrefab(decoration, building, -90f, tubeHouse
                     ? (System.Func<Bounds, Vector3>)(b => new Vector3(FacadeX, 0f, start + width / 2f))
                     : b => new Vector3(FacadeX + 0.2f - b.min.x, -b.min.y, start - b.min.z));
-                if (HouseSigns.TryGetValue(theme.Buildings[pick], out var sign)) {
+                if (HouseSigns.TryGetValue(building, out var sign)) {
                     // the mount is in the house's own space (facade faces +Z); the house is turned -90° onto the street
                     Vector3 mount = Quaternion.Euler(0f, -90f, 0f) * sign.Mount;
                     AddPrefab(decoration, sign.Sign, -90f, b => new Vector3(FacadeX, 0f, start + width / 2f) + mount, sign.Scale);
@@ -367,6 +386,7 @@ namespace ItRained.EditorTools {
             }
 
             var root = new GameObject(name);
+            AddShelter(root, decoration, houses, gap);
             Part(root, "Road", Merge($"{name}_Road", road, out Material[] roadMaterials), roadMaterials, 0, false);
             Part(root, "Decoration", Merge($"{name}_Decoration", decoration, out Material[] decorationMaterials), decorationMaterials,
                 LayerMask.NameToLayer("Decoration"), true);
@@ -381,6 +401,7 @@ namespace ItRained.EditorTools {
                 lamp.shadows = LightShadows.None;
                 lamp.enabled = false;
             }
+            Debug.Assert(decoration.Triangles <= TriangleBudget, $"{name}: {decoration.Triangles} triangles, over {TriangleBudget}");
             PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{name}.prefab");
             Object.DestroyImmediate(root);
         }
@@ -442,6 +463,26 @@ namespace ItRained.EditorTools {
             }
             if (crosswalk) {   // one crossing on a street's whole loop of segments is plenty
                 AddPrefab(road, kit + "Crosswalk", 0f, b => new Vector3(-b.center.x, -b.min.y + 0.002f, 40f - b.center.z));
+            }
+        }
+
+        /// <summary>
+        /// Where SidewalkLife's rain-only people may stand: spots along each house front with nothing low in the way,
+        /// none in the end segment's clear stretch (the destination set's).
+        /// </summary>
+        private static void AddShelter(GameObject root, Batch decoration, List<(float Start, float Width, bool TubeHouse)> houses, bool gap) {
+            var shelter = new GameObject("Shelter").transform;
+            shelter.SetParent(root.transform, false);
+            foreach (var (start, width, _) in houses) {
+                for (float z = start + ShelterSpacing / 2f; z <= start + width - ShelterSpacing / 2f; z += ShelterSpacing) {
+                    var room = new Bounds(new Vector3(ShelterX, 0.15f + ShelterSize.y / 2f, z), ShelterSize);
+                    if ((gap && z >= ClearStart && z <= ClearEnd) || decoration.Ground.Exists(room.Intersects)) {
+                        continue;
+                    }
+                    var spot = new GameObject("Spot").transform;
+                    spot.SetParent(shelter, false);
+                    spot.localPosition = new Vector3(ShelterX, 0.15f, z);
+                }
             }
         }
 
@@ -530,32 +571,50 @@ namespace ItRained.EditorTools {
         }
 
         /// <summary>
-        /// In front of a café or boutique: string lights across the first floor, a table or two with chairs, a flower
-        /// stand against the wall, a pot.
+        /// In front of a colonial house: string lights under its first-floor balcony, café tables or a flower stand, a
+        /// pot. Told apart by width (build_colonial_street.py prints it): shophouses A 6.2 m and B 7.1 m, the corner
+        /// 8.5 m, the villa 9.2 m, which stands behind its own wall and gate: a pot by the wall at most.
         /// </summary>
-        private static void AddCafeFront(Batch decoration, System.Random random, float start, float width, bool tubeHouse) {
+        private static void AddColonialFront(Batch decoration, System.Random random, float start, float width, bool tubeHouse) {
             float centre = start + width / 2f;
-            if (width >= 4f && random.NextDouble() < 0.6) {   // the hook 0.8 m out: clear of the balcony rails (TubeHouseA's is 1 m deep)
-                float from = centre - 2f;
-                AddPrefab(decoration, "Ours/Props/StringLights", -90f, b => new Vector3(FacadeX - 0.8f, 4.9f, from));
+            if (width > 8.8f) {
+                if (random.NextDouble() < 0.4) {
+                    AddPrefab(decoration, "Ours/Props/PlantPotLarge", 0f, b => new Vector3(FacadeX - 0.4f - b.center.x, 0.15f - b.min.y, start + 0.5f - b.center.z));
+                }
+                return;
+            }
+            if (random.NextDouble() < 0.7) {   // under the balcony slab (3.84 m), clear of its consoles; 4 m long
+                // the corner's: along its flat front, clear of the rounded corner at its start
+                float from = centre - 2f + (width > 8f ? 1f : 0f);
+                AddPrefab(decoration, "Ours/Props/StringLights", -90f, b => new Vector3(FacadeX - 0.8f, 3.7f, from));
             }
             double roll = random.NextDouble();
-            if (roll < 0.55) {
-                int sets = width >= 4.5f ? 2 : 1;
+            if (roll < 0.6) {   // chairs along the street, clear of the curb trees' roots
+                int sets = width >= 7f ? 2 : 1;
                 for (int i = 0; i < sets; i++) {
-                    float z = centre + (sets == 1 ? 0f : (i - 0.5f) * 2f);
-                    AddPrefab(decoration, "Ours/Props/CafeChairSet", random.Next(2) * 90f,
-                        b => new Vector3(6.5f - b.center.x, 0.15f - b.min.y, z - b.center.z));
+                    float z = centre + (sets == 1 ? 0f : (i - 0.5f) * 2.4f);
+                    AddPrefab(decoration, "Ours/Props/CafeChairSet", 90f, b => new Vector3(6.9f - b.center.x, 0.15f - b.min.y, z - b.center.z));
                 }
             }
-            else if (roll < 0.8) {   // beside the door, facing the road
+            else if (roll < 0.8) {   // beside the door, facing the road, clear of the pilaster bases
                 AddPrefab(decoration, "Ours/Props/FlowerStand", -90f,
-                    b => new Vector3(FacadeX - 0.1f - b.max.x, 0.15f - b.min.y, start + 1f - b.center.z));
+                    b => new Vector3(FacadeX - 0.3f - b.max.x, 0.15f - b.min.y, start + 1.2f - b.center.z));
             }
             if (random.NextDouble() < 0.5) {
                 string pot = random.NextDouble() < 0.5 ? "Ours/Props/PlantPotLarge" : "Ours/Props/PlantPotSmall";
-                AddPrefab(decoration, pot, 0f, b => new Vector3(FacadeX - 0.4f - b.center.x, 0.15f - b.min.y, start + width - 0.5f - b.center.z));
+                AddPrefab(decoration, pot, 0f, b => new Vector3(FacadeX - 0.55f - b.center.x, 0.15f - b.min.y, start + width - 0.6f - b.center.z));
             }
+        }
+
+        /// <summary>
+        /// The old quarter's sidewalk: old trees in a row along the curb, between the poles and the lamps (placed by
+        /// their trunks, turned only end for end: the canopy is narrower across the sidewalk), then the promenade.
+        /// </summary>
+        private static void AddColonialSidewalk(Batch decoration, System.Random random) {
+            foreach (float z in new[] { 6.25f, 18.75f, 31.25f, 43.75f }) {
+                Optional(decoration, "Ours/Props/OldStreetTree", random.NextDouble() < 0.5 ? 0f : 180f, b => new Vector3(5.7f, 0.15f, z));
+            }
+            AddPromenade(decoration, random);
         }
 
         /// <summary>The promenade on a date: lamp posts along the railing and benches between them, facing the canal.</summary>
@@ -716,6 +775,9 @@ namespace ItRained.EditorTools {
             if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > clearFrom && placed.min.z < clearTo) {
                 Object.DestroyImmediate(temp);
                 return;
+            }
+            if (placed.max.x > SidewalkX && placed.max.y < OverheadY) {
+                into.Ground.Add(placed);
             }
             foreach (var renderer in temp.GetComponentsInChildren<MeshRenderer>()) {
                 var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;

@@ -61,7 +61,7 @@ namespace ItRained.Traffic {
 
         private void Show(Vehicle vehicle) {
             TrafficVehicle view = _pools[(int)vehicle.Kind].Get();
-            view.Dress(vehicle.Look, vehicle.Coated);
+            view.Dress(vehicle.Look, vehicle.Coated, _tuning.UniformShare);
             _shown.Add(vehicle, view);
         } 
 
@@ -70,7 +70,7 @@ namespace ItRained.Traffic {
             _shown.Remove(vehicle);
         }
 
-        private void PutCoatOn(Vehicle vehicle) => _shown[vehicle].Dress(vehicle.Look, true);
+        private void PutCoatOn(Vehicle vehicle) => _shown[vehicle].Dress(vehicle.Look, true, _tuning.UniformShare);
 
         private void Honk(Vehicle vehicle) => Honked?.Invoke(vehicle.Kind);
     }

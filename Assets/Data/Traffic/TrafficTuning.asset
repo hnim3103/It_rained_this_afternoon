@@ -27,9 +27,21 @@ MonoBehaviour:
     _min: 2
     _max: 5
   _cutInChance: 0.15
+  _laneChangeRate: 1
+  _bikeLean: 1.5
+  _turnShare: 0.35
+  _despawnMargin: 10
   _hornDistance: 8
   _hornClosingSpeed: 3
   _hornCooldown: 4
+  _curbDistance: 80
+  _curbChance: 0.3
+  _curbStopTime:
+    _min: 5
+    _max: 8
+  _curbBraking: 3
+  _curbOffset: 0.2
+  _uniformShare: 0.25
   _playerLength: 2
   _playerWidth: 0.3
   _poolWarmUp: 20
