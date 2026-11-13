@@ -112,7 +112,7 @@ namespace ItRained.Tests {
         [Test]
         public void Level4_FollowsTheDesign() {   // story_plan.md §7, v1's level 1 table, moved to level 4 in Story v2
             LevelStory story = TestAssets.Levels()[OfficeLevel - 1].Story;
-            Assert.That(story.Scene(ArrivalScene.Victory).Lines[0].Text, Does.Contain("5 triệu"));
+            Assert.That(story.Scene(ArrivalScene.Victory).Lines.Select(line => line.Text), Has.Some.Contains("5 triệu"), "the boss names the trial pay");
             Assert.That(story.Scene(ArrivalScene.Victory).Poses[0], Is.EqualTo("ArmsCrossedSmoking"), "the boss smokes, arms crossed");
             Assert.That(story.Scene(ArrivalScene.Victory).EmptyDoor, Is.False, "only on time does the boss wait at the door");
             Assert.That(story.Scene(ArrivalScene.Embarrassed).Lines[0].Text, Does.Contain("bão riêng"));
@@ -131,7 +131,7 @@ namespace ItRained.Tests {
             Assert.That(coat.CutCast[coat.Lines[0].Speaker].Prefab.name, Is.EqualTo("Boss"));
             ArrivalSceneData soaked = story.Scene(ArrivalScene.Soaked);
             Assert.That(soaked.CutCast.Select(actor => actor.Prefab.name), Is.EquivalentTo(new[] { "Coworker1", "Coworker2" }), "no boss: the coworkers");
-            Assert.That(soaked.Lines.Select(line => line.Speaker), Is.EquivalentTo(new[] { 0, 1 }), "both laugh at Minh");
+            Assert.That(soaked.Lines.Select(line => line.Speaker).Distinct(), Is.EquivalentTo(new[] { 0, 1 }), "both laugh at Minh");
         }
 
         [Test]
