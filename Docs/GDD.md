@@ -155,17 +155,17 @@ Bảy màn, mỗi màn thắt chặt một áp lực khác nhau thay vì chỉ t
 
 | Màn | Bối cảnh | Quãng đường (m) | Thời gian (s) | Ngưỡng ướt | Ngưỡng quê | Báo trước (s) | Mật độ xe (xe/s) | Áp lực chính |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Sáng thứ Hai đi làm | 800 | 120 | 70 | 60 | 5 | 0,8 | Học luật: một cơn mưa dài, dễ đoán |
+| 1 | Sáng thứ Hai đi chợ | 800 | 120 | 70 | 60 | 5 | 0,8 | Học luật: một cơn mưa dài, dễ đoán |
 | 2 | Đi phỏng vấn | 1000 | 110 | 40 | 50 | 4 | 1,0 | Không được ướt: phải mặc áo sớm |
 | 3 | Đi hẹn hò | 1000 | 100 | 60 | 25 | 4 | 1,0 | Không được quê: nhiều mưa lất phất |
-| 4 | Giờ tan tầm | 1200 | 120 | 60 | 50 | 4 | 2,0 | Kẹt xe dày, nhiều xe vượt từ sau |
+| 4 | Ngày đầu đi làm | 1200 | 120 | 60 | 50 | 4 | 2,0 | Kẹt xe dày, nhiều xe vượt từ sau |
 | 5 | Cơn rào bất chợt | 1300 | 110 | 50 | 50 | 2 | 1,4 | Mưa rào thường xuyên, báo trước ngắn |
 | 6 | Đón người yêu | 1500 | 130 | 45 | 35 | 3 | 1,5 | Báo động giả nhiều (35%) |
 | 7 | Bão về | 1800 | 150 | 55 | 60 | 2 | 1,8 | Gộp tất cả, đổi cường độ liên tục |
 
 Quy tắc cân bằng: thời gian giới hạn đặt sao cho người chơi phải chạy làn ngoài cùng khoảng 50–60% quãng đường mới kịp. Chạy toàn làn giữa (11 m/s) phải luôn trễ giờ ở màn 3 trở đi, để không có chiến thuật an toàn tuyệt đối.
 
-Mỗi màn có một câu mở đầu ngắn để giao bối cảnh, ví dụ màn 3: "Hẹn 7 giờ ở quán cà phê. Trùm áo mưa kín mít lúc trời tạnh là hết cơ hội."
+Tên màn và câu mở đầu theo cốt truyện v2 ([`story_plan.md`](story_plan.md) §2a, 2026-11-13). Mỗi màn có một câu mở đầu ngắn để giao bối cảnh, ví dụ màn 3: "Hẹn 7 giờ ở quán cà phê. Trùm áo mưa kín mít lúc trời tạnh là hết cơ hội."
 
 ## 7. UI/HUD và luồng màn hình
 
