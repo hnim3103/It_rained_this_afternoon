@@ -324,6 +324,7 @@ and the wheel splashes allocated 72 bytes a frame; both now allocate nothing, wi
 | 3.5 | `feat/traffic-content` | Final motorbike, car and bus models; ride-hailing drivers in uniform raincoats; riders pulling over at the curb to put raincoats on when rain starts (lane-0 obstacles); horns when closing in; splashes after downpours | Behaviour matches GDD §5.4 and §8 | `game-ai`, `create-game-assets` |
 | 3.6 | `feat/sidewalk-life` | People sheltering under awnings, cafés, carts — cheap and skipped by the mirror | Stays within Gate 2's frame budget | `performance-optimization` |
 | 3.7 | `feat/settings` | Music and effects volume, quality (High or Low), saved | Settings persist across reloads | `game-ui-ux`, `save-systems` |
+| 3.8 | see the plan | Camera control: steer with two hands holding an invisible handlebar, seen by the webcam (MediaPipe Hand Landmarker in a Web Worker); the keyboard keeps working — [`plans/2026-11-12-camera-control.md`](plans/2026-11-12-camera-control.md) | The throwaway test keeps it (30 FPS on Intel UHD with the tracker running); the gestures read reliably in the browser matrix | `prototype-fast`, `input-systems`, `game-ui-ux`, `optimize-web` |
 
 ### Phase 4 — Polish & balance (weeks 12–13)
 
