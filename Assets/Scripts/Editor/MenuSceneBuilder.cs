@@ -47,7 +47,8 @@ namespace ItRained.EditorTools {
             Scene main = EditorSceneManager.OpenScene(MainPath, OpenSceneMode.Single);
             var look = (sky: RenderSettings.skybox, mode: RenderSettings.ambientMode, skyColor: RenderSettings.ambientSkyColor,
                 equator: RenderSettings.ambientEquatorColor, ground: RenderSettings.ambientGroundColor);
-            Light mainSun = Object.FindAnyObjectByType<Light>();
+            // the sun, not any light: Main also holds lamps and headlights far brighter than a directional light
+            Light mainSun = System.Array.Find(Object.FindObjectsByType<Light>(FindObjectsSortMode.None), l => l.type == LightType.Directional);
             var sunLook = (rotation: mainSun.transform.rotation, color: mainSun.color, intensity: mainSun.intensity,
                 shadows: mainSun.shadows, strength: mainSun.shadowStrength);
             VolumeProfile post = Object.FindAnyObjectByType<Volume>().sharedProfile;
@@ -181,7 +182,6 @@ namespace ItRained.EditorTools {
             RectTransform side = Box(title, "Panel", Panel, new Vector2(0f, 0f), new Vector2(0.38f, 1f));
             var column = Column(side, 28f, new RectOffset(110, 80, 170, 120));
             TMP_Text gameTitle = Label(column, "GameTitle", text.GameTitle, 92f, Yellow, 230f);   // two lines at 92 px
-            TMP_Text tagline = Label(column, "Tagline", text.Tagline, 34f, Cream, 70f);
             Spacer(column, 40f);
             UnityEngine.UI.Button play = Button(column, "PlayButton", 96f, 50f);
             UnityEngine.UI.Button levelsButton = Button(column, "LevelsButton", 84f, 40f);
@@ -242,7 +242,6 @@ namespace ItRained.EditorTools {
             so.FindProperty("_bikeScreen").objectReferenceValue = bikeScreen.gameObject;
             so.FindProperty("_settingsScreen").objectReferenceValue = settingsScreen.gameObject;
             so.FindProperty("_gameTitle").objectReferenceValue = gameTitle;
-            so.FindProperty("_tagline").objectReferenceValue = tagline;
             so.FindProperty("_playButton").objectReferenceValue = play;
             so.FindProperty("_levelsButton").objectReferenceValue = levelsButton;
             so.FindProperty("_bikeButton").objectReferenceValue = bikeButton;
