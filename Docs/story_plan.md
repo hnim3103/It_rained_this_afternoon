@@ -3,8 +3,12 @@
 Seven levels told as one short story: seven days, seven rides, each ending at a place with someone waiting. This plan
 sets the story, what each level looks like, and the models each level needs.
 
-**Status of §1–2 and "Changes from v1" (Story v2): draft for the designer, 2026-11-13.** It answers the designer's
-note of 2026-11-13 ("they should get the interview before they go to work"). Story v1 was approved on 2026-11-05 and
+**Status of §1–2 and "Changes from v1" (Story v2): approved by the designer, 2026-11-13.** It answers the designer's
+note of 2026-11-13 ("they should get the interview before they go to work"). Decisions the same day: him3107 studio
+is Mây Xanh's game studio in its own office (two sets: the tower lobby for the interview, the office for the first
+day); titles "Sáng thứ Hai đi chợ" (level 1) and "Ngày đầu đi làm" (level 4); all three light changes (level 2 Noon,
+level 5 Afternoon, level 6 a new Dusk preset); level 3's colonial old quarter is built (the six new models). The job
+starts on Thursday, two days after the interview. Story v1 was approved on 2026-11-05 and
 is in Git history; §3–7 below are still v1 and are marked where v2 makes them stale.
 The levels' numbers (distance, time, limits, weather, traffic; `Docs/development_plan.md` §4.3, §6) do not change:
 each level keeps its slot and its pressure, and the story moves around them. The scene beats below are intents for
