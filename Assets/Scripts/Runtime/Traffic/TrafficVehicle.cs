@@ -13,7 +13,7 @@ namespace ItRained.Traffic {
         internal GameObject PlainRider => _plainRider;
         internal GameObject[] Ponchos => _ponchos;
 
-        /// <summary>Shows the model this look picks; a rider dresses for the weather they appear in and keeps it.</summary>
+        /// <summary>Shows the model this look picks; a rider keeps its clothes until a curb stop puts a poncho on.</summary>
         public void Dress(int look, bool raining) {
             int model = look % _looks.Length;
             for (int i = 0; i < _looks.Length; i++) {
