@@ -7,6 +7,7 @@ namespace ItRained.Core {
     public sealed class SessionTuning {
         [SerializeField, Min(0f), Tooltip("s of 3-2-1 before the ride")] private float _countdownTime = 3f;
         [SerializeField, Min(0f), Tooltip("s left when the timer turns red")] private float _timeWarning = 15f;
+        [SerializeField, Min(0.1f), Tooltip("Hz the HUD's storm icon blinks at during a weather warning")] private float _warningBlink = 2f;
         [SerializeField, Min(0f), Tooltip("m past the finish line where the bike parks in front of the destination")] private float _parkDistance = 25f;
         [SerializeField, Min(0.01f), Tooltip("s for the camera to ease from the rider's eyes to the scene's shot")] private float _arrivalCameraTime = 1.5f;
         [SerializeField, Min(0f), Tooltip("s a line shows when its scene gives no time of its own")] private float _reactionTime = 2.5f;
@@ -21,6 +22,7 @@ namespace ItRained.Core {
 
         public float CountdownTime => _countdownTime;
         public float TimeWarning => _timeWarning;
+        public float WarningBlink => _warningBlink;
         public float ParkDistance => _parkDistance;
         public float ArrivalCameraTime => _arrivalCameraTime;
         public float LineTime => _reactionTime;
