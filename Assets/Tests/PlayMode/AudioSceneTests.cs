@@ -43,7 +43,7 @@ namespace ItRained.Tests {
 
         private void AssertLoopsArePlaying(string when) {
             IReadOnlyList<AudioSource> loops = _audio.Loops;
-            Assert.That(loops.Count, Is.GreaterThanOrEqualTo(4), "rain, engine, traffic bed and raincoat rustle");
+            Assert.That(loops.Count, Is.GreaterThanOrEqualTo(5), "rain, the engine idling and revving, traffic bed and raincoat rustle");
             foreach (AudioSource loop in loops) {
                 Assert.That(loop.loop, Is.True, $"{loop.clip.name} loops");
                 Assert.That(loop.isPlaying, Is.True, $"{loop.clip.name} is playing {when}");
@@ -53,6 +53,9 @@ namespace ItRained.Tests {
         [UnityTest]
         public IEnumerator TheLoopsPlay_ThroughARide_APause_AndARestart() {
             AssertLoopsArePlaying("on the intro");
+            yield return Ride(0.5f);   // the fade-in
+            Assert.That(_audio.EngineIdle.volume, Is.GreaterThan(0f), "a standing bike idles");
+            Assert.That(_audio.Engine.volume, Is.EqualTo(0f), "and does not rev");
 
             _game.Flow.Start();
             yield return WaitUntil(() => _game.Flow.State == SessionState.Playing, "the countdown");

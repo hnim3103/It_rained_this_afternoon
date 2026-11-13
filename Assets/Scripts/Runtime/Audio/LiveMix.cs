@@ -3,7 +3,10 @@ using ItRained.Traffic;
 using UnityEngine;
 
 namespace ItRained.Audio {
-    /// <summary>One attempt's mix: the loops' levels fading toward AudioMix's targets, and a one-shot for every game event.</summary>
+    /// <summary>
+    /// One attempt's mix: the loops' levels fading toward AudioMix's targets, the engine's revs climbing through its gears,
+    /// and a one-shot for every game event.
+    /// </summary>
     public sealed class LiveMix {
         private readonly AudioMix _mix;
         private readonly System.Random _random;
@@ -12,15 +15,19 @@ namespace ItRained.Audio {
         private float _thunderIn;   // s
         private bool _isNextThunderB;
         private int _blips;
+        private int _gear;          // 0 = 1st
+        private float _shiftLeft;   // s of the gear change still to go
 
         public LiveMix(AudioMix mix, int seed) {
             _mix = mix;
             _random = new System.Random(seed);
+            _levels.EngineRpm = mix.IdleRpm;
         }
 
         public event Action<Cue> Played;
 
         public MixLevels Levels => _levels;
+        public int Gear => _gear;
 
         public void Tick(float dt, MixState state) {
             MixLevels target = _mix.Evaluate(state);
@@ -29,8 +36,8 @@ namespace ItRained.Audio {
             _levels.Music = Mathf.MoveTowards(_levels.Music, target.Music, step);
             _levels.Traffic = Mathf.MoveTowards(_levels.Traffic, target.Traffic, step);
             _levels.Engine = Mathf.MoveTowards(_levels.Engine, target.Engine, step);
-            _levels.EnginePitch = target.EnginePitch;   // the speed is already smooth
-            _levels.Rustle = target.Rustle;             // not faded: the rustle stops with the hands
+            _levels.Rustle = target.Rustle;   // not faded: the rustle stops with the hands
+            TickEngine(dt, state);
 
             if (_isThunderDue && !state.Paused) {
                 _thunderIn -= dt;
@@ -63,6 +70,29 @@ namespace ItRained.Audio {
         }
 
         public void Play(Cue cue) => Played?.Invoke(cue);
+
+        // The revs follow the speed within a gear and fall at each change up, where the engine dips and the pedal clunks.
+        private void TickEngine(float dt, MixState state) {
+            float speed = Mathf.Clamp01(state.Speed);
+            int gear = _mix.Gear(_gear, speed);
+            if (gear == _gear) {
+                _shiftLeft = Mathf.Max(0f, _shiftLeft - dt);
+            } else {
+                _gear = gear;
+                _shiftLeft = _mix.ShiftTime;
+                if (state.EngineOn) {
+                    Play(Cue.GearShift);
+                }
+            }
+            float rpm = Mathf.MoveTowards(_levels.EngineRpm, _mix.Rpm(gear, speed, state.Throttle), _mix.RevSpeed * dt);
+            float volume = _levels.Engine * _mix.ShiftGain(_shiftLeft);
+            float run = _mix.RunShare(rpm);
+            _levels.EngineRpm = rpm;
+            _levels.EngineIdle = volume * Mathf.Sqrt(1f - run);   // equal power: the two loops are different sounds
+            _levels.EngineRun = volume * Mathf.Sqrt(run);
+            _levels.EngineIdlePitch = rpm / _mix.IdleLoopRpm;
+            _levels.EngineRunPitch = rpm / _mix.RunLoopRpm;
+        }
 
         private void Thunder() {
             _isThunderDue = false;
