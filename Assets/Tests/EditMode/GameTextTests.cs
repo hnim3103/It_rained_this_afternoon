@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ItRained.Core;
 using NUnit.Framework;
 using TMPro;
@@ -62,6 +63,11 @@ namespace ItRained.Tests {
             foreach (LevelConfig level in TestAssets.Levels()) {
                 lines.Add(level.Title);
                 lines.Add(level.Intro);
+                foreach (ArrivalScene outcome in System.Enum.GetValues(typeof(ArrivalScene))) {   // the arrival lines and cards
+                    ArrivalSceneData scene = level.Story.Scene(outcome);
+                    lines.AddRange(scene.Lines.Select(line => line.Text));
+                    lines.Add(scene.Card.Replace("\n", ""));
+                }
             }
             foreach (string line in lines) {
                 bool all = font.HasCharacters(line, out List<char> missing);

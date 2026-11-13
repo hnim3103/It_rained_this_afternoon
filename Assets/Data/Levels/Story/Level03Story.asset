@@ -35,8 +35,18 @@ MonoBehaviour:
   _victory:
     _lines:
     - _speaker: 0
-      _text: "Anh t\u1EDBi r\u1ED3i! Em g\u1ECDi s\u1EB5n c\xE0 ph\xEA s\u1EEFa \u0111\xE1
-        n\xE8."
+      _text: "Anh t\u1EDBi r\u1ED3i! Em g\u1ECDi s\u1EB5n hai ly c\xE0 ph\xEA s\u1EEFa
+        \u0111\xE1 n\xE8."
+      _seconds: 0
+    - _speaker: 0
+      _text: "Nghe Tu\u1EA5n n\xF3i anh \u0111\u1EADu ph\u1ECFng v\u1EA5n r\u1ED3i
+        h\u1EA3? Ch\xFAc m\u1EEBng nha!"
+      _seconds: 0
+    - _speaker: 0
+      _text: "V\u1EADy b\u1EEFa nay anh bao em \u0111\xF3 nha."
+      _seconds: 0
+    - _speaker: 1
+      _text: "D\u1EA1, v\u1EADy em t\xEDnh ti\u1EC1n b\xE0n n\xE0y cho anh nha."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -56,7 +66,11 @@ MonoBehaviour:
       _text: "Em \u0111\u1EE3i anh n\u1EEDa ti\u1EBFng r\u1ED3i \u0111\xF3\u2026"
       _seconds: 0
     - _speaker: 1
-      _text: "Ch\u1ECB \u1EA5y g\u1ECDi ly th\u1EE9 ba r\u1ED3i anh."
+      _text: "Ch\u1ECB \u1EA5y k\xEAu t\u1EDBi ly th\u1EE9 ba r\u1ED3i anh."
+      _seconds: 0
+    - _speaker: 0
+      _text: "Ch\u01B0a \u0111i l\xE0m m\xE0 \u0111\xE3 tr\u1EC5 h\u1EB9n, mai m\u1ED1t
+        \u0111i l\xE0m ch\u1EAFc em kh\u1ECFi g\u1EB7p anh lu\xF4n."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -73,8 +87,14 @@ MonoBehaviour:
   _soaked:
     _lines:
     - _speaker: 0
-      _text: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt h\u1EBFt r\u1ED3i! Kh\u0103n gi\u1EA5y
-        n\xE8 anh."
+      _text: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t lu\xF4n!
+        Kh\u0103n gi\u1EA5y n\xE8 anh."
+      _seconds: 0
+    - _speaker: 0
+      _text: "C\xF3 \xE1o m\u01B0a m\xE0 kh\xF4ng ch\u1ECBu m\u1EB7c h\u1EA3 anh?"
+      _seconds: 0
+    - _speaker: 1
+      _text: "\u0110\u1EC3 em l\u1EA5y th\xEAm kh\u0103n cho anh nha."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -92,6 +112,13 @@ MonoBehaviour:
     _lines:
     - _speaker: 0
       _text: "Tr\u1EDDi c\xF3 m\u01B0a \u0111\xE2u anh\u2026 ha ha ha!"
+      _seconds: 0
+    - _speaker: 1
+      _text: "Anh \u01A1i, \xE1o m\u01B0a \u0111\u1EC3 ngo\xE0i xe gi\xF9m em nha."
+      _seconds: 0
+    - _speaker: 0
+      _text: "Th\xF4i c\u1EDFi ra \u0111i anh, ng\u01B0\u1EDDi ta nh\xECn qu\xE1
+        tr\u1EDDi k\xECa."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
