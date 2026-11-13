@@ -98,7 +98,12 @@ namespace ItRained.EditorTools {
         private const int ShopFrontEstimate = 2000; // the heaviest shop front (café: awning, table, stools, two people)
         private const int LaterReserve = 2500;     // the trees and the vendor come after the far side
         private const int OptionalEstimate = 800;  // the heaviest dressing piece, with margin
-        // People who belong to any weather; the rain-only ones (newspaper, ponchos) wait for a weather-aware crowd.
+        // Shelter spots: against the house fronts, under the balconies and tarps, where nothing low stands already.
+        private const float ShelterX = 7.45f;
+        private const float ShelterSpacing = 1.5f;   // along the street; a poncho is about 1.1 m across
+        private static readonly Vector3 ShelterSize = new Vector3(0.6f, 1.5f, 1.2f);   // the room a figure takes
+        private const float OverheadY = 2.2f;   // a piece whose top is higher (tarp, stall roof, sign) leaves room under it
+        // People who belong to any weather; the rain-only ones (newspaper, ponchos) stand at the shelter spots (SidewalkLife).
         private const string Vendor = "Ours/People/Ped01";
         private static readonly string[] Sitters = { "Ours/People/Ped02", "Ours/People/Ped08" };
         private static readonly string[] Standers = { "Ours/People/Ped03", "Ours/People/Ped07" };
@@ -193,6 +198,7 @@ namespace ItRained.EditorTools {
             public readonly Dictionary<Material, List<CombineInstance>> ByMaterial = new Dictionary<Material, List<CombineInstance>>();
             public int Triangles;   // running count, to keep a segment inside its budget
             public bool KeepGapClear;   // the end segment's decoration: nothing on the curb side inside the gap
+            public readonly List<Bounds> Ground = new List<Bounds>();   // the low pieces on the curb side, where nobody can shelter
         }
 
         [MenuItem("It Rained/Art/Build Street Segments")]
@@ -367,6 +373,7 @@ namespace ItRained.EditorTools {
             }
 
             var root = new GameObject(name);
+            AddShelter(root, decoration, houses, gap);
             Part(root, "Road", Merge($"{name}_Road", road, out Material[] roadMaterials), roadMaterials, 0, false);
             Part(root, "Decoration", Merge($"{name}_Decoration", decoration, out Material[] decorationMaterials), decorationMaterials,
                 LayerMask.NameToLayer("Decoration"), true);
@@ -442,6 +449,26 @@ namespace ItRained.EditorTools {
             }
             if (crosswalk) {   // one crossing on a street's whole loop of segments is plenty
                 AddPrefab(road, kit + "Crosswalk", 0f, b => new Vector3(-b.center.x, -b.min.y + 0.002f, 40f - b.center.z));
+            }
+        }
+
+        /// <summary>
+        /// Where SidewalkLife's rain-only people may stand: spots along each house front with nothing low in the way,
+        /// none in the end segment's clear stretch (the destination set's).
+        /// </summary>
+        private static void AddShelter(GameObject root, Batch decoration, List<(float Start, float Width, bool TubeHouse)> houses, bool gap) {
+            var shelter = new GameObject("Shelter").transform;
+            shelter.SetParent(root.transform, false);
+            foreach (var (start, width, _) in houses) {
+                for (float z = start + ShelterSpacing / 2f; z <= start + width - ShelterSpacing / 2f; z += ShelterSpacing) {
+                    var room = new Bounds(new Vector3(ShelterX, 0.15f + ShelterSize.y / 2f, z), ShelterSize);
+                    if ((gap && z >= ClearStart && z <= ClearEnd) || decoration.Ground.Exists(room.Intersects)) {
+                        continue;
+                    }
+                    var spot = new GameObject("Spot").transform;
+                    spot.SetParent(shelter, false);
+                    spot.localPosition = new Vector3(ShelterX, 0.15f, z);
+                }
             }
         }
 
@@ -716,6 +743,9 @@ namespace ItRained.EditorTools {
             if (into.KeepGapClear && placed.max.x > SidewalkX && placed.max.z > clearFrom && placed.min.z < clearTo) {
                 Object.DestroyImmediate(temp);
                 return;
+            }
+            if (placed.max.x > SidewalkX && placed.max.y < OverheadY) {
+                into.Ground.Add(placed);
             }
             foreach (var renderer in temp.GetComponentsInChildren<MeshRenderer>()) {
                 var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
