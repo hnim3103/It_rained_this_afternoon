@@ -7,6 +7,7 @@ namespace ItRained.Player {
         [SerializeField] private CameraTuning _tuning;
         [SerializeField] private Transform _needle;
         [SerializeField, Tooltip("needle axis in its parent's space, pointing at the rider")] private Vector3 _needleAxis = new Vector3(0f, 0.342f, -0.9397f);
+        [SerializeField, Range(30f, 360f), Tooltip("degrees from 0 to the end of this dial's scale (its texture)")] private float _speedoSweep = 200f;
         [SerializeField, Tooltip("pivot on the bar axis; the right hands are its children")] private Transform _throttle;
         [SerializeField] private Vector3 _throttleAxis = Vector3.right;
         [SerializeField] private GameObject[] _bareArms;
@@ -28,7 +29,7 @@ namespace ItRained.Player {
         }
 
         public void Begin() {
-            _gauges = new CockpitGauges(_tuning);
+            _gauges = new CockpitGauges(_tuning, _speedoSweep);
             ShowArms(false);
         }
 
