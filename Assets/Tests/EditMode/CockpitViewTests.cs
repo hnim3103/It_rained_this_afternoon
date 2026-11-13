@@ -65,6 +65,72 @@ namespace ItRained.Tests {
             Assert.That(arms, Is.GreaterThanOrEqualTo(4), "bare and poncho arms, left and right");
         }
 
+        // The frame every bike shares (designer, 2026-11-13): the look may differ, what the rider sees may not.
+        [TestCase("CockpitCub")]
+        public void EveryBike_HasTheDreamsMirrors_SamePlaceSameGlass(string cockpit) {
+            foreach (string glass in new[] { "MirrorGlassL", "MirrorGlassR" }) {
+                List<Vector3> dream = WorldTriangles(Part("CockpitDream", glass));
+                List<Vector3> bike = WorldTriangles(Part(cockpit, glass));
+                Assert.That(Vector3.Distance(Centre(bike), Centre(dream)), Is.LessThan(0.01f), $"{cockpit}/{glass}: where it is");
+                Assert.That(Area(bike), Is.EqualTo(Area(dream)).Within(5).Percent, $"{cockpit}/{glass}: how much it shows");
+            }
+        }
+
+        [TestCase("CockpitCub")]
+        public void EveryBike_HidesAsMuchOfTheRoadAsTheDream(string cockpit) {
+            float dream = HiddenShare("CockpitDream");
+            Assert.That(HiddenShare(cockpit), Is.EqualTo(dream).Within(0.03f), $"{cockpit}: share of the fast view it covers");
+        }
+
+        private static Transform Part(string cockpit, string name) {
+            foreach (MeshFilter filter in Cockpit(cockpit).GetComponentsInChildren<MeshFilter>(true)) {
+                if (filter.name == name) {
+                    return filter.transform;
+                }
+            }
+            Assert.Fail($"{cockpit} has no {name}");
+            return null;
+        }
+
+        private static Vector3 Centre(List<Vector3> triangles) {
+            Vector3 sum = Vector3.zero;
+            foreach (Vector3 point in triangles) {
+                sum += point;
+            }
+            return sum / triangles.Count;
+        }
+
+        private static float Area(List<Vector3> triangles) {
+            float area = 0f;
+            for (int i = 0; i < triangles.Count; i += 3) {
+                area += Vector3.Cross(triangles[i + 1] - triangles[i], triangles[i + 2] - triangles[i]).magnitude / 2f;
+            }
+            return area;
+        }
+
+        // Share of a 16:9 view at the fast FOV that the bike, mirrors and dial cover (the arms are the same on every bike).
+        private static float HiddenShare(string cockpit) {
+            var triangles = new List<Vector3>();
+            foreach (MeshFilter filter in Cockpit(cockpit).GetComponentsInChildren<MeshFilter>(true)) {
+                if (!filter.name.StartsWith("Hand")) {
+                    triangles.AddRange(WorldTriangles(filter.transform));
+                }
+            }
+            float up = Mathf.Tan(TestAssets.Camera().FastFov * 0.5f * Mathf.Deg2Rad);
+            float side = up * 16f / 9f;
+            const int Columns = 48, Rows = 27;
+            int hidden = 0;
+            for (int c = 0; c < Columns; c++) {
+                for (int r = 0; r < Rows; r++) {
+                    var ray = new Vector3(((c + 0.5f) / Columns * 2f - 1f) * side, ((r + 0.5f) / Rows * 2f - 1f) * up, 1f);
+                    if (Hits(triangles, Eye, ray)) {
+                        hidden++;
+                    }
+                }
+            }
+            return hidden / (float)(Columns * Rows);
+        }
+
         private static List<Vector3> WorldTriangles(Transform part) {
             var filter = part.GetComponent<MeshFilter>();
             Vector3[] vertices = filter.sharedMesh.vertices;
