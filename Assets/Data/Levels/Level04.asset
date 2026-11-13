@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Level04
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 4
-  _title: "Gi\u1EDD tan t\u1EA7m"
-  _intro: "Tan t\u1EA7m, \u0111\u01B0\u1EDDng k\u1EB9t c\u1EE9ng. Xe ph\xEDa sau
-    ch\u1EB3ng ai nh\u01B0\u1EDDng ai."
+  _title: "Ng\xE0y \u0111\u1EA7u \u0111i l\xE0m"
+  _intro: "Ng\xE0y \u0111\u1EA7u \u0111i l\xE0m, t\xE1m gi\u1EDD \u0111\xFAng. M\xE0
+    c\u1EA3 S\xE0i G\xF2n c\u0169ng \u0111ang ra \u0111\u01B0\u1EDDng c\xF9ng l\xFAc."
   _distance: 1200
   _timeLimit: 108
   _wetLimit: 70
@@ -43,4 +43,4 @@ MonoBehaviour:
     - 6
     - 3
     - 1
-  _story: {fileID: 11400000, guid: 129a336ace779e14499d35637f5dcaee, type: 2}
+  _story: {fileID: 11400000, guid: 08222b1beb62d8e47b73b50b3c3f12d2, type: 2}

@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 6
   _title: "\u0110\xF3n ng\u01B0\u1EDDi y\xEAu"
-  _intro: "\u0110\xF3n ng\u01B0\u1EDDi y\xEAu l\xFAc s\xE1u gi\u1EDD. M\xE2y \u0111en
-    d\u1ECDa ho\xE0i m\xE0 ch\u1EB3ng ch\u1ECBu m\u01B0a."
+  _intro: "\u0110\xF3n Lan l\xFAc s\xE1u gi\u1EDD, ra m\u1EAFt b\u1ED1 Lan l\u1EA7n
+    \u0111\u1EA7u. M\xE2y \u0111en d\u1ECDa ho\xE0i m\xE0 ch\u1EB3ng ch\u1ECBu m\u01B0a."
   _distance: 1500
   _timeLimit: 130
   _wetLimit: 45

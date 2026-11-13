@@ -31,9 +31,15 @@ MonoBehaviour:
   _victory:
     _lines:
     - _speaker: 0
-      _text: "Th\u1EDDi ti\u1EBFt th\u1EBF n\xE0y m\xE0 v\u1EABn \u0111\u1EBFn \u0111\xFAng
-        gi\u1EDD. \u0110\xFAng l\xE0 x\u1EE9ng \u0111\xE1ng v\u1EDBi m\u1EE9c l\u01B0\u01A1ng
-        5 tri\u1EC7u!"
+      _text: "Minh h\u1EA3? Ng\xE0y \u0111\u1EA7u, m\u01B0a gi\xF3 v\u1EADy m\xE0
+        t\u1EDBi \u0111\xFAng gi\u1EDD."
+      _seconds: 0
+    - _speaker: 0
+      _text: "\u0110\u01B0\u1EE3c. X\u1EE9ng \u0111\xE1ng v\u1EDBi m\u1EE9c l\u01B0\u01A1ng
+        th\u1EED vi\u1EC7c 5 tri\u1EC7u!"
+      _seconds: 0
+    - _speaker: 0
+      _text: "V\xF4 \u0111i, anh gi\u1EDBi thi\u1EC7u em v\u1EDBi c\u1EA3 team."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -49,7 +55,16 @@ MonoBehaviour:
   _late:
     _lines:
     - _speaker: 0
-      _text: "M\u1EA5y gi\u1EDD r\u1ED3i h\u1EA3? Th\xE1ng n\xE0y tr\u1EEB l\u01B0\u01A1ng!"
+      _text: "M\u1EA5y gi\u1EDD r\u1ED3i h\u1EA3? Ng\xE0y \u0111\u1EA7u \u0111i l\xE0m
+        m\xE0 tr\u1EC5!"
+      _seconds: 0
+    - _speaker: 0
+      _text: "Th\xE1ng n\xE0y tr\u1EEB l\u01B0\u01A1ng. Th\u1EED vi\u1EC7c m\xE0
+        v\u1EA7y l\xE0 kh\u1ECFi th\u1EED lu\xF4n."
+      _seconds: 0
+    - _speaker: 2
+      _text: "K\u1EB9t xe d\u1EEF l\u1EAFm anh \u01A1i, s\xE1ng nay em c\u0169ng
+        x\xE9m tr\u1EC5."
       _seconds: 0
     _emptyDoor: 1
     _absent: 
@@ -82,10 +97,14 @@ MonoBehaviour:
   _soaked:
     _lines:
     - _speaker: 0
-      _text: "Ha ha! Minh b\u01A1i t\u1EDBi c\xF4ng ty \xE0?"
+      _text: "Ha ha! Minh b\u01A1i t\u1EDBi c\xF4ng ty h\u1EA3 em?"
       _seconds: 0
     - _speaker: 1
-      _text: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t k\xECa!"
+      _text: "Tr\u1EDDi \u01A1i, \u01B0\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t k\xECa!
+        Ng\xE0y \u0111\u1EA7u ra m\u1EAFt ho\xE0nh tr\xE1ng gh\xEA."
+      _seconds: 0
+    - _speaker: 0
+      _text: "Lau kh\xF4 l\u1EB9 \u0111i, s\u1EBFp \u0111ang ki\u1EBFm em \u0111\xF3."
       _seconds: 0
     _emptyDoor: 1
     _absent: 
@@ -112,7 +131,14 @@ MonoBehaviour:
   _embarrassed:
     _lines:
     - _speaker: 0
-      _text: "H\xF4m nay c\xF4ng ty m\xECnh c\xF3 b\xE3o ri\xEAng \xE0?"
+      _text: "H\xF4m nay c\xF4ng ty m\xECnh c\xF3 b\xE3o ri\xEAng h\u1EA3?"
+      _seconds: 0
+    - _speaker: 1
+      _text: "Ha ha, l\xEDnh m\u1EDBi c\u1EA9n th\u1EADn gh\xEA!"
+      _seconds: 0
+    - _speaker: 0
+      _text: "C\u1EDFi ra \u0111i em. \xC1o m\u01B0a kh\xF4ng ph\u1EA3i \u0111\u1ED3ng
+        ph\u1EE5c c\xF4ng ty \u0111\xE2u."
       _seconds: 0
     _emptyDoor: 1
     _absent: 

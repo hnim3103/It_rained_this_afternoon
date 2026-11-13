@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 7
   _title: "B\xE3o v\u1EC1"
-  _intro: "B\xE3o v\u1EC1. L\u1EA7n n\xE0y tr\u1EDDi ch\u01A1i th\u1EADt."
+  _intro: "B\xE3o v\u1EC1 th\u1EADt r\u1ED3i. Ch\u1EDF Lan v\u1EC1 \u0103n c\u01A1m
+    Ch\u1EE7 nh\u1EADt, c\u1EA3 nh\xE0 \u0111ang \u0111\u1EE3i."
   _distance: 1800
   _timeLimit: 160
   _wetLimit: 55

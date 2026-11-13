@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 2
   _title: "\u0110i ph\u1ECFng v\u1EA5n"
-  _intro: "Ph\u1ECFng v\u1EA5n l\xFAc ch\xEDn gi\u1EDD. \u01AF\u1EDBt nh\u1EB9p m\xE0
-    b\u01B0\u1EDBc v\xE0o ph\xF2ng l\xE0 coi nh\u01B0 xong."
+  _intro: "Ph\u1ECFng v\u1EA5n l\xFAc m\u1ED9t gi\u1EDD r\u01B0\u1EE1i. \u01AF\u1EDBt
+    nh\u1EB9p m\xE0 b\u01B0\u1EDBc v\xE0o s\u1EA3nh l\xE0 coi nh\u01B0 xong."
   _distance: 1000
   _timeLimit: 110
   _wetLimit: 40

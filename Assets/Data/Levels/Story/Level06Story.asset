@@ -24,7 +24,7 @@ MonoBehaviour:
     _position: {x: -0.6, y: 0.06, z: -0.55}
     _yaw: 0
     _ridesWithMinh: 0
-  _timeOfDay: {fileID: 11400000, guid: 6bf1450e8aeae954cb0139f2dffeddfd, type: 2}
+  _timeOfDay: {fileID: 11400000, guid: 17a806e614be3a134bc3a8454d1d17e1, type: 2}
   _signText: 42
   _streetSegments:
   - {fileID: 2189331582224878777, guid: fb951e644c35deaff9ebd5955a57e7f9, type: 3}
@@ -35,7 +35,15 @@ MonoBehaviour:
   _victory:
     _lines:
     - _speaker: 1
-      _text: "\u1EEAm. Ch\u1EDF con b\xE9 c\u1EA9n th\u1EADn."
+      _text: "\u1EEAm. \u0110\xFAng gi\u1EDD. Nghe n\xF3i ch\xE1u m\u1EDBi \u0111i
+        l\xE0m h\u1EA3?"
+      _seconds: 0
+    - _speaker: 0
+      _text: "D\u1EA1, \u1EA3nh l\xE0m b\xEAn studio game \u0111\xF3 ba."
+      _seconds: 0
+    - _speaker: 1
+      _text: "\u1EEAm. Ch\u1EDF con b\xE9 c\u1EA9n th\u1EADn. Ch\xEDn gi\u1EDD ph\u1EA3i
+        v\u1EC1."
       _seconds: 0
     - _speaker: 0
       _text: "\u0110i th\xF4i anh!"
@@ -57,6 +65,10 @@ MonoBehaviour:
     - _speaker: 1
       _text: "S\xE1u gi\u1EDD l\xE0 s\xE1u gi\u1EDD. Con b\xE9 v\xE0o nh\xE0 r\u1ED3i."
       _seconds: 0
+    - _speaker: 1
+      _text: "\u0110i l\xE0m m\xE0 gi\u1EDD gi\u1EA5c v\u1EA7y, s\u1EBFp ch\xE1u
+        ch\u1ECBu n\u1ED5i h\u1EA3?"
+      _seconds: 0
     _emptyDoor: 0
     _absent: 00000000
     _card: 
@@ -72,7 +84,14 @@ MonoBehaviour:
   _soaked:
     _lines:
     - _speaker: 1
-      _text: "Lau \u0111i. \u0110\u1EEBng \u0111\u1EC3 con b\xE9 \u01B0\u1EDBt."
+      _text: "Lau \u0111i. \u01AF\u1EDBt v\u1EA7y sao ch\u1EDF con b\xE9 \u0111\u01B0\u1EE3c."
+      _seconds: 0
+    - _speaker: 0
+      _text: "Ba, \u0111\u1EC3 \u1EA3nh v\xF4 nh\xE0 thay \xE1o c\xE1i \u0111\xE3."
+      _seconds: 0
+    - _speaker: 1
+      _text: "\u1EEAm. L\u1EA7n sau th\u1EA5y m\xE2y l\xE0 m\u1EB7c \xE1o m\u01B0a
+        li\u1EC1n."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -88,9 +107,17 @@ MonoBehaviour:
     _cutMinh: {x: 0, y: 0, z: 0}
   _embarrassed:
     _lines:
+    - _speaker: 0
+      _text: "Tr\u1EDDi c\xF3 m\u01B0a \u0111\xE2u anh, l\u1EA1i c\xE1i \xE1o m\u01B0a
+        h\xF4m b\u1EEFa n\u1EEFa h\u1EA3?"
+      _seconds: 0
     - _speaker: 1
-      _text: "\xC1o \u0111\xF3 c\u0169 r\u1ED3i, l\u1EA5y c\xE1i c\u1EE7a b\xE1c
-        m\xE0 m\u1EB7c."
+      _text: "Ch\u01B0a m\u01B0a th\xEC c\u1EDFi ra. M\xE0 c\xE1i \xE1o \u0111\xF3
+        c\u0169ng r\xE1ch r\u1ED3i."
+      _seconds: 0
+    - _speaker: 1
+      _text: "C\u1EA7m c\xE1i c\u1EE7a b\xE1c n\xE8. Ch\u1EEBng n\xE0o m\u01B0a thi\u1EC7t
+        th\xEC m\u1EB7c."
       _seconds: 0
     _emptyDoor: 0
     _absent: 

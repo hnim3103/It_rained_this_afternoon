@@ -55,16 +55,26 @@ MonoBehaviour:
   _victory:
     _lines:
     - _speaker: 0
-      _text: "V\u1EC1 r\u1ED3i! C\u1EA3 nh\xE0 v\u1ED7 tay n\xE0o!"
+      _text: "V\u1EC1 r\u1ED3i! B\xE3o v\u1EADy m\xE0 kh\xF4 r\xE1o, c\u1EA3 nh\xE0
+        v\u1ED7 tay n\xE0o!"
       _seconds: 0
     - _speaker: 5
-      _text: "Con ch\xE0o hai b\xE1c \u1EA1."
+      _text: "Con ch\xE0o b\xE0, con ch\xE0o hai b\xE1c \u1EA1."
+      _seconds: 0
+    - _speaker: 2
+      _text: "C\xF3 vi\u1EC7c l\xE0m, c\xF3 b\u1EA1n g\xE1i. V\u1EADy l\xE0 n\u1ED9i
+        h\u1ECFi g\xEC c\u0169ng c\xF3 r\u1ED3i."
+      _seconds: 0
+    - _speaker: 3
+      _text: "V\xF4 \u0103n c\u01A1m \u0111i hai \u0111\u1EE9a, c\u1EA3 nh\xE0 \u0111\u1EE3i
+        n\xE3y gi\u1EDD."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
-    _card: "M\u1ED9t tu\u1EA7n m\u01B0a S\xE0i G\xF2n.\n\u0110i l\xE0m, ph\u1ECFng
-      v\u1EA5n, h\u1EB9n h\xF2, v\u1EC1 nh\xE0\u2026\n\nM\u01B0a \u01A1i, \u0111\u1EEBng
-      r\u01A1i.\nM\xE0 c\xF3 r\u01A1i\u2026 c\u0169ng ch\u1EB3ng sao."
+    _card: "M\u1ED9t tu\u1EA7n m\u01B0a S\xE0i G\xF2n.\n\u0110i ch\u1EE3, ph\u1ECFng
+      v\u1EA5n, h\u1EB9n h\xF2, ng\xE0y \u0111\u1EA7u \u0111i l\xE0m,\nsinh nh\u1EADt
+      Tu\u1EA5n, ra m\u1EAFt nh\xE0 Lan, b\u1EEFa c\u01A1m Ch\u1EE7 nh\u1EADt.\n\nChi\u1EC1u
+      nay tr\u1EDDi m\u01B0a.\nM\xE0 c\xF3 m\u01B0a\u2026 c\u0169ng ch\u1EB3ng sao."
     _poses:
     - Clapping
     - Clapping
@@ -84,7 +94,14 @@ MonoBehaviour:
       _text: "C\u1EA3 nh\xE0 \u0103n xong h\u1EBFt r\u1ED3i\u2026"
       _seconds: 0
     - _speaker: 1
-      _text: "Em \u0103n lu\xF4n ph\u1EA7n anh r\u1ED3i!"
+      _text: "Em \u0103n lu\xF4n ph\u1EA7n anh hai r\u1ED3i!"
+      _seconds: 0
+    - _speaker: 5
+      _text: "D\u1EA1 con xin l\u1ED7i, t\u1EA1i \u0111\u01B0\u1EDDng ng\u1EADp qu\xE1
+        b\xE1c \u01A1i."
+      _seconds: 0
+    - _speaker: 2
+      _text: "Th\xF4i, \u0111\u1EC3 n\u1ED9i h\xE2m l\u1EA1i cho hai \u0111\u1EE9a."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -105,7 +122,19 @@ MonoBehaviour:
   _soaked:
     _lines:
     - _speaker: 3
-      _text: "L\u1EA5y kh\u0103n! L\u1EA5y kh\u0103n mau l\xEAn!"
+      _text: "Tr\u1EDDi \u0111\u1EA5t \u01A1i! L\u1EA5y kh\u0103n, l\u1EA5y kh\u0103n
+        mau l\xEAn!"
+      _seconds: 0
+    - _speaker: 0
+      _text: "Ch\u1EDF con g\xE1i ng\u01B0\u1EDDi ta m\xE0 \u0111\u1EC3 \u01B0\u1EDBt
+        v\u1EA7y h\u1EA3 Minh?"
+      _seconds: 0
+    - _speaker: 5
+      _text: "D\u1EA1 kh\xF4ng sao \u0111\xE2u b\xE1c, t\u1EA1i b\xE3o l\u1EDBn qu\xE1."
+      _seconds: 0
+    - _speaker: 2
+      _text: "V\xF4 thay \u0111\u1ED3 \u0111i, n\u1ED9i n\u1EA5u n\u1ED3i n\u01B0\u1EDBc
+        g\u1EEBng cho."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -126,7 +155,17 @@ MonoBehaviour:
   _embarrassed:
     _lines:
     - _speaker: 1
-      _text: "Anh hai \u01A1i, cho em ch\u1EE5p h\xECnh v\u1EDBi!"
+      _text: "Anh hai \u01A1i, \u0111\u1EE9ng y\xEAn cho em ch\u1EE5p h\xECnh v\u1EDBi!"
+      _seconds: 0
+    - _speaker: 5
+      _text: "\xC1o m\u01B0a ba em cho m\u01B0\u1EE3n \u0111\xF3, \u1EA3nh m\u1EB7c
+        ho\xE0i kh\xF4ng ch\u1ECBu c\u1EDFi."
+      _seconds: 0
+    - _speaker: 0
+      _text: "H\u1EBFt m\u01B0a n\xE3y gi\u1EDD r\u1ED3i con \u01A1i."
+      _seconds: 0
+    - _speaker: 2
+      _text: "K\u1EC7 n\xF3, c\u1EA9n th\u1EADn v\u1EADy m\u1EDBi c\xF3 v\u1EE3 \u0111\u01B0\u1EE3c."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
