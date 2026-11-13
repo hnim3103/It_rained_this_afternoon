@@ -439,7 +439,7 @@ def bike_front_dream():
 CUB_HALF = 0.215                                  # the cover's ends, under the switch housings
 CUB_CZ, CUB_CY, CUB_HZ, CUB_HY = 0.645, 0.985, 0.145, 0.052   # the middle section: centre (z, y) and half sizes
 CUB_BELLY = 0.8                                   # the underside is flatter than the top
-CUB_PLATEAU = 0.38                                # share of the half width that keeps the middle section
+CUB_PLATEAU = 0.78                                # share of the half width that keeps the full section: thick almost to the grips, as in the photo
 CUB_TILT = math.radians(90.0 - DIAL_TILT)         # the hump leans back with the dial, which lies in its top
 CUB_TOP = Vector((0, CUB_CY + CUB_HY * math.cos(CUB_TILT), CUB_CZ - CUB_HY * math.sin(CUB_TILT)))
 CUB_RIM = CUB_TOP + DIAL_N * 0.009                # the bezel's top plane: the window sits just under it
@@ -524,7 +524,7 @@ def basket(b):
 
 def bike_front_cub():
     b = Builder()
-    xs = [0.0, 0.04, 0.0817, 0.11, 0.14, 0.17, 0.195, CUB_HALF]
+    xs = [0.0, 0.04, 0.0817, 0.12, 0.155, 0.168, 0.182, 0.195, 0.206, CUB_HALF]
     b.loft([cub_section(x) for x in [-x for x in reversed(xs[1:])] + xs], CUB_BODY)
     # the round headlight in the front of the cover, with a chrome rim and lens
     front = CUB_CZ + CUB_HZ * math.cos(CUB_TILT)
@@ -547,12 +547,15 @@ def bike_front_cub():
 
 # ---------------------------------------------------------------- mirrors
 
-# Dream/Wave: a rounded oblong head; Cub: a big round one on a taller stalk. drop: the stalk's joint under the centre.
+# The frame every cockpit shares, so no bike sees more or less (designer, 2026-11-13): the mirrors' centre
+# (MIRROR_CENTRE) and glass area (the Dream's GLASS_SIZE). The Cub's 20-sided disc of that area:
+CUB_GLASS_D = 2 * math.sqrt(GLASS_SIZE[0] * GLASS_SIZE[1] / (10 * math.sin(math.pi / 10)))
+# Dream/Wave: a rounded oblong head; Cub: a big round one. drop: the stalk's joint under the centre.
 MIRROR_STYLES = {
     "": {"centre": MIRROR_CENTRE, "size": (0.23, 0.13), "radius": 0.045, "glass": GLASS_SIZE, "opening": 0.03,
          "drop": 0.035},
-    "Cub": {"centre": Vector((0.44, 1.21, 0.62)), "size": (0.155, 0.155), "radius": 0.077, "glass": (0.13, 0.13),
-            "opening": 0.064, "drop": 0.05},
+    "Cub": {"centre": MIRROR_CENTRE, "size": (CUB_GLASS_D + 0.025,) * 2, "radius": (CUB_GLASS_D + 0.025) / 2,
+            "glass": (CUB_GLASS_D, CUB_GLASS_D), "opening": CUB_GLASS_D / 2, "drop": 0.05},
 }
 
 
