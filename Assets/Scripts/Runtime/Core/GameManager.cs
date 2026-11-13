@@ -30,6 +30,7 @@ namespace ItRained.Core {
         [SerializeField] private PlayerStatus _status;
         [SerializeField] private FirstPersonCamera _camera;
         [SerializeField] private StreetTreadmill _street;
+        [SerializeField, Tooltip("people sheltering under the awnings when it rains")] private SidewalkLife _life;
         [SerializeField] private WeatherSystem _weather;
         [SerializeField] private WeatherGreybox _weatherView;
         [SerializeField] private CloudLayer _clouds;
@@ -77,6 +78,7 @@ namespace ItRained.Core {
         internal TrafficSpawner Traffic => _traffic;
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
+        internal SidewalkLife Life => _life;
         internal FirstPersonCamera Camera => _camera;
         internal HintSequencer Hints => _hints;
         internal HintBar HintBar => _hintBar;
@@ -204,6 +206,7 @@ namespace ItRained.Core {
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
             _street.Follow(_bike.Motion.Distance);
+            _life.Apply(_weather.Machine.Level);
             _traffic.Apply();
             _splashes.Apply(dt, _traffic.Flow.Vehicles, _bike.Motion.Distance, _weatherView.Wetness, _tuning.Bike);
             _flash.Apply(dt);
@@ -256,6 +259,7 @@ namespace ItRained.Core {
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
             _street.Begin(_tuning.Road, seed, Spot, _level.Story != null ? _level.Story.StreetSegments : null);
+            _life.Begin(_tuning.StreetLife, _tuning.Road, seed);   // before NightLights: the figures wear the street's palette
             _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot, _tuning.Road.SidewalkHeight);   // the set stands on the sidewalk
             TimeOfDay time = _level.Story != null ? _level.Story.TimeOfDay : null;
             _weatherView.Begin(time);

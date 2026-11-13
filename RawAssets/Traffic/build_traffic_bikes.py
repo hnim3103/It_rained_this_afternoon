@@ -6,7 +6,8 @@ Run headless from the repository root:
 
 Writes RawAssets/Traffic/TrafficBikes.blend and Assets/Art/Models/Traffic/<Name>.fbx: the bikes TrafficDream,
 TrafficWave, TrafficVision and TrafficCub (Vietnam's everyday Hondas, one seat height), and the riders TrafficRider,
-TrafficRiderRaincoatBlue and TrafficRiderRaincoatYellow that sit on any of them. All share one pivot: the centre of the bike's footprint at
+TrafficRiderRaincoatBlue, TrafficRiderRaincoatYellow and TrafficRiderRaincoatGreen (a ride-hailing driver's uniform: a generic
+green, no company's name or logo) that sit on any of them. All share one pivot: the centre of the bike's footprint at
 road level, the bike travelling toward Unity +Z. Same conventions as RawAssets/Street/build_street_kit.py: coordinates
 are Unity's (metres, Y up) converted by to_blender(); no materials, each face's UVs point at one swatch of
 Assets/Art/Textures/Palette.png. With --preview, also renders previews with a preview-only palette material.
@@ -27,6 +28,7 @@ PALETTE = os.path.join(ROOT, "Assets", "Art", "Textures", "Palette.png")
 
 # Palette swatch indices (Docs/art_direction.md §4).
 CREAM, GLASS, METAL, RED, YELLOW, BLUE, ORANGE, BROWN, DARK, WHITE, TYRE, NAVY = 0, 6, 7, 8, 9, 10, 13, 15, 16, 18, 23, 28
+GREEN = 11
 COAT_BLUE, COAT_YELLOW, SKIN = 29, 30, 31
 
 
@@ -490,7 +492,7 @@ def hood(colour):
     return bm
 
 
-def raincoat_rider(name, colour, seed):
+def raincoat_rider(name, colour, seed, helmet=BLUE):
     m = Model(name)
     # Body under the poncho: only what can show (legs, hands, face); the brim peeks out of the hood.
     m.add(loft([(ELBOW, 0.048, 0.048), (WRIST, 0.04, 0.04)], 6), NAVY, mirror_x=True)
@@ -498,7 +500,7 @@ def raincoat_rider(name, colour, seed):
     x, y, z = HEAD
     brim = [(-0.10, z + 0.11), (-0.05, z + 0.19), (0.0, z + 0.21), (0.05, z + 0.19), (0.10, z + 0.11),
             (0.0, z + 0.12)]
-    m.add(rotate(slab_y(brim, y + 0.06, y + 0.075, 0.004), (0, y + 0.07, z + 0.1), "X", 12), BLUE)
+    m.add(rotate(slab_y(brim, y + 0.06, y + 0.075, 0.004), (0, y + 0.07, z + 0.1), "X", 12), helmet)
     m.add(hood(colour), colour)
     m.add(poncho(colour, seed), colour)
     return m.build()
@@ -509,7 +511,8 @@ BIKES = ["TrafficDream", "TrafficWave", "TrafficVision", "TrafficCub"]
 
 def models():
     return [dream(), wave(), vision(), cub(), rider(), raincoat_rider("TrafficRiderRaincoatBlue", COAT_BLUE, 7),
-            raincoat_rider("TrafficRiderRaincoatYellow", COAT_YELLOW, 11)]
+            raincoat_rider("TrafficRiderRaincoatYellow", COAT_YELLOW, 11),
+            raincoat_rider("TrafficRiderRaincoatGreen", GREEN, 13, helmet=GREEN)]   # the uniform's helmet matches
 
 
 # ---------------------------------------------------------------- export and preview
@@ -566,10 +569,10 @@ def preview(objs, out_dir):
     target = Vector(to_blender((0, 0.75, 0)))
     views = {"rear34": (2.2, 1.8, -3.6), "side": (4.3, 1.0, 0.0), "front34": (-2.4, 1.7, 3.3),
              "side34": (3.4, 1.2, 2.0)}
-    riders = ["TrafficRider", "TrafficRiderRaincoatBlue", "TrafficRiderRaincoatYellow"]
+    riders = ["TrafficRider", "TrafficRiderRaincoatBlue", "TrafficRiderRaincoatYellow", "TrafficRiderRaincoatGreen"]
     shots = []
     for i, bike in enumerate(BIKES):
-        coat = riders[1 + i % 2]
+        coat = riders[1 + i % 3]
         shots += [(bike, riders[0], v) for v in ("rear34", "side", "front34")]
         shots += [(bike, coat, v) for v in ("rear34", "front34")]
         shots.append((bike, None, "side34"))   # the bike alone, from the exhaust side

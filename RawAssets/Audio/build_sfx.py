@@ -1,10 +1,16 @@
-"""Builds the game's sound effects in Assets/Audio/SFX/ from CC0 recordings on Freesound (mono, 16-bit, 32 kHz).
+"""Builds the game's sound effects in Assets/Audio/SFX/ (mono, 16-bit, 32 kHz): cut from CC0 recordings on Freesound,
+except the bike's engine and gear pedal, which are synthesized here (engine(), clunk()).
 
 Run from the repository root:  python RawAssets/Audio/build_sfx.py
 Needs numpy and soundfile (pip install numpy soundfile). Each source is a Freesound HQ preview, fetched once into the
 temp folder; the table below names the sound, its author and the stretch cut from it, and RawAssets/Audio/CREDITS.md
 lists the same. Every source is CC0 1.0 (checked on its Freesound page). Loops (names ending in Loop) are made seamless
 by crossfading their tail into their head. Docs/GDD.md §8 lists what each sound is for.
+
+The engine is the everyday Vietnamese underbone (Honda Dream, Wave, Cub: a 100 cc air-cooled four-stroke single) as two
+loops, each at a known rpm that AudioMix pitches from: EngineIdleLoop at IDLE_RPM and EngineLoop at RUN_RPM.
+engine_preview.py renders a ride with them, to judge by ear outside Unity. A second candidate, cut from a recording
+of a Honda Monkey 50 (the Cub's engine), is built next to them as Engine*Recorded: assign it in AudioMix to try it.
 """
 import os
 import tempfile
@@ -17,13 +23,16 @@ RATE = 32000
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Audio", "SFX")
 CACHE = os.path.join(tempfile.gettempdir(), "itrained_sfx")
 CDN = "https://cdn.freesound.org/previews/"
+IDLE_RPM = 1400   # = AudioMix Idle Loop Rpm
+RUN_RPM = 4000    # = AudioMix Run Loop Rpm
+MONKEY_RPM = 3000  # Freesound 773003 fires 25 times a second (measured): rpm = 120 × that
 
 # Freesound id -> (author, title, preview path)
 SOURCES = {
     56311: ("Q.K.", "Rain_06.wav", "56/56311_91374-hq.mp3"),
     244053: ("lennyboy", "Thunder.ogg", "244/244053_2971247-hq.mp3"),
     193170: ("netaj", "thunder", "193/193170_3012047-hq.mp3"),
-    747916: ("Dmitry_mansurev64", "Scooter engine loop", "747/747916_16197341-hq.mp3"),
+    773003: ("jonatantevaniemi", "honda-monkey-sound-8", "773/773003_16625906-hq.mp3"),
     666730: ("polymorpheva", "HCMC_traffic.WAV", "666/666730_1171107-hq.mp3"),
     378351: ("13FPanska_Mikova_Adela", "13FMikovaA_simson klakson.wav", "378/378351_7020243-hq.mp3"),
     434878: ("MicktheMicGuy", "Car Honking", "434/434878_3388578-hq.mp3"),
@@ -54,6 +63,15 @@ def source(sound_id):
     return np.fft.irfft(spectrum, n) * (n / len(x))
 
 
+def resample(x, speed):
+    """Plays x `speed` times faster (pitch and tempo together, as AudioSource.pitch does)."""
+    n = int(round(len(x) / speed))
+    spectrum = np.zeros(n // 2 + 1, dtype=complex)
+    m = min(len(spectrum), len(x) // 2 + 1)
+    spectrum[:m] = np.fft.rfft(x)[:m]
+    return np.fft.irfft(spectrum, n) * (n / len(x))
+
+
 def cut(x, start, end=None):
     return x[int(start * RATE): None if end is None else int(end * RATE)]
 
@@ -74,6 +92,98 @@ def loop(x, crossfade):
     p = np.linspace(0, np.pi / 2, n)
     head = x[:n] * np.sin(p) + x[-n:] * np.cos(p)
     return np.concatenate([head, x[n:-n]])
+
+
+def cycle_loop(x, crossfade, cycle):
+    """loop(), ended where the tail's firing pulses fall on the head's, so the crossfade does not double them."""
+    n = int(crossfade * RATE)
+    drop = max(range(int(cycle * RATE)), key=lambda s: np.dot(x[:n], x[len(x) - s - n: len(x) - s]))
+    return loop(x[: len(x) - drop], crossfade)
+
+
+def shape(x, response):
+    """Filters x by response(frequencies) in the frequency domain: circular, so a seamless loop stays seamless."""
+    return np.fft.irfft(np.fft.rfft(x) * response(np.fft.rfftfreq(len(x), 1 / RATE)), len(x))
+
+
+def ring(f, f0, q):
+    """A resonance at f0 Hz (band-pass, gain 1 at f0)."""
+    return (1j * f / (f0 * q)) / (1 - (f / f0) ** 2 + 1j * f / (f0 * q))
+
+
+def decay(f, seconds):
+    """An exponential tail of that time constant after every impulse."""
+    return 1 / (1 + 2j * np.pi * f * seconds)
+
+
+def unit(x):
+    return x / np.sqrt(np.mean(x ** 2))
+
+
+def rounded(x):
+    """The peaks rounded off at 3.5 × the average level: a loop of sharp bangs is loud enough at the loops' -16 dB."""
+    return np.tanh(unit(x) / 3.5)
+
+
+def engine(rpm, seconds, load, seed):
+    """A seamless loop of a 100 cc air-cooled four-stroke single at rpm; load 0 (ticking over) to 1 (pulling).
+
+    One bang every two turns of the crank, each a little early or late and stronger or weaker than the last (a single
+    idles unevenly). A bang is a pressure pulse and a gust of gas noise sent down the exhaust: a pipe closed at the
+    valve and open at the tail, which rings on the odd harmonics of its quarter wave, then the small steel silencer's
+    thump and nasal rasp. On top: the two tappets ticking once a cycle, the intake's gulp, and the whir of the cam chain.
+    """
+    rng = np.random.default_rng(seed)
+    cycle = 120 / rpm
+    bangs = int(round(seconds / cycle))
+    n = int(round(bangs * cycle * RATE))
+    at = (np.arange(bangs) + rng.normal(0, 0.035 - 0.025 * load, bangs)) * cycle
+    strength = np.clip(1 + rng.normal(0, 0.22 - 0.14 * load, bangs), 0.35, 1.6)
+
+    def train(times, amounts):
+        """Impulses at those times, wrapped around the loop."""
+        x = np.zeros(n)
+        position = (times * RATE) % n
+        i = position.astype(int)
+        np.add.at(x, i % n, amounts * (1 - (position - i)))
+        np.add.at(x, (i + 1) % n, amounts * (position - i))
+        return x
+
+    def noise():
+        return rng.normal(0, 1, n)
+
+    fire = train(at, strength)
+    pulse = shape(fire, lambda f: decay(f, 0.004 - 0.002 * load) - decay(f, 0.0003))
+    gust = noise() * shape(fire, lambda f: decay(f, 0.014 - 0.008 * load))
+    gas = pulse / np.max(np.abs(pulse)) + (0.10 + 0.14 * load) * gust / np.max(np.abs(gust))
+    # the pipe: every round trip comes back inverted from the open end, weaker and duller
+    piped = shape(gas, lambda f: 1 / (1 + 0.72 / np.sqrt(1 + (f / 1500) ** 2) * np.exp(-2j * np.pi * f / 230)))
+    exhaust = shape(piped, lambda f: (0.6 * ring(f, 105, 1) + 0.7 * ring(f, 330, 1.5) + (0.8 + 0.5 * load) * ring(f, 780, 2.5)
+                                       + (0.4 + 0.6 * load) * ring(f, 1900, 3))
+                    / (1 + (f / 4500) ** 2))
+    # rasp: the pulses of an open throttle overdrive the thin silencer
+    drive = 1.2 + 2.0 * load
+    exhaust = np.tanh(drive * exhaust / np.max(np.abs(exhaust)))
+
+    wear = lambda: np.clip(1 + rng.normal(0, 0.3, bangs), 0.2, 2)   # no two ticks alike
+    tappets = shape(train(at + 0.31 * cycle, wear()) + train(at + 0.64 * cycle, 0.8 * wear()),
+                    lambda f: ring(f, 3600, 5) + 0.6 * ring(f, 5300, 6))
+    gulp = shape(noise() * shape(train(at + 0.5 * cycle, strength), lambda f: decay(f, 0.25 * cycle)), lambda f: ring(f, 380, 2))
+    turn = np.arange(n) / RATE / cycle * 2   # turns of the crank
+    whir = shape(noise(), lambda f: ring(f, 1400, 1.2)) * (1 + 0.5 * np.cos(2 * np.pi * turn))
+    return rounded(unit(exhaust) + (0.16 - 0.06 * load) * unit(tappets) + (0.10 + 0.15 * load) * unit(gulp) + (0.05 + 0.07 * load) * unit(whir))
+
+
+def clunk(seed=4):
+    """The gear pedal: the dogs of the gearbox meeting (a thud and a tick), then the pedal springing back."""
+    rng = np.random.default_rng(seed)
+    n = int(0.16 * RATE)
+    t = np.arange(n) / RATE
+    hit = np.zeros(n)
+    hit[0], hit[int(0.045 * RATE)] = 1, 0.35
+    thud = shape(hit, lambda f: ring(f, 160, 3) + 0.5 * ring(f, 420, 4))
+    tick = shape(hit, lambda f: ring(f, 2600, 6)) + 0.5 * rng.normal(0, 1, n) * shape(hit, lambda f: decay(f, 0.004))
+    return fade((unit(thud) + 0.5 * unit(tick)) * np.exp(-t / 0.05), 0, 0.03)
 
 
 def highpass(x, cutoff):
@@ -112,7 +222,12 @@ def main():
     save("RainLoop", loop(highpass(cut(source(56311), 60, 82), 80), 2.0), rms_db=-18)
     save("ThunderA", fade(cut(source(244053), 5.0), 0.05, 1.5), peak=0.95)
     save("ThunderB", fade(source(193170), 0.01, 0.8), peak=0.95)
-    save("EngineLoop", loop(cut(source(747916), 0.5, 8.3), 0.5), rms_db=-16)
+    save("EngineIdleLoop", engine(IDLE_RPM, 6, load=0, seed=1), rms_db=-16)
+    save("EngineLoop", engine(RUN_RPM, 5, load=1, seed=2), rms_db=-16)
+    save("GearShift", clunk(), peak=0.6)
+    monkey = highpass(cut(source(773003), 0.2, 5.1), 40)   # the other candidate: a real engine, played slower and faster
+    save("EngineIdleLoopRecorded", rounded(cycle_loop(cut(resample(monkey, IDLE_RPM / MONKEY_RPM), 0, 7), 0.5, 120 / IDLE_RPM)), rms_db=-16)
+    save("EngineLoopRecorded", rounded(cycle_loop(resample(monkey, RUN_RPM / MONKEY_RPM), 0.4, 120 / RUN_RPM)), rms_db=-16)
     save("TrafficBedLoop", loop(highpass(cut(source(666730), 2, 34), 60), 2.0), rms_db=-18)
     save("HornHigh", fade(cut(source(378351), 0.38, 1.1), 0.003, 0.08), peak=0.7)
     save("HornLow", fade(source(434878), 0.003, 0.05), peak=0.7)
@@ -130,4 +245,5 @@ def main():
     save("TypeBlip", fade(source(253168), 0.001, 0.02), peak=0.35)
 
 
-main()
+if __name__ == "__main__":
+    main()

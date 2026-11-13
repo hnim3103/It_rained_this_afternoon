@@ -6084,6 +6084,7 @@ GameObject:
   - component: {fileID: 1639859734}
   - component: {fileID: 1639859733}
   - component: {fileID: 1639859735}
+  - component: {fileID: 1639859736}
   m_Layer: 0
   m_Name: Street
   m_TagString: Untagged
@@ -6136,6 +6137,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8929ccf3f6644b6bb87f65e5cefa16e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.Environment.WetRoad
+--- !u!114 &1639859736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1639859732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 190ce409833d4b7093d2a69113596ae8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.Environment.SidewalkLife
+  _street: {fileID: 1639859733}
+  _figures:
+  - {fileID: -5978021168439565883, guid: 8417aa02137672a4ea98ad238cd95291, type: 3}
+  - {fileID: -5113994916617186815, guid: 227e45e02d954a24293a9132e02b0441, type: 3}
+  - {fileID: 4001989856546812526, guid: 6a221e1e04a6c7a459798dd30159594e, type: 3}
+  _material: {fileID: 2100000, guid: 5b3729e62a2f5584b86a5013a42641c9, type: 2}
 --- !u!1001 &1866795803
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6344,6 +6363,7 @@ MonoBehaviour:
   _status: {fileID: 1333201393}
   _camera: {fileID: 1333201389}
   _street: {fileID: 1639859733}
+  _life: {fileID: 1639859736}
   _weather: {fileID: 658916750}
   _weatherView: {fileID: 658916749}
   _clouds: {fileID: 231577163}
