@@ -179,6 +179,14 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void EveryLevel_OpensOnMinhsMonologue_OfTwoToFourLines() {   // story_plan.md §2b
+            foreach (LevelConfig level in TestAssets.Levels()) {
+                Assert.That(level.Monologue.Count, Is.InRange(2, 4), level.name);
+                Assert.That(level.Monologue, Has.All.Not.Empty, level.name);
+            }
+        }
+
+        [Test]
         public void Titles_FollowTheStoryPlan() {   // GDD §6 as changed by Story v2
             Assert.That(TestAssets.Levels().Select(level => level.Title), Is.EqualTo(Titles));
         }

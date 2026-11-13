@@ -21,6 +21,7 @@ namespace ItRained.UI {
         internal string Speaker => _name.text;
         internal string Line => _line.text;
         internal int Typed => _line.maxVisibleCharacters;   // letters showing of the line
+        public bool IsTyping => IsOpen && _line.maxVisibleCharacters < _line.text.Length;
 
         /// <summary>Opens on a line; the same line again keeps typing where it is.</summary>
         public void Show(string speaker, string line) {
@@ -34,6 +35,14 @@ namespace ItRained.UI {
             _name.SetText(speaker ?? string.Empty);
             _line.SetText(line);
             _line.maxVisibleCharacters = 0;
+        }
+
+        /// <summary>Shows the rest of the line at once.</summary>
+        public void Finish() {
+            if (_lettersPerSecond > 0f) {
+                _typing = Mathf.Max(_typing, (_line.text.Length + 1) / _lettersPerSecond);   // + 1: no float shortfall
+            }
+            _line.maxVisibleCharacters = _line.text.Length;
         }
 
         public void Hide() {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ItRained.Weather;
 using ItRained.Traffic;
 using UnityEngine;
@@ -9,6 +10,8 @@ namespace ItRained.Core {
         [SerializeField, Range(1, 7)] private int _number = 1;
         [SerializeField] private string _title = "";
         [SerializeField, TextArea] private string _intro = "";
+        [SerializeField, TextArea, Tooltip("Minh to himself on the intro card, one line per Enter; none = the intro line")]
+        private string[] _monologue = new string[0];
         [SerializeField, Min(1f), Tooltip("m")] private float _distance = 800f;
         [SerializeField, Min(1f), Tooltip("s")] private float _timeLimit = 120f;
         [SerializeField, Range(1f, 100f)] private float _wetLimit = 70f;
@@ -21,6 +24,7 @@ namespace ItRained.Core {
         public int Number => _number;
         public string Title => _title;
         public string Intro => _intro;
+        public IReadOnlyList<string> Monologue => _monologue;
         public float Distance => _distance;
         public float TimeLimit => _timeLimit;
         public float WetLimit => _wetLimit;
