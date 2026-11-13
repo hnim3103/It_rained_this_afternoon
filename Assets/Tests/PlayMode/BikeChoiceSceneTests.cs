@@ -24,7 +24,7 @@ namespace ItRained.Tests {
         }
 
         [TearDown]
-        public void TearDown() => GameManager.StoreOverride = null;
+        public void TearDown() => GameManager.StoreOverride = new MemoryStore();
 
         private static Cockpit[] ActiveCockpits() =>
             Object.FindObjectsByType<Cockpit>(FindObjectsSortMode.None).Where(c => c.gameObject.activeInHierarchy).ToArray();
