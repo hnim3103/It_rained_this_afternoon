@@ -16,6 +16,7 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("{0} m, {1} s, {2} wet limit, {3} embarrassment limit")]
         private string _goals = "Quãng đường {0:0} m, thời gian {1:0} giây";
         [SerializeField] private string _startHint = "Nhấn Enter để bắt đầu";
+        [SerializeField, Tooltip("the speaker's name over the intro monologue")] private string _playerName = "Minh";
         [SerializeField, Tooltip("draft")] private string _pauseTitle = "Tạm dừng";
 
         [Header("Buttons (GDD §7 names; the keys are drafts)")]
@@ -43,6 +44,7 @@ namespace ItRained.Core {
         public string ResultStats => _resultStats;
         public string Goals => _goals;
         public string StartHint => _startHint;
+        public string PlayerName => _playerName;
         public string PauseTitle => _pauseTitle;
         public string Resume => _resume;
         public string Retry => _retry;
