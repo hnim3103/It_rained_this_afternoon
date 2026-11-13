@@ -7,8 +7,8 @@ using UnityEngine;
 namespace ItRained.EditorTools {
     /// <summary>
     /// Creates the lighting presets (Docs/art_direction.md §5), the dusk and night skies, and the seven LevelStory
-    /// assets (Docs/story_plan.md), and links each story to its level. Rerunning overwrites them with these starting
-    /// values, keeping their GUIDs; after that, tune them in the Inspector.
+    /// assets (Docs/story_plan.md, v1 numbering), then applies Story v2 on top (StoryV2Applier). Rerunning overwrites them
+    /// with these starting values, keeping their GUIDs, and resets tuned cast poses: prefer StoryV2Applier alone.
     /// </summary>
     public static class StorySeeder {
         private const string LightingFolder = "Assets/Data/Lighting";
@@ -48,14 +48,14 @@ namespace ItRained.EditorTools {
         private const float OfficeCoworker2Yaw = 188f;
         private static readonly Vector3 OfficeBoss = new Vector3(1.9f, 0f, -0.8f);   // in the aisle, facing the door Minh comes in by
         private const float OfficeBossYaw = 180f;
-        // The two story cards (story_plan.md §2): the job offer after level 4, the closing card after level 7. Drafts.
+        // v1's two story cards; StoryV2Applier replaces them (Story v2: Tuấn's tip after level 1, the offer after level 2).
         private const string JobOffer = "Điện thoại rung.\n\nTin nhắn từ CÔNG NGHỆ MÂY XANH:\n\"Chúc mừng anh Minh đã trúng tuyển.\nHẹn gặp anh thứ Hai tuần sau!\"";
         private const string TheEnd = "Một tuần mưa Sài Gòn.\nĐi làm, phỏng vấn, hẹn hò, về nhà…\n\nMưa ơi, đừng rơi.\nMà có rơi… cũng chẳng sao.";
         private static readonly Vector3 GrandmaOnStool = new Vector3(-0.35f, -0.36f, -0.55f);   // seated: hips down to the stool (seat 0.45 m)
         private static readonly Vector3 OfficeCamera = new Vector3(0.9f, 1.55f, -3.6f);   // by the door, wide across the room
         private static readonly Vector3 OfficeMinh = new Vector3(1.9f, 0f, -2.6f);        // just in from the door
 
-        private static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color c) ? c : Color.magenta;
+        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString("#" + hex, out Color c) ? c : Color.magenta;
 
         [MenuItem("It Rained/Data/Seed Level Stories")]
         public static void Seed() {
@@ -139,6 +139,7 @@ namespace ItRained.EditorTools {
                 Say(new[] { "HandsOnHips", "", PoseLibrary.Seated, "", "", "" }, (3, "Cả nhà ăn xong hết rồi…"), (1, "Em ăn luôn phần anh rồi!")),
                 Say(new[] { "HoldingOutTowel", "", PoseLibrary.Seated, "HoldingOutTowel", "", "" }, (3, "Lấy khăn! Lấy khăn mau lên!")),
                 Say(new[] { "", "PhonePhoto", PoseLibrary.Seated, "", "", "" }, (1, "Anh hai ơi, cho em chụp hình với!")));
+            StoryV2Applier.Apply();   // v1's casts and poses above, then Story v2's levels, lights and lines (2026-11-13)
             AssetDatabase.SaveAssets();
             Debug.Log("Level stories seeded");
         }
@@ -176,7 +177,7 @@ namespace ItRained.EditorTools {
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static TimeOfDay Time(string name, float elevation, float heading, Color sun, float intensity,
+        internal static TimeOfDay Time(string name, float elevation, float heading, Color sun, float intensity,
             Color sky, Color equator, Color ground, Material skybox, bool lamps, Color tint) {
             TimeOfDay time = LoadOrCreate<TimeOfDay>($"{LightingFolder}/{name}.asset");
             time.Configure(elevation, heading, sun, intensity, sky, equator, ground, skybox, lamps, tint);
@@ -283,7 +284,7 @@ namespace ItRained.EditorTools {
             EditorUtility.SetDirty(night);
         }
 
-        private static Material Sky(string path, Material from, Color top, Color bottom, float sun) {
+        internal static Material Sky(string path, Material from, Color top, Color bottom, float sun) {
             var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (sky == null) {
                 sky = new Material(from);
