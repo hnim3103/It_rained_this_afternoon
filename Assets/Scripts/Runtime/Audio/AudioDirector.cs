@@ -12,7 +12,8 @@ namespace ItRained.Audio {
 
         private readonly List<AudioSource> _loops = new List<AudioSource>();
         private AudioSource _rain;
-        private AudioSource _engine;
+        private AudioSource _engine;       // the running loop
+        private AudioSource _engineIdle;
         private AudioSource _traffic;
         private AudioSource _rustle;
         private AudioSource _music;   // null until AudioMix has a music clip
@@ -21,11 +22,13 @@ namespace ItRained.Audio {
 
         internal IReadOnlyList<AudioSource> Loops => _loops;   // tests
         internal AudioSource Engine => _engine;
+        internal AudioSource EngineIdle => _engineIdle;
         internal LiveMix Live => _live;
 
         private void Awake() {
             _rain = Loop(_mix.RainLoop);
             _engine = Loop(_mix.EngineLoop);
+            _engineIdle = Loop(_mix.EngineIdleLoop);
             _traffic = Loop(_mix.TrafficLoop);
             _rustle = Loop(_mix.RustleLoop);
             _music = Loop(_mix.MusicLoop);
@@ -44,13 +47,11 @@ namespace ItRained.Audio {
             _live.Tick(unscaledDt, state);
             MixLevels levels = _live.Levels;
             Apply(_rain, levels.Rain);
-            Apply(_engine, levels.Engine);
+            Apply(_engine, levels.EngineRun, levels.EngineRunPitch);
+            Apply(_engineIdle, levels.EngineIdle, levels.EngineIdlePitch);
             Apply(_traffic, levels.Traffic);
             Apply(_rustle, levels.Rustle);
             Apply(_music, levels.Music);
-            if (_engine != null) {
-                _engine.pitch = levels.EnginePitch;
-            }
         }
 
         public void Lightning() => _live.Lightning();
@@ -78,11 +79,12 @@ namespace ItRained.Audio {
 
         // A loop is never stopped or paused, only turned down; whatever else stops it (the object switched off and on,
         // a lost audio device), it starts again here.
-        private static void Apply(AudioSource loop, float volume) {
+        private static void Apply(AudioSource loop, float volume, float pitch = 1f) {
             if (loop == null) {
                 return;
             }
             loop.volume = volume;
+            loop.pitch = pitch;
             if (!loop.isPlaying) {
                 loop.Play();
             }

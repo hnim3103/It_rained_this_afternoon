@@ -21,7 +21,8 @@ namespace ItRained.EditorTools {
 
         // AudioMix field → clip in ClipFolder. No music clip yet: _musicLoop stays empty.
         private static readonly (string Field, string Clip)[] Clips = {
-            ("_rainLoop", "RainLoop"), ("_engineLoop", "EngineLoop"), ("_trafficLoop", "TrafficBedLoop"),
+            ("_rainLoop", "RainLoop"), ("_engineLoop", "EngineLoop"), ("_engineIdleLoop", "EngineIdleLoop"),
+            ("_gearShift", "GearShift"), ("_trafficLoop", "TrafficBedLoop"),
             ("_rustleLoop", "RaincoatRustleLoop"), ("_thunderA", "ThunderA"), ("_thunderB", "ThunderB"),
             ("_hornHigh", "HornHigh"), ("_hornLow", "HornLow"), ("_crash", "Crash"), ("_phoneRing", "PhoneRing"),
             ("_typeBlip", "TypeBlip"), ("_uiClick", "UiClick"),
