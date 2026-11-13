@@ -15,4 +15,5 @@ previous gate is passed (a gate can change what comes after it).
 | 4. Polish & balance | [`2026-10-28-phase-4-polish-balance.md`](2026-10-28-phase-4-polish-balance.md) | Phase 3 | `v1.0.0-rc.1` |
 | 5. Release | [`2026-10-28-phase-5-release.md`](2026-10-28-phase-5-release.md) | Phase 4 | `v1.0.0` |
 
-The plan being executed is the first one in this table whose end is not reached yet.
+The plan being executed is the first one in this table whose end is not reached yet: Phase 3 (2026-11-13; its state is
+in [`../development_plan.md`](../development_plan.md) under the Phase 3 table).

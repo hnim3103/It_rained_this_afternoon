@@ -1,7 +1,8 @@
 # Development Plan — It rained this afternoon
 
-> Status: **setup done** (repository, rules, skills, folders); tasks 0.4 and 0.5 done on their branches. Each phase has
-> its own implementation plan — see [`plans/README.md`](plans/README.md).
+> Status (2026-11-13): **Phase 3, content.** Phases 0–2 are done and Gate 2 passed (`v0.2.0-slice`); Phase 3 is
+> mostly built and waits in review (PRs #42–#57), see "Phase 3 status" under its task table. Each phase has its own
+> implementation plan — see [`plans/README.md`](plans/README.md).
 > Source: [`GDD.md`](GDD.md). Its three diagrams — the decision tree (§3), the 9-script architecture (§9) and the
 > 5-phase roadmap (§10) — were lost when the GDD was exported to Markdown; sections 1, 2 and 4 rebuild them from the
 > GDD's text. Replace them if the originals differ.
@@ -330,6 +331,25 @@ and the wheel splashes allocated 72 bytes a frame; both now allocate nothing, wi
 | 3.5 | `feat/traffic-content` | Final motorbike, car and bus models; ride-hailing drivers in uniform raincoats; riders pulling over at the curb to put raincoats on when rain starts (lane-0 obstacles); horns when closing in; splashes after downpours | Behaviour matches GDD §5.4 and §8 | `game-ai`, `create-game-assets` |
 | 3.6 | `feat/sidewalk-life` | People sheltering under awnings, cafés, carts — cheap and skipped by the mirror | Stays within Gate 2's frame budget | `performance-optimization` |
 | 3.7 | `feat/settings` | Music and effects volume, quality (High or Low), saved | Settings persist across reloads | `game-ui-ux`, `save-systems` |
+
+**Phase 3 status (2026-11-13).** Built and in review unless marked open; PR numbers in brackets.
+
+| # | State |
+|---|---|
+| 3.1 Screens | Menu (title, level select, bike, settings) merged; the HUD and the in-level intro, pause and result screens [#50]; the menu's lighting fix and no tagline [#56] |
+| 3.2 Saves | Merged; tests no longer read the player's saved progress [#51] |
+| 3.3 Levels | Tuned [#43]; a street of its own per level [#45]. **Open:** level 2's fixed seed and the final intro lines, with the designer |
+| 3.4 Times of day | Done (five presets, lamps at night) |
+| 3.5 Traffic | Models merged; the Cub [#47]; curb riders pull over in rain [#55]. **Open:** green ride-hailing raincoats |
+| 3.6 Street life | **Open:** the rain-only crowd under the awnings |
+| 3.7 Settings | Volume and quality merged; one volume, not music and effects (there is no music yet) |
+| 3.8 Camera control | Spec [#53]; parked by the designer until the game is finished |
+| Beyond the table | Sound [#49], the Vietnamese single-cylinder engine with four gears [#57], the arrival scenes (merged), the bike picked in the menu [#48] and its colour [#52], the game's name [#46] |
+
+**Waiting on the designer or hardware:** the Gate 2 re-measure on level 7 at night with the wider view (Intel UHD
+laptop); the level 2–7 arrival scene drafts (`story_plan.md` §7); GitHub Actions, which has not started a job since
+2026-11-05 (the account's Actions minutes or billing); the Gate 1 table in `playtests/2026-11-05-gate-1.md` is still
+blank.
 
 ### Phase 4 — Polish & balance (weeks 12–13)
 
