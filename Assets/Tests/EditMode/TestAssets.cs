@@ -13,6 +13,9 @@ namespace ItRained.Tests {
         public static GameTuning Tuning() =>
             AssetDatabase.LoadAssetAtPath<GameTuning>("Assets/Data/Tuning/GameTuning.asset");
 
+        public static ItRained.Cameras.CameraTuning Camera() =>
+            AssetDatabase.LoadAssetAtPath<ItRained.Cameras.CameraTuning>("Assets/Data/Tuning/CameraTuning.asset");
+
         public static QualityProfile Quality(string name) =>
             AssetDatabase.LoadAssetAtPath<QualityProfile>($"Assets/Data/Tuning/{name}.asset");
     }
