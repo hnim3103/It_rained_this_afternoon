@@ -44,6 +44,9 @@ namespace ItRained.Traffic {
         [SerializeField, Min(0.1f), Tooltip("m/s² braking to the curb and pulling away again")] private float _curbBraking = 3f;
         [SerializeField, Range(0f, 0.5f), Tooltip("lanes toward the curb a stopped rider stands; keep it under the player's width so it still blocks lane 0")] private float _curbOffset = 0.2f;
 
+        [Header("Riders in the rain")]
+        [SerializeField, Range(0f, 1f), Tooltip("share of motorbike riders in a ride-hailing driver's green uniform raincoat instead of a poncho")] private float _uniformShare = 0.25f;
+
         [Header("Player body and pooling")]
         [SerializeField, Min(0.1f), Tooltip("m")] private float _playerLength = 2f;
         [SerializeField, Range(0.05f, 1f), Tooltip("lanes")] private float _playerWidth = 0.3f;
@@ -66,6 +69,7 @@ namespace ItRained.Traffic {
         public FloatRange CurbStopTime => _curbStopTime;
         public float CurbBraking => _curbBraking;
         public float CurbOffset => _curbOffset;
+        public float UniformShare => _uniformShare;
         public float PlayerLength => _playerLength;
         public float PlayerWidth => _playerWidth;
         public int PoolWarmUp => _poolWarmUp;
