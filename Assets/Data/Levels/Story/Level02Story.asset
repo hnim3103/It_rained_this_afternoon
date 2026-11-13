@@ -29,7 +29,7 @@ MonoBehaviour:
     _position: {x: 0, y: 0.3, z: -5.45}
     _yaw: 0
     _ridesWithMinh: 0
-  _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
+  _timeOfDay: {fileID: 11400000, guid: fd2d49b55e3ebd9479363e0d5546b003, type: 2}
   _signText: "C\xD4NG NGH\u1EC6 M\xC2Y XANH"
   _streetSegments:
   - {fileID: 3018468936469783908, guid: f1a6cfe1cfd29d1508d91a2c1bba74b8, type: 3}
@@ -40,15 +40,26 @@ MonoBehaviour:
   _victory:
     _lines:
     - _speaker: 0
-      _text: "\u0110\xFAng gi\u1EDD gh\xEA! M\u1EDDi anh v\xE0o, m\xECnh b\u1EAFt
-        \u0111\u1EA7u lu\xF4n nh\xE9."
+      _text: "Anh Minh ph\u1EA3i kh\xF4ng? \u0110\xFAng gi\u1EDD gh\xEA!"
+      _seconds: 0
+    - _speaker: 1
+      _text: "M\u01B0a gi\xF3 v\u1EADy m\xE0 kh\xF4 re, \u0111\u01B0\u1EE3c \u0111\xF3
+        nghen."
+      _seconds: 0
+    - _speaker: 0
+      _text: "M\u1EDDi anh v\xF4. Studio game b\xEAn ch\u1ECB \u0111ang c\u1EA7n
+        ng\u01B0\u1EDDi g\u1EA5p l\u1EAFm."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
-    _card: 
+    _card: "T\u1ED1i \u0111\xF3, email t\u1EEB C\xD4NG NGH\u1EC6 M\xC2Y XANH:\n\n\"Ch\xFAc
+      m\u1EEBng anh Minh \u0111\xE3 tr\xFAng tuy\u1EC3n v\u1ECB tr\xED l\u1EADp tr\xECnh
+      vi\xEAn t\u1EA1i him3107 studio.\nAnh b\u1EAFt \u0111\u1EA7u l\xE0m vi\u1EC7c
+      l\xFAc 8 gi\u1EDD s\xE1ng th\u1EE9 N\u0103m.\nAnh H\xF9ng, tr\u01B0\u1EDFng
+      studio, s\u1EBD \u0111\xF3n anh.\""
     _poses:
     - Welcoming
-    - 
+    - Waving
     - 
     _cutSet: {fileID: 0}
     _cutCast: []
@@ -59,8 +70,16 @@ MonoBehaviour:
   _late:
     _lines:
     - _speaker: 1
-      _text: "Ch\u1ECB Th\u1EA3o v\u1EEBa ph\u1ECFng v\u1EA5n ng\u01B0\u1EDDi kh\xE1c
-        r\u1ED3i c\u1EADu \u01A1i."
+      _text: "Ch\u1ECB Th\u1EA3o ph\u1ECFng v\u1EA5n ng\u01B0\u1EDDi kh\xE1c r\u1ED3i
+        con \u01A1i."
+      _seconds: 0
+    - _speaker: 2
+      _text: "\u0110\u1EC3 em xin ch\u1ECB Th\u1EA3o l\u1ECBch kh\xE1c cho anh, m\xE0
+        em kh\xF4ng h\u1EE9a tr\u01B0\u1EDBc \u0111\u01B0\u1EE3c \u0111\xE2u \u1EA1."
+      _seconds: 0
+    - _speaker: 1
+      _text: "L\u1EA7n sau \u0111i s\u1EDBm. Tr\u1EDDi S\xE0i G\xF2n \u0111\xE2u
+        c\xF3 ch\u1EDD ai."
       _seconds: 0
     _emptyDoor: 0
     _absent: 00000000
@@ -68,7 +87,7 @@ MonoBehaviour:
     _poses:
     - 
     - ArmsCrossed
-    - 
+    - LookingAtPhone
     _cutSet: {fileID: 0}
     _cutCast: []
     _cutPoses: []
@@ -78,10 +97,14 @@ MonoBehaviour:
   _soaked:
     _lines:
     - _speaker: 2
-      _text: "Anh lau t\u1EA1m \u0111i \u1EA1."
+      _text: "Tr\u1EDDi \u01A1i, anh lau t\u1EA1m \u0111i \u1EA1."
       _seconds: 0
     - _speaker: 0
-      _text: "\u2026M\xECnh d\u1EDDi sang tu\u1EA7n sau nh\xE9."
+      _text: "\u01AF\u1EDBt v\u1EA7y m\xE0 ng\u1ED3i ph\xF2ng m\xE1y l\u1EA1nh l\xE0
+        c\u1EA3m li\u1EC1n \u0111\xF3 anh."
+      _seconds: 0
+    - _speaker: 0
+      _text: "Th\xF4i, m\xECnh d\u1EDDi qua tu\u1EA7n sau nha."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -99,12 +122,12 @@ MonoBehaviour:
   _embarrassed:
     _lines:
     - _speaker: 1
-      _text: "Tr\u1EDDi n\u1EAFng m\xE0 c\u1EADu m\u1EB7c \xE1o m\u01B0a \u0111i
-        ph\u1ECFng v\u1EA5n \xE0?"
+      _text: "N\u1EAFng chang chang m\xE0 m\u1EB7c \xE1o m\u01B0a \u0111i ph\u1ECFng
+        v\u1EA5n h\u1EA3 con? C\u1EDFi ra ch\xFA c\u1EA7m cho."
       _seconds: 0
     - _speaker: 0
-      _text: "C\u1EA9n th\u1EADn l\xE0 t\u1ED1t\u2026 nh\u01B0ng kh\xF4ng c\u1EA7n
-        \u0111\u1EBFn th\u1EBF."
+      _text: "C\u1EA9n th\u1EADn v\u1EADy c\u0169ng t\u1ED1t\u2026 m\xE0 h\u01A1i
+        qu\xE1 r\u1ED3i \u0111\xF3 anh."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
