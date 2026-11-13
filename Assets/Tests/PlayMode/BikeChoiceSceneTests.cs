@@ -12,11 +12,12 @@ namespace ItRained.Tests {
     public sealed class BikeChoiceSceneTests {
         private GameManager _game;
 
-        private IEnumerator Load(string bike) {
+        private IEnumerator Load(string bike, int colour = -1) {
             var store = new MemoryStore();
             if (bike != null) {
                 new Progress(store).Bike = bike;
             }
+            new Progress(store).BikeColour = colour;
             GameManager.StoreOverride = store;
             yield return SceneManager.LoadSceneAsync("Main");
             _game = Object.FindFirstObjectByType<GameManager>();
@@ -43,6 +44,18 @@ namespace ItRained.Tests {
             Assert.That(_game.Cockpit.name, Is.EqualTo("CockpitDream"));
             Assert.That(ActiveCockpits(), Has.Length.EqualTo(1));
             Assert.That(_game.Director.StandIn.Looks[_game.Director.Look].name, Is.EqualTo("Dream"));
+        }
+
+        [UnityTest]
+        public IEnumerator PickingAColour_PaintsTheCockpitAndTheArrivalBike() {
+            yield return Load("Cub", colour: 8);   // sign red
+            Vector2 red = BodyPaint.SwatchUv(8);
+            Mesh front = _game.Cockpit.transform.Find("Front").GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(front.uv, Has.Some.EqualTo(red), "the cover is red");
+            Assert.That(front.uv, Has.None.EqualTo(BodyPaint.SwatchUv(12)), "none of the Cub's own blue is left");
+            foreach (MeshFilter part in _game.Director.StandInLook.GetComponentsInChildren<MeshFilter>(true)) {
+                Assert.That(part.sharedMesh.uv, Has.None.EqualTo(BodyPaint.SwatchUv(28)), $"{part.name}: the arrival Cub's navy is gone");
+            }
         }
     }
 }

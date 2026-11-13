@@ -123,6 +123,17 @@ namespace ItRained.Core {
                 _cockpit = chosen;
             }
             _director.UseBike(_cockpit.gameObject, bike.Id);
+            int colour = _progress.BikeColour;
+            if (colour >= 0) {
+                Paint(_cockpit.transform.Find("Front").gameObject, bike.CockpitBody, colour);
+                Paint(_director.StandInLook, bike.StandInBody, colour);
+            }
+        }
+
+        private static void Paint(GameObject part, int body, int colour) {
+            foreach (MeshFilter filter in part.GetComponentsInChildren<MeshFilter>(true)) {
+                filter.sharedMesh = BodyPaint.Repainted(filter.sharedMesh, body, colour);
+            }
         }
 
         private void OnEnable() {

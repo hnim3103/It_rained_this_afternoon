@@ -63,6 +63,7 @@ namespace ItRained.Cameras {
         internal Transform Minh { get; private set; }   // tests
         internal TrafficVehicle StandIn => _standIn;
         internal int Look => _look;   // tests
+        internal GameObject StandInLook => _standIn.Looks[_look];
         internal Vector3 ShotFrom { get; private set; }     // the shot the camera eases toward
         internal Vector3 ShotSubject { get; private set; }
         internal int ShotSide { get; private set; }

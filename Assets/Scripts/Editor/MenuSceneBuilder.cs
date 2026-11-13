@@ -118,6 +118,32 @@ namespace ItRained.EditorTools {
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
+            SerializedProperty colours = so.FindProperty("_colours");
+            if (colours.arraySize == 0) {   // palette swatches (Docs/art_direction.md §4); names are drafts
+                (string name, int swatch, string hex)[] paints = {
+                    ("Màu gốc", -1, "#5A5F66"), ("Đỏ", 8, "#D1392B"), ("Xanh dương", 10, "#2F6DB5"), ("Xanh biển", 12, "#3A7CA5"),
+                    ("Xanh lá", 11, "#2E9E5B"), ("Xanh than", 28, "#1E2A44"), ("Đen", 23, "#1C1C1E"), ("Kem", 0, "#E8DCC4"),
+                    ("Vàng", 9, "#F2C230"), ("Nâu", 15, "#7A5233"),
+                };
+                colours.arraySize = paints.Length;
+                for (int i = 0; i < paints.Length; i++) {
+                    SerializedProperty paint = colours.GetArrayElementAtIndex(i);
+                    paint.FindPropertyRelative("Name").stringValue = paints[i].name;
+                    paint.FindPropertyRelative("Swatch").intValue = paints[i].swatch;
+                    ColorUtility.TryParseHtmlString(paints[i].hex, out Color shown);
+                    paint.FindPropertyRelative("Shown").colorValue = shown;
+                }
+                // each bike's body swatch: cockpit (build_player_bike.py) and traffic look (build_traffic_bikes.py)
+                var bodies = new System.Collections.Generic.Dictionary<string, (int cockpit, int standIn)> { { "Dream", (8, 15) }, { "Cub", (12, 28) } };
+                for (int i = 0; i < list.arraySize; i++) {
+                    SerializedProperty entry = list.GetArrayElementAtIndex(i);
+                    if (bodies.TryGetValue(entry.FindPropertyRelative("Id").stringValue, out var body)) {
+                        entry.FindPropertyRelative("CockpitBody").intValue = body.cockpit;
+                        entry.FindPropertyRelative("StandInBody").intValue = body.standIn;
+                    }
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             return catalog;
         }
 
@@ -193,6 +219,7 @@ namespace ItRained.EditorTools {
             for (int i = 0; i < bikeButtons.Length; i++) {
                 bikeButtons[i] = Button(bikeColumn, $"Bike{i}", 84f, 40f);
             }
+            UnityEngine.UI.Button colourChoice = Button(bikeColumn, "ColourButton", 84f, 40f);
             UnityEngine.UI.Button bikeBack = Button(bikeColumn, "BackButton", 80f, 36f);
 
             // Settings: volume slider and the low-quality toggle.
@@ -223,6 +250,7 @@ namespace ItRained.EditorTools {
             Array(so, "_levelCards", cards);
             Array(so, "_bikeChoices", bikeButtons);
             so.FindProperty("_bikeHint").objectReferenceValue = bikeHint;
+            so.FindProperty("_colourChoice").objectReferenceValue = colourChoice;
             so.FindProperty("_volume").objectReferenceValue = volume;
             so.FindProperty("_lowQuality").objectReferenceValue = lowQuality;
             so.FindProperty("_volumeLabel").objectReferenceValue = volumeLabel;

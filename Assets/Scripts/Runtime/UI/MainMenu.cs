@@ -41,6 +41,7 @@ namespace ItRained.UI {
         [Header("Bike")]
         [SerializeField] private UnityEngine.UI.Button[] _bikeChoices;
         [SerializeField] private TMP_Text _bikeHint;
+        [SerializeField, Tooltip("steps through BikeCatalog.Colours")] private UnityEngine.UI.Button _colourChoice;
         [SerializeField] private Color _chosenColor = new Color(0.961f, 0.773f, 0.094f);   // palette 30
 
         [Header("Settings")]
@@ -178,6 +179,13 @@ namespace ItRained.UI {
                 });
                 _bikeChoices[i].GetComponentInChildren<TMP_Text>().color = chosen ? _chosenColor : Color.white;
             }
+            BikeCatalog.Colour[] colours = _bikes.Colours;
+            int at = Mathf.Max(0, System.Array.FindIndex(colours, c => c.Swatch == _progress.BikeColour));
+            string chip = ColorUtility.ToHtmlStringRGB(colours[at].Shown);   // a block of the colour before its name
+            Wire(_colourChoice, $"{_text.Colour}:  <mark=#{chip}FF>      </mark>  {colours[at].Name}", () => {
+                _progress.BikeColour = colours[(at + 1) % colours.Length].Swatch;
+                FillBikes();
+            });
         }
 
         private void FillSettings() {

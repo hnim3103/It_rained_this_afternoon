@@ -17,6 +17,7 @@ namespace ItRained.UI {
         [SerializeField] private string _lowQuality = "Đồ họa nhẹ (máy yếu)";
         [SerializeField, Tooltip("draft")] private string _bikeHint = "Xe nào cũng chạy như nhau, chỉ khác dáng.";
         [SerializeField, Tooltip("after the chosen bike's name")] private string _chosen = "đang dùng";
+        [SerializeField, Tooltip("draft; before the colour's name on the bike screen")] private string _colour = "Màu";
 
         public string GameTitle => _gameTitle;
         public string Tagline => _tagline;
@@ -31,5 +32,6 @@ namespace ItRained.UI {
         public string LowQuality => _lowQuality;
         public string BikeHint => _bikeHint;
         public string Chosen => _chosen;
+        public string Colour => _colour;
     }
 }
