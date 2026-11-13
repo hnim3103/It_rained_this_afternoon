@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using ItRained.Core;
 using NUnit.Framework;
 using UnityEngine;
@@ -10,17 +9,6 @@ namespace ItRained.Tests {
     /// <summary>The Main scene saves a won level's stars (so the next level opens in the menu) and goes back to the menu.</summary>
     public sealed class ProgressSceneTests {
         private const float Timeout = 20f;   // real seconds for any wait
-
-        private sealed class MemoryStore : IProgressStore {
-            private readonly Dictionary<string, object> _values = new Dictionary<string, object>();
-            public int GetInt(string key, int fallback) => _values.TryGetValue(key, out object v) ? (int)v : fallback;
-            public void SetInt(string key, int value) => _values[key] = value;
-            public float GetFloat(string key, float fallback) => _values.TryGetValue(key, out object v) ? (float)v : fallback;
-            public void SetFloat(string key, float value) => _values[key] = value;
-            public string GetString(string key, string fallback) => _values.TryGetValue(key, out object v) ? (string)v : fallback;
-            public void SetString(string key, string value) => _values[key] = value;
-            public void Save() { }
-        }
 
         private MemoryStore _store;
         private GameManager _game;
