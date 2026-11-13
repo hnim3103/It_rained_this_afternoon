@@ -75,6 +75,13 @@ each vertex is a tangent the palette material never reads; dropping it is the fi
    - Theme 3 (`build_cafe_street.py`, `CafeA`–`C`: 22.8–23.4 k triangles). `CafeHouseA`–`B` and `BoutiqueFront`
      between tube houses A and B; string lights 0.8 m out from the first floor (clear of the balcony rails), café
      tables, a flower stand; lamp posts (`PromenadeLamp`, unlit) and benches on the promenade.
+     **Rebuilt for Story v2** as the French colonial old quarter (`build_colonial_street.py`, level 3's theme brief in
+     `Docs/story_plan.md`), under the same names `CafeA`–`C` (new seeds 151, 157, 163), so `Level03Story` keeps its
+     references. `ColonialShophouseA`–`B`, `ColonialVilla` on the curb side, no tube houses; `ColonialCorner`, the
+     landmark, opens `CafeC` after a 3 m side-street mouth (`Theme.Landmark`); `PaintedSignBoard` on B's café;
+     `OldStreetTree` along the curb and the promenade; string lights under the balconies, café tables, flower stands;
+     `FarLowHouseA`–`B` across the canal. About 18–20 k triangles a segment (estimated: not built yet). The café
+     houses stay in the project: theme 4 uses `CafeHouseA`–`B`.
    - Theme 4 (`build_market_street.py`, `MarketA`–`C`: 23.2–24.8 k triangles). Fruit and vegetable stalls, crates, a
      cane-juice cart, a `HemGateSmall` among the signed tube houses E–H, both rows without alley gaps. Two changes to
      the recipe: the curb row mixes in `CafeHouseA`–`B` and drops the parked bikes. The tube houses are ~1,400
