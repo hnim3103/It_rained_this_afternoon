@@ -66,6 +66,7 @@ namespace ItRained.Core {
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
         private Progress _progress;
         private InputAction _menu;
+        private int _monologueLine = -1;   // the intro line Minh is saying; -1 = none, the goals show
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -94,6 +95,7 @@ namespace ItRained.Core {
         internal Hud Hud => _hud;
         internal AudioDirector AudioDirector => _audio;
         internal QualityProfile Quality => _quality;
+        internal bool InMonologue => _monologueLine >= 0;
         internal static IProgressStore StoreOverride { get; set; }
         internal bool CanGoNext {   // a won level with one after it
             get {
@@ -160,6 +162,9 @@ namespace ItRained.Core {
 
         private void Update() {
             HandleSessionKeys();
+            if (InMonologue && _flow.State != SessionState.Intro) {
+                Say(-1);   // the ride started without the last Enter (tests): the monologue is over
+            }
             float dt = _flow.Tick(Time.deltaTime);
 
             RideCommands commands = default;
@@ -241,7 +246,7 @@ namespace ItRained.Core {
             BeginSystems();
             _hud.Begin(this, _text, _tuning.Session);
             _statusBars.Begin(_text);
-            _dialogue.Hide();
+            Say(0);   // a level without a monologue closes the box and shows the goals at once
         }
 
         public void Restart() {
@@ -280,7 +285,7 @@ namespace ItRained.Core {
             switch (_flow.State) {
                 case SessionState.Intro:
                     if (_next.WasPressedThisFrame()) {
-                        _flow.Start();
+                        AdvanceIntro();
                     }
                     break;
                 case SessionState.Result:
@@ -310,6 +315,29 @@ namespace ItRained.Core {
                         BackToMenu();
                     }
                     break;
+            }
+        }
+
+        // One Enter does one thing: finish the typing, or the next line, or (once the goals show) start the ride.
+        internal void AdvanceIntro() {
+            if (!InMonologue) {
+                _flow.Start();
+            }
+            else if (_dialogue.IsTyping) {
+                _dialogue.Finish();
+            }
+            else {
+                Say(_monologueLine + 1);
+            }
+        }
+
+        private void Say(int line) {
+            _monologueLine = line >= 0 && line < _level.Monologue.Count ? line : -1;
+            if (InMonologue) {
+                _dialogue.Show(_text.PlayerName, _level.Monologue[_monologueLine]);
+            }
+            else {
+                _dialogue.Hide();
             }
         }
 

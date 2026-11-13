@@ -59,6 +59,51 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
+        public IEnumerator TheIntro_PlaysMinhsMonologue_ThenTheGoals_ThenEnterStarts() {   // story_plan.md §2b
+            var monologue = _game.Level.Monologue;
+            Assert.That(monologue.Count, Is.GreaterThan(0), "run It Rained/Story/Apply Story v2");
+            Assert.That(_game.Hud.IsIntroOpen, Is.True);
+            Assert.That(_game.Hud.GoalsText, Is.Empty, "the goals wait for the monologue");
+            Assert.That(_game.Hud.StartText, Is.Empty);
+            for (int i = 0; i < monologue.Count; i++) {
+                Assert.That(_game.Dialogue.IsOpen, Is.True);
+                Assert.That(_game.Dialogue.Speaker, Is.EqualTo("Minh"));
+                Assert.That(_game.Dialogue.Line, Is.EqualTo(monologue[i]));
+                Assert.That(_game.Dialogue.IsTyping, Is.True);
+
+                _game.AdvanceIntro();   // what Enter does (GameManager.HandleSessionKeys)
+                yield return null;
+                Assert.That(_game.Dialogue.Line, Is.EqualTo(monologue[i]), "the first Enter only finishes the typing");
+                Assert.That(_game.Dialogue.Typed, Is.EqualTo(monologue[i].Length));
+
+                _game.AdvanceIntro();
+                yield return null;
+                Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Intro), "no Enter of the monologue starts the ride");
+            }
+            Assert.That(_game.Dialogue.IsOpen, Is.False, "the monologue is over");
+            Assert.That(_game.Hud.GoalsText, Is.Not.Empty);
+            Assert.That(_game.Hud.StartText, Is.EqualTo(Resources.FindObjectsOfTypeAll<GameTextTable>()[0].StartHint));
+
+            _game.AdvanceIntro();
+            yield return null;
+            Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Countdown));
+            Assert.That(_game.Hud.IsIntroOpen, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ARestart_SkipsTheMonologue() {
+            yield return WaitUntil(() => {
+                _game.AdvanceIntro();   // Enter through the monologue and the goals
+                return _game.Flow.State == SessionState.Countdown;
+            }, "the countdown");
+            _game.Restart();   // what R does
+            yield return null;
+            Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Countdown), "straight to the 3-2-1, not the intro card");
+            Assert.That(_game.Hud.IsIntroOpen, Is.False);
+            Assert.That(_game.Dialogue.IsOpen, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator TheTime_ShowsMinutesAndSeconds_AndTurnsRedUnderTheWarning() {
             yield return Play();
             Assert.That(_game.Hud.ShowsRideInfo, Is.True);
