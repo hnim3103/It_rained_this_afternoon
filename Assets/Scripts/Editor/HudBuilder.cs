@@ -166,6 +166,8 @@ namespace ItRained.EditorTools {
             so.FindProperty("_menu").objectReferenceValue = menu;
             so.ApplyModifiedPropertiesWithoutUndo();
             gameSo.FindProperty("_hud").objectReferenceValue = view;
+            gameSo.FindProperty("_handTuning").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<ItRained.Player.HandControlTuning>(LevelSeeder.HandTuningPath);   // camera mode
             gameSo.ApplyModifiedPropertiesWithoutUndo();
 
             // The new lines of GameTextTable get their defaults on load; saving writes them into the asset.
