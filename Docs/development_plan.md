@@ -1,7 +1,7 @@
 # Development Plan — It rained this afternoon
 
-> Status (2026-11-13): **Phase 3, content.** Phases 0–2 are done and Gate 2 passed (`v0.2.0-slice`); Phase 3 is
-> mostly built and waits in review (PRs #42–#57), see "Phase 3 status" under its task table. Each phase has its own
+> Status (2026-11-15): **Phase 3 built; Phase 4 next.** Phases 0–2 are done and Gate 2 passed (`v0.2.0-slice`);
+> Phase 3 is built and merged (PRs #42–#63), see "Phase 3 status" under its task table. Each phase has its own
 > implementation plan — see [`plans/README.md`](plans/README.md).
 > Source: [`GDD.md`](GDD.md). Its three diagrams — the decision tree (§3), the 9-script architecture (§9) and the
 > 5-phase roadmap (§10) — were lost when the GDD was exported to Markdown; sections 1, 2 and 4 rebuild them from the
@@ -333,16 +333,16 @@ and the wheel splashes allocated 72 bytes a frame; both now allocate nothing, wi
 | 3.7 | `feat/settings` | Music and effects volume, quality (High or Low), saved | Settings persist across reloads | `game-ui-ux`, `save-systems` |
 | 3.8 | see the plan | Camera control: steer with two hands holding an invisible handlebar, seen by the webcam (MediaPipe Hand Landmarker in a Web Worker); the keyboard keeps working — [`plans/2026-11-12-camera-control.md`](plans/2026-11-12-camera-control.md) | The throwaway test keeps it (30 FPS on Intel UHD with the tracker running); the gestures read reliably in the browser matrix | `prototype-fast`, `input-systems`, `game-ui-ux`, `optimize-web` |
 
-**Phase 3 status (2026-11-13).** Built and in review unless marked open; PR numbers in brackets.
+**Phase 3 status (2026-11-15).** Built and merged unless marked open; PR numbers in brackets.
 
 | # | State |
 |---|---|
 | 3.1 Screens | Menu (title, level select, bike, settings) merged; the HUD and the in-level intro, pause and result screens [#50]; the menu's lighting fix and no tagline [#56] |
 | 3.2 Saves | Merged; tests no longer read the player's saved progress [#51] |
-| 3.3 Levels | Tuned [#43]; a street of its own per level [#45]. **Open:** level 2's fixed seed and the final intro lines, with the designer |
+| 3.3 Levels | Tuned [#43]; a street of its own per level [#45]; Story v2, its dialogue and theme briefs [#60], poses [#62], Minh's intro monologues [#63]; level 3's colonial old quarter [#61]. **Open:** level 2's fixed seed, with the designer |
 | 3.4 Times of day | Done (five presets, lamps at night) |
-| 3.5 Traffic | Models merged; the Cub [#47]; curb riders pull over in rain [#55]. **Open:** green ride-hailing raincoats |
-| 3.6 Street life | **Open:** the rain-only crowd under the awnings |
+| 3.5 Traffic | Models merged; the Cub [#47]; curb riders pull over in rain [#55]; green ride-hailing raincoats [#59] |
+| 3.6 Street life | The rain-only crowd under the awnings [#59] |
 | 3.7 Settings | Volume and quality merged; one volume, not music and effects (there is no music yet) |
 | 3.8 Camera control | Spec [#53]; parked by the designer until the game is finished |
 | Beyond the table | Sound [#49], the Vietnamese single-cylinder engine with four gears [#57], the arrival scenes (merged), the bike picked in the menu [#48] and its colour [#52], the game's name [#46] |
