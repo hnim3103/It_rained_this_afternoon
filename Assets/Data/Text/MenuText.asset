@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: MenuText
   m_EditorClassIdentifier: ItRained::ItRained.UI.MenuText
   _gameTitle: It rained this afternoon
-  _tagline: "M\u1ED9t chi\u1EC1u S\xE0i G\xF2n, tr\u1EDDi \u0111\u1ED5 m\u01B0a\u2026"
   _play: "Ch\u01A1i"
   _levels: "Ch\u1ECDn m\xE0n"
   _bike: "Ch\u1ECDn xe"
@@ -25,3 +24,51 @@ MonoBehaviour:
   _lowQuality: "\u0110\u1ED3 h\u1ECDa nh\u1EB9 (m\xE1y y\u1EBFu)"
   _bikeHint: "Xe n\xE0o c\u0169ng ch\u1EA1y nh\u01B0 nhau, ch\u1EC9 kh\xE1c d\xE1ng."
   _chosen: "\u0111ang d\xF9ng"
+  _colour: "M\xE0u"
+  _inputHeading: "Ch\u1ECDn c\xE1ch \u0111i\u1EC1u khi\u1EC3n"
+  _keyboard: "B\xE0n ph\xEDm"
+  _camera: Camera
+  _inputHint: "B\xE0n ph\xEDm: W A S D, gi\u1EEF E \u0111\u1EC3 m\u1EB7c \xE1o m\u01B0a.\nCamera:
+    hai tay c\u1EA7m tay l\xE1i v\xF4 h\xECnh tr\u01B0\u1EDBc webcam."
+  _inputSetting: "\u0110i\u1EC1u khi\u1EC3n: {0}"
+  _replayGuide: "Xem l\u1EA1i h\u01B0\u1EDBng d\u1EABn"
+  _keyboardHeading: "\u0110i\u1EC1u khi\u1EC3n b\u1EB1ng b\xE0n ph\xEDm"
+  _keyboardControls: "W ho\u1EB7c ph\xEDm l\xEAn: ch\u1EA1y\nA, D ho\u1EB7c ph\xEDm
+    tr\xE1i, ph\u1EA3i: \u0111\u1ED5i l\xE0n\nS ho\u1EB7c Space: phanh\nGi\u1EEF
+    E: m\u1EB7c, c\u1EDFi \xE1o m\u01B0a (d\u1EEBng s\xE1t l\u1EC1 tr\u01B0\u1EDBc)\nEsc:
+    t\u1EA1m d\u1EEBng    R: ch\u01A1i l\u1EA1i"
+  _start: "B\u1EAFt \u0111\u1EA7u"
+  _gotIt: "\u0110\xE3 hi\u1EC3u"
+  _cameraHeading: "L\xE1i b\u1EB1ng camera"
+  _cameraWhy: "Hai tay b\u1EA1n l\xE0 tay l\xE1i: game nh\xECn ch\xFAng qua webcam
+    \u0111\u1EC3 bi\u1EBFt b\u1EA1n ch\u1EA1y, r\u1EBD hay phanh.\nGame d\xF9ng camera
+    \u0111\u1EC3 nh\xECn hai tay b\u1EA1n. H\xECnh \u1EA3nh kh\xF4ng r\u1EDDi kh\u1ECFi
+    m\xE1y b\u1EA1n: kh\xF4ng l\u01B0u, kh\xF4ng g\u1EEDi \u0111i \u0111\xE2u."
+  _cameraOn: "B\u1EADt camera"
+  _cameraAsking: "Tr\xECnh duy\u1EC7t s\u1EBD h\u1ECFi quy\u1EC1n d\xF9ng camera.
+    H\xE3y b\u1EA5m Cho ph\xE9p."
+  _cameraLoading: "\u0110ang t\u1EA3i b\u1ED9 nh\u1EADn di\u1EC7n tay... {0}%\nL\u1EA7n
+    \u0111\u1EA7u kho\u1EA3ng 22 MB, l\u1EA7n sau nhanh h\u01A1n."
+  _cameraCalibrate: "Ng\u1ED3i c\xE1ch m\xE0n h\xECnh m\u1ED9t s\u1EA3i tay. N\u1EAFm
+    hai tay nh\u01B0 \u0111ang c\u1EA7m tay l\xE1i, gi\u1EEF y\xEAn."
+  _practiceHeading: "T\u1EADp th\u1EED t\u1EEBng \u0111\u1ED9ng t\xE1c"
+  _practice:
+  - "N\u1EAFm hai tay: xe ch\u1EA1y"
+  - "Nghi\xEAng tay l\xE1i sang ph\u1EA3i, r\u1ED3i sang tr\xE1i: xe r\u1EBD"
+  - "M\u1EDF hai b\xE0n tay v\u1EC1 ph\xEDa camera: phanh"
+  - "Gi\u01A1 hai tay l\xEAn ngang m\u1EB7t v\xE0 gi\u1EEF: m\u1EB7c \xE1o m\u01B0a"
+  - "B\u1ECF hai tay ra kh\u1ECFi khung h\xECnh: t\u1EA1m d\u1EEBng"
+  - "N\u1EAFm hai tay l\u1EA1i, gi\u1EEF 1 gi\xE2y: ch\u1EA1y ti\u1EBFp"
+  _practiceDone: xong
+  _cameraReady: "Xong! L\xEAn \u0111\u01B0\u1EDDng th\xF4i."
+  _retry: "Th\u1EED l\u1EA1i"
+  _useKeyboard: "D\xF9ng b\xE0n ph\xEDm"
+  _cameraDenied: "Tr\xECnh duy\u1EC7t ch\u01B0a cho game d\xF9ng camera. B\u1EA5m
+    v\xE0o bi\u1EC3u t\u01B0\u1EE3ng camera tr\xEAn thanh \u0111\u1ECBa ch\u1EC9,
+    ch\u1ECDn Cho ph\xE9p, r\u1ED3i th\u1EED l\u1EA1i."
+  _cameraMissing: "Kh\xF4ng t\xECm th\u1EA5y camera."
+  _cameraInsecure: "Camera ch\u1EC9 ch\u1EA1y tr\xEAn trang HTTPS."
+  _cameraFailed: "Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c b\u1ED9 nh\u1EADn di\u1EC7n
+    tay. Ki\u1EC3m tra m\u1EA1ng r\u1ED3i th\u1EED l\u1EA1i."
+  _cameraUnsupported: "Camera ch\u1EC9 d\xF9ng \u0111\u01B0\u1EE3c khi ch\u01A1i
+    tr\xEAn tr\xECnh duy\u1EC7t."
