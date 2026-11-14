@@ -457,6 +457,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.Cameras.ArrivalShot
   _camera: {fileID: 1334360328}
+  _tuning: {fileID: 11400000, guid: 9578d0ba0a79c164baf6dbe7f2a88ea6, type: 2}
   _cockpit: {fileID: 1866795806}
   _standIn: {fileID: 1961358518}
   _minh: {fileID: 2344282463042269904, guid: a05444e65ac01b24ca89598ccf014d68, type: 3}
@@ -468,12 +469,6 @@ MonoBehaviour:
   _atTheDoor: {x: 0, y: 0, z: 0.4}
   _cutWalk: 1.4
   _headHeight: 1.5
-  _arrival: {x: 5, y: 0.7, z: 2.6}
-  _pushIn: 0.6
-  _reverse: {x: 0.5, y: 1.7, z: -0.9}
-  _twoShot: {x: 2.2, y: 1.6, z: 2.2}
-  _twoShotHeight: 1.4
-  _smoothTime: 0.45
   _interiorColor: {r: 1, g: 0.95, b: 0.85, a: 1}
   _interiorIntensity: 6
   _interiorRange: 9
@@ -6407,9 +6402,61 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1238815149050200493, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1762918957053665497, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2057145099591408034, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2592726971223291435, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3356556537942997591, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
       propertyPath: m_Name
       value: HUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 3735541199372927746, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4031829806730467904, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4706991146074353386, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5484215777670869238, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5562614038487859993, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5705555620588291535, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 5875050293409999511, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7149671035060861664, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 8260224397907454436, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8591617760597455935, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
       propertyPath: m_Pivot.x

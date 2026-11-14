@@ -7,15 +7,15 @@ namespace ItRained.Cameras {
     /// <summary>
     /// Films the arrival scene (Docs/story_plan.md §7) by a few filming rules (ShotFraming), with the angles the designer
     /// chose: low at the curb as the bike rides in, Minh getting off with a slow push-in, his close-up as the reverse shot
-    /// over the waiter's shoulder, then each line as a 3/4 two-shot. Every shot stays on one side of the line between the person waiting
-    /// and Minh (180° rule), puts its subject on a third, and the camera eases from shot to shot instead of jumping;
-    /// only the cut to another place is a hard cut.
+    /// from the waiter's side, then each line as a 3/4 two-shot. Every shot has its own lens (CameraTuning), stays on one
+    /// side of the line between the person waiting and Minh (180° rule) and in front of the set's facade; a new shot is a
+    /// cut, and only a small reframing (the push-in, the next speaker a step away) is eased.
     /// </summary>
     public sealed class CutsceneDirector : MonoBehaviour {
         private const float CutDepth = -200f;   // m: the cut's place is built under the street, out of every other shot
-        private const float HardCut = 20f;      // m: a camera target this far away is a cut, not a move
 
         [SerializeField] private Transform _camera;
+        [SerializeField, Tooltip("the shots' lenses, distances and easing (Data/Tuning/CameraTuning.asset)")] private CameraTuning _tuning;
         [SerializeField] private GameObject _cockpit;
         [SerializeField, Tooltip("a Motorbike traffic prefab in the scene: the player's bike seen from outside")] private TrafficVehicle _standIn;
         [SerializeField, Tooltip("Minh, helmet on")] private GameObject _minh;
@@ -27,14 +27,7 @@ namespace ItRained.Cameras {
         [SerializeField, Tooltip("where he stands once off, toward the curb (+X)")] private Vector3 _beside = new Vector3(0.9f, 0f, 0.4f);
         [SerializeField, Tooltip("set space: where Minh walks to on a failure, just outside the door")] private Vector3 _atTheDoor = new Vector3(0f, 0f, 0.4f);
         [SerializeField, Tooltip("m in front of where Minh stops in the cut: the door he walks in by")] private float _cutWalk = 1.4f;
-        [Header("Shots: all on the waiter's right of the waiter–Minh line")]
         [SerializeField, Tooltip("m: eye and head height of a standing person")] private float _headHeight = 1.5f;
-        [SerializeField, Tooltip("the arrival, in the waiter's space: low at the curb up the road, the bike riding at the camera")] private Vector3 _arrival = new Vector3(5f, 0.7f, 2.6f);
-        [SerializeField, Tooltip("m the establishing camera pushes in toward Minh while he gets off")] private float _pushIn = 0.6f;
-        [SerializeField, Tooltip("close-up on Minh: over the waiter's right shoulder, in the space of the waiter facing Minh")] private Vector3 _reverse = new Vector3(0.5f, 1.7f, -0.9f);
-        [SerializeField, Tooltip("a line's 3/4 two-shot, in the space of the speaker looking at Minh: x across the line (+ the waiter's right), z past Minh")] private Vector3 _twoShot = new Vector3(2.2f, 1.6f, 2.2f);
-        [SerializeField, Tooltip("m above the ground the two-shot centres on")] private float _twoShotHeight = 1.4f;
-        [SerializeField, Min(0.01f), Tooltip("s the camera takes to settle on a new shot")] private float _smoothTime = 0.45f;
         [Header("Inside lights: the sets' ceilings do not glow")]
         [SerializeField] private Color _interiorColor = new Color(1f, 0.95f, 0.85f);
         [SerializeField, Min(0f)] private float _interiorIntensity = 6f;
@@ -43,6 +36,7 @@ namespace ItRained.Cameras {
 
         private readonly List<GameObject> _spawned = new List<GameObject>();
         private readonly List<Transform> _cutCast = new List<Transform>();
+        private readonly List<Vector3> _inTheWay = new List<Vector3>();   // where the people at the set stand, for the close-up
         private readonly Dictionary<Transform, Dictionary<string, Transform>> _joints = new Dictionary<Transform, Dictionary<string, Transform>>();
         private IReadOnlyList<Transform> _cast = new Transform[0];
         private RoadTuning _road;
@@ -59,6 +53,8 @@ namespace ItRained.Cameras {
         private Vector3 _subject;
         private Vector3 _fromVelocity;
         private Vector3 _subjectVelocity;
+        private float _fov;
+        private float _fovVelocity;
 
         internal Transform Minh { get; private set; }   // tests
         internal TrafficVehicle StandIn => _standIn;
@@ -67,6 +63,7 @@ namespace ItRained.Cameras {
         internal Vector3 ShotFrom { get; private set; }     // the shot the camera eases toward
         internal Vector3 ShotSubject { get; private set; }
         internal int ShotSide { get; private set; }
+        internal float ShotFov { get; private set; }        // degrees, vertical
 
         /// <summary>The player's bike: the cockpit hidden while filming, and the stand-in's look of the same name (0 if none).</summary>
         public void UseBike(GameObject cockpit, string id) {
@@ -183,10 +180,10 @@ namespace ItRained.Cameras {
                     Walk(Minh, from, door, timeline.PhaseProgress);
                     Establish(waiter, Minh.position + Vector3.up * 1.3f, 1f);
                     break;
-                case CutscenePhase.CloseUp:   // the reverse shot: over the waiter's shoulder onto Minh
+                case CutscenePhase.CloseUp:   // the reverse shot: from the waiter's side onto Minh
                     Stand(bike);
                     Settle();
-                    OverShoulder(waiter, _reverse, Minh);
+                    CloseUp(waiter);
                     break;
                 case CutscenePhase.Lines:
                     if (EmptyDoor) {
@@ -210,11 +207,40 @@ namespace ItRained.Cameras {
         }
 
         // Shot 1 (designer, 2026-11-06, option C): low at the curb up the road on the waiter's right, the bike riding at the
-        // camera with the waiter standing at the door; the camera pushes in a little as Minh gets off.
+        // camera with the waiter standing at the door; the camera pushes in a little as Minh gets off. It stands at the
+        // curb wherever the waiter does (deep inside a café, it would film a wall), with the bike on the third away from the set.
         private void Establish(Transform waiter, Vector3 subject, float pushIn) {
-            Vector3 from = waiter.TransformPoint(_arrival);
-            from += (subject - from).normalized * (_pushIn * pushIn);
-            Aim(from, subject, 0);
+            Vector3 at = _tuning.ArrivalFrom;
+            Vector3 from = waiter.TransformPoint(new Vector3(at.x, at.y, 0f));
+            if (_road != null) {
+                from.x = _road.CurbX - at.z;   // the street runs along world Z
+            }
+            from += (subject - from).normalized * (_tuning.ArrivalPushIn * pushIn);
+            Aim(from, subject, ThirdAwayFrom(from, subject, _set.position), _tuning.ArrivalFov);
+        }
+
+        // Shot 2: Minh's reaction on a long lens, from the waiter's side of him and a little off the line on the waiter's
+        // right, so a waiter standing close is a shoulder at the frame's edge and never a back across it; the camera steps
+        // farther round, up to side-on, while anyone stands between it and Minh.
+        private void CloseUp(Transform waiter) {
+            Vector3 head = Minh.position + Vector3.up * _headHeight;
+            Vector3 toWaiter = waiter.position - Minh.position;
+            toWaiter.y = 0f;
+            Quaternion line = Quaternion.LookRotation(toWaiter.sqrMagnitude > 1e-4f ? toWaiter : Minh.forward);
+            _inTheWay.Clear();
+            foreach (Transform person in _cast) {
+                if (person.gameObject.activeInHierarchy) {
+                    _inTheWay.Add(person.position);
+                }
+            }
+            Vector3 from = head;
+            for (float angle = _tuning.CloseUpAngle; angle <= 90f; angle += _tuning.CloseUpAngleStep) {
+                from = InFront(head + line * Quaternion.Euler(0f, -angle, 0f) * Vector3.forward * _tuning.CloseUpDistance);
+                if (!ShotFraming.IsBlocked(from, head, _inTheWay, _tuning.SightRadius)) {
+                    break;
+                }
+            }
+            Aim(from, head, ThirdAwayFrom(from, head, waiter.position), _tuning.CloseUpFov);
         }
 
         // A line (designer, 2026-11-06, option 3): a 3/4 two-shot from past Minh on the waiter's right of the line, both in
@@ -226,60 +252,73 @@ namespace ItRained.Cameras {
             Transform listener = inCut ? _cutMinh : Minh;
             if (speaker < 0 || speaker >= people.Count) {   // a caption: the wide shot of the place
                 if (inCut) {
-                    Aim(_cut.TransformPoint(_scene.CutCamera), _cut.position + Vector3.up, 0);
+                    Aim(_cut.TransformPoint(_scene.CutCamera), _cut.position + Vector3.up, 0, _tuning.RoomFov);
                 }
                 return;
             }
-            if (inCut) {   // a room: its own camera, which the set's builder placed inside the walls
-                Vector3 middle = (people[speaker].position + listener.position) * 0.5f + Vector3.up * _twoShotHeight;
-                Aim(_cut.TransformPoint(_scene.CutCamera), middle, 0);
+            if (inCut) {   // a room: its own camera, which the set's builder placed inside the walls, close to the people
+                Vector3 inRoom = _cut.TransformPoint(_scene.CutCamera);
+                Vector3 chest = Vector3.up * _tuning.TwoShotHeight;
+                Aim(inRoom, ShotFraming.Between(inRoom, people[speaker].position + chest, listener.position + chest), 0, _tuning.RoomFov);
                 return;
             }
-            TwoShot(people[speaker], listener);
-        }
-
-        private void TwoShot(Transform speaker, Transform listener) {
-            Vector3 toListener = listener.position - speaker.position;
+            Vector3 toListener = listener.position - people[speaker].position;
             toListener.y = 0f;
-            Quaternion facing = Quaternion.LookRotation(toListener.sqrMagnitude > 1e-4f ? toListener : speaker.forward);
-            Vector3 middle = (speaker.position + listener.position) * 0.5f + Vector3.up * _twoShotHeight;
-            Aim(listener.position + facing * _twoShot, middle, 0);
+            Quaternion facing = Quaternion.LookRotation(toListener.sqrMagnitude > 1e-4f ? toListener : people[speaker].forward);
+            TwoShot(InFront(listener.position + facing * _tuning.TwoShotFrom), people[speaker], listener);
         }
 
-        // Over `near`'s shoulder onto `far`: the shoulder fills one side of the frame, `far` takes the third on the other.
-        private void OverShoulder(Transform near, Vector3 offset, Transform far) {
-            Vector3 head = far.position + Vector3.up * _headHeight;
-            Vector3 toFar = head - near.position;
-            toFar.y = 0f;
-            Quaternion facing = Quaternion.LookRotation(toFar.sqrMagnitude > 1e-4f ? toFar : near.forward);
-            Vector3 from = near.position + facing * offset;
-            Vector3 shoulder = near.position + Vector3.up * (_headHeight - 0.1f);
-            Vector3 right = Quaternion.LookRotation(head - from) * Vector3.right;
-            Aim(from, head, Vector3.Dot(right, shoulder - from) < 0f ? 1 : -1);
+        // Both people either side of the centre, on a lens long enough that a speaker far inside the set is still read.
+        private void TwoShot(Vector3 from, Transform speaker, Transform listener) {
+            Vector3 a = speaker.position + Vector3.up * _tuning.TwoShotHeight;
+            Vector3 b = listener.position + Vector3.up * _tuning.TwoShotHeight;
+            float fov = ShotFraming.FovToHold(from, a, b, _lens != null ? _lens.aspect : 16f / 9f, _tuning.TwoShotFill);
+            Aim(from, ShotFraming.Between(from, a, b), 0, Mathf.Clamp(fov, _tuning.TwoShotMinFov, _tuning.TwoShotMaxFov));
         }
 
-        private void Aim(Vector3 from, Vector3 subject, int side) {
+        // The third that keeps `other` (the set, the waiter's shoulder) on the far side of the frame from the subject.
+        private static int ThirdAwayFrom(Vector3 from, Vector3 subject, Vector3 other) {
+            Vector3 right = Quaternion.LookRotation(subject - from) * Vector3.right;
+            return Vector3.Dot(right, other - from) < 0f ? 1 : -1;
+        }
+
+        // Never behind the set's front: there the camera films from inside a wall.
+        private Vector3 InFront(Vector3 point) {
+            Vector3 local = Quaternion.Inverse(_set.rotation) * (point - _set.position);
+            local.z = Mathf.Max(local.z, _tuning.FacadeGap);
+            return SetPoint(local);
+        }
+
+        private void Aim(Vector3 from, Vector3 subject, int side, float fov) {
             ShotFrom = from;
             ShotSubject = subject;
             ShotSide = side;
+            ShotFov = fov;
         }
 
-        // The camera eases toward the shot (critically damped), except on the first frame and on a cut to another place.
+        // A new shot is a cut (so is the first frame); a shot a step away, like the push-in, is eased onto (critically damped).
         private void Film(float dt) {
-            if (_snap || Vector3.Distance(_from, ShotFrom) > HardCut) {
+            if (_snap || Vector3.Distance(_from, ShotFrom) > _tuning.CutDistance) {
                 _from = ShotFrom;
                 _subject = ShotSubject;
+                _fov = ShotFov;
                 _fromVelocity = Vector3.zero;
                 _subjectVelocity = Vector3.zero;
+                _fovVelocity = 0f;
                 _snap = false;
             }
             else {
-                _from = Vector3.SmoothDamp(_from, ShotFrom, ref _fromVelocity, _smoothTime, Mathf.Infinity, dt);
-                _subject = Vector3.SmoothDamp(_subject, ShotSubject, ref _subjectVelocity, _smoothTime * 0.6f, Mathf.Infinity, dt);
+                float time = _tuning.ShotSmoothTime;
+                _from = Vector3.SmoothDamp(_from, ShotFrom, ref _fromVelocity, time, Mathf.Infinity, dt);
+                _subject = Vector3.SmoothDamp(_subject, ShotSubject, ref _subjectVelocity, time * 0.6f, Mathf.Infinity, dt);
+                _fov = Mathf.SmoothDamp(_fov, ShotFov, ref _fovVelocity, time, Mathf.Infinity, dt);
             }
-            float fov = _lens != null ? _lens.fieldOfView : 60f;
-            float aspect = _lens != null ? _lens.aspect : 16f / 9f;
-            _camera.SetPositionAndRotation(_from, ShotFraming.Thirds(_from, _subject, fov, aspect, ShotSide));
+            float aspect = 16f / 9f;
+            if (_lens != null) {
+                _lens.fieldOfView = _fov;
+                aspect = _lens.aspect;
+            }
+            _camera.SetPositionAndRotation(_from, ShotFraming.Thirds(_from, _subject, _fov, aspect, ShotSide));
         }
 
         private void PoseAll(IReadOnlyList<Transform> people, IReadOnlyList<string> poses) {
