@@ -93,6 +93,25 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
+        public IEnumerator TheChosenBikesEngineIsHeard() {
+            Assert.That(_audio.EngineIdle.clip.name, Is.EqualTo("EngineIdleLoop"), "the Dream, with nothing chosen");
+            var store = new MemoryStore();
+            store.SetString("bike", "Vision");
+            GameManager.StoreOverride = store;
+            try {
+                yield return SceneManager.LoadSceneAsync("Main");
+            } finally {
+                GameManager.StoreOverride = new MemoryStore();
+            }
+            _audio = Object.FindFirstObjectByType<GameManager>().AudioDirector;
+            yield return null;
+            yield return null;
+            Assert.That(_audio.EngineIdle.clip.name, Is.EqualTo("VisionEngineIdleLoop"));
+            Assert.That(_audio.Engine.clip.name, Is.EqualTo("VisionEngineLoop"));
+            AssertLoopsArePlaying("on the Vision");
+        }
+
+        [UnityTest]
         public IEnumerator EveryCrashAndHonkIsPlayed_AlsoAfterARestart() {
             var played = new List<Cue>();
             _audio.Live.Played += played.Add;

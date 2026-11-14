@@ -4,11 +4,12 @@ using UnityEngine;
 
 namespace ItRained.Audio {
     /// <summary>
-    /// One attempt's mix: the loops' levels fading toward AudioMix's targets, the engine's revs climbing through its gears,
-    /// and a one-shot for every game event.
+    /// One attempt's mix: the loops' levels fading toward AudioMix's targets, the revs of the bike's engine (through its
+    /// gears, or held by its CVT), and a one-shot for every game event.
     /// </summary>
     public sealed class LiveMix {
         private readonly AudioMix _mix;
+        private readonly EngineProfile _engine;
         private readonly System.Random _random;
         private MixLevels _levels;
         private bool _isThunderDue;
@@ -18,10 +19,11 @@ namespace ItRained.Audio {
         private int _gear;          // 0 = 1st
         private float _shiftLeft;   // s of the gear change still to go
 
-        public LiveMix(AudioMix mix, int seed) {
+        public LiveMix(AudioMix mix, EngineProfile engine, int seed) {
             _mix = mix;
+            _engine = engine;
             _random = new System.Random(seed);
-            _levels.EngineRpm = mix.IdleRpm;
+            _levels.EngineRpm = engine.IdleRpm;
         }
 
         public event Action<Cue> Played;
@@ -71,27 +73,28 @@ namespace ItRained.Audio {
 
         public void Play(Cue cue) => Played?.Invoke(cue);
 
-        // The revs follow the speed within a gear and fall at each change up, where the engine dips and the pedal clunks.
+        // The revs follow the speed within a gear and fall at each change up, where the engine dips and the pedal clunks;
+        // a CVT has one gear and never changes.
         private void TickEngine(float dt, MixState state) {
             float speed = Mathf.Clamp01(state.Speed);
-            int gear = _mix.Gear(_gear, speed);
+            int gear = _engine.Gear(_gear, speed);
             if (gear == _gear) {
                 _shiftLeft = Mathf.Max(0f, _shiftLeft - dt);
             } else {
                 _gear = gear;
-                _shiftLeft = _mix.ShiftTime;
+                _shiftLeft = _engine.ShiftTime;
                 if (state.EngineOn) {
                     Play(Cue.GearShift);
                 }
             }
-            float rpm = Mathf.MoveTowards(_levels.EngineRpm, _mix.Rpm(gear, speed, state.Throttle), _mix.RevSpeed * dt);
-            float volume = _levels.Engine * _mix.ShiftGain(_shiftLeft);
-            float run = _mix.RunShare(rpm);
+            float rpm = Mathf.MoveTowards(_levels.EngineRpm, _engine.Rpm(gear, speed, state.Throttle), _engine.RevSpeed * dt);
+            float volume = _levels.Engine * _engine.Volume * _engine.ShiftGain(_shiftLeft);
+            float run = _engine.RunShare(rpm);
             _levels.EngineRpm = rpm;
             _levels.EngineIdle = volume * Mathf.Sqrt(1f - run);   // equal power: the two loops are different sounds
             _levels.EngineRun = volume * Mathf.Sqrt(run);
-            _levels.EngineIdlePitch = rpm / _mix.IdleLoopRpm;
-            _levels.EngineRunPitch = rpm / _mix.RunLoopRpm;
+            _levels.EngineIdlePitch = rpm / _engine.IdleLoopRpm;
+            _levels.EngineRunPitch = rpm / _engine.RunLoopRpm;
         }
 
         private void Thunder() {

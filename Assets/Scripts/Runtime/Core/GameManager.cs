@@ -278,7 +278,7 @@ namespace ItRained.Core {
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
             _director.Begin();
-            _audio.Begin(seed);
+            _audio.Begin(seed, _progress.Bike);
         }
 
         private void HandleSessionKeys() {
