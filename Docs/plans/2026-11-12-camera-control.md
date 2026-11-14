@@ -1,7 +1,7 @@
 # Camera control — design
 
 **Status:** design approved by the designer (2026-11-12); spec reviewed and approved the same day (section 10 holds
-the review's changes); the task list is section 11. Task 1 is being built. Phase 3, task 3.8 ([`../development_plan.md`](../development_plan.md)).
+the review's changes); the task list is section 11. Tasks 2–4 are built, with the input choice and first-time guide of section 12 (2026-11-15). Phase 3, task 3.8 ([`../development_plan.md`](../development_plan.md)).
 
 A second way to ride: the webcam watches the player's two hands holding an invisible handlebar. The keyboard stays as
 it is and keeps working during camera rides. Levels, rules and stars are the same in both modes.
@@ -252,3 +252,44 @@ One branch and one pull request each. Skills: `prototype-fast` (task 1), `input-
 - [ ] The browser matrix of section 6, Gate 2 with camera mode on, the hand model's licence, the host's headers for
       `.wasm` and `.mjs`; development plan §0 row, §3.1, §7 risks.
 
+
+## 12. Input choice and first-time guide (designer, 2026-11-15)
+
+"In the menu, when the player presses Play, they should choose the input method — especially the camera method, which
+should have an FTUE." This replaces the settings toggle of section 2 (steps 1–3); riding, the hints and leaving camera
+mode stay as written. Built with tasks 2–4 on `feat/camera-control`.
+
+**Flow.** Play (or a level card) → the first time only, **Chọn cách điều khiển**: *Bàn phím* or *Camera*, saved in
+`Progress` (`settings.camera`: −1 not chosen, 0 keyboard, 1 camera). Later Plays go straight on with the saved choice.
+Settings gets *Điều khiển: Bàn phím / Camera* (opens the same choice, saves only) and *Xem lại hướng dẫn* (replays the
+chosen method's guide, then back to Settings).
+
+- **Keyboard:** a one-screen controls card the first time (`guide.keyboard`), *Bắt đầu* starts the level.
+- **Camera:** the setup screen (`CameraSetupScreen`, rules in `CameraSetup`, steps `CameraSetupStep`). The first time
+  (`guide.camera`, saved when the guide ends): **Why** (what the camera is for, the privacy line, *Bật camera* or *Dùng
+  bàn phím*) → **Asking** (the browser's prompt) → **Loading** (percent) → **Calibrating** (fill bar) → the practice, each
+  line ticked off when performed, in order: grip = go, tilt both ways = steer, both palms open = brake, both hands raised
+  to the face and held = raincoat, hands out of view = pause, both fists held = resume → **Done**, and the level starts
+  with the camera on. Later Plays: Asking → Loading → Calibrating → the level.
+- A tracker that cannot run (Denied, NoCamera, Insecure, Failed, Unsupported) shows why (section 4's lines), with *Thử
+  lại* (not for Unsupported or Insecure) and *Dùng bàn phím*, which saves the keyboard and goes on with it.
+
+**Changes to sections 1–4.**
+- `TrackerState.Asking = 8`: `hand-tracker.js` asks for the camera **before** loading the worker and the tracker files,
+  so a player who refuses downloads nothing. The worker downloads the `.wasm` and the model itself to report progress
+  (`HandTracking_Progress`), handing them to MediaPipe as a blob URL and a buffer. The buffer layout stays 88 floats.
+- `IHandTracker.Start(HandControlTuning)`: the camera size and the detection rate come from the tuning.
+- A grip (start, resume, the last practice step) counts only after the hands let go: fists carried over from the
+  calibration into the intro start nothing. Fists advance the intro one line at a time, like Enter.
+- The hands pause the ride once per absence (`WentAway`): after Esc resumes it, hands still out of view do not pause
+  again, so the keyboard can always take over.
+- New `HandControlTuning` knobs: practice hold 0.6 s, practice steer 0.5 each way.
+
+**Tracker files.** Git LFS is not installed on the development machine, so the four vendored files stay out of Git
+(`Assets/StreamingAssets/HandTracking/.gitignore`); `RawAssets/HandTracking/fetch_hand_tracker.py` fetches them (pinned,
+SHA-256 checked) before a Web build, and `.gitattributes` already routes `*.wasm` and `*.task` there through LFS for
+when it is. Without them, camera mode reports Failed and offers the keyboard.
+
+**Tests.** EditMode: `CameraSetupTests` (the guide's order, problems, later Plays), `ProgressTests` (the choice and the
+guides are saved), the menu lines' glyphs in `GameTextTests`. PlayMode: `MenuInputSceneTests` (the first Play asks; the
+camera in the Editor explains and offers the keyboard), `CameraRideSceneTests` (section 6's four).
