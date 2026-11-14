@@ -23,6 +23,16 @@ MonoBehaviour:
     Cockpit: {fileID: 4247371594204175551, guid: 0e88711ecf2b08e4dae81fb072d6e5a5, type: 3}
     CockpitBody: 12
     StandInBody: 28
+  - Id: Wave
+    Name: Honda Wave
+    Cockpit: {fileID: 150142938581909377, guid: fcafddb6e173144c9bc14916e4956d80, type: 3}
+    CockpitBody: 14
+    StandInBody: 14
+  - Id: Vision
+    Name: Honda Vision
+    Cockpit: {fileID: 150142938581909377, guid: 34f9633ca65f070b2b91cd98a7ff8fb9, type: 3}
+    CockpitBody: 2
+    StandInBody: 2
   _colours:
   - Name: "M\xE0u g\u1ED1c"
     Swatch: -1
