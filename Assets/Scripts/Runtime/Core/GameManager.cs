@@ -231,8 +231,9 @@ namespace ItRained.Core {
             _statusBars.Apply(_status.Meter);
             _dialogue.Apply(Time.deltaTime);
             string hint = _flow.State != SessionState.Playing ? string.Empty
-                : _hints != null ? _hintTuning.TextFor(_hints.Current, _text)
-                : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn ? _text.PullOverHint   // levels 2-7
+                : _hints != null ? _hintTuning.TextFor(_hints.Current, _text, UsesHands)
+                : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn
+                    ? UsesHands ? _text.PullOverHintHands : _text.PullOverHint   // levels 2-7
                 : string.Empty;
             _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
             _mirror.enabled = _quality.RendersMirror(Time.frameCount); // a skipped frame keeps the last mirror image

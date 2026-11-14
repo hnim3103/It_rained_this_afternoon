@@ -34,6 +34,15 @@ namespace ItRained.Core {
         [SerializeField] private string _holdRaincoatHint = "Giữ E để mặc áo mưa";
         [SerializeField] private string _backToSpeedHint = "Nhìn gương trái trước khi ra làn ngoài";
 
+        [Header("Camera mode (camera-control plan §2; drafts)")]
+        [SerializeField] private string _startHintHands = "Nhấn Enter, hoặc nắm hai tay giữ 1 giây để bắt đầu";
+        [SerializeField, Tooltip("under the pause title when the hands left the camera")] private string _handsResumeHint = "Nắm hai tay để chạy tiếp.";
+        [SerializeField] private string _throttleHintHands = "Nắm hai tay như cầm tay lái để chạy";
+        [SerializeField] private string _changeLaneHintHands = "Nghiêng tay lái sang trái để ra làn ngoài";
+        [SerializeField, Tooltip("level 1's pull-over step and levels 2–7's rain hint")] private string _pullOverHintHands = "Mưa rồi! Nghiêng phải vào lề, mở hai bàn tay để phanh";
+        [SerializeField] private string _holdRaincoatHintHands = "Giơ hai tay lên ngang mặt và giữ để mặc áo mưa";
+        [SerializeField] private string _backToSpeedHintHands = "Nắm hai tay lại để chạy tiếp";
+
         [SerializeField, Tooltip("HUD bar label")] private string _wetLabel = "Ướt";
         [SerializeField, Tooltip("HUD bar label")] private string _embarrassmentLabel = "Quê";
 
@@ -55,6 +64,13 @@ namespace ItRained.Core {
         public string ChangeLaneHint => _changeLaneHint;
         public string HoldRaincoatHint => _holdRaincoatHint;
         public string BackToSpeedHint => _backToSpeedHint;
+        public string StartHintHands => _startHintHands;
+        public string HandsResumeHint => _handsResumeHint;
+        public string ThrottleHintHands => _throttleHintHands;
+        public string ChangeLaneHintHands => _changeLaneHintHands;
+        public string PullOverHintHands => _pullOverHintHands;
+        public string HoldRaincoatHintHands => _holdRaincoatHintHands;
+        public string BackToSpeedHintHands => _backToSpeedHintHands;
         public string WetLabel => _wetLabel;
         public string EmbarrassmentLabel => _embarrassmentLabel;
 

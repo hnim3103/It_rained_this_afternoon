@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using ItRained.Core;
+using ItRained.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -9,6 +10,8 @@ namespace ItRained.Tests {
     public sealed class GameTextTests {
         private const string TextPath = "Assets/Data/Text/GameText.asset";
         private const string FontPath = "Assets/Fonts/BeVietnamPro-Regular SDF.asset";
+        private const string MenuTextPath = "Assets/Data/Text/MenuText.asset";
+        private const string BoldPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
 
         private static GameTextTable Text() {
             var text = AssetDatabase.LoadAssetAtPath<GameTextTable>(TextPath);
@@ -50,6 +53,31 @@ namespace ItRained.Tests {
         [Test]
         public void TheIntroMonologue_IsSaidByMinh() {   // story_plan.md §2b
             Assert.That(Text().PlayerName, Is.EqualTo("Minh"));
+        }
+
+        [Test]
+        public void CameraMode_UsesTheCameraLines() {   // TutorialHints, camera-control plan §2
+            GameTextTable text = Text();
+            var hints = UnityEngine.ScriptableObject.CreateInstance<TutorialHints>();
+            Assert.That(hints.TextFor(HintStep.Throttle, text, true), Is.EqualTo(text.ThrottleHintHands));
+            Assert.That(hints.TextFor(HintStep.PullOver, text, true), Is.EqualTo(text.PullOverHintHands));
+            Assert.That(hints.TextFor(HintStep.Throttle, text), Is.EqualTo(text.ThrottleHint), "the keyboard keeps its lines");
+            UnityEngine.Object.DestroyImmediate(hints);
+        }
+
+        [Test]
+        public void EveryMenuLine_IsFilledIn_AndHasItsGlyphsInTheVietnameseFont() {   // the menu uses the bold cut
+            var menu = AssetDatabase.LoadAssetAtPath<MenuText>(MenuTextPath);
+            Assert.That(menu, Is.Not.Null, $"{MenuTextPath} — run It Rained/UI/Build Menu Scene");
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(BoldPath);
+            var lines = new List<string>(Lines(menu));
+            lines.AddRange(menu.Practice);
+            Assert.That(menu.Practice.Length, Is.EqualTo(6), "one line per practised gesture");
+            foreach (string line in lines) {
+                Assert.That(line, Is.Not.Empty);
+                bool all = font.HasCharacters(line.Replace("\n", ""), out List<char> missing);
+                Assert.That(all, Is.True, $"\"{line}\" is missing: {string.Join(" ", missing ?? new List<char>())}");
+            }
         }
 
         [Test]

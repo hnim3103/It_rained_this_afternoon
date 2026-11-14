@@ -105,6 +105,7 @@ namespace ItRained.EditorTools {
             // Pause: three buttons, the first selected on open (arrows and Enter, or the mouse).
             Transform pause = Screen(hud.transform, "PauseScreen", new Vector2(0.35f, 0.25f), new Vector2(0.65f, 0.75f), out GameObject pauseRoot);
             TMP_Text pauseTitle = Centred(Blocks.Label(pause, "Title", "", 72f, Blocks.Yellow, 100f));
+            TMP_Text pauseHint = Centred(Blocks.Label(pause, "Hint", "", 34f, Blocks.Cream, 50f), regular);   // camera mode
             UnityEngine.UI.Button resume = Blocks.Button(pause, "ResumeButton", 84f, 40f);
             UnityEngine.UI.Button pauseRetry = Blocks.Button(pause, "RetryButton", 84f, 40f);
             UnityEngine.UI.Button pauseMenu = Blocks.Button(pause, "MenuButton", 84f, 40f);
@@ -153,6 +154,7 @@ namespace ItRained.EditorTools {
             so.FindProperty("_introStart").objectReferenceValue = introStart;
             so.FindProperty("_pause").objectReferenceValue = pauseRoot;
             so.FindProperty("_pauseTitle").objectReferenceValue = pauseTitle;
+            so.FindProperty("_pauseHint").objectReferenceValue = pauseHint;
             so.FindProperty("_resume").objectReferenceValue = resume;
             so.FindProperty("_pauseRetry").objectReferenceValue = pauseRetry;
             so.FindProperty("_pauseMenu").objectReferenceValue = pauseMenu;

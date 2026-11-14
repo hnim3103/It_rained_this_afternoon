@@ -13,13 +13,14 @@ namespace ItRained.UI {
         public int OutwardDoneLane => _outwardDoneLane;
         public float FadeTime => _fadeTime;
 
-        public string TextFor(HintStep step, GameTextTable text) {
+        /// <param name="hands">camera mode: the gestures' wording</param>
+        public string TextFor(HintStep step, GameTextTable text, bool hands = false) {
             switch (step) {
-                case HintStep.Throttle: return text.ThrottleHint;
-                case HintStep.ChangeLane: return text.ChangeLaneHint;
-                case HintStep.PullOver: return text.PullOverHint;
-                case HintStep.HoldRaincoat: return text.HoldRaincoatHint;
-                case HintStep.BackToSpeed: return text.BackToSpeedHint;
+                case HintStep.Throttle: return hands ? text.ThrottleHintHands : text.ThrottleHint;
+                case HintStep.ChangeLane: return hands ? text.ChangeLaneHintHands : text.ChangeLaneHint;
+                case HintStep.PullOver: return hands ? text.PullOverHintHands : text.PullOverHint;
+                case HintStep.HoldRaincoat: return hands ? text.HoldRaincoatHintHands : text.HoldRaincoatHint;
+                case HintStep.BackToSpeed: return hands ? text.BackToSpeedHintHands : text.BackToSpeedHint;
                 default: return string.Empty;
             }
         }

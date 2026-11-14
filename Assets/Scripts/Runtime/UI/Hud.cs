@@ -32,6 +32,7 @@ namespace ItRained.UI {
         [Header("Pause")]
         [SerializeField] private GameObject _pause;
         [SerializeField] private TMP_Text _pauseTitle;
+        [SerializeField, Tooltip("camera mode: how to resume a pause the hands caused")] private TMP_Text _pauseHint;
         [SerializeField] private UnityEngine.UI.Button _resume;
         [SerializeField] private UnityEngine.UI.Button _pauseRetry;
         [SerializeField] private UnityEngine.UI.Button _pauseMenu;
@@ -151,6 +152,9 @@ namespace ItRained.UI {
                     break;
                 case SessionState.Paused:
                     selected = _resume.gameObject;
+                    if (_pauseHint != null) {   // null until the HUD is rebuilt
+                        _pauseHint.SetText(_game.HandPaused ? _text.HandsResumeHint : string.Empty);
+                    }
                     break;
                 case SessionState.Result:
                     ShowResult(run, status);
@@ -165,7 +169,7 @@ namespace ItRained.UI {
         private void ShowGoals(bool show, LevelConfig level) {
             _introGoals.SetText(show ? string.Format(_text.Goals, level.Distance, level.TimeLimit, level.WetLimit, level.EmbarrassmentLimit)
                 : string.Empty);
-            _introStart.SetText(show ? _text.StartHint : string.Empty);
+            _introStart.SetText(show ? _game.UsesHands ? _text.StartHintHands : _text.StartHint : string.Empty);
         }
 
         private void ShowResult(LevelRun run, StatusMeter status) {
