@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 413b34a3385b499e98ddbbb6ee097aa5, type: 3}
+  m_Name: WaveEngine
+  m_EditorClassIdentifier: ItRained::ItRained.Audio.EngineProfile
+  _idleLoop: {fileID: 8300000, guid: 20cfb4d838ba4fca9bd55d7e0daed2c2, type: 3}
+  _runLoop: {fileID: 8300000, guid: 2ccc3cb75d1b42aba05e657aedb38031, type: 3}
+  _idleLoopRpm: 1500
+  _runLoopRpm: 4600
+  _crossfadeRpm:
+    _min: 1900
+    _max: 3000
+  _volume: 1.1
+  _idleRpm: 1500
+  _revSpeed: 12000
+  _gearTopSpeeds:
+  - 0.35
+  - 0.59
+  - 0.81
+  - 1
+  _downshift: 0.8
+  _shiftRpm: 6200
+  _clutchRpm: 3000
+  _shiftTime: 0.2
+  _shiftDip: 0.35
+  _isCvt: 0
+  _cvtHoldRpm:
+    _min: 5000
+    _max: 5800
+  _cvtCoastRpm: 4200
