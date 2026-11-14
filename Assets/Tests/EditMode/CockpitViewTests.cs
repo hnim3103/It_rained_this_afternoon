@@ -26,6 +26,8 @@ namespace ItRained.Tests {
 
         [TestCase("CockpitDream")]
         [TestCase("CockpitCub")]
+        [TestCase("CockpitWave")]
+        [TestCase("CockpitVision")]
         public void AtTheWidestView_TheBikeFillsTheBottomOfTheFrameBetweenTheArms(string cockpit) {
             List<Vector3> triangles = WorldTriangles(Cockpit(cockpit).transform.Find("Front"));
             foreach (float sideways in new[] { -0.15f, 0f, 0.15f }) {   // slope to the side: inside the handlebar cover
@@ -37,6 +39,8 @@ namespace ItRained.Tests {
 
         [TestCase("CockpitDream")]
         [TestCase("CockpitCub")]
+        [TestCase("CockpitWave")]
+        [TestCase("CockpitVision")]
         public void AtTheWidestView_EveryArmLeavesTheFrameBeforeItsCutEnd(string cockpit) {
             int arms = 0;
             foreach (MeshFilter filter in Cockpit(cockpit).GetComponentsInChildren<MeshFilter>(true)) {
@@ -67,6 +71,8 @@ namespace ItRained.Tests {
 
         // The frame every bike shares (designer, 2026-11-13): the look may differ, what the rider sees may not.
         [TestCase("CockpitCub")]
+        [TestCase("CockpitWave")]
+        [TestCase("CockpitVision")]
         public void EveryBike_HasTheDreamsMirrors_SamePlaceSameGlass(string cockpit) {
             foreach (string glass in new[] { "MirrorGlassL", "MirrorGlassR" }) {
                 List<Vector3> dream = WorldTriangles(Part("CockpitDream", glass));
@@ -77,6 +83,8 @@ namespace ItRained.Tests {
         }
 
         [TestCase("CockpitCub")]
+        [TestCase("CockpitWave")]
+        [TestCase("CockpitVision")]
         public void EveryBike_HidesAsMuchOfTheRoadAsTheDream(string cockpit) {
             float dream = HiddenShare("CockpitDream");
             Assert.That(HiddenShare(cockpit), Is.EqualTo(dream).Within(0.03f), $"{cockpit}: share of the fast view it covers");

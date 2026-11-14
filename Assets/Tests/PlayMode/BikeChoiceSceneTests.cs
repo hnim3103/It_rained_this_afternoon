@@ -31,11 +31,19 @@ namespace ItRained.Tests {
             Object.FindObjectsByType<Cockpit>(FindObjectsSortMode.None).Where(c => c.gameObject.activeInHierarchy).ToArray();
 
         [UnityTest]
-        public IEnumerator PickingTheCub_RidesTheCubCockpit_AndArrivesOnACub() {
-            yield return Load("Cub");
-            Assert.That(_game.Cockpit.name, Is.EqualTo("CockpitCub"));
+        public IEnumerator PickingTheCub_RidesTheCubCockpit_AndArrivesOnACub() => RidesAndArrivesOn("Cub");
+
+        [UnityTest]
+        public IEnumerator PickingTheWave_RidesTheWaveCockpit_AndArrivesOnAWave() => RidesAndArrivesOn("Wave");
+
+        [UnityTest]
+        public IEnumerator PickingTheVision_RidesTheVisionCockpit_AndArrivesOnAVision() => RidesAndArrivesOn("Vision");
+
+        private IEnumerator RidesAndArrivesOn(string bike) {
+            yield return Load(bike);
+            Assert.That(_game.Cockpit.name, Is.EqualTo($"Cockpit{bike}"));
             Assert.That(ActiveCockpits(), Is.EqualTo(new[] { _game.Cockpit }), "only the chosen cockpit, the scene's Dream is gone");
-            Assert.That(_game.Director.StandIn.Looks[_game.Director.Look].name, Is.EqualTo("Cub"), "the arrival scene's bike");
+            Assert.That(_game.Director.StandIn.Looks[_game.Director.Look].name, Is.EqualTo(bike), "the arrival scene's bike");
         }
 
         [UnityTest]
