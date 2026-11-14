@@ -51,6 +51,21 @@ namespace ItRained.Tests {
             }
         }
 
+        [TestCase(3, 5)]   // a level street of three segments, five alive (GameTuning)
+        [TestCase(4, 5)]   // level 1's four
+        [TestCase(3, 4)]
+        public void TheTreadmillPoolsEnoughCopies_ForAnyRunOfShownSegments(int kinds, int shown) {
+            int copies = ItRained.Environment.StreetTreadmill.CopiesPerKind(kinds, shown);
+            for (int seed = 0; seed < 200; seed++) {
+                var sequence = new SegmentSequence(kinds, seed);
+                int[] street = Enumerable.Range(-kinds, Pieces + kinds).Select(sequence.At).ToArray();
+                for (int n = 0; n + shown <= street.Length; n++) {
+                    int most = street.Skip(n).Take(shown).GroupBy(kind => kind).Max(group => group.Count());
+                    Assert.That(most, Is.LessThanOrEqualTo(copies), $"seed {seed}, pieces {n}–{n + shown - 1}");
+                }
+            }
+        }
+
         [Test]
         public void EveryBlockOfFour_ShowsAllFourSegments() {
             int[] street = Street(11);

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ItRained.Audio;
 using ItRained.Core;
 using ItRained.Player;
 using TMPro;
@@ -18,6 +19,7 @@ namespace ItRained.UI {
         [SerializeField] private MenuText _text;
         [SerializeField, Tooltip("levels 1–7 in order")] private LevelConfig[] _levels;
         [SerializeField] private BikeCatalog _bikes;
+        [SerializeField, Tooltip("the button click")] private AudioMix _mix;
 
         [Header("Screens")]
         [SerializeField] private GameObject _titleScreen;
@@ -27,7 +29,6 @@ namespace ItRained.UI {
 
         [Header("Title")]
         [SerializeField] private TMP_Text _gameTitle;
-        [SerializeField] private TMP_Text _tagline;
         [SerializeField] private UnityEngine.UI.Button _playButton;
         [SerializeField] private UnityEngine.UI.Button _levelsButton;
         [SerializeField] private UnityEngine.UI.Button _bikeButton;
@@ -39,6 +40,7 @@ namespace ItRained.UI {
         [Header("Bike")]
         [SerializeField] private UnityEngine.UI.Button[] _bikeChoices;
         [SerializeField] private TMP_Text _bikeHint;
+        [SerializeField, Tooltip("steps through BikeCatalog.Colours")] private UnityEngine.UI.Button _colourChoice;
         [SerializeField] private Color _chosenColor = new Color(0.961f, 0.773f, 0.094f);   // palette 30
 
         [Header("Settings")]
@@ -54,6 +56,7 @@ namespace ItRained.UI {
         private readonly Dictionary<GameObject, GameObject> _firstFocus = new Dictionary<GameObject, GameObject>();
         private ScreenStack<GameObject> _screens;
         private Progress _progress;
+        private AudioSource _clicks;
 
         internal static IProgressStore StoreOverride { get; set; }   // tests swap in a memory store
         internal Progress Progress => _progress;
@@ -63,6 +66,8 @@ namespace ItRained.UI {
         private void Awake() {
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
             ApplySettings();
+            _clicks = new GameObject("UiClicks").AddComponent<AudioSource>();
+            DontDestroyOnLoad(_clicks.gameObject);   // the Play button's click sounds on while the game scene loads
 
             _screens = new ScreenStack<GameObject>(_titleScreen);
             _screens.Changed += (hide, show) => {
@@ -74,7 +79,6 @@ namespace ItRained.UI {
             }
 
             _gameTitle.SetText(_text.GameTitle);
-            _tagline.SetText(_text.Tagline);
             Wire(_playButton, _text.Play, () => Play(NextLevel()));
             Wire(_levelsButton, _text.Levels, () => { FillLevels(); _screens.Push(_levelScreen); });
             Wire(_bikeButton, _text.Bike, () => { FillBikes(); _screens.Push(_bikeScreen); });
@@ -105,6 +109,12 @@ namespace ItRained.UI {
         }
 
         private void Start() => Open(_titleScreen);
+
+        private void OnDestroy() {
+            if (_clicks != null) {
+                Destroy(_clicks.gameObject, _mix.Clip(Cue.UiClick).length);   // after the last click has sounded
+            }
+        }
 
         internal void Back() => _screens.Back();
 
@@ -146,7 +156,7 @@ namespace ItRained.UI {
                 }
                 LevelConfig level = _levels[i];
                 _levelCards[i].Show(string.Format(_text.LevelNumber, level.Number), level.Title,
-                    _progress.Stars(level.Number), _progress.IsOpen(level.Number), _text.Locked, () => Play(level));
+                    _progress.Stars(level.Number), _progress.IsOpen(level.Number), _text.Locked, () => { Click(); Play(level); });
             }
         }
 
@@ -167,6 +177,13 @@ namespace ItRained.UI {
                 });
                 _bikeChoices[i].GetComponentInChildren<TMP_Text>().color = chosen ? _chosenColor : Color.white;
             }
+            BikeCatalog.Colour[] colours = _bikes.Colours;
+            int at = Mathf.Max(0, System.Array.FindIndex(colours, c => c.Swatch == _progress.BikeColour));
+            string chip = ColorUtility.ToHtmlStringRGB(colours[at].Shown);   // a block of the colour before its name
+            Wire(_colourChoice, $"{_text.Colour}:  <mark=#{chip}FF>      </mark>  {colours[at].Name}", () => {
+                _progress.BikeColour = colours[(at + 1) % colours.Length].Swatch;
+                FillBikes();
+            });
         }
 
         private void FillSettings() {
@@ -187,10 +204,15 @@ namespace ItRained.UI {
             }
         }
 
-        private static void Wire(UnityEngine.UI.Button button, string label, System.Action click) {
+        private void Wire(UnityEngine.UI.Button button, string label, System.Action click) {
             button.GetComponentInChildren<TMP_Text>().SetText(label);
             button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() => {
+                Click();
+                click();
+            });
         }
+
+        private void Click() => _clicks.PlayOneShot(_mix.Clip(Cue.UiClick), _mix.Volume(Cue.UiClick));
     }
 }

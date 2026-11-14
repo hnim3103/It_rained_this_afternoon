@@ -83,6 +83,37 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TheUniformShare_OverEveryLook_IsTheTunedShare() {   // looks are 0..65535 (TrafficFlow)
+            var tuning = ScriptableObject.CreateInstance<TrafficTuning>();
+            float share = tuning.UniformShare;
+            Object.DestroyImmediate(tuning);
+            Assert.That(share, Is.EqualTo(0.25f), "a quarter of the riders by default");
+            Assert.That(Enumerable.Range(0, 1 << 16).Count(look => TrafficVehicle.WearsUniform(look, share)) / 65536f,
+                Is.EqualTo(share).Within(0.01f));
+            Assert.That(Enumerable.Range(0, 1 << 16).Any(look => TrafficVehicle.WearsUniform(look, 0f)), Is.False);
+            Assert.That(Enumerable.Range(0, 1 << 16).All(look => TrafficVehicle.WearsUniform(look, 1f)), Is.True);
+        }
+
+        [Test]
+        public void TheUniform_FallsOnEveryBikeAndBothPonchoColours() {   // apart from the bits that pick them
+            var uniformed = Enumerable.Range(0, 1 << 16).Where(look => TrafficVehicle.WearsUniform(look, 0.25f)).ToList();
+            Assert.That(uniformed.Select(look => look % 8).Distinct().Count(), Is.EqualTo(8));
+        }
+
+        [Test]
+        public void InTheRain_AUniformedRider_WearsOnlyTheGreenRaincoat() {
+            TrafficVehicle vehicle = Spawn("Motorbike");
+            Assert.That(vehicle.Uniform, Is.Not.Null, "run It Rained/Scene/Wire Street Life");
+            vehicle.Dress(3, raining: true, uniformShare: 1f);
+            Assert.That(vehicle.Uniform.activeSelf, Is.True);
+            Assert.That(vehicle.PlainRider.activeSelf, Is.False);
+            Assert.That(vehicle.Ponchos.Count(poncho => poncho.activeSelf), Is.EqualTo(0));
+            vehicle.Dress(3, raining: false, uniformShare: 1f);
+            Assert.That(vehicle.Uniform.activeSelf, Is.False, "dry: in its own clothes");
+            Assert.That(vehicle.PlainRider.activeSelf, Is.True);
+        }
+
+        [Test]
         public void CarsAndBuses_HaveNoRider() {
             Assert.That(Spawn("Car").PlainRider, Is.Null);
         }

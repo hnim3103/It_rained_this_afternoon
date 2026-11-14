@@ -4,11 +4,12 @@ Run headless from the repository root:
     "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" --background --factory-startup \
         --python RawAssets/Street/build_signs.py
 
-Writes Assets/Art/Textures/SignAtlas.png (1024 x 512, 2 columns x 4 rows of 512 x 128 cells, row 0 at the top) and
+Writes Assets/Art/Textures/SignAtlas.png (1024 x 1024, 2 columns x 8 rows of 512 x 128 cells, row 0 at the top) and
 Assets/Art/Models/Street/Signs/<Name>.fbx. Each board is 4 m x 1 m, pivot at the bottom centre of its back, facing
 Unity +Z. Two material slots, in this order: 0 "Palette" (dark bevelled frame, palette-swatch UVs), 1 "SignAtlas" (the
 face, UVs on its atlas cell); frame faces come first in the mesh too. A cell covers the whole 4 x 1 board, so the
-frame hides its outer rim. Text uses Arial Bold, which carries every Vietnamese diacritic (Blender's own font does not).
+frame hides its outer rim. Text uses Arial Bold, which carries every Vietnamese diacritic (Blender's own font does not);
+where Arial is missing (Linux), Liberation Sans Bold, which has Arial's metrics and the same diacritics.
 """
 import os
 
@@ -19,7 +20,9 @@ from mathutils import Vector
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Street", "Signs")
 ATLAS = os.path.join(ROOT, "Assets", "Art", "Textures", "SignAtlas.png")
-FONT = "C:/Windows/Fonts/arialbd.ttf"
+FONTS = ["C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf",
+         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"]
+ROWS = 8                       # atlas rows of two cells
 BLACK = 23                     # palette swatch for the frame (Docs/art_direction.md §4)
 W, H, FRAME = 4.0, 1.0, 0.09   # board size and frame width, metres
 
@@ -33,6 +36,16 @@ SIGNS = [
     ("SignBanhMi", "BÁNH MÌ 24H", "Bánh mì thịt - Ốp la  •  ĐT: 0987 654 321", "E07A2F", "FFFFFF", 1, 2),
     ("SignTiemVang", "TIỆM VÀNG KIM HOA", "Mua bán vàng bạc đá quý  •  ĐT: 0283 999 888", "C42A22", "F7D154", 0, 3),
     ("SignComTam", "CƠM TẤM SÀI GÒN", "Sườn - Bì - Chả  •  ĐT: 0918 777 666", "1E2A44", "FFFFFF", 1, 3),
+    # The level streets (Docs/plans/2026-11-12-level-streets.md): theme 2's offices, theme 3's cafés, theme 5's quán ốc.
+    ("SignNganHang", "NGÂN HÀNG SÔNG XANH", "Giờ mở cửa 7:30 - 16:30  •  ĐT: 1900 6868", "D1392B", "FFFFFF", 0, 4),
+    ("SignDienThoai", "ĐIỆN THOẠI MINH KHANG", "Điện thoại - Laptop - Phụ kiện  •  ĐT: 0909 868 686", "F2C230", "1C1C1E",
+     1, 4),
+    ("SignNhaThuocAnTam", "NHÀ THUỐC AN TÂM", "Chuỗi nhà thuốc  •  ĐT: 1800 6999", "2F6DB5", "FFFFFF", 0, 5),
+    ("SignBaoHiem", "BẢO HIỂM AN PHÚ", "Văn phòng tầng 2 - 7  •  ĐT: 0283 777 999", "2E9E5B", "FFFFFF", 1, 5),
+    ("SignQuanOc", "QUÁN ỐC BÉ BA", "Ốc - Nghêu - Bia lạnh  •  ĐT: 0938 222 333", "1F8A47", "F5D76E", 0, 6),
+    ("SignCaPheMoc", "CÀ PHÊ MỘC", "Cà phê - Trà - Bánh ngọt  •  ĐT: 0907 456 123", "2F5B2A", "F5D76E", 1, 6),
+    ("SignTraSen", "TRÀ SEN", "Trà sen - Trà đào - Bánh  •  ĐT: 0918 345 678", "E8DCC4", "2F5B2A", 0, 7),
+    ("SignThoiTrang", "THỜI TRANG LINH", "Đầm - Áo - Phụ kiện  •  ĐT: 0903 678 912", "E4A9A0", "1E2A44", 1, 7),
 ]
 
 
@@ -81,9 +94,9 @@ def text(name, body, cx, cy, size, max_w, mat, font):
 
 
 def render_atlas():
-    font = bpy.data.fonts.load(FONT)
+    font = bpy.data.fonts.load(next(f for f in FONTS if os.path.exists(f)))
     for name, title, small, board, ink, col, row in SIGNS:
-        x0, y1 = col * W, (4 - row) * H              # cell = whole 4 x 1 board; atlas spans 8 x 4 units
+        x0, y1 = col * W, (ROWS - row) * H           # cell = whole 4 x 1 board; atlas spans 8 x ROWS units
         cx, cy = x0 + W / 2, y1 - H / 2
         bmat, imat = material("b" + board, board), material("t" + ink, ink)
         rect(name + "_board", x0, y1 - H, x0 + W, y1, 0.0, bmat)
@@ -111,15 +124,15 @@ def render_atlas():
     scene.display.render_aa = "32"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
-    scene.render.resolution_x, scene.render.resolution_y = 1024, 512
+    scene.render.resolution_x, scene.render.resolution_y = 1024, 128 * ROWS
     scene.render.resolution_percentage = 100
     scene.render.film_transparent = False
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     cam = bpy.data.objects.new("AtlasCam", bpy.data.cameras.new("AtlasCam"))
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 2 * W
-    cam.location = (W, 2 * H, 5.0)
+    cam.data.ortho_scale = max(2 * W, ROWS * H)
+    cam.location = (W, ROWS * H / 2, 5.0)
     scene.collection.objects.link(cam)
     scene.camera = cam
     scene.render.filepath = ATLAS
@@ -163,7 +176,7 @@ def board(name, col, row, palette, atlas):
             f.normal_flip()
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
     uv = bm.loops.layers.uv.new("UVMap")
-    u0, v1 = col * 0.5, 1.0 - row * 0.25
+    u0, v1, dv = col * 0.5, 1.0 - row / ROWS, 1.0 / ROWS
     for f in bm.faces:
         f.smooth = False
         if f.normal.y < -0.99 and abs(-f.calc_center_median().y - 0.09) < 1e-4:     # the recessed face
@@ -171,7 +184,7 @@ def board(name, col, row, palette, atlas):
             for lp in f.loops:
                 x, y = -lp.vert.co.x, lp.vert.co.z
                 # u runs toward Unity -X: the viewer's right when facing the board, since Unity's import flips X
-                lp[uv].uv = (u0 + (hw - x) / W * 0.5, v1 - 0.25 + y / H * 0.25)
+                lp[uv].uv = (u0 + (hw - x) / W * 0.5, v1 - dv + y / H * dv)
         else:
             f.material_index = 0
             for lp in f.loops:

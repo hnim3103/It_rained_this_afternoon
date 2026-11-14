@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 6
   _title: "\u0110\xF3n ng\u01B0\u1EDDi y\xEAu"
-  _intro: "\u0110\xF3n ng\u01B0\u1EDDi y\xEAu l\xFAc s\xE1u gi\u1EDD. M\xE2y \u0111en
-    d\u1ECDa ho\xE0i m\xE0 ch\u1EB3ng ch\u1ECBu m\u01B0a."
+  _intro: "\u0110\xF3n Lan l\xFAc s\xE1u gi\u1EDD, ra m\u1EAFt b\u1ED1 Lan l\u1EA7n
+    \u0111\u1EA7u. M\xE2y \u0111en d\u1ECDa ho\xE0i m\xE0 ch\u1EB3ng ch\u1ECBu m\u01B0a."
+  _monologue:
+  - "S\xE1u gi\u1EDD \u0111\xF3n Lan, m\xE0 l\u1EA7n \u0111\u1EA7u ra m\u1EAFt ba
+    c\u1EE7a Lan. Nghe n\xF3i \u1ED5ng kh\xF3 l\u1EAFm."
+  - "\u01AF\u1EDBt nh\u1EB9p c\u0169ng ch\u1EBFt, tr\xF9m \xE1o m\u01B0a c\u0169ng
+    ch\u1EBFt. B\u1EEFa tr\u01B0\u1EDBc Lan c\u01B0\u1EDDi c\xE1i \xE1o m\u01B0a
+    mu\u1ED1n x\u1EC9u."
+  - "M\xE2y \u0111en d\u1ECDa n\xE3y gi\u1EDD m\xE0 h\u1ED5ng th\u1EA5y m\u01B0a.
+    Ch\u1EAFc l\u1EA1i h\xF9 n\u1EEFa th\xF4i\u2026 h\xF4ng bi\u1EBFt n\u1EEFa."
   _distance: 1500
   _timeLimit: 130
   _wetLimit: 45
@@ -23,11 +31,11 @@ MonoBehaviour:
   _trafficDensity: 1.5
   _weather:
     _clearTime:
-      _min: 10
-      _max: 20
+      _min: 25
+      _max: 35
     _rainTime:
-      _min: 4
-      _max: 25
+      _min: 8
+      _max: 35
     _warningTime: 3
     _falseAlarmChance: 0.35
     _intensityChangeChance: 0.15

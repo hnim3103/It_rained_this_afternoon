@@ -10,6 +10,7 @@ namespace ItRained.Core {
         public const int Version = 1;
         private const string VersionKey = "progress.version";
         private const string BikeKey = "bike";
+        private const string BikeColourKey = "bike.colour";
         private const string VolumeKey = "settings.volume";
         private const string LowQualityKey = "settings.lowQuality";
         private const string DefaultBike = "Dream";
@@ -34,6 +35,12 @@ namespace ItRained.Core {
         public string Bike {
             get => _readable ? _store.GetString(BikeKey, DefaultBike) : DefaultBike;
             set => Write(() => _store.SetString(BikeKey, value));
+        }
+
+        /// <summary>The palette swatch the bike is painted, -1 for its own colour.</summary>
+        public int BikeColour {
+            get => _readable ? _store.GetInt(BikeColourKey, -1) : -1;
+            set => Write(() => _store.SetInt(BikeColourKey, value));
         }
 
         public float Volume {

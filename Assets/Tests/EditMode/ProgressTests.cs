@@ -71,6 +71,13 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TheBikeColour_DefaultsToTheBikesOwn_AndIsRemembered() {
+            Assert.That(_progress.BikeColour, Is.EqualTo(-1));
+            _progress.BikeColour = 8;
+            Assert.That(new Progress(_store).BikeColour, Is.EqualTo(8));
+        }
+
+        [Test]
         public void TheBike_DefaultsToTheDream_AndIsRemembered() {
             Assert.That(_progress.Bike, Is.EqualTo("Dream"));
             _progress.Bike = "Cub";

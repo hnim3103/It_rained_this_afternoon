@@ -6,7 +6,8 @@ Run headless from the repository root:
 
 Writes RawAssets/Traffic/TrafficBikes.blend and Assets/Art/Models/Traffic/<Name>.fbx: the bikes TrafficDream,
 TrafficWave, TrafficVision and TrafficCub (Vietnam's everyday Hondas, one seat height), and the riders TrafficRider,
-TrafficRiderRaincoatBlue and TrafficRiderRaincoatYellow that sit on any of them. All share one pivot: the centre of the bike's footprint at
+TrafficRiderRaincoatBlue, TrafficRiderRaincoatYellow and TrafficRiderRaincoatGreen (a ride-hailing driver's uniform: a generic
+green, no company's name or logo) that sit on any of them. All share one pivot: the centre of the bike's footprint at
 road level, the bike travelling toward Unity +Z. Same conventions as RawAssets/Street/build_street_kit.py: coordinates
 are Unity's (metres, Y up) converted by to_blender(); no materials, each face's UVs point at one swatch of
 Assets/Art/Textures/Palette.png. With --preview, also renders previews with a preview-only palette material.
@@ -26,7 +27,8 @@ BLEND_PATH = os.path.join(ROOT, "RawAssets", "Traffic", "TrafficBikes.blend")
 PALETTE = os.path.join(ROOT, "Assets", "Art", "Textures", "Palette.png")
 
 # Palette swatch indices (Docs/art_direction.md §4).
-CREAM, GLASS, METAL, RED, YELLOW, BLUE, BROWN, DARK, WHITE, TYRE, NAVY = 0, 6, 7, 8, 9, 10, 15, 16, 18, 23, 28
+CREAM, GLASS, METAL, RED, YELLOW, BLUE, ORANGE, BROWN, DARK, WHITE, TYRE, NAVY = 0, 6, 7, 8, 9, 10, 13, 15, 16, 18, 23, 28
+GREEN = 11
 COAT_BLUE, COAT_YELLOW, SKIN = 29, 30, 31
 
 
@@ -333,25 +335,47 @@ def vision():
 
 
 def cub():
-    """Honda Super Cub: mint pressed-steel frame and deep front fender, a curved cream leg shield, a round
-    headlight in the handlebar nacelle, a long flat seat over a chrome rack."""
+    """Honda Super Cub as it runs in Vietnam (the designer's side photo, 2026-11-13): navy pressed-steel frame, rear
+    body, handlebar cover, leading-link fork and deep front fender; a big cream leg shield wrapping the front; a
+    round headlight in the cover with orange indicators on chrome stalks; a long black bench seat over a chrome
+    rack; chrome spoked rims and rear shocks; the small engine bare under the step-through, a black chain cover."""
     m = Model("TrafficCub")
-    chassis(m, tunnel_colour=MINT)
-    front_fender(m, MINT, 0.28, 0, 160, 0.08)
-    shield = profile([(0.24, 0.40), (0.30, 0.40), (0.33, 0.70), (0.30, 0.94), (0.25, 0.94), (0.27, 0.70)],
-                     lambda z, y: 0.25 if y < 0.9 else 0.20, 0.012)
+    chassis(m, tunnel_colour=NAVY)
+    for z in (REAR_Z, FRONT_Z):   # chrome rims round the dark hub disc, eight spokes and a chrome hub
+        m.add(cylinder_x((0, 0.28, z), 0.20, 0.104, 12), METAL)
+        for a in (0, 45, 90, 135):
+            m.add(rotate(box((-0.054, 0.28 - 0.004, z - 0.165), (0.054, 0.28 + 0.004, z + 0.165)), (0, 0.28, z),
+                         "X", a), METAL)
+        m.add(cylinder_x((0, 0.28, z), 0.05, 0.11, 8), METAL)
+    front_fender(m, NAVY, 0.28, 0, 160, 0.08)
+    for x in (-0.075, 0.075):     # leading-link fork: pressed-steel legs, the links reaching forward to the axle
+        m.add(loft([((x, 0.40, 0.55), 0.032, 0.022), ((x, 0.95, 0.42), 0.036, 0.024)], 6), NAVY)
+        m.add(loft([((x * 1.1, 0.36, 0.56), 0.022, 0.018), ((x * 1.1, 0.28, FRONT_Z), 0.02, 0.016)], 5), DARK)
+    shield = profile([(0.24, 0.36), (0.30, 0.36), (0.34, 0.70), (0.30, 0.96), (0.25, 0.96), (0.28, 0.70)],
+                     lambda z, y: 0.27 if y < 0.9 else 0.21, 0.012)
     for v in shield.verts:   # curve the shield back around the knees
-        v.co.z -= 1.4 * v.co.x * v.co.x
+        v.co.z -= 2.2 * v.co.x * v.co.x
     m.add(shield, CREAM)
     spine = [(0.30, 0.86), (0.40, 0.95), (0.40, 0.80), (0.20, 0.52), (-0.12, 0.44), (-0.14, 0.62), (0.10, 0.62)]
-    m.add(profile(spine, lambda z, y: 0.07), MINT)
+    m.add(profile(spine, lambda z, y: 0.07), NAVY)
+    # the engine bare under the step-through: a cylinder pointing forward with a few fins
+    m.add(loft([((0, 0.26, -0.02), 0.07, 0.065), ((0, 0.25, 0.20), 0.06, 0.055)], 8), METAL)
+    for k in range(3):
+        m.add(loft([((0, 0.255, 0.06 + 0.05 * k), 0.08, 0.075), ((0, 0.255, 0.075 + 0.05 * k), 0.08, 0.075)], 8),
+              DARK)
+    m.add(box((-0.13, 0.22, -0.62), (-0.085, 0.34, -0.12), 0.012), TYRE)          # chain cover, left
+    m.add(loft([((-0.10, 0.16, -0.10), 0.012, 0.012), ((-0.12, 0.14, -0.40), 0.01, 0.01)], 4), METAL)   # stand, up
     nacelle = [(0.28, 0.99), (0.45, 0.98), (0.50, 1.04), (0.46, 1.11), (0.32, 1.12), (0.26, 1.06)]
-    m.add(profile(nacelle, lambda z, y: 0.12, 0.02), MINT)
+    m.add(profile(nacelle, lambda z, y: 0.12, 0.02), NAVY)
     m.add(loft([((0, 1.04, 0.47), 0.085, 0.085), ((0, 1.04, 0.53), 0.085, 0.085)], 8, ref=(1, 0, 0)), METAL)
     m.add(loft([((0, 1.04, 0.53), 0.07, 0.07), ((0, 1.04, 0.54), 0.07, 0.07)], 8, ref=(1, 0, 0)), CREAM)
+    m.add(loft([((0.10, 1.05, 0.44), 0.008, 0.008), ((0.19, 1.06, 0.48), 0.008, 0.008)], 4), METAL, mirror_x=True)
+    m.add(ellipsoid((0.20, 1.06, 0.49), (0.03, 0.03, 0.035), 6, 4), ORANGE, mirror_x=True)
     rear = [(-0.12, 0.52), (-0.30, 0.46), (-0.56, 0.52), (-0.80, 0.57), (-0.97, 0.62), (-0.99, 0.72),
             (-0.88, 0.80), (-0.20, 0.79), (-0.13, 0.66)]
-    m.add(profile(rear, rear_taper(0.17, 0.11), 0.03), MINT)
+    m.add(profile(rear, rear_taper(0.17, 0.11), 0.03), NAVY)
+    for x in (-0.115, 0.115):     # chrome shocks over the chassis' dark ones
+        m.add(loft([((x, 0.32, REAR_Z), 0.03, 0.03), ((x * 1.05, 0.66, -0.72), 0.034, 0.034)], 6), METAL)
     seat(m, flat=True)
     m.add(box((-0.16, 0.80, -1.0), (0.16, 0.83, -0.78)), METAL)
     return m.build()
@@ -468,7 +492,7 @@ def hood(colour):
     return bm
 
 
-def raincoat_rider(name, colour, seed):
+def raincoat_rider(name, colour, seed, helmet=BLUE):
     m = Model(name)
     # Body under the poncho: only what can show (legs, hands, face); the brim peeks out of the hood.
     m.add(loft([(ELBOW, 0.048, 0.048), (WRIST, 0.04, 0.04)], 6), NAVY, mirror_x=True)
@@ -476,7 +500,7 @@ def raincoat_rider(name, colour, seed):
     x, y, z = HEAD
     brim = [(-0.10, z + 0.11), (-0.05, z + 0.19), (0.0, z + 0.21), (0.05, z + 0.19), (0.10, z + 0.11),
             (0.0, z + 0.12)]
-    m.add(rotate(slab_y(brim, y + 0.06, y + 0.075, 0.004), (0, y + 0.07, z + 0.1), "X", 12), BLUE)
+    m.add(rotate(slab_y(brim, y + 0.06, y + 0.075, 0.004), (0, y + 0.07, z + 0.1), "X", 12), helmet)
     m.add(hood(colour), colour)
     m.add(poncho(colour, seed), colour)
     return m.build()
@@ -487,7 +511,8 @@ BIKES = ["TrafficDream", "TrafficWave", "TrafficVision", "TrafficCub"]
 
 def models():
     return [dream(), wave(), vision(), cub(), rider(), raincoat_rider("TrafficRiderRaincoatBlue", COAT_BLUE, 7),
-            raincoat_rider("TrafficRiderRaincoatYellow", COAT_YELLOW, 11)]
+            raincoat_rider("TrafficRiderRaincoatYellow", COAT_YELLOW, 11),
+            raincoat_rider("TrafficRiderRaincoatGreen", GREEN, 13, helmet=GREEN)]   # the uniform's helmet matches
 
 
 # ---------------------------------------------------------------- export and preview
@@ -542,12 +567,15 @@ def preview(objs, out_dir):
     scene.render.resolution_x, scene.render.resolution_y = 900, 700
     scene.view_settings.view_transform = "Standard"
     target = Vector(to_blender((0, 0.75, 0)))
-    views = {"rear34": (2.2, 1.8, -3.6), "side": (4.3, 1.0, 0.0), "front34": (-2.4, 1.7, 3.3)}
-    riders = ["TrafficRider", "TrafficRiderRaincoatBlue", "TrafficRiderRaincoatYellow"]
+    views = {"rear34": (2.2, 1.8, -3.6), "side": (4.3, 1.0, 0.0), "front34": (-2.4, 1.7, 3.3),
+             "side34": (3.4, 1.2, 2.0)}
+    riders = ["TrafficRider", "TrafficRiderRaincoatBlue", "TrafficRiderRaincoatYellow", "TrafficRiderRaincoatGreen"]
     shots = []
     for i, bike in enumerate(BIKES):
-        coat = riders[1 + i % 2]
-        shots += [(bike, riders[0], v) for v in views] + [(bike, coat, v) for v in ("rear34", "front34")]
+        coat = riders[1 + i % 3]
+        shots += [(bike, riders[0], v) for v in ("rear34", "side", "front34")]
+        shots += [(bike, coat, v) for v in ("rear34", "front34")]
+        shots.append((bike, None, "side34"))   # the bike alone, from the exhaust side
     for bike, rider_name, view in shots:
         for name in BIKES + riders:
             objs[name].hide_render = name not in (bike, rider_name)

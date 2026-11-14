@@ -10,11 +10,22 @@ namespace ItRained.Player {
             [Tooltip("saved id, never shown")] public string Id;
             public string Name;
             public Cockpit Cockpit;
+            [Tooltip("palette swatch of the body on the cockpit (the colour a pick replaces)")] public int CockpitBody;
+            [Tooltip("palette swatch of the body on its traffic look, seen in the arrival scenes")] public int StandInBody;
+        }
+
+        [Serializable]
+        public struct Colour {
+            public string Name;
+            [Tooltip("palette swatch (Docs/art_direction.md §4); -1 = each bike's own colour")] public int Swatch;
+            [Tooltip("the swatch's colour, for the menu button")] public Color Shown;
         }
 
         [SerializeField] private Entry[] _bikes;
+        [SerializeField, Tooltip("the colours the player can paint a bike, the bike's own first")] private Colour[] _colours;
 
         public Entry[] Bikes => _bikes;
+        public Colour[] Colours => _colours;
 
         /// <summary>The entry with this id, or the first one when it is unknown (an old save, a removed bike).</summary>
         public Entry Find(string id) {
