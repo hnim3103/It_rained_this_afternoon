@@ -1,16 +1,18 @@
 using ItRained.Cameras;
 using ItRained.Core;
+using ItRained.Player;
 using ItRained.Weather;
 using ItRained.Traffic;
 using UnityEditor;
 using UnityEngine;
 
 namespace ItRained.EditorTools {
-    /// <summary>Creates GameTuning, CameraTuning and the seven LevelConfig assets from the GDD tables; never overwrites an existing asset.</summary>
+    /// <summary>Creates GameTuning, CameraTuning, HandControlTuning and the seven LevelConfig assets from the GDD tables; never overwrites an existing asset.</summary>
     public static class LevelSeeder {
         private const string TuningPath = "Assets/Data/Tuning/GameTuning.asset";
         private const string LevelFolder = "Assets/Data/Levels";
         private const string CameraTuningPath = "Assets/Data/Tuning/CameraTuning.asset";
+        internal const string HandTuningPath = "Assets/Data/Tuning/HandControlTuning.asset";
         private const string WeatherLookPath = "Assets/Data/Weather/WeatherLook.asset";
         private const string TextPath = "Assets/Data/Text/GameText.asset";
 
@@ -45,6 +47,10 @@ namespace ItRained.EditorTools {
 
             if (AssetDatabase.LoadAssetAtPath<CameraTuning>(CameraTuningPath) == null) {
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<CameraTuning>(), CameraTuningPath);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<HandControlTuning>(HandTuningPath) == null) {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<HandControlTuning>(), HandTuningPath);
             }
 
             if (!AssetDatabase.IsValidFolder("Assets/Data/Weather")) {
