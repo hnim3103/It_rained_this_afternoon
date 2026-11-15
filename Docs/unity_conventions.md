@@ -44,6 +44,7 @@ It_rained_this_afternoon/
 │   │   └── PlayMode/        # assembly ItRained.Tests.PlayMode
 │   ├── TextMesh Pro/        # TMP Essential Resources and TMP Settings (Unity's required location)
 │   ├── ThirdParty/          # imported packs, kept as imported
+│   ├── WebGLTemplates/      # the Web page around the game: ItRainedThisAfternoon/ (Unity's required location)
 │   └── InputSystem_Actions.inputactions    # project-wide input actions (Unity's default location)
 │
 ├── RawAssets/               # source files (.blend, .psd, audio masters): Git LFS, never imported
