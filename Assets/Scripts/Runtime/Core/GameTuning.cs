@@ -1,3 +1,4 @@
+using ItRained.Environment;
 using ItRained.Player;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace ItRained.Core {
         [SerializeField] private RaincoatTuning _raincoat = new RaincoatTuning();
         [SerializeField] private StarTuning _stars = new StarTuning();
         [SerializeField] private SessionTuning _session = new SessionTuning();
+        [SerializeField] private StreetLifeTuning _streetLife = new StreetLifeTuning();
 
         public BikeTuning Bike => _bike;
         public RoadTuning Road => _road;
@@ -18,5 +20,6 @@ namespace ItRained.Core {
         public RaincoatTuning Raincoat => _raincoat;
         public StarTuning Stars => _stars;
         public SessionTuning Session => _session;
+        public StreetLifeTuning StreetLife => _streetLife;
     }
 }

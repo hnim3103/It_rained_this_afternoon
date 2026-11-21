@@ -1,0 +1,61 @@
+using System.Collections;
+using System.Linq;
+using ItRained.Core;
+using ItRained.Player;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace ItRained.Tests {
+    /// <summary>The Main scene rides the bike picked in the menu (Progress.Bike), seen from the seat and in the arrival scene.</summary>
+    public sealed class BikeChoiceSceneTests {
+        private GameManager _game;
+
+        private IEnumerator Load(string bike, int colour = -1) {
+            var store = new MemoryStore();
+            if (bike != null) {
+                new Progress(store).Bike = bike;
+            }
+            new Progress(store).BikeColour = colour;
+            GameManager.StoreOverride = store;
+            yield return SceneManager.LoadSceneAsync("Main");
+            _game = Object.FindFirstObjectByType<GameManager>();
+            yield return null;   // the scene's first cockpit is gone by the next frame
+        }
+
+        [TearDown]
+        public void TearDown() => GameManager.StoreOverride = new MemoryStore();
+
+        private static Cockpit[] ActiveCockpits() =>
+            Object.FindObjectsByType<Cockpit>(FindObjectsSortMode.None).Where(c => c.gameObject.activeInHierarchy).ToArray();
+
+        [UnityTest]
+        public IEnumerator PickingTheCub_RidesTheCubCockpit_AndArrivesOnACub() {
+            yield return Load("Cub");
+            Assert.That(_game.Cockpit.name, Is.EqualTo("CockpitCub"));
+            Assert.That(ActiveCockpits(), Is.EqualTo(new[] { _game.Cockpit }), "only the chosen cockpit, the scene's Dream is gone");
+            Assert.That(_game.Director.StandIn.Looks[_game.Director.Look].name, Is.EqualTo("Cub"), "the arrival scene's bike");
+        }
+
+        [UnityTest]
+        public IEnumerator WithNoChoice_TheDreamIsRidden() {
+            yield return Load(null);
+            Assert.That(_game.Cockpit.name, Is.EqualTo("CockpitDream"));
+            Assert.That(ActiveCockpits(), Has.Length.EqualTo(1));
+            Assert.That(_game.Director.StandIn.Looks[_game.Director.Look].name, Is.EqualTo("Dream"));
+        }
+
+        [UnityTest]
+        public IEnumerator PickingAColour_PaintsTheCockpitAndTheArrivalBike() {
+            yield return Load("Cub", colour: 8);   // sign red
+            Vector2 red = BodyPaint.SwatchUv(8);
+            Mesh front = _game.Cockpit.transform.Find("Front").GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(front.uv, Has.Some.EqualTo(red), "the cover is red");
+            Assert.That(front.uv, Has.None.EqualTo(BodyPaint.SwatchUv(12)), "none of the Cub's own blue is left");
+            foreach (MeshFilter part in _game.Director.StandInLook.GetComponentsInChildren<MeshFilter>(true)) {
+                Assert.That(part.sharedMesh.uv, Has.None.EqualTo(BodyPaint.SwatchUv(28)), $"{part.name}: the arrival Cub's navy is gone");
+            }
+        }
+    }
+}

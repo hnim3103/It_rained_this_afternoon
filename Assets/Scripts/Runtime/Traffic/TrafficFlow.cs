@@ -18,6 +18,7 @@ namespace ItRained.Traffic {
         private readonly List<LaneBody> _bodies = new List<LaneBody>();
         private readonly HashSet<Vehicle> _touching = new HashSet<Vehicle>();   // overlapping the player at the last Hits
         private float _spawnWait;
+        private bool _raining;
 
         public TrafficFlow(float density, TrafficSettings settings, TrafficTuning tuning, VehicleType[] types, BikeTuning bike, int seed) {
             for (int i = 0; i < types.Length; i++) {
@@ -35,6 +36,7 @@ namespace ItRained.Traffic {
         public event Action<Vehicle> Spawned;
         public event Action<Vehicle> Removed;
         public event Action<Vehicle> Honked;
+        public event Action<Vehicle> CoatOn;   // a curb rider has put its poncho on
 
         public IReadOnlyList<Vehicle> Vehicles => _vehicles;
 
@@ -43,6 +45,7 @@ namespace ItRained.Traffic {
 
         public Vehicle Add(VehicleKind kind, int lane, float z, float speed) {
             var vehicle = new Vehicle(_types[(int)kind], lane, z, speed, _tuning.CutInInterval.Roll(_random), _looks.Next(0, 1 << 16));
+            vehicle.Coated = _raining;
             _vehicles.Add(vehicle);
             Spawned?.Invoke(vehicle);
             return vehicle;
@@ -66,19 +69,29 @@ namespace ItRained.Traffic {
             return hit;
         }
 
-        public void Tick(float dt, BikeMotion player) {
+        public void Tick(float dt, BikeMotion player, bool raining) {
+            bool rainStarts = raining && !_raining;
+            _raining = raining;   // before spawning: a rider coming along in the rain already wears a poncho
             Spawn(dt, player);
+            if (rainStarts) {
+                PullOver(player.Distance);
+            }
             LaneBody playerBody = PlayerBody(player);
 
             // Speeds first, from where everyone is now, so the list order never matters.
             for (int i = 0; i < _vehicles.Count; i++) {
                 Vehicle vehicle = _vehicles[i];
-                vehicle.Speed = FollowSpeed(vehicle, playerBody, player.Speed);
+                vehicle.Speed = Mathf.Min(FollowSpeed(vehicle, playerBody, player.Speed), vehicle.SpeedCap);
             }
             for (int i = 0; i < _vehicles.Count; i++) {
                 Vehicle vehicle = _vehicles[i];
                 vehicle.Z += vehicle.Speed * dt;
-                ChangeLane(vehicle, dt, playerBody);
+                if (vehicle.PulledOver) {
+                    Curb(vehicle, dt);
+                }
+                else {
+                    ChangeLane(vehicle, dt, playerBody);
+                }
                 Horn(vehicle, dt, playerBody, player.Speed);
             }
             RemoveFarOnes(player.Distance);
@@ -126,6 +139,45 @@ namespace ItRained.Traffic {
             if (otherGap < gap) {
                 gap = otherGap;
                 leaderSpeed = otherSpeed;
+            }
+        }
+
+        // GDD §8: each bare lane-0 rider ahead pulls over with the tuning's chance, from the seeded random.
+        private void PullOver(float playerZ) {
+            for (int i = 0; i < _vehicles.Count; i++) {
+                Vehicle vehicle = _vehicles[i];
+                float ahead = vehicle.Z - playerZ;
+                if (vehicle.Kind == VehicleKind.Motorbike && !vehicle.Coated && vehicle.TargetLane == 0 && !vehicle.IsChangingLane
+                    && ahead > 0f && ahead <= _tuning.CurbDistance && _random.NextDouble() < _tuning.CurbChance) {
+                    vehicle.CurbStop = _tuning.CurbStopTime.Roll(_random);
+                    vehicle.SpeedCap = vehicle.Speed;
+                }
+            }
+        }
+
+        // Brakes to a stop at the curb edge of lane 0, stands there, puts the poncho on, then pulls away and back to the lane centre.
+        private void Curb(Vehicle vehicle, float dt) {
+            float speedStep = _tuning.CurbBraking * dt;
+            float laneStep = _tuning.LaneChangeRate * dt;
+            if (vehicle.Rejoining) {
+                vehicle.SpeedCap += speedStep;
+                vehicle.LanePosition = Mathf.MoveTowards(vehicle.LanePosition, 0f, laneStep);
+                if (vehicle.SpeedCap >= vehicle.DesiredSpeed && vehicle.LanePosition == 0f) {
+                    vehicle.SpeedCap = float.PositiveInfinity;
+                    vehicle.Rejoining = false;
+                }
+                return;
+            }
+            vehicle.SpeedCap = Mathf.Max(0f, vehicle.SpeedCap - speedStep);
+            vehicle.LanePosition = Mathf.MoveTowards(vehicle.LanePosition, -_tuning.CurbOffset, laneStep);
+            if (vehicle.SpeedCap > 0f) {
+                return;
+            }
+            vehicle.CurbStop -= dt;
+            if (vehicle.CurbStop <= 0f) {
+                vehicle.Rejoining = true;
+                vehicle.Coated = true;
+                CoatOn?.Invoke(vehicle);
             }
         }
 

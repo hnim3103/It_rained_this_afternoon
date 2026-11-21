@@ -24,21 +24,37 @@ MonoBehaviour:
     _position: {x: -0.35, y: -0.36, z: -0.55}
     _yaw: 15
     _ridesWithMinh: 0
-  _timeOfDay: {fileID: 11400000, guid: bb4bc6d852505e54f8ff7f3d0c00b44c, type: 2}
+  _timeOfDay: {fileID: 11400000, guid: 3713c56a64985b148a15ede6bce1f503, type: 2}
   _signText: "H\u1EBAM 42"
+  _streetSegments:
+  - {fileID: 8881317484779996340, guid: e78370212d01b9e84a0b064de4cc557c, type: 3}
+  - {fileID: 1535862939264698291, guid: db7c54d6ab389647683f17d4250ea3ff, type: 3}
+  - {fileID: 1496435879452025898, guid: 40f6d0c4616949978b0abadaa97fc023, type: 3}
   _cameraPosition: {x: 0, y: 1.5, z: -3}
   _cameraLookAt: {x: 0, y: 1, z: 4}
   _victory:
     _lines:
     - _speaker: 0
-      _text: "V\u1EC1 r\u1ED3i h\u1EA3 con! R\u1EEDa tay r\u1ED3i \u0103n c\u01A1m,
-        c\xF3 canh chua."
+      _text: "V\u1EC1 r\u1ED3i h\u1EA3 con! \u0110\u01B0a rau \u0111\xE2y m\u1EB9
+        n\u1EA5u li\u1EC1n, c\u1EA3 nh\xE0 \u0111\xF3i meo r\u1ED3i."
+      _seconds: 0
+    - _speaker: 1
+      _text: "Th\u1EB1ng Minh si\xEAng gh\xEA. M\xE0 ch\u1EEBng n\xE0o con m\u1EDBi
+        \u0111i l\xE0m, h\u1EA3 con?"
+      _seconds: 0
+    - _speaker: 1
+      _text: "R\u1ED3i ch\u1EEBng n\xE0o m\u1EDBi d\u1EABn b\u1EA1n g\xE1i v\u1EC1
+        cho n\u1ED9i coi m\u1EB7t?"
+      _seconds: 0
+    - _speaker: 0
+      _text: "\u0110\xF3, n\u1ED9i h\u1ECFi k\xECa. Tr\u1EA3 l\u1EDDi \u0111i con."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
-    _card: "\u0110i\u1EC7n tho\u1EA1i rung.\n\nTin nh\u1EAFn t\u1EEB C\xD4NG NGH\u1EC6
-      M\xC2Y XANH:\n\"Ch\xFAc m\u1EEBng anh Minh \u0111\xE3 tr\xFAng tuy\u1EC3n.\nH\u1EB9n
-      g\u1EB7p anh th\u1EE9 Hai tu\u1EA7n sau!\""
+    _card: "\u0110i\u1EC7n tho\u1EA1i rung. Tin nh\u1EAFn t\u1EEB Tu\u1EA5n:\n\n\"\xCA
+      Minh, tao g\u1EEDi CV c\u1EE7a m\xE0y qua M\xE2y Xanh r\u1ED3i nha.\nMai 1
+      gi\u1EDD r\u01B0\u1EE1i ph\u1ECFng v\u1EA5n.\n\u0110\u1EEBng c\xF3 t\u1EDBi
+      m\xE0 \u01B0\u1EDBt nh\u01B0 chu\u1ED9t l\u1ED9t \u0111\xF3!\""
     _poses:
     - Waving
     - Seated
@@ -51,10 +67,16 @@ MonoBehaviour:
   _late:
     _lines:
     - _speaker: 0
-      _text: "C\u01A1m ngu\u1ED9i h\u1EBFt r\u1ED3i con \u01A1i!"
+      _text: "\u0110i ch\u1EE3 g\xEC m\xE0 gi\u1EDD n\xE0y m\u1EDBi v\u1EC1 h\u1EA3
+        con? B\u1EEFa s\xE1ng th\xE0nh b\u1EEFa tr\u01B0a lu\xF4n r\u1ED3i!"
       _seconds: 0
     - _speaker: 1
-      _text: "Th\xF4i \u0111\u1EC3 b\xE0 h\xE2m l\u1EA1i cho."
+      _text: "Th\xF4i, n\u1ED9i \u0103n \u0111\u1EE1 \u1ED5 b\xE1nh m\xEC r\u1ED3i.
+        N\u1EA5u lu\xF4n b\u1EEFa tr\u01B0a \u0111i."
+      _seconds: 0
+    - _speaker: 0
+      _text: "\u1EDE nh\xE0 m\xE0 c\xF2n tr\u1EC5 v\u1EADy, mai m\u1ED1t \u0111i
+        l\xE0m sao n\u1ED5i con \u01A1i."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -72,7 +94,15 @@ MonoBehaviour:
     _lines:
     - _speaker: 0
       _text: "\u0110\u1EE9ng \u0111\xF3! N\u01B0\u1EDBc nh\u1ECF \u01B0\u1EDBt h\u1EBFt
-        nh\xE0 r\u1ED3i k\xECa."
+        c\xE1i nh\xE0 m\u1EB9 m\u1EDBi lau r\u1ED3i k\xECa!"
+      _seconds: 0
+    - _speaker: 0
+      _text: "M\u1EB9 d\u1EB7n \u0111em \xE1o m\u01B0a r\u1ED3i m\xE0. Rau c\u0169ng
+        \u01B0\u1EDBt nh\u1EB9p lu\xF4n!"
+      _seconds: 0
+    - _speaker: 1
+      _text: "Th\xF4i, rau \u01B0\u1EDBt r\u1ED3i th\xEC kh\u1ECFi r\u1EEDa, \u0111\u1EE1
+        t\u1ED1n n\u01B0\u1EDBc."
       _seconds: 0
     _emptyDoor: 0
     _absent: 
@@ -89,14 +119,21 @@ MonoBehaviour:
   _embarrassed:
     _lines:
     - _speaker: 1
-      _text: "Trong nh\xE0 m\u01B0a hay sao m\xE0 m\u1EB7c \xE1o m\u01B0a v\u1EADy
+      _text: "Tr\u1EDDi xanh trong v\u1EA7y, m\u1EB7c \xE1o m\u01B0a chi v\u1EADy
         con?"
+      _seconds: 0
+    - _speaker: 1
+      _text: "Hay trong nh\xE0 m\xECnh m\u01B0a m\xE0 n\u1ED9i kh\xF4ng hay?"
+      _seconds: 0
+    - _speaker: 0
+      _text: "M\u1EB9 d\u1EB7n \u0111em theo th\xF4i, ch\u1EE9 c\xF3 bi\u1EC3u m\u1EB7c
+        ho\xE0i \u0111\xE2u con!"
       _seconds: 0
     _emptyDoor: 0
     _absent: 
     _card: 
     _poses:
-    - 
+    - CoveringFaceLaughing
     - SeatedLookingUp
     _cutSet: {fileID: 0}
     _cutCast: []

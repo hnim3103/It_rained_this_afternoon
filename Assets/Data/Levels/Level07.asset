@@ -14,23 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.LevelConfig
   _number: 7
   _title: "B\xE3o v\u1EC1"
-  _intro: "B\xE3o v\u1EC1. L\u1EA7n n\xE0y tr\u1EDDi ch\u01A1i th\u1EADt."
+  _intro: "B\xE3o v\u1EC1 th\u1EADt r\u1ED3i. Ch\u1EDF Lan v\u1EC1 \u0103n c\u01A1m
+    Ch\u1EE7 nh\u1EADt, c\u1EA3 nh\xE0 \u0111ang \u0111\u1EE3i."
+  _monologue:
+  - "B\xE3o v\u1EC1 thi\u1EC7t r\u1ED3i. Lan ng\u1ED3i sau, c\u1EA3 nh\xE0 \u0111ang
+    ch\u1EDD c\u01A1m."
+  - "B\u1EEFa nay d\u1EABn Lan v\u1EC1, coi n\u1ED9i c\xF2n h\u1ECFi g\xEC n\u1EEFa
+    h\xF4ng."
+  - "May c\xF3 c\xE1i \xE1o m\u01B0a ba c\u1EE7a Lan cho. M\u01B0a l\xE0 m\u1EB7c
+    li\u1EC1n, t\u1EA1nh l\xE0 c\u1EDFi ra."
+  - "N\u01B0\u1EDBc ng\u1EADp c\u1EE1 n\xE0o c\u0169ng ph\u1EA3i ch\u1EDF Lan v\u1EC1
+    kh\xF4 r\xE1o. \u0110i th\xF4i!"
   _distance: 1800
-  _timeLimit: 150
+  _timeLimit: 160
   _wetLimit: 55
   _embarrassmentLimit: 60
   _trafficDensity: 1.8
   _weather:
     _clearTime:
-      _min: 8
-      _max: 15
+      _min: 25
+      _max: 35
     _rainTime:
       _min: 8
       _max: 35
     _warningTime: 2
     _falseAlarmChance: 0.25
     _intensityChangeChance: 0.4
-    _drizzleWeight: 1
+    _drizzleWeight: 0
     _rainWeight: 1
     _downpourWeight: 2
     _cloudLingerTime: 6
