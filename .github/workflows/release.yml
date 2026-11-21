@@ -1,0 +1,74 @@
+name: Release
+
+# Phase 5 task 3 (Docs/plans/2026-10-28-phase-5-release.md): a version tag builds the Web player and publishes it.
+#   git tag v1.0.0 && git push origin v1.0.0
+# The build is always kept as the "web-build" artifact. It is also deployed to Cloudflare Pages once these exist in
+# the repository's settings (Secrets and variables → Actions):
+#   secrets   CLOUDFLARE_API_TOKEN (a token with "Cloudflare Pages: Edit"), CLOUDFLARE_ACCOUNT_ID
+#   variable  CLOUDFLARE_PROJECT   (the Pages project's name, created once in the Cloudflare dashboard)
+# The build keeps Brotli with its decompression fallback, so it needs no special headers on any static host.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DEPLOY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_PROJECT != '' }}
+    steps:
+      # RawAssets/ is in Git LFS and the project's LFS budget is 0: the build never needs it.
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0   # versioning: Tag reads the tags
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-WebGL-
+
+      # The hand tracker for camera mode is kept out of Git (no LFS): fetch the pinned, SHA-256-checked files.
+      - name: Fetch the hand tracker
+        run: |
+          if [ -f RawAssets/HandTracking/fetch_hand_tracker.py ]; then
+            python3 RawAssets/HandTracking/fetch_hand_tracker.py
+          fi
+
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.4.7f1
+          targetPlatform: WebGL
+          buildMethod: ItRained.EditorTools.BuildScript.BuildWeb
+          customParameters: -buildOutput Builds/Web
+          versioning: Tag
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: Builds/Web
+          if-no-files-found: error
+
+      - name: Deploy to Cloudflare Pages
+        if: env.DEPLOY == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy Builds/Web --project-name=${{ vars.CLOUDFLARE_PROJECT }} --branch=main
