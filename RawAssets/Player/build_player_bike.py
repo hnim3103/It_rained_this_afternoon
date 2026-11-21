@@ -39,7 +39,7 @@ VISION_DIAL_PATH = os.path.join(ROOT, "Assets", "Art", "Textures", "SpeedoDialVi
 CREAM, BLUE_GREY, GLASS, METAL, RED, YELLOW, BLUE, TEAL, ORANGE = 0, 4, 6, 7, 8, 9, 10, 12, 13
 DARK, OFF_WHITE, BLACK, NAVY, COAT_BLUE, COAT_YELLOW, SKIN = 16, 18, 23, 28, 29, 30, 31
 BODY = RED
-CUB_BODY = TEAL                                  # the designer's photo from the seat: a glossy dark teal Cub
+CUB_BODY = NAVY                                  # the designer's cockpit brief: navy 1E2A44 (the player can repaint it)
 MINT, PLASTIC_RED = 2, 14
 WAVE_BODY = PLASTIC_RED                          # a red Wave Alpha; sign red stays for the starter tab and lamps
 VISION_BODY = MINT                               # a pastel Vision, white below
@@ -319,7 +319,7 @@ def speedo_face(name="PlayerSpeedoFace", pts=None, centre=FACE_CENTRE, size=(FAC
 
 
 def speedo_needle(name="PlayerSpeedoNeedle", length=0.052, colour=RED, cap_colour=BLACK, n=None, up=None,
-                  base_w=0.0032, hub=0.006):
+                  base_w=0.0032, hub=0.006, diamond=False):
     """Needle and hub cap built around the dial centre (the FBX origin), pointing along `up` at rest."""
     b = Builder()
     side = X
@@ -327,6 +327,8 @@ def speedo_needle(name="PlayerSpeedoNeedle", length=0.052, colour=RED, cap_colou
     base, tip = -up * 0.008, up * length
     z0, z1 = n * 0.0012, n * 0.0028
     ring = [base - side * base_w, tip - side * 0.0009, tip + side * 0.0009, base + side * base_w]
+    if diamond:     # a thin tapered diamond: a short tail, widest by the hub, a sharp tip
+        ring = [base, up * 0.006 - side * base_w, tip, up * 0.006 + side * base_w]
     b.loft([[p + z0 for p in ring], [p + z1 for p in ring]], colour)
     b.cylinder(n * 0.003, n, hub, hub * 0.75, 0.003, 12, cap_colour)
     return b.to_object(name)
@@ -406,7 +408,7 @@ def bar_controls(b, s, stalk_colour, style="", housing=BLACK, tab=None, button=N
     b.box(m((0.222, 1.0, 0.592)), (0.03, 0.03, 0.03), METAL, bevel=0.005)
     b.tube([(m((0.226, 1.0, 0.598)), 0.009, 0.006), (m((0.255 + GRIP_SHIFT, 1.0, 0.612)), 0.008, 0.005),
             (m((0.30 + GRIP_SHIFT, 0.997, 0.616)), 0.007, 0.004), (m((0.352 + GRIP_SHIFT, 0.994, 0.61)), 0.008, 0.005)],
-           METAL, octagon(), hint=Y)
+           METAL, ngon(4, math.pi / 4), hint=Y)
     # bar end weight
     b.cylinder(m((GRIP_OUT + GRIP_SHIFT + 0.012, BAR_Y, BAR_Z)), X, 0.017, 0.014, 0.022, 8, METAL, bevel=0.003)
     bare = (housing_x + housing_size[0] / 2, GRIP_IN + GRIP_SHIFT)   # the bar between the housing and the grip
@@ -421,9 +423,9 @@ def bar_controls(b, s, stalk_colour, style="", housing=BLACK, tab=None, button=N
     if style == "Cub":      # the reference: a black collar on the housing, a thin straight grey stalk to the mirror
         b.cylinder(m(CUB_COLLAR), Y, 0.012, 0.011, CUB_COLLAR_H, 10, BLACK)
         base = m(CUB_COLLAR + Y * (CUB_COLLAR_H / 2 - 0.003))
-        kink = base + Vector((s * 0.004, 0.018, 0.001))    # out of the collar nearly upright, then a slight bend
-        b.tube([(base, 0.0075, 0.0075), (kink, 0.0068, 0.0068), (top, 0.0062, 0.0062)], stalk_colour,
-               ngon(8), hint=Z)
+        kink = base.lerp(top, 0.82) + Vector((s * -0.012, 0.012, 0))   # straight up and out, a slight bend near the top
+        b.tube([(base, 0.0072, 0.0072), (kink, 0.0066, 0.0066), (top, 0.0062, 0.0062)], stalk_colour,
+               ngon(6), hint=Z)
         return
     # chrome mirror stalk from the clamp: up, then out to the back of the mirror head
     b.box(m((0.222, 1.022, 0.59)), (0.022, 0.016, 0.022), METAL, bevel=0.004)
@@ -563,73 +565,88 @@ def _on_face(t, out=0.0):
     p = CUB_C + CUB_UP * t - CUB_N * out
     return (p.z, p.y)
 CUB_HEAD = [_on_face(-0.080, 0.01), _on_face(-0.04), _on_face(0.0), _on_face(0.04), _on_face(0.074),
-            _on_face(0.082, 0.015), (0.725, 1.068), (0.760, 1.025), (0.755, 0.960), (0.700, 0.905), (0.620, 0.890),
-            (0.555, 0.920)]
-CUB_ARM_SQUASH = 0.55                             # the reference's arms are slim: 34 px tall at the housings
-CUB_ARM_DEPTH = 0.7                               # and shallow front to back
-CUB_UNDER_LOW = 0.962                             # the underside's lowest point, by the head
-CUB_ARM = [(0.555 + (z - 0.555) * CUB_ARM_DEPTH, 1.044 - (1.050 - y) * CUB_ARM_SQUASH) for z, y in (
-    (0.505, 0.975), (0.500, 0.998), (0.505, 1.020), (0.520, 1.038), (0.545, 1.048), (0.570, 1.050),
-    (0.592, 1.042), (0.605, 1.015), (0.605, 0.985), (0.590, 0.965), (0.560, 0.958), (0.525, 0.962))]
+            _on_face(0.082, 0.015), (0.725, 1.068), (0.760, 1.025), (0.755, 0.975), (0.700, 0.93), (0.630, 0.90),
+            (0.560, 0.915)]                       # the head's bottom stays inside the arms: they are separate blocks
+# the arm's section (z, y) by the head and at the housings: rear crease, rear top, front top, front bottom, rear bottom
+CUB_ARM_NEAR = [(0.505, 1.010), (0.535, 1.052), (0.612, 1.062), (0.618, 0.972), (0.568, 0.950)]
+CUB_ARM_FAR = [(0.515, 0.993), (0.532, 1.024), (0.590, 1.028), (0.595, 0.990), (0.555, 0.978)]
+CUB_ARM_TUCK = 0.10                               # m the arms slide forward where they meet the head
+CUB_V_DIP, CUB_V_HALF = 0.0, 0.13               # the arms' rear band dips into a V under the dial
 CUB_ARM_END = 0.195
-CUB_LAMP_X = 0.174
+CUB_LAMP_X = 0.184
 CUB_HOUSING, CUB_HOUSING_X = (0.052, 0.05, 0.055), 0.226   # the switch housings: 50 x 51 px in the reference
 CUB_COLLAR, CUB_COLLAR_H = Vector((0.215, BAR_Y + 0.058, BAR_Z + 0.005)), 0.05   # the black collar under the stalk
 
 
 def cub_lamp(s):
     """The orange lamp sits on the arm's top, by the head."""
-    top = max(cub_cover_section(CUB_LAMP_X), key=lambda p: p.y)
-    return Vector((s * CUB_LAMP_X, top.y - 0.004, top.z + 0.01))                               # the arms end in the switch housings
+    top = max(cub_arm_section(CUB_LAMP_X), key=lambda p: p.y)
+    return Vector((s * CUB_LAMP_X, top.y - 0.004, top.z + 0.01))
 
 
-def cub_cover_section(x):
+def cub_head_section(x):
+    """The round head round the dial, seen from the seat: its section shrinks toward its ends."""
+    k = max(0.3, math.sqrt(max(0.0, 1 - (x / CUB_HEAD_R) ** 2)))
+    v = max(0.3, 1 - abs(x) / CUB_HEAD_R)          # the bottom comes to a point under the dial: a V
+    return [Vector((x, CUB_C.y + (y - CUB_C.y) * kk, CUB_C.z + (z - CUB_C.z) * kk))
+            for i, (z, y) in enumerate(CUB_HEAD) for kk in [v if i >= 9 else k]]
+
+
+def cub_arm_section(x):
+    """An arm of the cover, a prism of flat faces with sharp creases: the top (in the light), the rear band (half lit,
+    dipping into a V under the dial), the lower rear band (turned down, in shadow), the underside and the front. The
+    tones come from the light alone: one paint."""
     ax = abs(x)
-    f = math.sqrt(max(0.0, 1 - (ax / CUB_HEAD_R) ** 2))     # the round head seen from the seat
-    t = max(0.0, min(1.0, (ax - 0.072) / 0.05))
-    w = t * t * (3 - 2 * t)                                    # head -> arm, outside the bezel
-    taper = 1 - 0.12 * max(0.0, (ax - 0.12) / (CUB_ARM_END - 0.12))
-    ring = []
-    for i, ((hz, hy), (az, ay)) in enumerate(zip(CUB_HEAD, CUB_ARM)):
-        if i <= 6:      # the face and the top shrink with the round head
-            k = max(f, 0.3)
-            hz, hy = CUB_C.z + (hz - CUB_C.z) * k, CUB_C.y + (hy - CUB_C.y) * k
-        az, ay = BAR_Z + (az - BAR_Z) * taper, 1.005 + (ay - 1.005) * taper
-        if ay < 1.0:    # the cover's underside falls from the housings toward the head, as in the reference
-            k = max(0.0, min(1.0, (ax - 0.09) / 0.105))
-            low = 1.044 - 0.092 * CUB_ARM_SQUASH
-            ay = 1.005 - (1.005 - ay) * (1.005 - (CUB_UNDER_LOW + (low - CUB_UNDER_LOW) * k)) / (1.005 - low)
-        ring.append(Vector((x, hy + (ay - hy) * w, hz + (az - hz) * w)))
-    return ring
+    u = min(1.0, ax / CUB_ARM_END)
+    pts = [(zn + (zf - zn) * u, yn + (yf - yn) * u) for (zn, yn), (zf, yf) in zip(CUB_ARM_NEAR, CUB_ARM_FAR)]
+    pts[0] = (pts[0][0], pts[0][1] - CUB_V_DIP * max(0.0, 1 - ax / CUB_V_HALF))
+    t = max(0.0, min(1.0, (CUB_HEAD_R + 0.005 - ax) / 0.025))   # inside the head the arms run on under the dial
+    t = t * t * (3 - 2 * t)                        # toward the middle the arms pass behind the dial, into the head
+    pts = [(z + CUB_ARM_TUCK * t, y) for z, y in pts]
+    pts[4] = (pts[4][0], min(pts[4][1], pts[0][1] - 0.02))
+    return [Vector((x, y, z)) for z, y in pts]
 
 
 def bike_front_cub():
     b = Builder()
-    xs = [0.0, 0.02, 0.035, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.14, 0.17, CUB_ARM_END]
-    b.loft([cub_cover_section(x) for x in [-x for x in reversed(xs[1:])] + xs], CUB_BODY)
-    # the neck under the head, down to the leg shield
-    b.loft([neck_ring(0.93, 0.12, 0.665, 0.065), neck_ring(0.84, 0.11, 0.66, 0.06),
-            neck_ring(0.70, 0.09, 0.665, 0.05)], CUB_BODY)
-    # the thick bezel of the body colour and the thin light ring inside it, round the dial
-    path = [CUB_C + CUB_N * 0.005 + X * u + CUB_UP * v for u, v in cub_outline(grow=0.0035)]
-    b.tube([(p, 0.0075, 0.007) for p in path + path[:2]], METAL, ngon(6, math.pi / 6), hint=CUB_N,
-           caps=(False, False))
-    path = [CUB_C + CUB_N * 0.006 + X * u + CUB_UP * v for u, v in cub_outline(grow=0.001)]
-    b.tube([(p, 0.0025, 0.003) for p in path + path[:2]], DARK, ngon(4, math.pi / 4), hint=CUB_N,
-           caps=(False, False))
+    # three blocks, as in the reference: the round head, the arms through it, the neck tucked in under them
+    hx = [CUB_HEAD_R * t for t in (-0.98, -0.85, -0.65, -0.4, 0.0, 0.4, 0.65, 0.85, 0.98)]
+    b.loft([cub_head_section(x) for x in hx], CUB_BODY)
+    ax = [0.0, 0.04, 0.06, 0.068, 0.075, 0.08, 0.085, 0.1, 0.12, CUB_V_HALF, 0.16, CUB_ARM_END]
+    b.loft([cub_arm_section(x) for x in sorted(set([-x for x in ax] + ax))], CUB_BODY)
+    b.loft([neck_ring(0.95, 0.07, 0.64, 0.05), neck_ring(0.84, 0.075, 0.645, 0.05),
+            neck_ring(0.70, 0.08, 0.66, 0.05)], CUB_BODY)
+    # the dial sits in a round recess in the head's top, under a raised 16-sided silver bezel (the cockpit brief)
+    ring = lambda grow, out: [CUB_C + CUB_N * out + X * u + CUB_UP * v for u, v in cub_outline(grow=grow, n=16)]
+    b.loft([ring(0.0, -0.004), ring(0.0035, 0.002), ring(0.0035, 0.007), ring(0.0105, 0.007), ring(0.0105, 0.002),
+            ring(0.0125, -0.001)], METAL, caps=(True, False))
+    # the odometer window: a dark quad just above the face, under the needle's hub
+    odo = [CUB_FACE_CENTRE + CUB_N * 0.0008 + X * u - CUB_UP * (0.029 + v) for u, v in
+           ((-0.024, -0.0065), (0.024, -0.0065), (0.024, 0.0065), (-0.024, 0.0065))]
+    b.loft([odo, [p + CUB_N * 0.0006 for p in odo]], BLACK)
     for s in (1, -1):
         # the small orange lamp on the arm, by the head
         b.cylinder(cub_lamp(s), Vector((s * 0.15, 0.35, -1)).normalized(), 0.027, 0.024, 0.012, 14, ORANGE)
         bar_controls(b, s, METAL, style="Cub", housing=METAL, tab=RED, button=YELLOW,
                      housing_size=CUB_HOUSING, housing_x=CUB_HOUSING_X)
+    # the handlebar tube, 12 sides, out of the arms to the grips (under the head it is hidden in the cover)
+    for s in (1, -1):
+        b.cylinder((s * (0.1 + GRIP_IN + GRIP_SHIFT) / 2, BAR_Y, BAR_Z), X, 0.011, 0.011, GRIP_IN + GRIP_SHIFT - 0.1, 12,
+                   METAL)
     # the right housing's black cable loops down and in under the cover, a thicker sleeve on it
     cable = [Vector(p) for p in ((0.235, 0.975, 0.545), (0.215, 0.950, 0.560), (0.180, 0.940, 0.585),
                                  (0.120, 0.938, 0.610), (0.060, 0.945, 0.640))]
     b.tube([(p, 0.0045, 0.0045) for p in cable], BLACK, octagon(), hint=Y)
     b.tube([(cable[1].lerp(cable[2], 0.6), 0.0075, 0.0075), (cable[2].lerp(cable[3], 0.3), 0.0075, 0.0075)], BLACK,
            octagon(), hint=Y)
-    front_body(b, CREAM, CUB_BODY, 0.2, fork_colour=CUB_BODY, drop=0.1)
     return b.to_object("PlayerBikeFrontCub")
+
+
+def bike_apron_cub():
+    """The leg shield, floor and mudguard: they stay put while the bars turn (Apron in the cockpit prefab)."""
+    b = Builder()
+    front_body(b, CREAM, CUB_BODY, 0.2, fork_colour=CUB_BODY, drop=0.1)
+    return b.to_object("PlayerBikeApronCub")
 
 
 def dial_pivot(centre, size, pivot_uv):
@@ -781,6 +798,11 @@ def mirror_head(s, style):
     opening = rounded_rect(0, 0, 0.0, gw, gh, st["opening"], steps=steps)
     recess = [p + Vector((0, 0, 0.004)) for p in opening]
     lip = rounded_rect(0, 0, -0.004, w, h, st["radius"], steps=steps)
+    if style == "Cub":      # a shallow 16-sided cylinder with an inset glass (the cockpit brief)
+        circle = lambda r, z: [Vector((r * math.cos(2 * math.pi * i / 16), r * math.sin(2 * math.pi * i / 16), z))
+                               for i in range(16)]
+        opening, lip = circle(gw / 2, 0.0), circle(w / 2, -0.004)
+        recess = [p + Vector((0, 0, 0.004)) for p in opening]
 
     def scaled(k, dz, drop=0.0):
         return [Vector((p.x * k, p.y * k - drop, dz)) for p in lip]
@@ -802,8 +824,8 @@ def mirror_glass(s, style=""):
     if style == "":
         local = [(-gw / 2, -gh / 2), (gw / 2, -gh / 2), (gw / 2, gh / 2), (-gw / 2, gh / 2)]
     else:
-        local = [(gw / 2 * math.cos(2 * math.pi * i / 20), gh / 2 * math.sin(2 * math.pi * i / 20))
-                 for i in range(20)]
+        k = 16 if style == "Cub" else 20
+        local = [(gw / 2 * math.cos(2 * math.pi * i / k), gh / 2 * math.sin(2 * math.pi * i / k)) for i in range(k)]
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
     corners = [centre + rot @ Vector((x, y, 0)) for x, y in local]
@@ -854,28 +876,24 @@ def grip_left():
 # ---------------------------------------------------------------- hands (right hand, relative to the pivot)
 
 def hand(b):
-    oct_ = octagon(0.5)
-    # back of the hand / palm: wraps the back and top of the grip, from the wrist to the knuckles
-    b.tube([((0.004, 0.032, -0.105), 0.032, 0.025), ((0.0, 0.026, -0.066), 0.041, 0.024),
-            (polar(0.0, -60, 0.042), 0.048, 0.022), (polar(0.0, -20, 0.043), 0.049, 0.02),
-            (polar(0.002, 18, 0.037), 0.047, 0.016)], SKIN, oct_)
+    """A blocky low-poly fist round the grip (the cockpit brief): a palm box, four curled fingers of three boxy
+    segments with hard-edged knuckles, and an opposable thumb."""
+    box = ngon(4, math.pi / 4)
+    # the palm: a tapered box over the back and top of the grip, from the wrist to the knuckles
+    b.tube([((0.004, 0.030, -0.100), 0.034, 0.024), (polar(0.0, -55, 0.043), 0.047, 0.024),
+            (polar(0.001, -12, 0.042), 0.050, 0.021)], SKIN, box)
     # four fingers curled over the top and down the front of the grip; index finger inboard (-x)
-    fingers = [(-0.036, 0.0105, 1.0, 0), (-0.012, 0.011, 1.04, 0), (0.012, 0.0105, 1.0, 0),
-               (0.035, 0.0092, 0.86, 1)]
-    for x, w, length, shorter in fingers:
-        angles = [12, 45, 80, 118, 152, 172][:6 - shorter]
-        thick = [0.025, 0.026, 0.023, 0.023, 0.02, 0.016]
+    for x, w, length in ((-0.036, 0.0105, 1.0), (-0.012, 0.011, 1.04), (0.012, 0.0105, 1.0), (0.035, 0.0092, 0.86)):
         stations = []
-        for i, a in enumerate(angles):
-            a = 12 + (a - 12) * length
-            t = thick[i] / 2
-            knuckle = 1.12 if i in (1, 3) else 1.0
-            stations.append((polar(x, a, 0.0205 + t), w * (1.0 - 0.05 * i) * knuckle, t * knuckle))
-        b.tube(stations, SKIN, oct_)
-    # thumb: from the inner side of the palm, resting on top of the grip toward the switches
-    b.tube([(polar(-0.034, -55, 0.044), 0.014, 0.017), (polar(-0.05, -25, 0.04), 0.0125, 0.0135),
-            (polar(-0.057, 5, 0.036), 0.0115, 0.012), (polar(-0.058, 28, 0.034), 0.0095, 0.01)],
-           SKIN, oct_, hint=Y)
+        for i, a in enumerate((8, 62, 116, 168)):
+            a = 8 + (a - 8) * length
+            t = (0.024, 0.024, 0.021, 0.017)[i] / 2
+            k = 1.15 if i in (1, 2) else 1.0            # the knuckles stand out
+            stations.append((polar(x, a, 0.0205 + t), w * k, t * k))
+        b.tube(stations, SKIN, box)
+    # the thumb: from the inner side of the palm, two segments resting on top of the grip toward the switches
+    b.tube([(polar(-0.034, -55, 0.044), 0.015, 0.017), (polar(-0.052, -18, 0.039), 0.013, 0.013),
+            (polar(-0.058, 22, 0.034), 0.010, 0.010)], SKIN, box, hint=Y)
 
 
 # The forearm falls steeply from the grip toward the bottom of the frame, as in the reference (2026-11-22).
@@ -893,33 +911,29 @@ def bare_arm(b):
 
 
 def poncho_sleeve(b, colour, inner_colour, seed):
-    """A loose bat-wing raincoat sleeve: wide, drooping, crumpled, ending at the wrist."""
+    """The raincoat sleeve (the cockpit brief): a tapered 8-sided cylinder from the wrist toward the bottom corner of
+    the frame, three loops near the cuff for low-poly fabric folds."""
     rnd = random.Random(seed)
-    n = 11
-    path = [((0.014, 0.008, -0.068), 0.056, 0.056), ((0.04, -0.035, -0.13), 0.085, 0.088),   # the cuff at the fist, then
-            ((0.08, -0.10, -0.20), 0.105, 0.11), ((0.12, -0.17, -0.26), 0.118, 0.125),     # puffy and out toward the
-            ((0.16, -0.25, -0.31), 0.112, 0.12), ((0.20, -0.34, -0.35), 0.116, 0.125),      # elbow, as in the reference
-            ((0.24, -0.44, -0.38), 0.118, 0.128)]
+    n = 8
+    path = [((0.014, 0.008, -0.068), 0.050, 0.050),                 # cuff
+            ((0.020, 0.000, -0.085), 0.060, 0.061),                 # fold
+            ((0.026, -0.010, -0.100), 0.055, 0.056),                # pinch
+            ((0.034, -0.022, -0.118), 0.068, 0.070),                # fold
+            ((0.08, -0.10, -0.20), 0.090, 0.095), ((0.14, -0.21, -0.28), 0.105, 0.112),
+            ((0.20, -0.33, -0.35), 0.114, 0.122), ((0.24, -0.44, -0.38), 0.118, 0.128)]
     rings = []
     for k, (c, w, h) in enumerate(path):
         c = Vector(c)
         ring = []
         for i in range(n):
-            a = 2 * math.pi * i / n + 0.15 * k
+            a = 2 * math.pi * (i + 0.5) / n + (0.2 if k in (1, 3) else 0.0)   # the folds twist a little
             ca, sa = math.cos(a), math.sin(a)
-            hw = w * (1.25 if ca > 0 and sa < 0.3 else 1.0)        # the wing drapes to the outside
-            hh = h * (1.45 if sa < 0 else 1.0)                      # and droops under the arm
-            j = 1.0 + (rnd.uniform(-0.13, 0.13) if k > 0 else rnd.uniform(-0.06, 0.06))
-            p = c + Vector((hw * ca * j, hh * sa * j, 0))
-            if k == 0:
-                p.z += 0.01 * sa                                    # cuff top hangs a little forward
-            else:
-                p.z += rnd.uniform(-0.012, 0.012)
-            ring.append(p)
+            hh = h * (1.25 if sa < 0 else 1.0)                      # the sleeve droops under the arm
+            j = 1.0 + (rnd.uniform(-0.05, 0.05) if k > 0 else 0.0)
+            ring.append(c + Vector((w * ca * j, hh * sa * j, 0)))
         rings.append(ring)
-    cuff = rings[0]
     c0 = Vector(path[0][0])
-    inner = [c0 + (p - c0) * 0.72 for p in cuff]
+    inner = [c0 + (p - c0) * 0.72 for p in rings[0]]
     deep = [p + Vector((0, -0.004, -0.045)) for p in inner]
     sides, caps, _ = b.loft([deep, inner] + rings, colour, caps=(True, True))
     b.paint(sides[:n] + caps[:1], inner_colour)
@@ -1146,12 +1160,13 @@ def fit_report():
     m["dial face r"] = (project(CUB_FACE_CENTRE + X * CUB_DIAL_R)[0] - project(CUB_FACE_CENTRE - X * CUB_DIAL_R)[0]) / 2
     ring = CUB_DIAL_R + 0.0035 + 0.00375
     m["ring outer r"] = (project(CUB_FACE_CENTRE + X * ring)[0] - project(CUB_FACE_CENTRE - X * ring)[0]) / 2
-    pts = [(q, project(q)) for x in [i * 0.005 for i in range(int(CUB_ARM_END / 0.005) + 1)] for q in cub_cover_section(x)]
+    pts = [(q, project(q)) for x in [i * 0.005 for i in range(int(CUB_ARM_END / 0.005) + 1)]
+           for q in cub_arm_section(x) + (cub_head_section(x) if x < CUB_HEAD_R else [])]
     m["cowl top y"] = min(sy for q, (sx, sy) in pts if abs(q.x) < 0.02)
     band = [abs(sx - REF_W / 2) for q, (sx, sy) in pts if abs(sy - 395) < 4]
     m["head half width at y 395"] = max(band) if band else float("nan")
     for name, x in (("at housing", 0.19), ("by head", 0.10)):
-        ys = [project(q)[1] for q in cub_cover_section(x)]
+        ys = [project(q)[1] for q in cub_arm_section(x)]
         m[f"arm top y {name}"], m[f"arm bottom y {name}"] = min(ys), max(ys)
     hs, hc = CUB_HOUSING, Vector((CUB_HOUSING_X, BAR_Y + 0.003, BAR_Z + 0.002))
     corners = [project(hc + Vector((a * hs[0], b * hs[1], e * hs[2])) / 2) for a in (-1, 1) for b in (-1, 1) for e in (-1, 1)]
@@ -1189,9 +1204,9 @@ def main():
     preview_dir = argv[argv.index("--preview") + 1] if "--preview" in argv else None
     os.makedirs(FBX_DIR, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    built = [bike_front_dream(), bike_front_cub(), speedo_face(), speedo_needle(), throttle(), grip_left(),
+    built = [bike_front_dream(), bike_front_cub(), bike_apron_cub(), speedo_face(), speedo_needle(), throttle(), grip_left(),
              speedo_face("PlayerSpeedoFaceCub", cub_outline(), CUB_FACE_CENTRE, (CUB_FACE_W, CUB_FACE_H), CUB_N, CUB_UP),
-             speedo_needle("PlayerSpeedoNeedleCub", 0.041, BLACK, BLACK, CUB_N, CUB_UP, base_w=0.006, hub=0.0085),
+             speedo_needle("PlayerSpeedoNeedleCub", 0.041, BLACK, BLACK, CUB_N, CUB_UP, base_w=0.006, hub=0.0085, diamond=True),
              bike_front_wave(),
              speedo_face("PlayerSpeedoFaceWave", wave_outline(), WAVE_FACE_CENTRE, (WAVE_FACE_W, WAVE_FACE_H)),
              speedo_needle("PlayerSpeedoNeedleWave", 0.058, RED, BLACK),
