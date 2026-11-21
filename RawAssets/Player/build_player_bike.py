@@ -74,6 +74,12 @@ class Builder:
     def __init__(self):
         self.bm = bmesh.new()
         self.col = self.bm.faces.layers.int.new("col")
+        self.soft = self.bm.faces.layers.int.new("soft")
+
+    def smooth(self, faces):
+        """Marks faces for smooth shading (a rounded cover), kept through triangulation."""
+        for f in faces:
+            f[self.soft] = 1
 
     def paint(self, faces, colour):
         for f in faces:
@@ -158,7 +164,7 @@ class Builder:
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for f in bm.faces:
-            f.smooth = False
+            f.smooth = bool(f[self.soft])
             uv = swatch_uv(f[self.col] - 1)
             for loop in f.loops:
                 loop[uv_layer].uv = uv
@@ -236,16 +242,33 @@ DIAL_TILT = 75.0                                   # degrees the face leans back
 DIAL_N = Vector((0, math.sin(math.radians(DIAL_TILT)), -math.cos(math.radians(DIAL_TILT))))   # out of the glass
 DIAL_UP = X.cross(DIAL_N).normalized()             # "up" in the face's plane: away from the rider
 DIAL_RIM = Vector((0.0, 1.045, 0.625))             # centre of the window, on the rim's plane
-DIAL_R = 0.068                                     # every bike's round cream dial (the designer's reference image)
-FACE_W = FACE_H = 2 * DIAL_R                       # the face's bounding square, the shape of SpeedoDial*.png
+FACE_W, FACE_H = 0.21, 0.15                        # the face's bounding rectangle, the shape of SpeedoDial.png
+FACE_TOP, FACE_BOTTOM = 0.075, 0.042               # half widths of the far edge and of the edge near the rider
+FACE_SHOULDER = 0.3                                # where the window is widest, as a share of FACE_H / 2 above centre
 FACE_CENTRE = DIAL_RIM - DIAL_N * 0.004            # the face's plane, sunk behind the rim
-DIAL_CENTRE = FACE_CENTRE                          # the needle's pivot: the dial's middle (build_speedo_dial.py)
+DIAL_PIVOT_UV = (0.0, -0.55)                       # the needle's pivot on the texture (x -2..2, same scale in y)
+DIAL_CENTRE = (FACE_CENTRE + X * (DIAL_PIVOT_UV[0] * FACE_W / 4)
+               + DIAL_UP * (DIAL_PIVOT_UV[1] * FACE_W / 4))            # the needle's pivot
 
 
-def dial_outline(grow=0.0, n=24):
-    """The round window, as (along X, along DIAL_UP) points, counter-clockwise."""
-    r = DIAL_R + grow
-    return [Vector((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
+def face_outline(grow=0.0, radius=0.014):
+    """The window: a rounded six-sided shield in the face's plane, as (along X, along DIAL_UP) points,
+    counter-clockwise."""
+    wide, top, bottom, h = FACE_W / 2 + grow, FACE_TOP + grow, FACE_BOTTOM + grow, FACE_H / 2 + grow
+    mid = FACE_SHOULDER * FACE_H / 2
+    return round_corners([Vector((-bottom, -h)), Vector((bottom, -h)), Vector((wide, mid)), Vector((top, h)),
+                          Vector((-top, h)), Vector((-wide, mid))], radius)
+
+
+def round_corners(corners, radius):
+    """Each corner of a polygon cut by `radius` along both its edges, with a point between."""
+    pts = []
+    for i, c in enumerate(corners):
+        before, after = corners[i - 1], corners[(i + 1) % len(corners)]
+        p1 = c + (before - c).normalized() * radius
+        p2 = c + (after - c).normalized() * radius
+        pts += [p1, c + ((p1 - c) + (p2 - c)) * 0.3, p2]
+    return pts
 
 
 def top_plane_y(z, rim=DIAL_RIM):
@@ -256,18 +279,23 @@ def top_plane_y(z, rim=DIAL_RIM):
     return p.y + (z - p.z) * DIAL_UP.y / DIAL_UP.z
 
 
-def round_dial(b, rim):
-    """The reference's dial, lying flush in the cover's top (see top_plane_y): a thick polished chrome bezel round
-    the round window."""
-    path = [rim - DIAL_N * 0.0085 + X * u + DIAL_UP * v for u, v in dial_outline(grow=0.004)]
-    b.tube([(p, 0.007, 0.011) for p in path + path[:2]], METAL, ngon(8, math.pi / 8), hint=DIAL_N,
+def flush_dial(b, outline, rim, plate=None, bezel=(METAL, 0.0045, 0.006, 4), plate_grow=0.012):
+    """A dial window flush in the cover's top (see top_plane_y): an optional plate (the surround) just over the top
+    and a bezel tube round the window. outline(grow) gives the window's (along X, along DIAL_UP) points."""
+    top = rim - DIAL_N * 0.009
+    if plate is not None:
+        ring = [top - DIAL_N * 0.002 + X * u + DIAL_UP * v for u, v in outline(plate_grow)]
+        b.loft([ring, [p + DIAL_N * 0.006 for p in ring]], plate)
+    colour, w_n, w_plane, sides = bezel
+    path = [top + DIAL_N * w_n + X * u + DIAL_UP * v for u, v in outline(w_plane * 0.5)]
+    b.tube([(p, w_n, w_plane) for p in path + path[:2]], colour, ngon(sides, math.pi / sides), hint=DIAL_N,
            caps=(False, False))
 
 
-def speedo_face(name="PlayerSpeedoFace", centre=FACE_CENTRE, size=(FACE_W, FACE_H)):
+def speedo_face(name="PlayerSpeedoFace", pts=None, centre=FACE_CENTRE, size=(FACE_W, FACE_H)):
     """The cluster's face alone: the window's outline with UVs 0..1 across its bounding rectangle, for the texture."""
     bm = bmesh.new()
-    pts = dial_outline()
+    pts = pts or face_outline()
     w, h = size
     verts = [bm.verts.new(to_blender(centre + X * u + DIAL_UP * v)) for u, v in pts]
     face = bm.faces.new(verts)
@@ -339,17 +367,17 @@ def mirror_mount(s, style=""):
     return centre + rot @ Vector((0, -MIRROR_STYLES[style]["drop"], 0.05))
 
 
-def bar_controls(b, s):
-    """The reference's controls on side s (+1 right, -1 left): a grey switch housing (a red starter on the right, a
-    small yellow button on the left), lever perch, brake lever, bar end and a long thin grey mirror stalk."""
+def bar_controls(b, s, stalk_colour, style="", housing=BLACK, tab=None, button=None, housing_size=(0.036, 0.056, 0.058)):
+    """Switch housing, lever perch, brake lever, bar end and mirror stalk on side s (+1 right, -1 left). `tab`
+    colours the switch tabs (default: a red starter, a chrome indicator switch); `button` the left one alone."""
     def m(v):
         return Vector((s * v[0], v[1], v[2]))
 
-    b.box(m((0.218, BAR_Y + 0.003, BAR_Z + 0.002)), (0.036, 0.056, 0.058), METAL, bevel=0.008)
+    b.box(m((0.218, BAR_Y + 0.003, BAR_Z + 0.002)), housing_size, housing, bevel=0.008)
     if s > 0:
-        b.box(m((0.226, 1.008, 0.519)), (0.014, 0.012, 0.008), RED, bevel=0.002)                 # starter
+        b.box(m((0.226, 1.008, 0.519)), (0.014, 0.012, 0.008), tab or RED, bevel=0.002)          # starter
     else:
-        b.box(m((0.226, 1.012, 0.52)), (0.016, 0.009, 0.012), YELLOW, bevel=0.002)              # the yellow button
+        b.box(m((0.226, 1.012, 0.52)), (0.016, 0.008, 0.010), button or tab or METAL, bevel=0.002)   # indicator
         b.box(m((0.226, 0.99, 0.522)), (0.014, 0.01, 0.007), DARK, bevel=0.002)                 # horn
     # perch clamp and brake lever (in front of the fingers)
     b.box(m((0.222, 1.0, 0.592)), (0.03, 0.03, 0.03), METAL, bevel=0.005)
@@ -358,12 +386,22 @@ def bar_controls(b, s):
            METAL, octagon(), hint=Y)
     # bar end weight
     b.cylinder(m((GRIP_OUT + 0.012, BAR_Y, BAR_Z)), X, 0.017, 0.014, 0.022, 8, METAL, bevel=0.003)
-    # the mirror stalk from the clamp: up, then out to the back of the mirror head
-    top = mirror_mount(s)
-    b.box(m((0.222, 1.022, 0.59)), (0.02, 0.014, 0.02), METAL, bevel=0.004)
-    b.tube([(m((0.222, 1.02, 0.59)), 0.006, 0.006), (m((0.228, 1.08, 0.595)), 0.0048, 0.0048),
-            (m((0.27, 1.12, 0.61)), 0.0045, 0.0045), (top + Vector((-s * 0.02, 0, 0)), 0.0045, 0.0045),
-            (top + Vector((s * 0.005, 0, 0)), 0.0045, 0.0045)], METAL, ngon(6), hint=Z)
+    top = mirror_mount(s, style)
+    if style == "Vision":   # the Vision's mirrors stand on the bar ends: a short stalk up and out from the weight
+        b.tube([(m((GRIP_OUT + 0.016, BAR_Y + 0.012, BAR_Z + 0.004)), 0.008, 0.008),
+                (m((GRIP_OUT + 0.04, BAR_Y + 0.07, BAR_Z + 0.02)), 0.007, 0.007),
+                (top + Vector((-s * 0.015, -0.01, 0)), 0.0065, 0.0065), (top, 0.0065, 0.0065)], stalk_colour, ngon(6),
+               hint=Z)
+        return
+    if style == "Cub":      # the reference: a thin straight grey stalk from the housing up to the mirror
+        b.tube([(m((0.226, BAR_Y + 0.03, BAR_Z + 0.03)), 0.0085, 0.0085), (top, 0.0075, 0.0075)], stalk_colour,
+               ngon(6), hint=Z)
+        return
+    # chrome mirror stalk from the clamp: up, then out to the back of the mirror head
+    b.box(m((0.222, 1.022, 0.59)), (0.022, 0.016, 0.022), METAL, bevel=0.004)
+    b.tube([(m((0.222, 1.02, 0.59)), 0.0075, 0.0075), (m((0.228, 1.08, 0.595)), 0.007, 0.007),
+            (m((0.27, 1.12, 0.61)), 0.0065, 0.0065), (top + Vector((-s * 0.02, 0, 0)), 0.006, 0.006),
+            (top + Vector((s * 0.005, 0, 0)), 0.006, 0.006)], stalk_colour, ngon(6), hint=Z)
 
 
 def front_body(b, shield_colour, fender_colour, shield_width, fork_colour=METAL):
@@ -397,44 +435,53 @@ def bike_front_dream():
     # shows on the leg shield below it
     cowl(b, dream_ring, [-0.205, -0.18, -0.15, -0.12, 0.0, 0.12, 0.15, 0.18, 0.205], DARK, DARK,
          lens_test=lambda f, c: abs(c.x) < 0.12 and c.z > 0.79 and 0.91 < c.y < 1.0)
-    round_dial(b, DIAL_RIM)
+    # the cluster lies flush in the top, like the Cub's (designer, 2026-11-15): a black surround and a thin chrome rim
+    flush_dial(b, lambda g: face_outline(grow=g), DIAL_RIM, plate=BLACK, bezel=(METAL, 0.0045, 0.006, 4))
     # Honda-style wing badge on the nose
     b.box((0, 1.027, 0.787), (0.05, 0.006, 0.022), METAL,
           axes=(X, Vector((0, 0.74, 0.67)), Vector((0, -0.67, 0.74))), bevel=0.002)
     for s in (1, -1):
-        signal(b, s, dream_ring, 0.15)
-        bar_controls(b, s)
+        bar_controls(b, s, METAL)
     front_body(b, BODY, BODY, 0.19)
     return b.to_object("PlayerBikeFront")
 
 
-# The Super Cub from the seat (the designer's photo, 2026-11-13): one smooth, wide, low handlebar cover in the body
-# colour with a soft hump in the middle, no bar tube between the grips; a small TV-shaped speedometer with a thick
-# chrome bezel lying in the top of the hump; round orange indicators on the cover's ends; chrome switch housings;
-# big round mirrors; a black wire basket in front. The designer (2026-11-15): the space round the dial was too large,
-# so the dial fills most of the hump's top, with a slim band of body colour round the bezel.
-CUB_HALF = 0.215                                  # the cover's ends, under the switch housings
-CUB_CZ, CUB_CY, CUB_HZ, CUB_HY = 0.645, 0.985, 0.112, 0.062   # the middle section: centre (z, y) and half sizes
+# The Cub from the seat, shaped as the designer's reference image (Docs/references/reference_hud.jpg, 2026-11-22): a
+# big smooth rounded dome in the body colour (the paint layer the player can change, BodyPaint), wide, with a round
+# cream dial in the top centre under a thick bezel of the body colour, a small round orange lamp on each upper corner,
+# the grey bar coming out of its sides to chunky grey switch housings, and a neck of the body colour falling to the
+# floor between the hands. No basket in the rider's view. The dial lies like every other dial (DIAL_TILT).
+CUB_HALF = 0.18                                   # the dome's ends, where the bar comes out
+CUB_CZ, CUB_CY, CUB_HZ, CUB_HY = 0.665, 1.02, 0.14, 0.08   # the middle section: centre (z, y) and half sizes
 CUB_BELLY = 0.8                                   # the underside is flatter than the top
-CUB_PLATEAU = 0.7                                 # share of the half width that keeps the full section: just round the bezel
-CUB_TILT = math.radians(90.0 - DIAL_TILT)         # the hump leans back with the dial, which lies in its top
+CUB_PLATEAU = 0.85                                # share of the half width that keeps the full section
+CUB_SLEEVE = 0.016                                # the dome closes round the bar at its ends
+CUB_TILT = math.radians(90.0 - DIAL_TILT)         # the dome leans back with the dial, which lies in its top
 CUB_TOP = Vector((0, CUB_CY + CUB_HY * math.cos(CUB_TILT), CUB_CZ - CUB_HY * math.sin(CUB_TILT)))
 CUB_RIM = CUB_TOP + DIAL_N * 0.009                # the bezel's top plane: the window sits just under it
+CUB_DIAL_R = 0.066                                # the cream face's radius
+CUB_FACE_W = CUB_FACE_H = 2 * CUB_DIAL_R          # the face's bounding square, the shape of SpeedoDialCub.png
 CUB_FACE_CENTRE = CUB_RIM - DIAL_N * 0.004
 CUB_SWEEP = 120.0                                 # degrees from 0 to 120 km/h: CockpitCub's Cockpit._speedoSweep
-CUB_DIAL_CENTRE = CUB_FACE_CENTRE
+CUB_DIAL_CENTRE = CUB_FACE_CENTRE                 # the needle's pivot: the dial's middle (build_speedo_dial.py)
+
+
+def cub_outline(grow=0.0, n=32):
+    """The Cub's round window, as (along X, along DIAL_UP) points, counter-clockwise."""
+    r = CUB_DIAL_R + grow
+    return [Vector((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
 
 
 def cub_section(x, n=16, half=CUB_HALF, middle=(CUB_CZ, CUB_CY, CUB_HZ, CUB_HY), plateau=CUB_PLATEAU, power=0.8,
-                belly=CUB_BELLY, nose=0.0):
+                belly=CUB_BELLY, nose=0.0, sleeve=0.042):
     """The cover's cross-section at x: a rounded box, its middle leaning back with the dial, shrinking toward the
-    ends into a sleeve round the bar. The Vision's shell uses it too: rounder (power 1) and pointed in plan (nose)."""
+    ends into a sleeve round the bar (`sleeve`: its half size). The Vision's shell uses it too: rounder (power 1) and pointed in plan (nose)."""
     s = max(0.0, min(1.0, (abs(x) / half - plateau) / (1 - plateau)))
     e = s * s * (3 - 2 * s)
 
     def lerp(a, b):
         return a + (b - a) * e
-    cz, cy, hz, hy = lerp(middle[0], BAR_Z), lerp(middle[1], BAR_Y), lerp(middle[2], 0.042), lerp(middle[3], 0.042)
+    cz, cy, hz, hy = lerp(middle[0], BAR_Z), lerp(middle[1], BAR_Y), lerp(middle[2], sleeve), lerp(middle[3], sleeve)
     t = CUB_TILT * (1 - e)
     point = 1 - nose * (abs(x) / half) ** 1.5
     ring = []
@@ -447,69 +494,68 @@ def cub_section(x, n=16, half=CUB_HALF, middle=(CUB_CZ, CUB_CY, CUB_HZ, CUB_HY),
     return ring
 
 
-def signal(b, s, section, x):
-    """A small round indicator on the cover at |x| (section(x) gives the cover's ring there): a chrome cup with an
-    orange lens, aimed forward and tipped up so the rider sees the lens from the seat."""
-    x = s * x
-    top = max(section(x), key=lambda p: p.y)
-    centre = Vector((x, top.y + 0.024, top.z + 0.012))
-    axis = Vector((s * 0.35, 0.6, 1)).normalized()
-    b.cylinder(Vector((x, top.y + 0.004, top.z + 0.008)), Y, 0.007, 0.006, 0.03, 6, METAL)       # stalk
-    b.cylinder(centre - axis * 0.01, axis, 0.012, 0.025, 0.026, 10, METAL)                         # cup
-    b.cylinder(centre + axis * 0.0125, axis, 0.025, 0.013, 0.019, 10, ORANGE)                      # lens
+def cub_dome(x, n=32):
+    """The Cub's section with its top lowered toward the ends, so the dome's top is an arch over the dial seen from
+    the seat (the reference) while its lower body stays wide."""
+    ring = cub_section(x, n, sleeve=CUB_SLEEVE, power=0.9)
+    centre = (ring[0] + ring[n // 2]) / 2               # the points at angle 0 and 180 deg lie on the centre line
+    t = CUB_TILT * (1 - min(1.0, abs(x) / CUB_HALF))
+    up = Vector((0, math.cos(t), -math.sin(t)))
+    keep = 1 - 0.55 * min(1.0, abs(x) / CUB_HALF) ** 2.5
+    for i in range(1, n // 2):                          # the upper half
+        ring[i] = ring[i] - up * ((ring[i] - centre).dot(up) * (1 - keep))
+    return ring
 
 
-def basket(b):
-    """The black wire basket on the front: an open-topped box flaring out to the top, rails round it and upright
-    wires between them."""
-    r = 0.0035
-    hw_top, hw_bot = 0.19, 0.15
-    z_top, z_bot = (0.86, 1.17), (0.885, 1.13)
-    y_top, y_bot = 1.04, 0.82
+def cub_lamp(b, s):
+    """A small round orange lamp on the dome's upper corner, a low dome facing up and forward."""
+    x = s * 0.15
+    top = max(cub_dome(x), key=lambda p: p.y)                      # the upper corner
+    axis = Vector((s * 0.3, 0.8, 0.5)).normalized()
+    b.smooth(b.cylinder(top + axis * 0.004, axis, 0.022, 0.012, 0.018, 16, ORANGE))
 
-    def loop(t):
-        hw = hw_bot + (hw_top - hw_bot) * t
-        z0, z1 = (z_bot[i] + (z_top[i] - z_bot[i]) * t for i in (0, 1))
-        y = y_bot + (y_top - y_bot) * t
-        return [Vector((-hw, y, z0)), Vector((hw, y, z0)), Vector((hw, y, z1)), Vector((-hw, y, z1))]
 
-    wire = ngon(4, math.pi / 4)
-    for t, w in ((0.0, r), (0.5, r * 0.8), (1.0, r * 1.5)):
-        path = loop(t)
-        b.tube([(p, w, w) for p in path + path[:2]], BLACK, wire, hint=Y, caps=(False, False))
-    bot, top = loop(0.0), loop(1.0)
-    for i, count in ((0, 9), (1, 7), (2, 9), (3, 7)):     # back, right, front, left walls
-        j = (i + 1) % 4
-        for k in range(count):
-            f = k / count
-            b.tube([(bot[i].lerp(bot[j], f), r * 0.8, r * 0.8), (top[i].lerp(top[j], f), r * 0.8, r * 0.8)], BLACK,
-                   wire, hint=X, caps=(False, False))
-    for f in (0.25, 0.5, 0.75):                           # the floor
-        b.tube([(bot[0].lerp(bot[1], f), r, r), (bot[3].lerp(bot[2], f), r, r)], BLACK, wire, hint=Y,
-               caps=(False, False))
-    for sx in (1, -1):                                    # brackets from under the headlight to the back wall
-        b.tube([(Vector((sx * 0.05, 0.93, 0.74)), 0.006, 0.006), (Vector((sx * 0.08, 0.87, 0.87)), 0.006, 0.006)],
-               BLACK, wire, hint=X)
+def neck_ring(y, hw, z, hz):
+    return [Vector((hw * math.cos(a), y, z + hz * math.sin(a))) for a in (2 * math.pi * k / 16 for k in range(16))]
 
 
 def bike_front_cub():
     b = Builder()
-    xs = [0.0, 0.04, 0.0817, 0.12, 0.155, 0.168, 0.182, 0.195, 0.206, CUB_HALF]
-    b.loft([cub_section(x) for x in [-x for x in reversed(xs[1:])] + xs], CUB_BODY)
-    # the round headlight in the front of the cover, with a chrome rim and lens
+    xs = [0.0, 0.03, 0.06, 0.08, 0.1, 0.115, 0.13, 0.142, 0.152, 0.16, 0.166, 0.171, CUB_HALF]
+    sides, _, _ = b.loft([cub_dome(x) for x in [-x for x in reversed(xs[1:])] + xs], CUB_BODY)
+    b.smooth(sides)
+    # the neck: the steering cover falling from under the dome to the floor between the hands
+    sides, _, _ = b.loft([neck_ring(0.97, 0.15, 0.64, 0.1), neck_ring(0.9, 0.14, 0.63, 0.09),
+                          neck_ring(0.75, 0.11, 0.66, 0.07)], CUB_BODY)
+    b.smooth(sides)
+    # the round headlight in the front of the dome, with a chrome rim and lens
     front = CUB_CZ + CUB_HZ * math.cos(CUB_TILT)
-    faces = b.cylinder((0, CUB_CY + 0.01, front - 0.012), Z, 0.062, 0.058, 0.05, 12, CUB_BODY)
+    faces = b.cylinder((0, CUB_CY + 0.005, front - 0.012), Z, 0.062, 0.058, 0.05, 16, CUB_BODY)
     b.bm.normal_update()
     lens = max((f for f in faces if len(f.verts) > 4), key=lambda f: f.calc_center_median().z)
     b.inset(lens, 0.01, 0.0, METAL, METAL)
     b.inset(lens, 0.003, -0.004, OFF_WHITE, OFF_WHITE)
-    round_dial(b, CUB_RIM)
+    # the dial's thick bezel of the body colour, a thin black ring inside it
+    path = [CUB_RIM - DIAL_N * 0.006 + X * u + DIAL_UP * v for u, v in cub_outline(grow=0.016)]
+    b.smooth(b.tube([(p, 0.016, 0.017) for p in path + path[:2]], CUB_BODY, ngon(8, math.pi / 8), hint=DIAL_N,
+                    caps=(False, False))[0])
+    path = [CUB_RIM - DIAL_N * 0.003 + X * u + DIAL_UP * v for u, v in cub_outline(grow=0.002)]
+    b.tube([(p, 0.004, 0.003) for p in path + path[:2]], BLACK, ngon(4, math.pi / 4), hint=DIAL_N,
+           caps=(False, False))
     for s in (1, -1):
-        signal(b, s, cub_section, 0.168)
-        bar_controls(b, s)
-    basket(b)
+        cub_lamp(b, s)
+        # the grey bar out of the dome's side to the switch housing
+        b.tube([((s * 0.14, BAR_Y, BAR_Z), 0.012, 0.012), ((s * 0.205, BAR_Y, BAR_Z), 0.012, 0.012)], METAL,
+               ngon(8), hint=Y)
+        bar_controls(b, s, METAL, style="Cub", housing=METAL, tab=RED, button=YELLOW,
+                     housing_size=(0.05, 0.066, 0.07))
     front_body(b, CREAM, CUB_BODY, 0.25, fork_colour=CUB_BODY)
     return b.to_object("PlayerBikeFrontCub")
+
+
+def dial_pivot(centre, size, pivot_uv):
+    """The needle's pivot: pivot_uv on the texture (x -2..2, the same scale in y) mapped onto the face."""
+    return centre + X * (pivot_uv[0] * size[0] / 4) + DIAL_UP * (pivot_uv[1] * size[0] / 4)
 
 
 # The Wave (Wave Alpha / RSX) from the seat: an angular plastic handlebar cover in the body colour, its nose a V in
@@ -517,9 +563,20 @@ def bike_front_cub():
 # a sweeping 180 deg scale in a smoked surround, lying flush in the top like the Cub's; sticker stripes along the
 # top; black stalks and switch gear; the black inner leg shield.
 WAVE_HALF = 0.21
+WAVE_FACE_W, WAVE_FACE_H = 0.19, 0.11             # the shape of SpeedoDialWave.png (512 x 296)
+WAVE_FACE_NEAR = 0.068                            # half width of the edge near the rider
 WAVE_FACE_CENTRE = DIAL_RIM - DIAL_N * 0.004
+WAVE_PIVOT_UV = (0.0, -0.45)                      # keep equal to build_speedo_dial.py's Wave pivot
 WAVE_SWEEP = 180.0
-WAVE_DIAL_CENTRE = WAVE_FACE_CENTRE
+WAVE_DIAL_CENTRE = dial_pivot(WAVE_FACE_CENTRE, (WAVE_FACE_W, WAVE_FACE_H), WAVE_PIVOT_UV)
+
+
+def wave_outline(grow=0.0, radius=0.012):
+    """A fan: narrow at the rider's edge, widest across the middle, the far edge an arc."""
+    w, near, h = WAVE_FACE_W / 2 + grow, WAVE_FACE_NEAR + grow, WAVE_FACE_H / 2 + grow
+    return round_corners([Vector((-near, -h)), Vector((near, -h)), Vector((w, 0.0)), Vector((w * 0.82, h * 0.72)),
+                          Vector((w * 0.42, h)), Vector((-w * 0.42, h)), Vector((-w * 0.82, h * 0.72)),
+                          Vector((-w, 0.0))], radius)
 
 
 def wave_ring(x):
@@ -551,10 +608,14 @@ def bike_front_wave():
             b.paint([f], OFF_WHITE)                           # the headlight across the nose
         elif 0.12 < abs(c.x) < 0.165 and f.normal.y ** 2 > 0.5:
             b.paint([f], OFF_WHITE)                           # sticker stripes along the top
-    round_dial(b, DIAL_RIM)
-    for s in (1, -1):
-        signal(b, s, wave_ring, 0.15)
-        bar_controls(b, s)
+    flush_dial(b, lambda g: wave_outline(grow=g), DIAL_RIM, plate=GLASS, plate_grow=0.02,
+               bezel=(BLACK, 0.004, 0.006, 4))
+    for s in (1, -1):                                         # turn signals set into the front corners
+        corner = wave_ring(s * 0.19)
+        tip = max(corner, key=lambda p: p.z)
+        b.box(tip + Vector((-s * 0.004, 0.01, -0.012)), (0.045, 0.026, 0.03), ORANGE,
+              axes=(Vector((1, 0, -s * 1.3)), Y, Vector((s * 1.3, 0, 1))), bevel=0.004)
+        bar_controls(b, s, BLACK)
     front_body(b, BLACK, WAVE_BODY, 0.19, fork_colour=DARK)
     return b.to_object("PlayerBikeFrontWave")
 
@@ -567,9 +628,22 @@ VISION_HALF = 0.225
 VISION_TOP = Vector((0, VISION_MIDDLE[1] + VISION_MIDDLE[3] * math.cos(CUB_TILT),
                      VISION_MIDDLE[0] - VISION_MIDDLE[3] * math.sin(CUB_TILT)))
 VISION_RIM = VISION_TOP + DIAL_N * 0.009
+VISION_FACE_W, VISION_FACE_H = 0.16, 0.128        # the shape of SpeedoDialVision.png (512 x 410)
 VISION_FACE_CENTRE = VISION_RIM - DIAL_N * 0.004
+VISION_PIVOT_UV = (0.0, 0.15)                     # keep equal to build_speedo_dial.py's Vision pivot
 VISION_SWEEP = 240.0
-VISION_DIAL_CENTRE = VISION_FACE_CENTRE
+VISION_DIAL_CENTRE = dial_pivot(VISION_FACE_CENTRE, (VISION_FACE_W, VISION_FACE_H), VISION_PIVOT_UV)
+
+
+def vision_outline(grow=0.0, n=24):
+    """A rounded oval (a superellipse), as (along X, along DIAL_UP) points."""
+    a, b = VISION_FACE_W / 2 + grow, VISION_FACE_H / 2 + grow
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        c, s = math.cos(t), math.sin(t)
+        pts.append(Vector((a * math.copysign(abs(c) ** 0.8, c), b * math.copysign(abs(s) ** 0.8, s))))
+    return pts
 
 
 def vision_section(x):
@@ -590,10 +664,10 @@ def bike_front_vision():
             b.paint([f], DARK)                                # the lower half and the rider's side
         elif c > 0.75 and x < 0.11:
             b.paint([f], OFF_WHITE if sn < 0.3 else METAL)    # the headlight, a chrome strip over it
-    round_dial(b, VISION_RIM)
+    flush_dial(b, lambda g: vision_outline(grow=g), VISION_RIM, plate=BLACK, plate_grow=0.008,
+               bezel=(METAL, 0.005, 0.007, 6))
     for s in (1, -1):
-        signal(b, s, vision_section, 0.17)
-        bar_controls(b, s)
+        bar_controls(b, s, BLACK, style="Vision", housing=DARK)
     front_body(b, OFF_WHITE, VISION_BODY, 0.25, fork_colour=DARK)
     return b.to_object("PlayerBikeFrontVision")
 
@@ -601,12 +675,21 @@ def bike_front_vision():
 # ---------------------------------------------------------------- mirrors
 
 # The frame every cockpit shares, so no bike sees more or less (designer, 2026-11-13): the mirrors' centre
-# (MIRROR_CENTRE) and glass area (GLASS_SIZE). Every bike now has the reference's round mirror: a 20-sided disc of that
-# area in a thin black rim. The three style names stay for the FBX names each cockpit prefab points at.
+# (MIRROR_CENTRE) and glass area (the Dream's GLASS_SIZE). The Cub's 20-sided disc of that area:
 CUB_GLASS_D = 2 * math.sqrt(GLASS_SIZE[0] * GLASS_SIZE[1] / (10 * math.sin(math.pi / 10)))
-ROUND_MIRROR = {"centre": MIRROR_CENTRE, "size": (CUB_GLASS_D + 0.018,) * 2, "radius": (CUB_GLASS_D + 0.018) / 2,
-                "glass": (CUB_GLASS_D, CUB_GLASS_D), "opening": CUB_GLASS_D / 2, "drop": 0.05}
-MIRROR_STYLES = {"": ROUND_MIRROR, "Cub": ROUND_MIRROR, "Vision": ROUND_MIRROR}
+# The Vision's oval (a 20-sided ellipse twice as wide as high) of that area:
+VISION_GLASS = (2 * math.sqrt(2 * GLASS_SIZE[0] * GLASS_SIZE[1] / (10 * math.sin(math.pi / 10))),
+                math.sqrt(2 * GLASS_SIZE[0] * GLASS_SIZE[1] / (10 * math.sin(math.pi / 10))))
+# Dream/Wave: a rounded oblong head; Cub: a big round one; Vision: an oval. drop: the stalk's joint under the centre.
+MIRROR_STYLES = {
+    "": {"centre": MIRROR_CENTRE, "size": (0.23, 0.13), "radius": 0.045, "glass": GLASS_SIZE, "opening": 0.03,
+         "drop": 0.035},
+    "Cub": {"centre": MIRROR_CENTRE, "size": (CUB_GLASS_D + 0.02,) * 2, "radius": (CUB_GLASS_D + 0.02) / 2,
+            "glass": (CUB_GLASS_D, CUB_GLASS_D), "opening": CUB_GLASS_D / 2, "drop": 0.05},
+    "Vision": {"centre": MIRROR_CENTRE, "size": (VISION_GLASS[0] + 0.022, VISION_GLASS[1] + 0.022),
+               "radius": (VISION_GLASS[1] + 0.022) / 2, "glass": VISION_GLASS, "opening": VISION_GLASS[1] / 2,
+               "drop": 0.04},
+}
 
 
 def mirror_head(s, style):
@@ -615,7 +698,7 @@ def mirror_head(s, style):
     st = MIRROR_STYLES[style]
     gw, gh = st["glass"]
     w, h = st["size"]
-    steps = 6
+    steps = 4 if style == "" else 6
     opening = rounded_rect(0, 0, 0.0, gw, gh, st["opening"], steps=steps)
     recess = [p + Vector((0, 0, 0.004)) for p in opening]
     lip = rounded_rect(0, 0, -0.004, w, h, st["radius"], steps=steps)
@@ -627,16 +710,21 @@ def mirror_head(s, style):
     n = len(lip)
     sides, caps, _ = b.loft(rings, BLACK)
     b.paint(sides[:n] + caps[:1], GLASS)       # recess wall and back, hidden behind the glass
+    b.paint(sides[n:2 * n], BLACK if style == "Cub" else DARK)   # the front lip (the Cub's: a black rim)
     rot, centre = mirror_frame(s, style)
     b.transform(Matrix.Translation(centre) @ rot.to_4x4())
     return b.to_object(f"PlayerMirror{style}{'R' if s > 0 else 'L'}")
 
 
 def mirror_glass(s, style=""):
-    """The glass, UVs 0..1 across its bounding rectangle (the render texture): a disc."""
+    """The glass, UVs 0..1 across its bounding rectangle (the render texture). The Cub's is a disc."""
     gw, gh = MIRROR_STYLES[style]["glass"]
     rot, centre = mirror_frame(s, style)
-    local = [(gw / 2 * math.cos(2 * math.pi * i / 20), gh / 2 * math.sin(2 * math.pi * i / 20)) for i in range(20)]
+    if style == "":
+        local = [(-gw / 2, -gh / 2), (gw / 2, -gh / 2), (gw / 2, gh / 2), (-gw / 2, gh / 2)]
+    else:
+        local = [(gw / 2 * math.cos(2 * math.pi * i / 20), gh / 2 * math.sin(2 * math.pi * i / 20))
+                 for i in range(20)]
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
     corners = [centre + rot @ Vector((x, y, 0)) for x, y in local]
@@ -943,11 +1031,15 @@ def main():
     os.makedirs(FBX_DIR, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     built = [bike_front_dream(), bike_front_cub(), speedo_face(), speedo_needle(), throttle(), grip_left(),
-             speedo_face("PlayerSpeedoFaceCub", CUB_FACE_CENTRE), speedo_needle("PlayerSpeedoNeedleCub"),
+             speedo_face("PlayerSpeedoFaceCub", cub_outline(), CUB_FACE_CENTRE, (CUB_FACE_W, CUB_FACE_H)),
+             speedo_needle("PlayerSpeedoNeedleCub", 0.06, ORANGE, ORANGE),
              bike_front_wave(),
-             speedo_face("PlayerSpeedoFaceWave", WAVE_FACE_CENTRE), speedo_needle("PlayerSpeedoNeedleWave"),
+             speedo_face("PlayerSpeedoFaceWave", wave_outline(), WAVE_FACE_CENTRE, (WAVE_FACE_W, WAVE_FACE_H)),
+             speedo_needle("PlayerSpeedoNeedleWave", 0.058, RED, BLACK),
              bike_front_vision(),
-             speedo_face("PlayerSpeedoFaceVision", VISION_FACE_CENTRE), speedo_needle("PlayerSpeedoNeedleVision")]
+             speedo_face("PlayerSpeedoFaceVision", vision_outline(), VISION_FACE_CENTRE,
+                         (VISION_FACE_W, VISION_FACE_H)),
+             speedo_needle("PlayerSpeedoNeedleVision", 0.05, RED, METAL)]
     built += [mirror_head(s, style) for style in MIRROR_STYLES for s in (1, -1)]
     lines = []
     for s in (1, -1):
