@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 413b34a3385b499e98ddbbb6ee097aa5, type: 3}
+  m_Name: CubEngine
+  m_EditorClassIdentifier: ItRained::ItRained.Audio.EngineProfile
+  _idleLoop: {fileID: 8300000, guid: 839e4fb155f44d7082e64e14435f3e4d, type: 3}
+  _runLoop: {fileID: 8300000, guid: e472cc7443e04fa98153be84e7db278f, type: 3}
+  _idleLoopRpm: 1200
+  _runLoopRpm: 3200
+  _crossfadeRpm:
+    _min: 1500
+    _max: 2300
+  _volume: 0.85
+  _idleRpm: 1200
+  _revSpeed: 6500
+  _gearTopSpeeds:
+  - 0.42
+  - 0.74
+  - 1
+  _downshift: 0.8
+  _shiftRpm: 4600
+  _clutchRpm: 2200
+  _shiftTime: 0.3
+  _shiftDip: 0.35
+  _isCvt: 0
+  _cvtHoldRpm:
+    _min: 5000
+    _max: 5800
+  _cvtCoastRpm: 4200

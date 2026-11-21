@@ -3,13 +3,14 @@ using ItRained.Weather;
 using UnityEngine;
 
 namespace ItRained.Audio {
-    /// <summary>Every clip and every number of the mix; Data/Audio/AudioMix.asset. Volumes are AudioSource volumes, 0–1.</summary>
+    /// <summary>
+    /// Every clip and every number of the mix, and each bike's engine (EngineProfile); Data/Audio/AudioMix.asset.
+    /// Volumes are AudioSource volumes, 0–1.
+    /// </summary>
     [CreateAssetMenu(menuName = "It Rained/Audio Mix", fileName = "AudioMix")]
     public sealed class AudioMix : ScriptableObject {
         [Header("Loop clips")]
         [SerializeField] private AudioClip _rainLoop;
-        [SerializeField, Tooltip("revving, recorded at Run Loop Rpm")] private AudioClip _engineLoop;
-        [SerializeField, Tooltip("ticking over, recorded at Idle Loop Rpm")] private AudioClip _engineIdleLoop;
         [SerializeField] private AudioClip _trafficLoop;
         [SerializeField] private AudioClip _rustleLoop;
         [SerializeField, Tooltip("empty: no music yet")] private AudioClip _musicLoop;
@@ -40,20 +41,7 @@ namespace ItRained.Audio {
         [SerializeField, Range(0f, 1f), Tooltip("stopped")] private float _engineIdleVolume = 0.25f;
         [SerializeField, Range(0f, 1f), Tooltip("at top speed")] private float _engineMaxVolume = 0.55f;
         [SerializeField, Range(0f, 1f), Tooltip("added while the throttle is held")] private float _throttleBoost = 0.1f;
-
-        [Header("Engine revs: a 4-speed semi-automatic single (Honda Dream, Wave)")]
-        [SerializeField, Tooltip("of the bike's top speed, where each gear reaches the shift rpm and the next one goes in; of 16 m/s: 5.6, 9.4, 13, 16")]
-        private float[] _gearTopSpeeds = { 0.35f, 0.59f, 0.81f, 1f };
-        [SerializeField, Range(0.1f, 1f), Tooltip("× the top speed of the gear below: slower than this, that gear goes back in")] private float _downshift = 0.8f;
-        [SerializeField, Min(1f), Tooltip("rpm, stopped")] private float _idleRpm = 1400f;
-        [SerializeField, Min(1f), Tooltip("rpm at a gear's top speed")] private float _shiftRpm = 5500f;
-        [SerializeField, Min(0f), Tooltip("rpm the throttle holds from a stop, while the centrifugal clutch slips")] private float _clutchRpm = 2600f;
-        [SerializeField, Min(1f), Tooltip("rpm per second the revs rise and fall at most")] private float _revSpeed = 9000f;
-        [SerializeField, Min(1f), Tooltip("rpm the idle loop was recorded at")] private float _idleLoopRpm = 1400f;
-        [SerializeField, Min(1f), Tooltip("rpm the running loop was recorded at")] private float _runLoopRpm = 4000f;
-        [SerializeField, Tooltip("rpm: only the idle loop below, only the running loop above")] private FloatRange _crossfadeRpm = new FloatRange(1800f, 2800f);
-        [SerializeField, Min(0.01f), Tooltip("s the engine takes to come back after a gear change")] private float _shiftTime = 0.25f;
-        [SerializeField, Range(0f, 1f), Tooltip("× engine volume at the gear change")] private float _shiftDip = 0.35f;
+        [SerializeField, Tooltip("each bike's engine, the Dream's first: a bike without one gets the first")] private BikeEngine[] _engines = { };
 
         [Header("Raincoat, pause, fades")]
         [SerializeField, Range(0f, 1f)] private float _rustleVolume = 0.6f;
@@ -72,8 +60,6 @@ namespace ItRained.Audio {
         [SerializeField, Range(0f, 1f)] private float _uiClickVolume = 0.6f;
 
         public AudioClip RainLoop => _rainLoop;
-        public AudioClip EngineLoop => _engineLoop;
-        public AudioClip EngineIdleLoop => _engineIdleLoop;
         public AudioClip TrafficLoop => _trafficLoop;
         public AudioClip RustleLoop => _rustleLoop;
         public AudioClip MusicLoop => _musicLoop;
@@ -85,37 +71,20 @@ namespace ItRained.Audio {
         public float TrafficPerDensity => _trafficPerDensity;
         public float RustleVolume => _rustleVolume;
         public float FadeSpeed => _fadeSpeed;
-        public float IdleRpm => _idleRpm;
-        public float RevSpeed => _revSpeed;
-        public float IdleLoopRpm => _idleLoopRpm;
-        public float RunLoopRpm => _runLoopRpm;
-        public float ShiftTime => _shiftTime;
         public FloatRange ThunderDelay => _thunderDelay;
         public int LettersPerBlip => _lettersPerBlip;
 
         public float RainVolume(WeatherLevel level) => _rainVolumes[(int)level];
 
-        /// <summary>The gear (0 = 1st) for the speed (0–1 of the bike's top speed), coming from the gear it is in.</summary>
-        public int Gear(int gear, float speed) {
-            gear = Mathf.Min(gear, _gearTopSpeeds.Length - 1);   // a gear taken out in the Inspector while riding
-            while (gear < _gearTopSpeeds.Length - 1 && speed > _gearTopSpeeds[gear]) {
-                gear++;
+        /// <summary>The engine of the bike with this BikeCatalog id, or the first one (the Dream's) when it has none.</summary>
+        public EngineProfile Engine(string bike) {
+            foreach (BikeEngine entry in _engines) {
+                if (entry.Bike == bike) {
+                    return entry.Engine;
+                }
             }
-            while (gear > 0 && speed < _gearTopSpeeds[gear - 1] * _downshift) {
-                gear--;
-            }
-            return gear;
+            return _engines[0].Engine;
         }
-
-        /// <summary>The revs the engine turns at in that gear: with the wheel, never under idle.</summary>
-        public float Rpm(int gear, float speed, bool throttle) =>
-            Mathf.Max(Mathf.Max(_idleRpm, throttle ? _clutchRpm : 0f), _shiftRpm * speed / _gearTopSpeeds[gear]);
-
-        /// <summary>The running loop's share of the engine's power at these revs, 0–1; the idle loop has the rest.</summary>
-        public float RunShare(float rpm) => Mathf.InverseLerp(_crossfadeRpm.Min, _crossfadeRpm.Max, rpm);
-
-        /// <summary>× engine volume, shiftLeft seconds before a gear change is over.</summary>
-        public float ShiftGain(float shiftLeft) => Mathf.Lerp(1f, _shiftDip, shiftLeft / _shiftTime);
 
         /// <summary>The volumes the loops fade toward.</summary>
         public MixLevels Evaluate(MixState state) {
@@ -159,6 +128,12 @@ namespace ItRained.Audio {
                 case Cue.TypeBlip: return _typeBlipVolume;
                 default: return _uiClickVolume;
             }
+        }
+
+        [System.Serializable]
+        public struct BikeEngine {
+            [Tooltip("BikeCatalog id")] public string Bike;
+            public EngineProfile Engine;
         }
     }
 }

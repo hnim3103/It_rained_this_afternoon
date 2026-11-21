@@ -27,8 +27,9 @@ namespace ItRained.Audio {
 
         private void Awake() {
             _rain = Loop(_mix.RainLoop);
-            _engine = Loop(_mix.EngineLoop);
-            _engineIdle = Loop(_mix.EngineIdleLoop);
+            EngineProfile dream = _mix.Engine(null);   // until Begin names the bike
+            _engine = Loop(dream.RunLoop);
+            _engineIdle = Loop(dream.IdleLoop);
             _traffic = Loop(_mix.TrafficLoop);
             _rustle = Loop(_mix.RustleLoop);
             _music = Loop(_mix.MusicLoop);
@@ -36,10 +37,13 @@ namespace ItRained.Audio {
             _shots.playOnAwake = false;
         }
 
-        /// <summary>A new attempt: the mix starts over; the loops keep running.</summary>
-        public void Begin(int seed) {
+        /// <summary>A new attempt on the bike with this BikeCatalog id: the mix starts over; the loops keep running.</summary>
+        public void Begin(int seed, string bike) {
             _shots.Stop();   // a thunder or a phone still sounding from the last attempt
-            _live = new LiveMix(_mix, seed);
+            EngineProfile engine = _mix.Engine(bike);
+            Use(_engine, engine.RunLoop);
+            Use(_engineIdle, engine.IdleLoop);
+            _live = new LiveMix(_mix, engine, seed);
             _live.Played += Play;
         }
 
@@ -75,6 +79,14 @@ namespace ItRained.Audio {
             source.volume = 0f;
             _loops.Add(source);
             return source;
+        }
+
+        // Another bike's loop: only when it is another one, since changing the clip stops the source (Apply starts it again).
+        private static void Use(AudioSource loop, AudioClip clip) {
+            if (loop != null && clip != null && loop.clip != clip) {
+                loop.Stop();
+                loop.clip = clip;
+            }
         }
 
         // A loop is never stopped or paused, only turned down; whatever else stops it (the object switched off and on,

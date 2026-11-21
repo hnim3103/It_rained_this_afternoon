@@ -1,8 +1,9 @@
 # Sound credits
 
 Every sound in `Assets/Audio/SFX/` is cut from a recording on [Freesound](https://freesound.org) released under
-**CC0 1.0** (public domain: no attribution required; credited anyway), except the three `build_sfx.py` synthesizes
-itself, from no recording: `EngineIdleLoop`, `EngineLoop` and `GearShift`. `build_sfx.py` fetches and cuts the others.
+**CC0 1.0** (public domain: no attribution required; credited anyway), except those `build_sfx.py` synthesizes
+itself, from no recording: every bike's engine (`EngineIdleLoop` and `EngineLoop` for the Dream, `Wave…`, `Cub…` and
+`Vision…` for the others) and `GearShift`. `build_sfx.py` fetches and cuts the others.
 
 | Game sound | Freesound | Title | Author |
 |---|---|---|---|
