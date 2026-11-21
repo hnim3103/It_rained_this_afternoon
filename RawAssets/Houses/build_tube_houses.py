@@ -12,6 +12,7 @@ facade faces Unity +Z and the body runs back to z = -10. With --preview, renders
 """
 import math
 import os
+import random
 import sys
 
 import bmesh
@@ -120,6 +121,14 @@ class Mesh:
                              colour)
         if bevel:
             self._bevel(faces[1:2], colour, bevel)
+
+    def soft_box(self, lo, hi, colour, soft=0.03):
+        """A box with every edge chamfered (up to soft metres, less on thin parts) so no edge is a razor line."""
+        faces = self.extrude([(lo[2], lo[1]), (hi[2], lo[1]), (hi[2], hi[1]), (lo[2], hi[1])], "x", lo[0], hi[0],
+                             colour)
+        off = min(soft, 0.12 * min(abs(hi[i] - lo[i]) for i in range(3)))
+        if off > 0.004:
+            self._bevel(faces, colour, off)
 
     def bar(self, axis, a0, a1, u, v, size, colour):
         """A thin open square tube along axis (its ends hide inside rails or slabs)."""
@@ -478,6 +487,7 @@ class House(Mesh):
 WHITE = 18   # lane-line white
 SAND, OCHRE, BRICK, WARM_GREY, SAGE, AWNING, FRAME_DARK = 32, 33, 34, 35, 36, 37, 38
 INTERIOR = 42   # a shop's deep warm shade
+NAVY = 43       # the houses' navy glass (slot 6 stays the vehicles' and the night glow's)
 GH = 4.2         # ground floor with its fascia; the first floor's slab is the flags' and lanterns' height
 FH = 3.2         # an upper floor
 FASCIA = 3.0     # top of the shop opening, bottom of the fascia band
@@ -490,6 +500,13 @@ class Block(House):
         super().__init__(name, width, wall, CREAM, frame, FRAME_DARK, side=side if side is not None else WARM_GREY)
         self.fascia = fascia
         self.pier = 0.35
+        rnd = random.Random(name)
+        self.jog = rnd.uniform(0.0, 0.07)          # the upper floors stand a few cm out of line with the neighbours'
+        self.lift = rnd.uniform(-0.06, 0.06)       # and the fascia and awning sit a little higher or lower
+
+    def box(self, lo, hi, colour, bevel=0.0):
+        """Every box of these houses is soft-edged: 3 cm chamfers on walls and slabs, about 1 cm on frames."""
+        self.soft_box(lo, hi, colour)
 
     # --- ground floor
     def shop_glass(self, door=0.0, awning=True, recess=0.6):
@@ -497,7 +514,7 @@ class Block(House):
         hw, p, f = self.hw, self.pier, self.frame
         x0, x1 = -hw + p, hw - p
         self._ground_shell(recess)
-        self.box((x0, 0.12, -DEPTH), (x1, FASCIA, -recess), GLASS)                       # the glass
+        self.box((x0, 0.12, -DEPTH), (x1, FASCIA, -recess), NAVY)                        # the glass
         t = 0.2
         for x in (x0, x1 - t):
             self.box((x, 0.12, -recess), (x + t, FASCIA, -recess + 0.12), f)
@@ -541,26 +558,28 @@ class Block(House):
         self.box((-hw, 0, -DEPTH), (-hw + p, GH, 0.06), self.wall)                        # piers
         self.box((hw - p, 0, -DEPTH), (hw, GH, 0.06), self.wall)
         self.box((-hw + p, 0, -recess), (hw - p, 0.12, 0.06), TILE)                       # the step into the shop
-        self.box((-hw, FASCIA, -recess), (hw, GH - 0.15, 0.45), self.fascia)              # the deep plain fascia band
+        self.box((-hw, FASCIA + self.lift, -recess), (hw, GH - 0.15, 0.45), self.fascia)  # the deep plain fascia band
         self.box((-hw, GH - 0.15, -0.05), (hw, GH, 0.5), self.trim)                       # its cap
 
     def flat_awning(self, x0, x1, out=1.4, y=FASCIA):
-        """A flat brown awning: a board sloping out from under the fascia, a deep front edge."""
-        self.extrude([(0.12, y + 0.02), (out, y - 0.32), (out, y - 0.42), (0.12, y - 0.08)], "x", x0, x1, AWNING)
+        """A flat brown awning: a board sloping out from under the fascia, a deep front edge, chamfered soft."""
+        y += self.lift
+        faces = self.extrude([(0.12, y + 0.02), (out, y - 0.32), (out, y - 0.42), (0.12, y - 0.08)], "x", x0, x1, AWNING)
+        self._bevel(faces, AWNING, 0.02)
         self.box((x0, y - 0.6, out - 0.06), (x1, y - 0.28, out + 0.02), AWNING)
 
     # --- upper floors
-    def body(self, top, front=0.0, y0=GH):
-        self.box((-self.hw, y0, -DEPTH), (self.hw, top, front), self.wall)
+    def body(self, top, front=None, y0=GH):
+        self.box((-self.hw, y0, -DEPTH), (self.hw, top, self.jog if front is None else front), self.wall)
 
-    def big_window(self, x0, x1, y0, y1, z=0.0, frame=None):
-        """A big dark window: the pane just proud of the wall inside a thick plain frame that stands out further."""
-        f, t = frame if frame is not None else self.frame, 0.16
-        self.box((x0, y0, z), (x1, y1, z + 0.04), GLASS)
-        for lo, hi in (((x0 - t, y0 - t, z), (x0, y1 + t, z + 0.12)), ((x1, y0 - t, z), (x1 + t, y1 + t, z + 0.12)),
-                       ((x0, y1, z), (x1, y1 + t, z + 0.12)), ((x0, y0 - t, z), (x1, y0, z + 0.12))):
+    def big_window(self, x0, x1, y0, y1, z=None, frame=None):
+        """A big dark window set deep in a thick plain frame that stands well out, so its reveal holds a soft shadow."""
+        f, t, z = frame if frame is not None else self.frame, 0.16, self.jog if z is None else z
+        self.box((x0, y0, z - 0.1), (x1, y1, z + 0.02), NAVY)
+        for lo, hi in (((x0 - t, y0 - t, z), (x0, y1 + t, z + 0.2)), ((x1, y0 - t, z), (x1 + t, y1 + t, z + 0.2)),
+                       ((x0, y1, z), (x1, y1 + t, z + 0.2)), ((x0, y0 - t, z), (x1, y0, z + 0.2))):
             self.box(lo, hi, f)
-        self.box((x0 - t - 0.04, y0 - t - 0.08, z), (x1 + t + 0.04, y0 - t, z + 0.22), f)   # sill
+        self.box((x0 - t - 0.04, y0 - t - 0.08, z), (x1 + t + 0.04, y0 - t, z + 0.28), f)   # sill
 
     def windows(self, y, n, frame=None, h=1.7, sill=0.75, margin=0.55):
         span = 2 * (self.hw - margin)
