@@ -29,6 +29,7 @@ PALETTE = os.path.join(ROOT, "Assets", "Art", "Textures", "Palette.png")
 CREAM, PINK, BLUE_GREY, STAIN, GLASS, METAL = 0, 3, 4, 5, 6, 7
 RED, YELLOW, BLUE, TARP_BLUE, TARP_ORANGE, STOOL_RED, WOOD, DARK = 8, 9, 10, 12, 13, 14, 15, 16
 OFF_WHITE, GREY, LEAF, LEAF_DARK, BLACK = 18, 19, 21, 22, 23
+GREEN = 11   # sign green: the third tarp colour
 COL = "col"   # face int layer: palette index + 1 (0 = not painted yet)
 
 
@@ -569,8 +570,25 @@ def plant_pot(name, size, glaze, band, sides, seed):
     return p
 
 
+def street_lamp():
+    """Grey street lamp, 7.5 m: a plinth, a tapered pole and an arm curving out 1.6 m along -Z (the builder turns it
+    90° so the arm reaches over the road) to a flat head with a pale lens underneath. Pivot: base of the pole."""
+    p = Piece("StreetLamp", view=(1.4, 0.5, 1.4))
+    p.add(box((-0.16, 0, -0.16), (0.16, 0.5, 0.16), GREY, bevel_axis=(0, 1, 0), bevel_off=0.03))
+    p.add(cyl((0, 0.5, 0), (0, 7.0, 0), 0.09, 0.06, 8, METAL))
+    arc = [(0, 7.0 + 0.5 * math.sin(t * math.pi / 2), -1.6 * (1 - math.cos(t * math.pi / 2)) ** 0.7)
+           for t in (k / 6 for k in range(7))]
+    p.add(tube([(0, 6.9, 0)] + arc, 0.05, 6, METAL))
+    tip = arc[-1]
+    p.add(box((-0.16, tip[1] - 0.12, tip[2] - 0.5), (0.16, tip[1] + 0.02, tip[2] + 0.1), METAL,
+              bevel_axis=(0, 0, 1), bevel_off=0.03))
+    p.add(box((-0.12, tip[1] - 0.14, tip[2] - 0.45), (0.12, tip[1] - 0.12, tip[2] + 0.05), OFF_WHITE))
+    return p
+
+
 def pieces():
     return [awning("AwningTarpBlue", TARP_BLUE), awning("AwningTarpOrange", TARP_ORANGE),
+            awning("AwningTarpGreen", GREEN), street_lamp(),
             stool("StoolPlasticRed", STOOL_RED), stool("StoolPlasticBlue", BLUE), table(), food_cart(), motorbike(),
             plant_pot("PlantPotLarge", 1.0, TARP_BLUE, OFF_WHITE, 10, 7),
             plant_pot("PlantPotSmall", 0.62, TARP_ORANGE, CREAM, 8, 11)]

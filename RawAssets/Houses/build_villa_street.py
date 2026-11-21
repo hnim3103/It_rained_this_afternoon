@@ -140,13 +140,14 @@ def far_low_house(name, width, wall):
 
 
 def street_tree():
-    """A 5 m tamarind-like street tree: a slim trunk and three lobes of canopy, light enough to line a street."""
+    """A 5.5 m street tree: a slim brown trunk forking under a cluster of faceted canopy lobes in two greens, light
+    enough to line a street."""
     m = Mesh("StreetTree")
-    m.cylinder("y", 0.0, 3.0, 0.0, 0.0, 0.14, 6, WOOD)
+    m.cylinder("y", 0.0, 3.2, 0.0, 0.0, 0.12, 6, WOOD)
     m.box((-0.45, 0.0, -0.45), (0.45, 0.12, 0.45), CURB)                                      # its square of earth
-    for x, y, z, r, c in ((0.0, 4.0, 0.0, 1.4, LEAF), (-0.9, 3.5, 0.4, 1.0, LEAF_DARK), (0.8, 3.6, -0.5, 1.0, LEAF),
-                          (0.2, 4.8, -0.2, 0.9, LEAF_DARK)):
-        m.blob((x, y, z), r, (1.0, 0.75, 1.0), c)
+    for x, y, z, r, c in ((0.0, 4.3, 0.0, 1.35, LEAF), (-1.0, 3.8, 0.3, 0.95, LEAF_DARK), (0.95, 3.9, -0.4, 1.0, LEAF),
+                          (0.3, 3.7, 0.95, 0.85, LEAF_DARK), (-0.4, 3.9, -0.9, 0.85, LEAF), (0.2, 5.2, -0.1, 0.9, LEAF_DARK)):
+        m.blob((x, y, z), r, (1.0, 0.8, 1.0), c)
     return m
 
 
