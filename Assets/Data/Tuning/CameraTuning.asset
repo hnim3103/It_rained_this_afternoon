@@ -20,6 +20,7 @@ MonoBehaviour:
   _throttleTwist: 25
   _throttleTwistTime: 0.08
   _speedoMaxKmh: 120
+  _speedoSweep: 200
   _needleLag: 0.12
   _crashFlashAlpha: 0.5
   _crashFlashTime: 0.4

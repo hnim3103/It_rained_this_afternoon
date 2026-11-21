@@ -71,6 +71,12 @@ namespace ItRained.Cameras {
             _look = Mathf.Max(0, System.Array.FindIndex(_standIn.Looks, look => look.name == id));
         }
 
+        /// <summary>The player's bike: the cockpit hidden while filming, and the stand-in's look of the same name (0 if none).</summary>
+        public void UseBike(GameObject cockpit, string id) {
+            _cockpit = cockpit;
+            _look = Mathf.Max(0, System.Array.FindIndex(_standIn.Looks, look => look.name == id));
+        }
+
         public void Begin() {
             foreach (GameObject spawned in _spawned) {
                 if (spawned != null) {   // a set's light goes with the set when the stage clears it
