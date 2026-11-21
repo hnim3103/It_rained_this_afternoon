@@ -10,7 +10,7 @@ Game lái xe máy góc nhìn thứ nhất, người chơi phải đến đích �
 
 | Mục | Nội dung |
 | --- | --- |
-| Tên tạm | Mưa Ơi Đừng Rơi |
+| Tên game | It rained this afternoon (tên tạm trước đây: Mưa Ơi Đừng Rơi) |
 | Thể loại | Casual arcade, lái xe, quản lý rủi ro |
 | Góc nhìn | Thứ nhất, trên yên xe máy, có gương chiếu hậu |
 | Nền tảng | Trình duyệt PC (Unity WebGL); mobile web là mục tiêu phụ |
@@ -155,17 +155,17 @@ Bảy màn, mỗi màn thắt chặt một áp lực khác nhau thay vì chỉ t
 
 | Màn | Bối cảnh | Quãng đường (m) | Thời gian (s) | Ngưỡng ướt | Ngưỡng quê | Báo trước (s) | Mật độ xe (xe/s) | Áp lực chính |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Sáng thứ Hai đi làm | 800 | 120 | 70 | 60 | 5 | 0,8 | Học luật: một cơn mưa dài, dễ đoán |
+| 1 | Sáng thứ Hai đi chợ | 800 | 120 | 70 | 60 | 5 | 0,8 | Học luật: một cơn mưa dài, dễ đoán |
 | 2 | Đi phỏng vấn | 1000 | 110 | 40 | 50 | 4 | 1,0 | Không được ướt: phải mặc áo sớm |
 | 3 | Đi hẹn hò | 1000 | 100 | 60 | 25 | 4 | 1,0 | Không được quê: nhiều mưa lất phất |
-| 4 | Giờ tan tầm | 1200 | 120 | 60 | 50 | 4 | 2,0 | Kẹt xe dày, nhiều xe vượt từ sau |
+| 4 | Ngày đầu đi làm | 1200 | 120 | 60 | 50 | 4 | 2,0 | Kẹt xe dày, nhiều xe vượt từ sau |
 | 5 | Cơn rào bất chợt | 1300 | 110 | 50 | 50 | 2 | 1,4 | Mưa rào thường xuyên, báo trước ngắn |
 | 6 | Đón người yêu | 1500 | 130 | 45 | 35 | 3 | 1,5 | Báo động giả nhiều (35%) |
 | 7 | Bão về | 1800 | 150 | 55 | 60 | 2 | 1,8 | Gộp tất cả, đổi cường độ liên tục |
 
 Quy tắc cân bằng: thời gian giới hạn đặt sao cho người chơi phải chạy làn ngoài cùng khoảng 50–60% quãng đường mới kịp. Chạy toàn làn giữa (11 m/s) phải luôn trễ giờ ở màn 3 trở đi, để không có chiến thuật an toàn tuyệt đối.
 
-Mỗi màn có một câu mở đầu ngắn để giao bối cảnh, ví dụ màn 3: "Hẹn 7 giờ ở quán cà phê. Trùm áo mưa kín mít lúc trời tạnh là hết cơ hội."
+Tên màn và câu mở đầu theo cốt truyện v2 ([`story_plan.md`](story_plan.md) §2a, 2026-11-13). Mỗi màn có một câu mở đầu ngắn để giao bối cảnh, ví dụ màn 3: "Hẹn 7 giờ ở quán cà phê. Trùm áo mưa kín mít lúc trời tạnh là hết cơ hội."
 
 ## 7. UI/HUD và luồng màn hình
 
@@ -186,7 +186,7 @@ HUD ít chữ, để mắt người chơi ở trên đường; thông tin quan t
 
 1. Màn hình tiêu đề: Chơi, Chọn màn, Cài đặt.
 2. Chọn màn: 7 ô, hiện số sao đã đạt, màn chưa mở bị khóa.
-3. Giới thiệu màn: bối cảnh một câu, ba mục tiêu (quãng đường, thời gian, hai ngưỡng).
+3. Giới thiệu màn: tên màn, rồi Minh tự nói 2–4 câu trong khung thoại (đi đâu, vì sao hôm nay quan trọng; Enter qua từng câu), rồi ba mục tiêu (quãng đường, thời gian, hai ngưỡng). Câu thoại ở `Docs/story_plan.md` §2b.
 4. Đếm ngược 3-2-1 rồi chơi.
 5. Kết quả: thắng (sao, thời gian còn lại, hai chỉ số) hoặc thua (lý do hài hước), nút Chơi lại và Màn tiếp.
 

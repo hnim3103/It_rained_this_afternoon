@@ -21,13 +21,14 @@ namespace ItRained.Tests.Balance {
         public static readonly IRiderPolicy CarefulInDrizzle = CoatingFrom(WeatherLevel.Drizzle);
 
         private static IRiderPolicy CoatingFrom(WeatherLevel minLevel) => new Policy((bike, weather, raincoat) => {
-            if (raincoat.IsChanging) {
-                return new RiderInput { HoldRaincoat = true };
-            }
-
             // Thunder only comes with a Rain or Downpour warning; a silent warning means drizzle (or a false alarm).
             bool wantCoat = (weather.Phase == WeatherPhase.Warning && (weather.Thunder || minLevel == WeatherLevel.Drizzle))
                 || (weather.Phase == WeatherPhase.Raining && weather.Level >= minLevel);
+            if (raincoat.IsChanging) {
+                // Keeps holding while the change is still wanted; lets go when a false alarm clears mid-change.
+                return new RiderInput { HoldRaincoat = wantCoat != raincoat.IsWorn };
+            }
+
             if (wantCoat != raincoat.IsWorn) {
                 bool nearCurb = raincoat.IsNearCurb(bike);
                 return new RiderInput {
@@ -50,13 +51,21 @@ namespace ItRained.Tests.Balance {
 
         private sealed class Policy : IRiderPolicy {
             private readonly Func<BikeMotion, WeatherMachine, RaincoatChange, RiderInput> _decide;
+            private bool _heldLastFrame;
 
             public Policy(Func<BikeMotion, WeatherMachine, RaincoatChange, RiderInput> decide) {
                 _decide = decide;
             }
 
-            public RiderInput Decide(BikeMotion bike, WeatherMachine weather, RaincoatChange raincoat) =>
-                _decide(bike, weather, raincoat);
+            public RiderInput Decide(BikeMotion bike, WeatherMachine weather, RaincoatChange raincoat) {
+                RiderInput input = _decide(bike, weather, raincoat);
+                // A finished change needs E released before the next one starts (RaincoatChange), as a player would.
+                if (input.HoldRaincoat && !raincoat.IsChanging && _heldLastFrame) {
+                    input.HoldRaincoat = false;
+                }
+                _heldLastFrame = input.HoldRaincoat;
+                return input;
+            }
         }
     }
 }

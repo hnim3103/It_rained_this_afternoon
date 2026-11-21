@@ -111,14 +111,14 @@ namespace ItRained.Save
 
 ### Task 3: The seven levels — branch `feat/levels`
 
-- [ ] **Step 1:** Run the balance report (core rules plan task 8) on the current assets; paste it into the PR.
-- [ ] **Step 2:** Tune the assets (through the Inspector or `LevelSeeder`-style editor code, never by YAML) until the targets hold, re-running the report after each change:
+- [x] **Step 1:** Run the balance report (core rules plan task 8) on the current assets; paste it into the PR.
+- [x] **Step 2:** Tune the assets (through the Inspector or `LevelSeeder`-style editor code, never by YAML) until the targets hold, re-running the report after each change:
   - GDD §6: riding only the middle lane is late on levels 3–7 (development plan §6.1);
   - a `Careful` rider wins at least 12 of 20 seeds on every level, and at least one seed reaches 3 stars;
   - each level's main pressure is visible in the report (level 2: wetness close to its limit; level 3: embarrassment; level 4: crashes; level 5: downpours; level 6: false alarms; level 7: all).
 - [ ] **Step 3:** Pick the fixed seeds of levels 1–2 by watching them (level 1: one long, readable rain).
 - [ ] **Step 4:** Write the final intro lines with the designer (`GameText` drafts → approved).
-- [ ] **Step 5:** Turn the ignored balance tests back on (they must pass now) and update `Docs/development_plan.md` §4.3 and §6 with the final numbers.
+- [x] **Step 5:** Turn the ignored balance tests back on (they must pass now) and update `Docs/development_plan.md` §4.3 and §6 with the final numbers.
 - [ ] **Step 6:** Commit and PR — `feat(level): tune the seven levels`.
 
 ### Task 4: Times of day — branch `feat/time-of-day`

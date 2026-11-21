@@ -71,6 +71,13 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TheBikeColour_DefaultsToTheBikesOwn_AndIsRemembered() {
+            Assert.That(_progress.BikeColour, Is.EqualTo(-1));
+            _progress.BikeColour = 8;
+            Assert.That(new Progress(_store).BikeColour, Is.EqualTo(8));
+        }
+
+        [Test]
         public void TheBike_DefaultsToTheDream_AndIsRemembered() {
             Assert.That(_progress.Bike, Is.EqualTo("Dream"));
             _progress.Bike = "Cub";
@@ -98,6 +105,31 @@ namespace ItRained.Tests {
             Assert.That(_progress.HasQualityChoice, Is.False);
             _progress.LowQuality = false;
             Assert.That(_progress.HasQualityChoice, Is.True);
+        }
+
+        [Test]
+        public void CameraSetting_DefaultsOff_AndRoundTrips() {
+            Assert.That(_progress.UseCamera, Is.False);
+            _progress.UseCamera = true;
+            Assert.That(new Progress(_store).UseCamera, Is.True);
+        }
+
+        [Test]
+        public void TheInputChoice_IsAskedOnce_ThenRemembered() {   // the first Play asks; later ones go straight on
+            Assert.That(_progress.HasInputChoice, Is.False);
+            _progress.UseCamera = false;
+            var later = new Progress(_store);
+            Assert.That(later.HasInputChoice, Is.True);
+            Assert.That(later.UseCamera, Is.False);
+        }
+
+        [Test]
+        public void TheGuides_AreShownUntilDone_AndRemembered() {
+            Assert.That(_progress.CameraGuideDone || _progress.KeyboardCardSeen, Is.False);
+            _progress.CameraGuideDone = true;
+            _progress.KeyboardCardSeen = true;
+            var later = new Progress(_store);
+            Assert.That(later.CameraGuideDone && later.KeyboardCardSeen, Is.True);
         }
 
         [Test]

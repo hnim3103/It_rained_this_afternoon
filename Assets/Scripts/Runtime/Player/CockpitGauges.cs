@@ -8,9 +8,12 @@ namespace ItRained.Player {
         private const float KmhPerMs = 3.6f;
 
         private readonly CameraTuning _tuning;
+        private readonly float _sweep;
 
-        public CockpitGauges(CameraTuning tuning) {
+        /// <param name="sweep">degrees from 0 to the end of the dial's scale</param>
+        public CockpitGauges(CameraTuning tuning, float sweep) {
             _tuning = tuning;
+            _sweep = sweep;
             Reset();
         }
 
@@ -20,13 +23,13 @@ namespace ItRained.Player {
         public float ThrottleAngle { get; private set; }
 
         public void Reset() {
-            NeedleAngle = -_tuning.SpeedoSweep / 2f;
+            NeedleAngle = -_sweep / 2f;
             ThrottleAngle = 0f;
         }
 
         public void Tick(float dt, float speed, bool throttle) {
             float share = Mathf.Clamp01(speed * KmhPerMs / _tuning.SpeedoMaxKmh);
-            float needle = -_tuning.SpeedoSweep / 2f + share * _tuning.SpeedoSweep;
+            float needle = -_sweep / 2f + share * _sweep;
             NeedleAngle = Ease(NeedleAngle, needle, dt, _tuning.NeedleLag);
             ThrottleAngle = Ease(ThrottleAngle, throttle ? _tuning.ThrottleTwist : 0f, dt, _tuning.ThrottleTwistTime);
         }

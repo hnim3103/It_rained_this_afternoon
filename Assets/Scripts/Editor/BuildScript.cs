@@ -13,6 +13,7 @@ namespace ItRained.EditorTools {
     /// </summary>
     public static class BuildScript {
         private const string DefaultOutput = "Builds/Web";
+        private const string Template = "PROJECT:ItRainedThisAfternoon";   // Assets/WebGLTemplates/ItRainedThisAfternoon
 
         [MenuItem("It Rained/Build/Web")]
         public static void BuildWeb() {
@@ -20,6 +21,8 @@ namespace ItRained.EditorTools {
             if (scenes.Length == 0) {
                 throw new InvalidOperationException("No scene is enabled in Build Settings.");
             }
+            PlayerSettings.WebGL.template = Template;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;   // an update never mixes with files a browser has cached
             var options = new BuildPlayerOptions {
                 scenes = scenes,
                 locationPathName = Argument("-buildOutput") ?? DefaultOutput,

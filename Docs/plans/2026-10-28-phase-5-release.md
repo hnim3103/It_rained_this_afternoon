@@ -36,7 +36,7 @@
 
 ### Task 2: Web template — branch `build/web-template`
 
-- [ ] **Step 1:** Custom template in `Assets/WebGLTemplates/MuaOiDungRoi/` (Unity's required folder; add it to `unity_conventions.md` §1): full-window responsive canvas, loading bar with "Đang tải…" and the game's logo, the touch-device notice, `<meta>` title, description and Open Graph image in Vietnamese.
+- [ ] **Step 1:** Custom template in `Assets/WebGLTemplates/ItRainedThisAfternoon/` (Unity's required folder; add it to `unity_conventions.md` §1): full-window responsive canvas, loading bar with "Đang tải…" and the game's logo, the touch-device notice, `<meta>` title, description and Open Graph image in Vietnamese.
 - [ ] **Step 2:** Turn on "Name Files As Hashes" so updated builds never mix with cached files.
 - [ ] **Step 3:** Check in Chrome and Firefox at 1366 × 768 and 1920 × 1080; the canvas fills the window without stretching the HUD.
 - [ ] **Step 4:** Commit and PR — `build(build): add a Vietnamese Web template`.

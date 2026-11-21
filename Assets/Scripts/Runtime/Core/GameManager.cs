@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ItRained.Audio;
 using ItRained.Cameras;
 using ItRained.Environment;
 using ItRained.Player;
@@ -24,19 +25,22 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("the Gate 2 worst case, started by ?stress in the Web address")] private LevelConfig _stressLevel;
         [SerializeField] private PerfOverlay _perf;
         [SerializeField] private RideInputSource _input;
+        [SerializeField, Tooltip("camera mode's gestures")] private HandControlTuning _handTuning;
         [SerializeField] private BikeController _bike;
         [SerializeField] private RaincoatController _raincoat;
         [SerializeField] private PlayerStatus _status;
         [SerializeField] private FirstPersonCamera _camera;
         [SerializeField] private StreetTreadmill _street;
+        [SerializeField, Tooltip("people sheltering under the awnings when it rains")] private SidewalkLife _life;
         [SerializeField] private WeatherSystem _weather;
         [SerializeField] private WeatherGreybox _weatherView;
         [SerializeField] private CloudLayer _clouds;
         [SerializeField] private TrafficSpawner _traffic;
         [SerializeField] private CrashFlash _flash;
         [SerializeField] private RaincoatProgressBar _raincoatBar;
-        [SerializeField] private DebugHud _hud;
-        [SerializeField] private Cockpit _cockpit;
+        [SerializeField] private Hud _hud;
+        [SerializeField, Tooltip("the scene's cockpit: replaced by the bike picked in the menu")] private Cockpit _cockpit;
+        [SerializeField] private BikeCatalog _bikes;
         [SerializeField, FormerlySerializedAs("_arrivalShot")] private CutsceneDirector _director;
         [SerializeField] private DestinationStage _stage;
         [SerializeField] private NightLights _night;
@@ -49,6 +53,7 @@ namespace ItRained.Core {
 
         private HintSequencer _hints;   // level 1 only
         [SerializeField] private WheelSplashes _splashes;
+        [SerializeField] private AudioDirector _audio;
 
         private SessionFlow _flow;
         private LevelRun _run;
@@ -62,6 +67,8 @@ namespace ItRained.Core {
         private float Spot => _level.Distance + _tuning.Session.ParkDistance;
         private Progress _progress;
         private InputAction _menu;
+        private int _monologueLine = -1;   // the intro line Minh is saying; -1 = none, the goals show
+        private CameraRideInput _hands;    // camera mode; null on the keyboard
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -74,6 +81,7 @@ namespace ItRained.Core {
         internal TrafficSpawner Traffic => _traffic;
         internal CrashFlash Flash => _flash;
         internal StreetTreadmill Street => _street;
+        internal SidewalkLife Life => _life;
         internal FirstPersonCamera Camera => _camera;
         internal HintSequencer Hints => _hints;
         internal HintBar HintBar => _hintBar;
@@ -86,9 +94,19 @@ namespace ItRained.Core {
         internal StatusBars StatusBars => _statusBars;
         internal DialogueBox Dialogue => _dialogue;
         internal ScreenFade Fade => _fade;
-        internal DebugHud Hud => _hud;
+        internal Hud Hud => _hud;
+        internal AudioDirector AudioDirector => _audio;
         internal QualityProfile Quality => _quality;
+        internal bool InMonologue => _monologueLine >= 0;
+        internal bool UsesHands => _hands != null;
+        internal bool HandPaused { get; private set; }   // the hands left the camera; fists resume
         internal static IProgressStore StoreOverride { get; set; }
+        internal bool CanGoNext {   // a won level with one after it
+            get {
+                int index = System.Array.IndexOf(_levels, _level);
+                return _run.Outcome == RunOutcome.Won && index >= 0 && index + 1 < _levels.Length;
+            }
+        }
 
         private void Awake() {
             if (_actions == null) {
@@ -99,26 +117,66 @@ namespace ItRained.Core {
             _next = _actions.FindAction("Session/Next", throwIfNotFound: true);
             _menu = _actions.FindAction("Session/Menu", throwIfNotFound: true);
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
+            RideTheChosenBike();
         }
 
-        private void OnEnable() => _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
+        private void RideTheChosenBike() {
+            BikeCatalog.Entry bike = _bikes.Find(_progress.Bike);
+            if (bike.Cockpit.name != _cockpit.name) {   // the scene holds the Dream
+                Cockpit chosen = Instantiate(bike.Cockpit, _cockpit.transform.parent);
+                chosen.transform.SetLocalPositionAndRotation(_cockpit.transform.localPosition, _cockpit.transform.localRotation);
+                chosen.name = bike.Cockpit.name;
+                _cockpit.gameObject.SetActive(false);   // Destroy waits for the end of the frame
+                Destroy(_cockpit.gameObject);
+                _cockpit = chosen;
+            }
+            _director.UseBike(_cockpit.gameObject, bike.Id);
+            int colour = _progress.BikeColour;
+            if (colour >= 0) {
+                Paint(_cockpit.transform.Find("Front").gameObject, bike.CockpitBody, colour);
+                Paint(_director.StandInLook, bike.StandInBody, colour);
+            }
+        }
 
-        private void OnDisable() => _actions.FindActionMap("Session", throwIfNotFound: true).Disable();
+        private static void Paint(GameObject part, int body, int colour) {
+            foreach (MeshFilter filter in part.GetComponentsInChildren<MeshFilter>(true)) {
+                filter.sharedMesh = BodyPaint.Repainted(filter.sharedMesh, body, colour);
+            }
+        }
+
+        private void OnEnable() {
+            _actions.FindActionMap("Session", throwIfNotFound: true).Enable();
+            _weatherView.LightningStruck += _audio.Lightning;
+            _traffic.Honked += _audio.Horn;
+        }
+
+        private void OnDisable() {
+            _actions.FindActionMap("Session", throwIfNotFound: true).Disable();
+            _weatherView.LightningStruck -= _audio.Lightning;
+            _traffic.Honked -= _audio.Horn;
+        }
 
         private void Start() {
             _quality = QualityProfile.Pick(_qualities, QualitySettings.names[QualitySettings.GetQualityLevel()]);
             _weatherView.UseQuality(_quality.RainShare);
             bool stress = UrlFlag.Has(Application.absoluteURL, "stress");
             _perf.gameObject.SetActive(stress);
+            if (MenuChoice.Calibration != null && _handTuning != null) {
+                UseHands(MenuChoice.Tracker, MenuChoice.Calibration.GripHeight);
+            }
             StartLevel(stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level);
         }
 
         private void Update() {
+            RideCommands commands = _input.Read();   // first: camera mode's gestures drive the session too
             HandleSessionKeys();
+            if (_hands != null) {
+                HandleHands();
+            }
+            if (InMonologue && _flow.State != SessionState.Intro) {
+                Say(-1);   // the ride started without the last Enter (tests): the monologue is over
+            }
             float dt = _flow.Tick(Time.deltaTime);
-
-            RideCommands commands = default;
-            commands = _input.Read();
 
             if (dt > 0f) {
                 if (_flow.State == SessionState.Arriving) {
@@ -131,6 +189,7 @@ namespace ItRained.Core {
                     if (_traffic.Flow.Hits(_bike.Motion) && _bike.Motion.Crash()) {
                         _flash.Play();
                         _camera.Shake();
+                        _audio.Crash();
                     }
                     _weather.Tick(dt);
                     _status.Tick(dt, _weather.Machine.Level, _bike.Motion.Speed, _raincoat.Change.Cover);
@@ -160,28 +219,50 @@ namespace ItRained.Core {
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
             _street.Follow(_bike.Motion.Distance);
+            _life.Apply(_weather.Machine.Level);
             _traffic.Apply();
             _splashes.Apply(dt, _traffic.Flow.Vehicles, _bike.Motion.Distance, _weatherView.Wetness, _tuning.Bike);
             _flash.Apply(dt);
             _visor.Apply(dt, _weather.Machine.Level, _bike.Motion.Speed, _flow.State != SessionState.Arriving && _quality.VisorDrops);
             bool card = _flow.State == SessionState.Arriving && _arrival.Phase == CutscenePhase.Card;
             _fade.Apply(_flow.State == SessionState.Arriving ? _arrival.FadeAlpha : 0f, card ? _scene.Card : string.Empty);
-            _hud.Apply(_flow, _level, _run, _bike.Motion, _status.Meter, _weather.Machine, _raincoat.Change);
+            _hud.Apply(_flow, _level, _run, _status.Meter, _weather.Machine, _raincoat.Change);
             _statusBars.gameObject.SetActive(_flow.State != SessionState.Arriving);   // hidden while the scene is filmed
             _statusBars.Apply(_status.Meter);
             _dialogue.Apply(Time.deltaTime);
-            string hint = _flow.State == SessionState.Playing && _hints != null ? _hintTuning.TextFor(_hints.Current, _text) : string.Empty;
+            string hint = _flow.State != SessionState.Playing ? string.Empty
+                : _hints != null ? _hintTuning.TextFor(_hints.Current, _text, UsesHands)
+                : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn
+                    ? UsesHands ? _text.PullOverHintHands : _text.PullOverHint   // levels 2-7
+                : string.Empty;
             _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
             _mirror.enabled = _quality.RendersMirror(Time.frameCount); // a skipped frame keeps the last mirror image
+            _audio.Typing(_dialogue.IsOpen ? _dialogue.Typed : 0);
+            _audio.Tick(Time.unscaledDeltaTime, new MixState {
+                Weather = _weather.Machine.Level,
+                Paused = _flow.State == SessionState.Paused,
+                TrafficDensity = _level.TrafficDensity,
+                Speed = _bike.Motion.Speed / _tuning.Bike.LaneMaxSpeed(BikeTuning.LaneCount - 1),
+                Throttle = dt > 0f && commands.Throttle,
+                EngineOn = _arrival == null || _arrival.Phase <= CutscenePhase.RideIn,   // switched off once parked
+                ChangingCoat = _raincoat.Change.IsChanging,
+            });
+        }
+
+        /// <summary>Camera mode: the hands on the handlebar ride, merged with the keyboard.</summary>
+        internal void UseHands(IHandTracker tracker, float gripHeight) {
+            _hands = gameObject.AddComponent<CameraRideInput>();
+            _hands.Begin(tracker, _handTuning, gripHeight, _input);
+            _input = _hands;
         }
 
         public void StartLevel(LevelConfig level) {
             _level = level;
             _flow = new SessionFlow(_tuning.Session);
             BeginSystems();
-            _hud.Begin(_text, _tuning.Session);
+            _hud.Begin(this, _text, _tuning.Session);
             _statusBars.Begin(_text);
-            _dialogue.Hide();
+            Say(0);   // a level without a monologue closes the box and shows the goals at once
         }
 
         public void Restart() {
@@ -198,7 +279,8 @@ namespace ItRained.Core {
             _cockpit.Begin();
             WeatherSettings weather = _level.Weather;
             int seed = weather.FixedSeed ? weather.Seed : System.Environment.TickCount; 
-            _street.Begin(_tuning.Road, seed, Spot);
+            _street.Begin(_tuning.Road, seed, Spot, _level.Story != null ? _level.Story.StreetSegments : null);
+            _life.Begin(_tuning.StreetLife, _tuning.Road, seed);   // before NightLights: the figures wear the street's palette
             _stage.Show(_level.Story, _tuning.Road.FacadeX, Spot, _tuning.Road.SidewalkHeight);   // the set stands on the sidewalk
             TimeOfDay time = _level.Story != null ? _level.Story.TimeOfDay : null;
             _weatherView.Begin(time);
@@ -212,13 +294,14 @@ namespace ItRained.Core {
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
             _director.Begin();
+            _audio.Begin(seed, _progress.Bike);
         }
 
         private void HandleSessionKeys() {
             switch (_flow.State) {
                 case SessionState.Intro:
                     if (_next.WasPressedThisFrame()) {
-                        _flow.Start();
+                        AdvanceIntro();
                     }
                     break;
                 case SessionState.Result:
@@ -251,11 +334,56 @@ namespace ItRained.Core {
             }
         }
 
-        private void NextLevel() {
-            int index = System.Array.IndexOf(_levels, _level);
-            bool hasNext = _run.Outcome == RunOutcome.Won && index >= 0 && index + 1 < _levels.Length;
-            if (hasNext) {
-                StartLevel(_levels[index + 1]);
+        // Fists held start the level (one intro line at a time, like Enter); hands out of view pause the ride, and fists
+        // resume only that pause: a pause from Esc resumes from the keyboard.
+        private void HandleHands() {
+            switch (_flow.State) {
+                case SessionState.Intro:
+                    if (_hands.GripStarted) {
+                        AdvanceIntro();
+                    }
+                    break;
+                case SessionState.Playing:
+                    if (_hands.WentAway) {
+                        _flow.TogglePause();
+                        HandPaused = true;
+                    }
+                    break;
+                case SessionState.Paused:
+                    if (HandPaused && _hands.GripStarted) {
+                        _flow.TogglePause();
+                    }
+                    break;
+            }
+            HandPaused &= _flow.State == SessionState.Paused;
+        }
+
+        // One Enter does one thing: finish the typing, or the next line, or (once the goals show) start the ride.
+        internal void AdvanceIntro() {
+            if (!InMonologue) {
+                _flow.Start();
+            }
+            else if (_dialogue.IsTyping) {
+                _dialogue.Finish();
+            }
+            else {
+                Say(_monologueLine + 1);
+            }
+        }
+
+        private void Say(int line) {
+            _monologueLine = line >= 0 && line < _level.Monologue.Count ? line : -1;
+            if (InMonologue) {
+                _dialogue.Show(_text.PlayerName, _level.Monologue[_monologueLine]);
+            }
+            else {
+                _dialogue.Hide();
+            }
+        }
+
+        internal void NextLevel() {
+            if (CanGoNext) {
+                StartLevel(_levels[System.Array.IndexOf(_levels, _level) + 1]);
             }
             else {
                 Restart();   // lost, or the last level: Enter plays this one again
@@ -286,6 +414,9 @@ namespace ItRained.Core {
             var pose = set != null ? new Pose(set.position, set.rotation)
                 : new Pose(new Vector3(_tuning.Road.FacadeX, _tuning.Road.SidewalkHeight, Spot), Quaternion.Euler(0f, -90f, 0f));   // where a set would stand
             _director.Play(_bike.transform, _raincoat.Change.IsWorn, _level.Story, _scene, pose, set, _stage.Cast, _tuning.Road);
+            if (ArrivalScenes.For(_run.Outcome) == ArrivalScene.Late) {
+                _audio.PhoneRing();   // whoever is waiting calls
+            }
         }
 
         // The line's speaker by name (from the cast of where it is said) and its text; no name for a caption.

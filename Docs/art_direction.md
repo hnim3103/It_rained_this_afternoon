@@ -1,4 +1,4 @@
-# Art direction — Mưa Ơi Đừng Rơi
+# Art direction — It rained this afternoon
 
 Phase 2, task 1. The GDD (§8) sets low-poly flat colour; this brief turns that into rules every asset follows.
 **Status: draft, waiting for the designer's approval.** The first scripted kit of plain boxes was rejected as
@@ -92,15 +92,17 @@ One directional light (the sun) and flat ambient light; `WeatherLook` dims both 
 
 | Preset | Sun angle (elevation, from) | Sun colour | Ambient | Sky at clear | Levels |
 |---|---|---|---|---|---|
-| Morning | 25°, east (behind-left) | `FFE8C8` × 1.0 | `B8C8D8` | Sky clear | 1, 2 |
-| Noon | 70°, overhead | `FFFFFF` × 1.1 | `C8D0D8` | Sky clear | 5 |
-| Afternoon | 40°, west (ahead-right) | `FFE0B0` × 1.0 | `C0C0C8` | Sky clear | 4 |
-| Sunset | 8°, west, straight ahead | `F29E5C` × 0.9 | `8A7A88` | Dusk orange | 3, 6 |
+| Morning | 25°, east (behind-left) | `FFE8C8` × 1.0 | `B8C8D8` | Sky clear | 1, 4 |
+| Noon | 70°, overhead | `FFFFFF` × 1.1 | `C8D0D8` | Sky clear | 2 |
+| Afternoon | 40°, west (ahead-right) | `FFE0B0` × 1.0 | `C0C0C8` | Sky clear | 5 |
+| Sunset | 8°, west, straight ahead | `F29E5C` × 0.9 | `8A7A88` | Dusk orange | 3 |
+| Dusk | 3°, west, straight ahead: the sun just under the horizon, no disc | `D08070` × 0.35 | `595568` (halfway Sunset–Night) | Twilight: navy over a pink band | 6 |
 | Night | street lamps only, sun off | lamps `FFD9A0` | `283048` | Night navy | 7 |
 
-Levels follow [`story_plan.md`](story_plan.md) (approved 2026-11-05): level 6 ends at dusk, so it uses Sunset and only
-level 7 is night. Street lamps are on for Sunset and Night. The presets live in `Assets/Data/Lighting/` (`TimeOfDay`),
-seeded by "It Rained/Data/Seed Level Stories".
+Levels follow Story v2 ([`story_plan.md`](story_plan.md), approved 2026-11-13): one week from Monday's market morning to
+Sunday's storm night, so level 6's pick-up gets its own Dusk, apart from level 3's sunset gold. Street lamps (and the
+night palette's lit windows) are on for Sunset, Dusk and Night. The presets live in `Assets/Data/Lighting/`
+(`TimeOfDay`), seeded by "It Rained/Data/Seed Level Stories"; Dusk is created by "It Rained/Story/Apply Story v2".
 
 ## 6. Technical contract
 

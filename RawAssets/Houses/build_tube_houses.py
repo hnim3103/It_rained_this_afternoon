@@ -1035,4 +1035,5 @@ def main():
         preview(objs, argv[argv.index("--preview") + 1], mounts)
 
 
-main()
+if __name__ == "__main__":   # build_office_blocks.py imports the kit above
+    main()

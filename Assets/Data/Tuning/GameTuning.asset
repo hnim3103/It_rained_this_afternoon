@@ -37,6 +37,7 @@ MonoBehaviour:
     _segmentCount: 5
     _segmentLength: 50
     _facadeX: 8
+    _sidewalkHeight: 0.15
   _status:
     _wetRates:
     - 0
@@ -59,8 +60,21 @@ MonoBehaviour:
   _session:
     _countdownTime: 3
     _timeWarning: 15
+    _warningBlink: 2
     _parkDistance: 25
-    _arrivalTime: 6
-    _wetArrivalShare: 0.5
     _arrivalCameraTime: 1.5
     _reactionTime: 2.5
+    _fadeTime: 0.6
+    _rideInTime: 8
+    _dismountTime: 1.2
+    _closeUpTime: 1.5
+    _walkInTime: 2.5
+    _cardTime: 4.5
+    _approachDistance: 30
+    _approachSpeed: 8
+  _streetLife:
+    _drizzleShare: 0.1
+    _rainShare: 0.25
+    _downpourShare: 0.4
+    _maxFigures: 30
+    _yawJitter: 25

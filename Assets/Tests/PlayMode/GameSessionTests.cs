@@ -31,9 +31,9 @@ namespace ItRained.Tests {
         public void TearDown() => Time.timeScale = 1f;
 
         private IEnumerator WaitUntil(System.Func<bool> done, string what) {
-            float start = Time.realtimeSinceStartup;
+            float start = PlayModeSetUp.Clock;
             while (!done()) {
-                Assert.That(Time.realtimeSinceStartup - start, Is.LessThan(Timeout), $"timed out waiting for {what}");
+                Assert.That(PlayModeSetUp.Clock - start, Is.LessThan(Timeout), $"timed out waiting for {what}");
                 yield return null;
             }
         }

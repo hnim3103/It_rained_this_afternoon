@@ -1,0 +1,8 @@
+# Downloaded by RawAssets/HandTracking/fetch_hand_tracker.py (pinned, SHA-256 checked; see NOTICE.md). Out of Git until
+# Git LFS is installed on every machine; .gitattributes already routes the .wasm and .task files through it.
+vision_bundle.mjs
+vision_bundle.mjs.meta
+wasm/
+wasm.meta
+hand_landmarker.task
+hand_landmarker.task.meta
