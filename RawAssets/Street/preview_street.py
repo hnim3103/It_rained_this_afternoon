@@ -149,20 +149,19 @@ def main():
             far += w
         for z in range(int(z0) + 6, int(z0) + 50, 11):
             place(theme["tree"], -6.9, 0.15, z, 0, mat)     # the promenade trees
-        if theme is not THEMES["default"]:   # the menu street has none on the shop side
-            for z in (6.25, 18.75, 31.25, 43.75):
-                place(theme["tree"], 5.75, 0.15, z0 + z, 90 * (int(z) % 4), mat)   # the curb trees
+        for z in (6.25, 18.75, 31.25, 43.75):
+            place(theme["tree"], 5.75, 0.15, z0 + z, 90 * (int(z) % 4), mat)   # the curb trees
         for z in (z0 + 12.5, z0 + 37.5):
             place("Props/StreetLamp", 5.2, 0.15, z, 90.0, mat)   # arm over the road
     menu = "menu" in argv[2:]
     if menu:
-        print("PREVIEW cub", len(place("Traffic/TrafficCub", 6.7, 0.15, 32.5, 75.0, mat)))   # the parked Cub in the menu reference
+        print("PREVIEW cub", len(place("Traffic/TrafficCub", 6.7, 0.15, 26.0, 75.0, mat)))   # the parked Cub in the menu reference
 
     cam = bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
     bpy.context.collection.objects.link(cam)
     cam.data.sensor_fit = "VERTICAL"
     if menu:   # the menu reference's framing: by the curb, looking back along the shops (on the left), 3° up
-        cam.location = to_blender(4.3, 1.5, 36.0)
+        cam.location = to_blender(4.3, 1.5, 29.5)   # between two curb trees
         cam.rotation_euler = (math.radians(93), 0, math.radians(24))
         cam.data.angle_y = math.radians(55)
     else:      # the rider: curb lane, 1.3 m, looking down the street like the reference frame
@@ -205,7 +204,7 @@ def main():
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.use_shadows = True
     scene.eevee.use_fast_gi = True          # ambient occlusion and bounce
-    scene.eevee.fast_gi_distance = 2.0
+    scene.eevee.fast_gi_distance = 3.5
     scene.eevee.taa_render_samples = 32
     scene.render.resolution_x, scene.render.resolution_y = 1024, 572
     try:
