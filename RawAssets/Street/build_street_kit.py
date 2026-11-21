@@ -79,9 +79,9 @@ def road_segment():
     p = Piece("RoadSegment")
     p.box((-10, -0.12, 0), (30, -0.1, 50), STAIN)   # ground under everything, up to the canal bank
     p.box((-4.6, -0.1, 0), (4.6, 0, 50), ASPHALT)
-    for x in (-1.5, 1.5):                                         # dashed lane lines, 3 m every 10 m
-        for z in range(0, 50, 10):
-            p.box((x - 0.06, 0, z + 3.5), (x + 0.06, 0.01, z + 6.5), LINE_WHITE)
+    for x in (-1.5, 1.5):                                         # dashed lane lines, 2.5 m every 5 m
+        for z in range(0, 50, 5):
+            p.box((x - 0.07, 0, z + 1.25), (x + 0.07, 0.01, z + 3.75), LINE_WHITE)
     p.box((4.6, 0, 0), (4.9, 0.15, 50), CURB)
     p.box((-4.9, 0, 0), (-4.6, 0.2, 50), CURB)                    # median kerb
     p.box((-10, -0.1, 0), (-4.9, 0.05, 50), TREE)                 # grass strip beyond the median
