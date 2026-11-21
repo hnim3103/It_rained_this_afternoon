@@ -22,7 +22,7 @@ BLEND_PATH = os.path.join(ROOT, "RawAssets", "Street", "StreetKit.blend")
 HAND_EDITED = set()   # piece names to leave alone
 
 # Palette swatch indices (Docs/art_direction.md §4).
-STAIN, METAL = 5, 7
+STAIN, METAL, WOOD = 5, 7, 15
 ASPHALT, LINE_WHITE, CURB, TREE, WIRE = 16, 18, 19, 21, 23
 
 
@@ -89,23 +89,36 @@ def road_segment():
 
 
 def power_pole():
+    """A weathered wooden pole, 9 m: two cross-arms with insulators, a transformer can and a meter box."""
     p = Piece("PowerPole")
-    p.box((-0.15, 0, -0.15), (0.15, 9, 0.15), STAIN)
-    p.box((-0.9, 8.2, -0.08), (0.9, 8.35, 0.08), STAIN)
-    p.box((0.15, 6, -0.3), (0.75, 7, 0.3), METAL)   # transformer
+    p.box((-0.14, 0, -0.14), (0.14, 9, 0.14), WOOD)
+    for y, half in ((8.2, 0.9), (7.6, 0.7)):
+        p.box((-half, y, -0.07), (half, y + 0.14, 0.07), WOOD)
+        for x in (-half + 0.1, -0.3, 0.3, half - 0.1):
+            p.box((x - 0.04, y + 0.14, -0.04), (x + 0.04, y + 0.28, 0.04), METAL)   # insulators
+    p.box((0.14, 5.8, -0.28), (0.7, 6.9, 0.28), METAL)          # transformer
+    p.box((0.7, 6.0, -0.05), (0.78, 6.6, 0.05), STAIN)          # its bracket strap
+    p.box((-0.12, 2.6, 0.14), (0.12, 3.0, 0.3), METAL)          # meter box
+    p.box((-0.02, 3.0, 0.2), (0.02, 7.6, 0.24), WIRE)           # the cable down to it
     return p
 
 
 def wire_bundle():
-    """Seven sagging wires from a pole at z 0 to the next at z 25, along +Z."""
+    """A slack tangle from a pole at z 0 to the next at z 25, along +Z: eleven sagging wires at different heights
+    and sags, and three service drops sloping off to the house fronts on +X."""
     p = Piece("WireBundle")
-    wires = [(-0.8, 8.3, 0.7), (-0.4, 8.3, 0.8), (0.0, 8.3, 0.9), (0.4, 8.3, 0.8), (0.8, 8.3, 0.7),
-             (-0.2, 7.9, 1.6), (0.3, 7.8, 1.9)]
-    segments = 6
+    wires = [(-0.8, 8.3, 0.7), (-0.4, 8.3, 0.85), (0.0, 8.3, 0.9), (0.4, 8.3, 0.8), (0.8, 8.3, 0.75),
+             (-0.6, 7.7, 1.2), (-0.2, 7.7, 1.5), (0.2, 7.7, 1.35), (0.6, 7.7, 1.7),
+             (-0.1, 7.3, 2.1), (0.3, 7.2, 2.4)]
+    segments = 8
     for x, top, sag in wires:
         points = [(x, top - sag * 4 * t * (1 - t), 25.0 * t) for t in (i / segments for i in range(segments + 1))]
         for a, b in zip(points, points[1:]):
-            p.beam(a, b, 0.04, WIRE)
+            p.beam(a, b, 0.035, WIRE)
+    for z_end, y_end in ((4.0, 5.6), (9.5, 6.2), (17.0, 5.8)):   # service drops to the facades (x 8 - pole x 5.2)
+        points = [(2.8 * t, 7.7 - (7.7 - y_end) * t - 0.6 * t * (1 - t), z_end * t) for t in (i / 5 for i in range(6))]
+        for a, b in zip(points, points[1:]):
+            p.beam(a, b, 0.03, WIRE)
     return p
 
 
