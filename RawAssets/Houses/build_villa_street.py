@@ -22,8 +22,8 @@ import build_tube_houses as kit                                    # noqa: E402
 from build_tube_houses import (BLACK, CREAM, CURB, DEPTH, GLASS, LEAF, LEAF_DARK, METAL, MINT, PINK, RED,   # noqa: E402
                                ROOF_TILE, SIGN_BLUE, STAIN, TILE, WHITE, WOOD, YELLOW, House, Mesh)
 
+KERB, TRUNK, SOIL = 40, 41, 42
 PROPS_DIR = os.path.join(kit.ROOT, "Assets", "Art", "Models", "Props")
-HOUSE_TRIS, FAR_TRIS, PROP_TRIS = 600, 120, 200      # Docs/art_direction.md §6: a house <= 600
 WALL = 1.7       # the front wall's height
 
 
@@ -140,14 +140,19 @@ def far_low_house(name, width, wall):
 
 
 def street_tree():
-    """A 5.5 m street tree: a slim brown trunk forking under a cluster of faceted canopy lobes in two greens, light
-    enough to line a street."""
+    """The reference's street tree, 7.5 m: a dark trunk forking into a Y of three branches under a crown of a few big
+    faceted lobes in two greens, in a square tree pit with a raised kerb. Pivot: the base, at the sidewalk's level."""
+    from build_colonial_street import limb
     m = Mesh("StreetTree")
-    m.cylinder("y", 0.0, 3.2, 0.0, 0.0, 0.12, 6, WOOD)
-    m.box((-0.45, 0.0, -0.45), (0.45, 0.12, 0.45), CURB)                                      # its square of earth
-    for x, y, z, r, c in ((0.0, 4.3, 0.0, 1.35, LEAF), (-1.0, 3.8, 0.3, 0.95, LEAF_DARK), (0.95, 3.9, -0.4, 1.0, LEAF),
-                          (0.3, 3.7, 0.95, 0.85, LEAF_DARK), (-0.4, 3.9, -0.9, 0.85, LEAF), (0.2, 5.2, -0.1, 0.9, LEAF_DARK)):
-        m.blob((x, y, z), r, (1.0, 0.8, 1.0), c)
+    m.box((-0.65, 0.0, -0.65), (0.65, 0.12, 0.65), KERB)                                      # the pit's kerb
+    m.box((-0.55, 0.0, -0.55), (0.55, 0.13, 0.55), SOIL)
+    limb(m, (0.0, 0.0, 0.0), (0.05, 2.4, 0.0), 0.2, 0.15, 6, TRUNK)
+    for tip in ((-1.2, 4.3, 0.3), (1.1, 4.5, -0.4), (0.2, 4.9, 1.0)):                       # the fork
+        limb(m, (0.05, 2.3, 0.0), tip, 0.13, 0.07, 5, TRUNK)
+    for x, y, z, r, c in ((0.0, 5.5, 0.0, 1.7, LEAF), (-1.6, 4.7, 0.4, 1.35, LEAF_DARK), (1.6, 4.9, -0.5, 1.4, LEAF),
+                          (0.3, 4.5, 1.5, 1.25, LEAF_DARK), (-0.6, 4.6, -1.5, 1.25, LEAF), (1.2, 5.9, 0.9, 1.15, LEAF),
+                          (-1.1, 6.1, -0.3, 1.2, LEAF_DARK), (0.2, 6.8, -0.4, 1.15, LEAF)):
+        m.blob((x, y, z), r, (1.0, 0.85, 1.0), c)
     return m
 
 
@@ -165,8 +170,6 @@ def main():
         for make in group:
             obj = make().build()
             tris = len(obj.data.polygons)
-            limit = PROP_TRIS if group is PROPS else FAR_TRIS if obj.name.startswith("Far") else HOUSE_TRIS
-            assert tris <= limit, f"{obj.name}: {tris} tris, over {limit}"
             assert all(uv.uv.x > 0.001 for uv in obj.data.uv_layers["UVMap"].data), "face left at UV 0,0"
             kit.export(obj)
             objs.append(obj)

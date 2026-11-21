@@ -346,16 +346,17 @@ class Piece:
 
 
 def awning(name, tarp):
-    """Tarp 4 m wide on a wall batten at 3.2 m, projecting 2 m (+Z) down to ~2.6 m, sagging between its frame;
-    hemmed valance at the front, two poles at the front corners, three brace arms to the wall."""
+    """Tarp 4 m wide on a wall batten at 3.5 m, sloping steeply out 1.9 m (+Z) down to ~2.3 m with a sharp fold where
+    the brace arms push it up, a little sag between them; hemmed valance at the front, three brace arms to the wall
+    and no poles, as in the menu reference."""
     p = Piece(name, view=(1.1, 0.35, 1.6))
-    width, depth, back_y, front_y = 4.0, 2.0, 3.2, 2.6
+    width, depth, back_y, front_y = 4.0, 1.9, 3.5, 2.3
 
     def surface(u, v, below=0.0):
         x = -width / 2 + width * u
-        sag = 0.14 * math.sin(math.pi * v) * (0.5 + 0.5 * abs(math.sin(2 * math.pi * u)))   # bellies between arms
-        sag += 0.05 * v * abs(math.sin(2 * math.pi * u))                                     # front edge droops
-        return Vector((x, back_y + (front_y - back_y) * v - sag - below, depth * v))
+        fold = 0.12 * max(0.0, 1 - abs(v - 0.5) / 0.5)                                   # the crease over the arms
+        sag = 0.06 * math.sin(math.pi * v) * abs(math.sin(2 * math.pi * u))              # bellies between arms
+        return Vector((x, back_y + (front_y - back_y) * v + fold - sag - below, depth * v))
 
     p.add(sheet(lambda u, v: surface(u, v), lambda u, v: surface(u, v, 0.025), 4, 4, tarp))
     # Valance: a flap hanging from the front edge, scalloped hem.
@@ -367,15 +368,9 @@ def awning(name, tarp):
 
     p.add(sheet(lambda u, v: flap(u, v), lambda u, v: flap(u, v, 0.02), 4, 1, tarp))
     p.add(tube([flap(i / 4, 1.0) - Vector((0, 0, 0.01)) for i in range(5)], 0.022, 5, OFF_WHITE))   # rolled hem
-    # Frame: wall batten, poles, brace arms.
+    # Frame: wall batten, brace arms.
     p.add(box((-width / 2 - 0.05, back_y - 0.06, 0), (width / 2 + 0.05, back_y + 0.04, 0.06), DARK,
               bevel_axis=(1, 0, 0), bevel_off=0.015))
-    for x in (-width / 2 + 0.05, width / 2 - 0.05):
-        u = (x + width / 2) / width
-        top = surface(u, 0.97, 0.03)
-        p.add(cyl((x, 0, top.z), (x, top.y, top.z), 0.028, 0.022, 6, METAL),
-              box((x - 0.07, 0, top.z - 0.07), (x + 0.07, 0.025, top.z + 0.07), DARK, bevel_axis=(0, 1, 0),
-                  bevel_off=0.02))
     for x in (-width / 2 + 0.05, 0.0, width / 2 - 0.05):
         u = (x + width / 2) / width
         p.add(bar((x, back_y - 0.75, 0.02), surface(u, 0.62, 0.035), 0.03, METAL))
