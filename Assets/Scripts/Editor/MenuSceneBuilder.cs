@@ -105,20 +105,32 @@ namespace ItRained.EditorTools {
             BikeCatalog catalog = LoadOrCreate<BikeCatalog>(BikesPath);
             var so = new SerializedObject(catalog);
             SerializedProperty list = so.FindProperty("_bikes");
-            if (list.arraySize == 0) {
-                (string id, string name, string prefab)[] bikes = {
-                    ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab"),
-                    ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab"),
-                };
-                list.arraySize = bikes.Length;
-                for (int i = 0; i < bikes.Length; i++) {
-                    SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                    entry.FindPropertyRelative("Id").stringValue = bikes[i].id;
-                    entry.FindPropertyRelative("Name").stringValue = bikes[i].name;
-                    entry.FindPropertyRelative("Cockpit").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Cockpit>(bikes[i].prefab);
+            // Adds each bike the catalog lacks, so a catalog seeded before the Wave and the Vision gets them too.
+            // Body swatches: the cockpit's (build_player_bike.py) and the traffic look's (build_traffic_bikes.py).
+            (string id, string name, string prefab, int cockpit, int standIn)[] bikes = {
+                ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 8, 15),
+                ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 12, 28),
+                ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 14, 14),
+                ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 2, 2),
+            };
+            foreach (var bike in bikes) {
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++) {
+                    present |= list.GetArrayElementAtIndex(i).FindPropertyRelative("Id").stringValue == bike.id;
                 }
-                so.ApplyModifiedPropertiesWithoutUndo();
+                var cockpit = AssetDatabase.LoadAssetAtPath<Cockpit>(bike.prefab);
+                if (present || cockpit == null) {   // no prefab yet: run It Rained/Art/Build Bike Cockpits first
+                    continue;
+                }
+                list.arraySize++;
+                SerializedProperty entry = list.GetArrayElementAtIndex(list.arraySize - 1);
+                entry.FindPropertyRelative("Id").stringValue = bike.id;
+                entry.FindPropertyRelative("Name").stringValue = bike.name;
+                entry.FindPropertyRelative("Cockpit").objectReferenceValue = cockpit;
+                entry.FindPropertyRelative("CockpitBody").intValue = bike.cockpit;
+                entry.FindPropertyRelative("StandInBody").intValue = bike.standIn;
             }
+            so.ApplyModifiedPropertiesWithoutUndo();
             SerializedProperty colours = so.FindProperty("_colours");
             if (colours.arraySize == 0) {   // palette swatches (Docs/art_direction.md §4); names are drafts
                 (string name, int swatch, string hex)[] paints = {
@@ -133,15 +145,6 @@ namespace ItRained.EditorTools {
                     paint.FindPropertyRelative("Swatch").intValue = paints[i].swatch;
                     ColorUtility.TryParseHtmlString(paints[i].hex, out Color shown);
                     paint.FindPropertyRelative("Shown").colorValue = shown;
-                }
-                // each bike's body swatch: cockpit (build_player_bike.py) and traffic look (build_traffic_bikes.py)
-                var bodies = new System.Collections.Generic.Dictionary<string, (int cockpit, int standIn)> { { "Dream", (8, 15) }, { "Cub", (12, 28) } };
-                for (int i = 0; i < list.arraySize; i++) {
-                    SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                    if (bodies.TryGetValue(entry.FindPropertyRelative("Id").stringValue, out var body)) {
-                        entry.FindPropertyRelative("CockpitBody").intValue = body.cockpit;
-                        entry.FindPropertyRelative("StandInBody").intValue = body.standIn;
-                    }
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
             }

@@ -452,6 +452,7 @@ MonoBehaviour:
   _tuning: {fileID: 11400000, guid: 9578d0ba0a79c164baf6dbe7f2a88ea6, type: 2}
   _needle: {fileID: 4490464370566656912}
   _needleAxis: {x: 0, y: 0.9659, z: -0.2588}
+  _speedoSweep: 200
   _throttle: {fileID: 4053391698558011200}
   _throttleAxis: {x: -1, y: 0, z: 0}
   _bareArms:
