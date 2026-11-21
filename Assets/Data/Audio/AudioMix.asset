@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: AudioMix
   m_EditorClassIdentifier: ItRained::ItRained.Audio.AudioMix
   _rainLoop: {fileID: 8300000, guid: 17b8ceae9d94c9a40a73eec38cb9479d, type: 3}
-  _engineLoop: {fileID: 8300000, guid: 05b7f98e9b48fc843a2cc686a6089dd7, type: 3}
-  _engineIdleLoop: {fileID: 8300000, guid: 3c3d7602d8be485b89d159a212f7f649, type: 3}
   _trafficLoop: {fileID: 8300000, guid: caffbfa9f96d2584bbc62b5752c8fb22, type: 3}
   _rustleLoop: {fileID: 8300000, guid: 9a2a2aa2fbbd9bc418eb1b1c13153e28, type: 3}
   _musicLoop: {fileID: 0}
@@ -41,23 +39,15 @@ MonoBehaviour:
   _engineIdleVolume: 0.25
   _engineMaxVolume: 0.55
   _throttleBoost: 0.1
-  _gearTopSpeeds:
-  - 0.35
-  - 0.59
-  - 0.81
-  - 1
-  _downshift: 0.8
-  _idleRpm: 1400
-  _shiftRpm: 5500
-  _clutchRpm: 2600
-  _revSpeed: 9000
-  _idleLoopRpm: 1400
-  _runLoopRpm: 4000
-  _crossfadeRpm:
-    _min: 1800
-    _max: 2800
-  _shiftTime: 0.25
-  _shiftDip: 0.35
+  _engines:
+  - Bike: Dream
+    Engine: {fileID: 11400000, guid: 0622876ff35f92b38952f364e1e14753, type: 2}
+  - Bike: Wave
+    Engine: {fileID: 11400000, guid: d4355b4463eb64de88a1eb132bd7f761, type: 2}
+  - Bike: Cub
+    Engine: {fileID: 11400000, guid: 5e6e572effc8f899683a985e21859d9c, type: 2}
+  - Bike: Vision
+    Engine: {fileID: 11400000, guid: 584ad8de6823211eea7f3c9d0e1cb95c, type: 2}
   _rustleVolume: 0.6
   _pausedWorld: 0.3
   _fadeSpeed: 1

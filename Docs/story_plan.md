@@ -545,6 +545,23 @@ plays at the destination, as if Minh arrived that way. If two limits are hit in 
 3. **The scripted dialogue.** The people who wait speak in turn. Some scenes then cut to a third place (see the
    Level 1 soaked scene).
 
+**How they are filmed (2026-11-15, after "the camera on the ending of each level is not good enough").** The angles
+are the ones chosen on 2026-11-06 (shot 1 is option C: low at the curb up the road, the bike riding at the camera; the
+lines are 3/4 two-shots from past Minh); what changed is how they are carried out. All numbers are in
+`Data/Tuning/CameraTuning.asset` ("Arrival scenes").
+- **Each shot has its own lens**, no longer the ride's 70–82° wide angle: 50° for the arrival, 30° for Minh's
+  close-up, and a two-shot takes the longest lens (32–50°) that still holds the speaker and Minh half the frame's
+  width apart, so the two fill the frame instead of standing small in a wide street. A room the scene cuts to keeps a
+  wide 60°.
+- **The arrival camera stands at the curb** whatever the place of the person waiting (it used to be measured from
+  them, and filmed the café's wall on level 3), with the bike on the third away from the set.
+- **The close-up is a real one**: 2.4 m from Minh's helmet, on the waiter's side and 35° off the line to them, so a
+  waiter standing close is a shoulder at the edge of the frame; the camera steps farther round while anyone stands
+  between it and Minh.
+- **A new shot is a cut.** The camera used to swing 5–14 m in under half a second from shot to shot, through the
+  people. Only a small reframing (the push-in as Minh gets off, the next speaker a step away) is eased.
+- **The camera stays in front of the facade** (0.5 m), never inside a wall, and on one side of the line (180° rule).
+
 **Minh** keeps his helmet on, visor down, in every scene: we see his body and the raincoat, never his face, so the
 player stays Minh. This needs one Minh model with a helmet, built with the character kit like the cast.
 

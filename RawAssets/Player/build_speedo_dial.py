@@ -1,8 +1,9 @@
 """Render the instrument cluster's face texture (Assets/Art/Textures/SpeedoDial.png, 512 x 366), or with `-- --cub`
-the Super Cub's (SpeedoDialCub.png, 512 x 335).
+the Super Cub's (SpeedoDialCub.png, 512 x 335), `-- --wave` the Wave's (SpeedoDialWave.png, 512 x 296) or
+`-- --vision` the Vision's (SpeedoDialVision.png, 512 x 410).
 
 Run headless:
-  blender --background --factory-startup --python RawAssets/Player/build_speedo_dial.py [-- --cub]
+  blender --background --factory-startup --python RawAssets/Player/build_speedo_dial.py [-- --cub|--wave|--vision]
 
 The face is the shield-shaped window of a Honda underbone's cluster (the designer's photo from the seat): the
 speedometer in the middle with the odometer under its pivot, the gear positions on the left, the fuel gauge on the
@@ -14,6 +15,10 @@ sweep equal to DIAL_PIVOT_UV in build_player_bike.py and CockpitDream's Cockpit.
 The Cub's face is the small TV-shaped window of a Super Cub (the designer's photo from the seat): black, the numbers
 in an arc across the top, a white odometer strip under the pivot, over a 4 x 2.6 rectangle. 0..120 km/h over 120 deg
 about its pivot (CUB_PIVOT_UV and CUB_SWEEP in build_player_bike.py, CockpitCub's Cockpit._speedoSweep).
+The Wave's is a black fan over a 4 x 2.31 rectangle: a sweeping 0..120 km/h scale over 180 deg, the odometer inside
+the arc, the fuel gauge and the lamps low in the corners (WAVE_PIVOT_UV, WAVE_SWEEP). The Vision's is a round dial
+over a 4 x 3.2 rectangle: 0..120 km/h over 240 deg round a pivot above the middle, a small LCD window (odometer and
+fuel bars) between the scale's ends (VISION_PIVOT_UV, VISION_SWEEP).
 """
 import math
 import os
@@ -22,14 +27,15 @@ import sys
 import bpy
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Art", "Textures")
-CUB = "--cub" in sys.argv
-OUT = os.path.join(TEXTURES, "SpeedoDialCub.png" if CUB else "SpeedoDial.png")
+BIKE = next((b for b in ("cub", "wave", "vision") if f"--{b}" in sys.argv), "")
+OUT = os.path.join(TEXTURES, f"SpeedoDial{BIKE.capitalize()}.png")
 FONTS = ["C:/Windows/Fonts/ARIALNB.TTF",                       # Arial Narrow Bold
          "/usr/share/fonts/urw-base35/NimbusSansNarrow-Bold.otf",  # its metric twin on Linux
          "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), "")         # else Blender's default font
-PIVOT = (0.0, -0.45) if CUB else (0.0, -0.55)                   # the needle's pivot
-SWEEP = 120.0 if CUB else 200.0                                  # degrees from 0 to 120 km/h
+PIVOT = {"": (0.0, -0.55), "cub": (0.0, -0.45), "wave": (0.0, -0.45), "vision": (0.0, 0.15)}[BIKE]   # the needle's pivot
+SWEEP = {"": 200.0, "cub": 120.0, "wave": 180.0, "vision": 240.0}[BIKE]   # degrees from 0 to 120 km/h
+SIZE = {"": (512, 366), "cub": (512, 335), "wave": (512, 296), "vision": (512, 410)}[BIKE]
 
 
 def lin(hex_rgb):
@@ -191,7 +197,66 @@ def cub():
         text(d, cx, oy, 0.24, BG)
 
 
-cub() if CUB else dream()
+def wave():
+    """The Wave's fan: the sweeping scale, the odometer inside the arc, the fuel gauge and the lamps low down."""
+    ORANGE = "F29E5C"
+    rect("bg", 0, 0, 4.2, 2.6, 0.0, BG)
+    arc_band("scale", 1.30, 1.33, angle(0), angle(120), 0.02, GREY, seg=128)
+    arc_band("red", 1.33, 1.42, angle(100), angle(120), 0.02, RED, seg=32)
+    for v in range(0, 121, 5):
+        if v % 20 == 0:
+            tick(angle(v), 1.33, 1.56, 0.06, WHITE)
+        else:
+            tick(angle(v), 1.33, 1.47 if v % 10 == 0 else 1.42, 0.03, WHITE)
+    for v in range(0, 121, 20):
+        x, y, _ = polar(1.08, angle(v), 0)
+        text(str(v), x, y, 0.24, WHITE)
+    text("km/h", PIVOT[0], PIVOT[1] + 0.78, 0.13, ORANGE)
+    ox, oy = PIVOT[0], PIVOT[1] + 0.45
+    rect("odo_bg", ox, oy, 0.62, 0.17, 0.02, "08090A")
+    for i, d in enumerate("12057"):
+        text(d, ox - 0.24 + i * 0.12, oy, 0.14, WHITE)
+    # fuel gauge in the lower right, the lamps (N, the turn arrows) in the lower left
+    FUEL = (1.0, -1.0)
+    fuel_a = [math.radians(-60 + 120 * i / 4) for i in range(5)]
+    arc_band("fuel", 0.30, 0.32, fuel_a[0], fuel_a[-1], 0.02, GREY, seg=24, centre=FUEL)
+    for i, a in enumerate(fuel_a):
+        tick(a, 0.32, 0.40, 0.03, RED if i == 0 else WHITE, FUEL)
+    tick(math.radians(25), 0.0, 0.30, 0.03, ORANGE, FUEL)
+    text("E", FUEL[0] - 0.33, FUEL[1] + 0.05, 0.11, WHITE)
+    text("F", FUEL[0] + 0.33, FUEL[1] + 0.05, 0.11, WHITE)
+    arc_band("n_lamp", 0.0, 0.08, 0, 2 * math.pi, 0.03, "3FC08A", seg=16, centre=(-0.9, -0.95))
+    for sx in (-1, 1):
+        cx = -0.9 + sx * 0.3
+        mesh(f"arrow_{sx}", [(cx + sx * 0.12, -0.95, 0.03), (cx - sx * 0.02, -0.86, 0.03),
+                             (cx - sx * 0.02, -1.04, 0.03)], [(0, 1, 2)], "3FC08A")
+
+
+def vision():
+    """The Vision's round dial: a white scale over 240 deg, the LCD window low between its ends."""
+    rect("bg", 0, 0, 4.2, 3.4, 0.0, BG)
+    arc_band("scale", 1.22, 1.25, angle(0), angle(120), 0.02, WHITE, seg=128)
+    for v in range(0, 121, 5):
+        if v % 20 == 0:
+            tick(angle(v), 1.25, 1.43, 0.06, WHITE)
+        else:
+            tick(angle(v), 1.25, 1.36 if v % 10 == 0 else 1.32, 0.03, GREY)
+    for v in range(0, 121, 20):
+        x, y, _ = polar(0.98, angle(v), 0)
+        text(str(v), x, y, 0.24, WHITE)
+    text("km/h", PIVOT[0], PIVOT[1] + 0.55, 0.13, GREY)
+    # the LCD: a grey-green window with the odometer digits and the fuel bars
+    lx, ly = 0.0, -1.0
+    rect("lcd_frame", lx, ly, 1.36, 0.50, 0.02, "5A5C60")
+    rect("lcd", lx, ly, 1.30, 0.44, 0.025, "9DAE98")
+    for i, d in enumerate("04286"):
+        text(d, lx - 0.42 + i * 0.15, ly + 0.06, 0.2, "1C2420")
+    for i in range(6):
+        rect(f"fuel_{i}", lx + 0.40 + i * 0.075, ly - 0.03 + i * 0.012, 0.05, 0.12 + i * 0.024, 0.03,
+             "1C2420" if i < 4 else "7F8E7A")
+
+
+{"": dream, "cub": cub, "wave": wave, "vision": vision}[BIKE]()
 
 cam_data = bpy.data.cameras.new("cam")
 cam_data.type = "ORTHO"
@@ -207,7 +272,7 @@ scene.display.shading.color_type = "MATERIAL"
 scene.display.render_aa = "32"
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "None"
-scene.render.resolution_x, scene.render.resolution_y = (512, 335) if CUB else (512, 366)
+scene.render.resolution_x, scene.render.resolution_y = SIZE
 scene.render.resolution_percentage = 100
 scene.render.film_transparent = False
 scene.render.image_settings.file_format = "PNG"

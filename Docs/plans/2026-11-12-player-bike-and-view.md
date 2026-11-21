@@ -54,8 +54,22 @@ handlebar cover behind a glass window with a thin chrome rim. So:
   (512 × 335, `build_speedo_dial.py -- --cub`): black, 0–120 km/h over 120° across the top, a white odometer strip
   under the orange needle's pivot; so the sweep is per cockpit (`Cockpit._speedoSweep`, 120° on `CockpitCub`), a fact
   of the dial's art like the needle axis. Round orange indicators on the cover's ends, chrome switch housings, big
-  round mirrors (round glass, same render texture) and a black wire basket in front. **It Rained → Art → Build Cub
-  Cockpit** (`CockpitCubBuilder`) points `CockpitCub.prefab` at the Cub's face, needle and glass.
+  round mirrors (round glass, same render texture) and a black wire basket in front.
+- **Every dial lies like the Cub's** (designer, 2026-11-15): flush in the top of the handlebar cover, face leaning back
+  75°, never on a raised pod. `meter_pod` is gone: the Dream's cover top is now the dial's plane (`top_plane_y`), with
+  a black surround and a thin chrome rim round its shield window (`flush_dial`); the Dream's face, needle and pivot
+  did not move. The Cub's dial was lost in its cover ("the space around the dial is too large"): its window is now
+  0.172 × 0.1125 m (same texture) in a tighter hump, so only a slim band of body colour shows round the bezel.
+- **Wave** (`bike_front_wave`): an angular red cover, its nose a V in plan with the signals in the front corners and the
+  headlight in the nose, white sticker stripes along the top, a fan-shaped dial (`SpeedoDialWave.png`, 512 × 296,
+  0–120 km/h over 180°) in a smoked surround, black stalks, the Dream's mirrors, a black inner leg shield.
+  **Vision** (`bike_front_vision`): a smooth two-tone shell (pastel mint on top, dark grey below), pointed in plan, a
+  round dial with a small LCD window (`SpeedoDialVision.png`, 512 × 410, 0–120 km/h over 240°) in a chrome ring, oval
+  mirrors on the bar ends (a 20-sided ellipse of the Dream's glass area, `VISION_GLASS`), a white inner leg shield.
+- **It Rained → Art → Build Bike Cockpits** (`BikeCockpitBuilder`) points each `Cockpit<Bike>.prefab` at its front,
+  face, dial material, needle (pivot, axis, sweep) and mirrors; a missing Wave or Vision prefab starts as a copy of
+  `CockpitDream.prefab`. `build_player_bike.py` prints each needle pivot and the share of the fast view each cockpit
+  hides (the frame test's measure), so the shared frame can be checked before Unity.
 
 **Body** (`build_player_bike.py`): the rider-facing side of the handlebar cover is body-coloured, and the leg shield
 is as wide as the cover (0.19 m each side, as on a real Dream), so the bottom of a wide view ends on one body. The
@@ -69,12 +83,13 @@ costs a pass, and Gate 2 left little margin; it is the fallback if the single ca
 ## 4. Guarding against visual bugs
 
 **Automatic** (`CockpitViewTests`, EditMode, rays against the prefabs' meshes, no rendering): at 90°, the rays along
-the bottom edge of the view inside the handlebar cover's width hit the bike, for the Dream and the Cub; and every
+the bottom edge of the view inside the handlebar cover's width hit the bike, for every cockpit; and every
 arm (bare and poncho, left and right) leaves the frame before its open cut end. It guards against holes in the view; the
 flaw before this change was the look, which only the renders and the designer's eye can judge.
 
 **Renders:** `build_player_bike.py -- --preview <dir>` renders the rider's view at 70°, 82°, 90° and 90° in 21:9, for
-the bare Dream, both ponchos and the Cub (`--quick`: the bare Dream only).
+the bare Dream, both ponchos, the Cub, the Wave and the Vision (`--quick`: the bare Dream only; `--cub`, `--wave`,
+`--vision`: that bike only).
 
 **Still to do, with the designer:** the look in play (the bike reads as a Dream, both mirrors readable at the fast
 FOV, clear space between the mirrors and the screen edges); a ride at top speed in rain with traffic, bare and
@@ -82,5 +97,4 @@ coated; the PlayMode tests; then Gate 2's measurement again, since the wider vie
 
 ## 5. Out of scope
 
-A body or shadow for the rider outside the first-person view, a second cockpit camera (fallback only), the Wave and
-Vision cockpits, camera pitch or head movement, changing the mirrors' render texture.
+A body or shadow for the rider outside the first-person view, a second cockpit camera (fallback only), camera pitch or head movement, changing the mirrors' render texture.

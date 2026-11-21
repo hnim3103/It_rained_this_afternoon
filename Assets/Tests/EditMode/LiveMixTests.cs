@@ -7,27 +7,35 @@ using UnityEditor;
 using UnityEngine;
 
 namespace ItRained.Tests {
-    /// <summary>The mix over time with AudioMix's defaults: fade speed 1 a second, thunder 0.5–2 s after the flash.</summary>
+    /// <summary>
+    /// The mix over time with AudioMix's defaults (fade speed 1 a second, thunder 0.5–2 s after the flash) and
+    /// EngineProfile's (the Honda Dream), or a scooter's CVT.
+    /// </summary>
     public sealed class LiveMixTests {
         private const float Frame = 1f / 60f;
         private const float Tolerance = 0.0001f;
 
         private AudioMix _mix;
+        private EngineProfile _engine;
         private LiveMix _live;
         private List<Cue> _played;
 
         [SetUp]
         public void SetUp() {
             _mix = ScriptableObject.CreateInstance<AudioMix>();
+            _engine = ScriptableObject.CreateInstance<EngineProfile>();
             _played = new List<Cue>();
             _live = NewAttempt();
         }
 
         [TearDown]
-        public void TearDown() => Object.DestroyImmediate(_mix);
+        public void TearDown() {
+            Object.DestroyImmediate(_mix);
+            Object.DestroyImmediate(_engine);
+        }
 
         private LiveMix NewAttempt() {
-            var live = new LiveMix(_mix, seed: 7);
+            var live = new LiveMix(_mix, _engine, seed: 7);
             live.Played += _played.Add;
             return live;
         }
@@ -35,6 +43,12 @@ namespace ItRained.Tests {
         // In 1st gear, as a new attempt starts: no gear change among the sounds played.
         private static MixState Riding(WeatherLevel weather) =>
             new MixState { Weather = weather, TrafficDensity = 1f, Speed = 0.3f, EngineOn = true };
+
+        private void MakeItACvt() {
+            var so = new SerializedObject(_engine);
+            so.FindProperty("_isCvt").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         private static void Run(LiveMix live, float seconds, MixState state) {
             for (float t = 0f; t < seconds; t += Frame) {
@@ -104,7 +118,7 @@ namespace ItRained.Tests {
             stopped.Speed = 0f;
             Run(_live, 1f, stopped);
             MixLevels levels = _live.Levels;
-            Assert.That(levels.EngineRpm, Is.EqualTo(_mix.IdleRpm));
+            Assert.That(levels.EngineRpm, Is.EqualTo(_engine.IdleRpm));
             Assert.That(levels.EngineIdle, Is.GreaterThan(0f).And.EqualTo(levels.Engine).Within(Tolerance));
             Assert.That(levels.EngineRun, Is.EqualTo(0f));
             Assert.That(levels.EngineIdlePitch, Is.EqualTo(1f).Within(Tolerance), "idle rpm = the idle loop's rpm");
@@ -131,7 +145,7 @@ namespace ItRained.Tests {
             Assert.That(_played, Is.EqualTo(new[] { Cue.GearShift, Cue.GearShift, Cue.GearShift }));
             Assert.That(_live.Gear, Is.EqualTo(3));
             Assert.That(last, Is.EqualTo(5500f).Within(0.01f), "top speed in 4th");
-            Assert.That(_live.Levels.EngineRunPitch, Is.EqualTo(5500f / _mix.RunLoopRpm).Within(Tolerance));
+            Assert.That(_live.Levels.EngineRunPitch, Is.EqualTo(5500f / _engine.RunLoopRpm).Within(Tolerance));
             Assert.That(_live.Levels.EngineIdle, Is.EqualTo(0f), "no idle thump in the revs");
         }
 
@@ -146,12 +160,12 @@ namespace ItRained.Tests {
             _live.Tick(Frame, state);
             Assert.That(_played, Is.EqualTo(new[] { Cue.GearShift }));
             Assert.That(_live.Levels.EngineRun, Is.GreaterThan(0f).And.LessThan(before * 0.5f), "never silent");
-            Assert.That(_live.Levels.EngineRpm, Is.EqualTo(revs - _mix.RevSpeed * Frame).Within(0.01f), "the revs take a moment to fall");
+            Assert.That(_live.Levels.EngineRpm, Is.EqualTo(revs - _engine.RevSpeed * Frame).Within(0.01f), "the revs take a moment to fall");
 
             Run(_live, 1f, state);
             Assert.That(_played.Count, Is.EqualTo(1));
             Assert.That(_live.Levels.EngineRun, Is.EqualTo(_live.Levels.Engine).Within(Tolerance));
-            Assert.That(_live.Levels.EngineRpm, Is.EqualTo(_mix.Rpm(1, 0.4f, false)).Within(0.01f).And.LessThan(revs));
+            Assert.That(_live.Levels.EngineRpm, Is.EqualTo(_engine.Rpm(1, 0.4f, false)).Within(0.01f).And.LessThan(revs));
         }
 
         [Test]
@@ -164,13 +178,13 @@ namespace ItRained.Tests {
             Assert.That(levels.EngineIdle, Is.EqualTo(levels.EngineRun).Within(Tolerance));
             Assert.That(levels.EngineIdle * levels.EngineIdle + levels.EngineRun * levels.EngineRun,
                 Is.EqualTo(levels.Engine * levels.Engine).Within(Tolerance), "equal power");
-            Assert.That(levels.EngineIdlePitch * _mix.IdleLoopRpm, Is.EqualTo(2300f).Within(0.5f));
-            Assert.That(levels.EngineRunPitch * _mix.RunLoopRpm, Is.EqualTo(2300f).Within(0.5f));
+            Assert.That(levels.EngineIdlePitch * _engine.IdleLoopRpm, Is.EqualTo(2300f).Within(0.5f));
+            Assert.That(levels.EngineRunPitch * _engine.RunLoopRpm, Is.EqualTo(2300f).Within(0.5f));
         }
 
         [Test]
         public void TheLoopsRecordedRevs_AreTheAssetsNumbers() {
-            var so = new SerializedObject(_mix);
+            var so = new SerializedObject(_engine);
             so.FindProperty("_idleLoopRpm").floatValue = 700f;
             so.FindProperty("_runLoopRpm").floatValue = 2800f;
             so.FindProperty("_revSpeed").floatValue = 100f;
@@ -182,6 +196,60 @@ namespace ItRained.Tests {
             Assert.That(_live.Levels.EngineRpm, Is.EqualTo(1500f).Within(0.01f), "100 rpm in a second, from idle");
             Assert.That(_live.Levels.EngineIdlePitch, Is.EqualTo(1500f / 700f).Within(Tolerance));
             Assert.That(_live.Levels.EngineRunPitch, Is.EqualTo(1500f / 2800f).Within(Tolerance));
+        }
+
+        [Test]
+        public void ACvt_NeverChangesGear_AndItsRevsNeverFall_PullingAway() {
+            MakeItACvt();
+            MixState state = Riding(WeatherLevel.Clear);
+            state.Throttle = true;
+            float last = _live.Levels.EngineRpm;
+            float atASecond = 0f;
+            for (float t = 0f; t < 6f; t += Frame) {
+                state.Speed = Mathf.Min(1f, t * 3f / 16f);   // BikeTuning: 3 m/s² up to 16 m/s
+                _live.Tick(Frame, state);
+                Assert.That(_live.Levels.EngineRpm, Is.GreaterThanOrEqualTo(last), "no rev drop");
+                Assert.That(_live.Levels.EngineRun, Is.EqualTo(_live.Levels.Engine * Mathf.Sqrt(_engine.RunShare(_live.Levels.EngineRpm))).Within(Tolerance), "no dip");
+                last = _live.Levels.EngineRpm;
+                if (atASecond == 0f && t >= 1f) {
+                    atASecond = last;
+                }
+            }
+            Assert.That(_played, Is.Empty, "no gear pedal");
+            Assert.That(_live.Gear, Is.EqualTo(0));
+            Assert.That(last, Is.EqualTo(_engine.Rpm(0, 1f, true)).Within(0.01f));
+            Assert.That(last - atASecond, Is.LessThan(0.2f * last), "the revs are up in the first second and hold while the speed builds");
+        }
+
+        [Test]
+        public void ACvt_SlowingToAStop_GoesBackToIdle_WithoutAGearChange() {
+            MakeItACvt();
+            MixState state = Riding(WeatherLevel.Clear);
+            state.Speed = 1f;
+            state.Throttle = true;
+            Run(_live, 2f, state);
+            state.Throttle = false;
+            for (float speed = 1f; speed > 0f; speed -= 0.5f * Frame) {
+                state.Speed = speed;
+                _live.Tick(Frame, state);
+            }
+            state.Speed = 0f;
+            Run(_live, 1f, state);
+            Assert.That(_played, Is.Empty);
+            Assert.That(_live.Levels.EngineRpm, Is.EqualTo(_engine.IdleRpm));
+        }
+
+        [Test]
+        public void AQuieterBike_IsQuieter_AtTheSameMix() {
+            Run(_live, 2f, Riding(WeatherLevel.Clear));
+            float dream = _live.Levels.EngineRun;
+            var so = new SerializedObject(_engine);
+            so.FindProperty("_volume").floatValue = 0.5f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            LiveMix quiet = NewAttempt();
+            Run(quiet, 2f, Riding(WeatherLevel.Clear));
+            Assert.That(quiet.Levels.EngineRun, Is.EqualTo(dream * 0.5f).Within(Tolerance));
+            Assert.That(quiet.Levels.Engine, Is.EqualTo(_live.Levels.Engine).Within(Tolerance), "the mix itself is the same");
         }
 
         [Test]
