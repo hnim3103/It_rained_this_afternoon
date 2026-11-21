@@ -355,10 +355,13 @@ def awning(name, tarp):
     def surface(u, v, below=0.0):
         x = -width / 2 + width * u
         fold = 0.12 * max(0.0, 1 - abs(v - 0.5) / 0.5)                                   # the crease over the arms
-        sag = 0.06 * math.sin(math.pi * v) * abs(math.sin(2 * math.pi * u))              # bellies between arms
-        return Vector((x, back_y + (front_y - back_y) * v + fold - sag - below, depth * v))
+        sag = 0.16 * math.sin(math.pi * v) * abs(math.sin(2 * math.pi * u)) ** 0.7       # bellies between arms
+        wrinkle = 0.025 * math.sin(9 * u + 5 * v) * math.sin(math.pi * v)                 # loose cloth
+        tilt = lean * (u - 0.5) * v                                                       # hung a little crooked
+        return Vector((x, back_y + (front_y - back_y) * v + fold - sag + wrinkle + tilt - below, depth * v))
 
-    p.add(sheet(lambda u, v: surface(u, v), lambda u, v: surface(u, v, 0.025), 4, 4, tarp))
+    lean = (sum(map(ord, name)) % 7 - 3) * 0.03
+    p.add(sheet(lambda u, v: surface(u, v), lambda u, v: surface(u, v, 0.025), 16, 8, tarp))
     # Valance: a flap hanging from the front edge, scalloped hem.
     drop = 0.24
 
@@ -366,8 +369,8 @@ def awning(name, tarp):
         top = surface(u, 1.0)
         return Vector((top.x, top.y - 0.01 - drop * v, depth + 0.012 - back))
 
-    p.add(sheet(lambda u, v: flap(u, v), lambda u, v: flap(u, v, 0.02), 4, 1, tarp))
-    p.add(tube([flap(i / 4, 1.0) - Vector((0, 0, 0.01)) for i in range(5)], 0.022, 5, OFF_WHITE))   # rolled hem
+    p.add(sheet(lambda u, v: flap(u, v), lambda u, v: flap(u, v, 0.02), 16, 1, tarp))
+    p.add(tube([flap(i / 16, 1.0) - Vector((0, 0, 0.01)) for i in range(17)], 0.022, 5, OFF_WHITE))   # rolled hem
     # Frame: wall batten, brace arms.
     p.add(box((-width / 2 - 0.05, back_y - 0.06, 0), (width / 2 + 0.05, back_y + 0.04, 0.06), DARK,
               bevel_axis=(1, 0, 0), bevel_off=0.015))
