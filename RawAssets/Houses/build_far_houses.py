@@ -368,17 +368,14 @@ class Far:
             self.box((x0, yy - 0.06, -0.06), (x1, yy + 0.02, 0.06), STAIN, "fu")
         return y
 
-    def ground_floor(self, gh, sign, goods):
-        """Houses A-D: open shop, half-lowered shutter, sign board with a cream text stripe."""
+    def ground_floor(self, gh, sign):
+        """Houses A-D: a dark glass shop window in a slim frame, sign board with a cream text stripe."""
         hw, xl, xr = self.hw, self.xl, self.xr
         back, ot = -1.6, gh - 1.15
         self.shop_shell(gh, ot, back)
-        self.quad_z(xl, xr, 0.0, ot, back, GLASS)                                   # dark interior
-        self.quad_z(xl + 0.1, xr - 0.1, 0.12, 1.9, back + 0.45, WOOD)              # shelves
-        for t, c in enumerate(goods):
-            x0 = xl + 0.25 + t * 0.75
-            self.quad_z(x0, x0 + 0.55, 0.9 + 0.5 * (t % 2), 1.3 + 0.5 * (t % 2), back + 0.5, c)
-        self.shutter(xl, xr, ot, h=0.42, closed=0.85, front=0.22)
+        self.quad_z(xl, xr, 0.0, ot, -0.04, GLASS)                                  # the glass
+        for x in (xl + (xr - xl) / 3, xl + 2 * (xr - xl) / 3):
+            self.quad_z(x - 0.035, x + 0.035, 0.12, ot, -0.03, self.frame_c)         # mullions
         sy0, sy1 = ot + 0.45, gh + 0.05
         self.cslab(-hw + 0.05, hw - 0.05, sy0, sy1, 0.1, 0.3, BLACK, c=0.04)
         self.quad_z(-hw + 0.15, hw - 0.15, sy0 + 0.08, sy1 - 0.08, 0.305, sign)
@@ -428,7 +425,7 @@ def house_a():
     gh, fh = 3.6, 3.2
     top = gh + 3 * fh
     h.body(top + 1.0)
-    h.ground_floor(gh, RED, [SIGN_BLUE, TARP_ORANGE, SIGN_GREEN, RED])
+    h.ground_floor(gh, RED)
     h.pilasters(top, gh)
     f = gh
     h.door(f, fh)
@@ -448,13 +445,13 @@ def house_a():
 
 
 def house_b():
-    """4 m, ground + 4, mint: tall and slim, alternating windows and balconies, blue tin lean-to on the roof."""
+    """4 m, ground + 4, cream: tall and slim, alternating windows and balconies, blue tin lean-to on the roof."""
     h = Far("FarHouseB", 4.0, CREAM, TILE, METAL, METAL, side=CURB)
     gh, fh = 3.8, 3.1
     top = gh + 4 * fh
     hw = h.hw
     h.body(top + 0.9)
-    h.ground_floor(gh, SIGN_BLUE, [SIGN_YELLOW, RED, TARP_BLUE, SIGN_GREEN])
+    h.ground_floor(gh, SIGN_BLUE)
     h.pilasters(top + 0.9, gh)
     f = gh
     h.slab(f)
@@ -484,13 +481,13 @@ def house_b():
 
 
 def house_c():
-    """5 m, ground + 2, pink: deep full-width iron balcony, twin awning windows, front tiled gable."""
+    """5 m, ground + 2, yellow: deep full-width iron balcony, twin awning windows, front tiled gable."""
     h = Far("FarHouseC", 5.0, YELLOW, CREAM, WOOD, BLACK)
     gh, fh = 3.4, 3.4
     top = gh + 2 * fh
     hw, ridge = h.hw, 2.0
     h.body(top, [(-BODY, 0.0), (0.16, 0.0), (0.16, top), (-BODY, top)])
-    h.ground_floor(gh, SIGN_GREEN, [RED, SIGN_YELLOW, TARP_BLUE, TARP_ORANGE, RED])
+    h.ground_floor(gh, SIGN_GREEN)
     h.pilasters(top, gh)
     f = gh
     h.door(f, fh, top=2.6)
@@ -532,12 +529,12 @@ def house_c():
 
 
 def house_d():
-    """3.5 m, ground + 3, blue-grey: narrowest; grilled windows, AC, small balcony, horizontal tank."""
+    """3.5 m, ground + 3, cream: narrowest; grilled windows, AC, small balcony, horizontal tank."""
     h = Far("FarHouseD", 3.5, CREAM, TILE, METAL, BLACK, side=CURB)
     gh, fh = 3.5, 3.0
     top = gh + 3 * fh
     h.body(top + 0.9)
-    h.ground_floor(gh, SIGN_YELLOW, [SIGN_BLUE, RED, SIGN_GREEN])
+    h.ground_floor(gh, SIGN_YELLOW)
     h.pilasters(top, gh)
     f = gh
     h.slab(f)
@@ -556,7 +553,7 @@ def house_d():
 
 
 def house_e():
-    """4 m, ground + 2, mint: open pho shop, striped awning, iron balcony with lanterns, shuttered window,
+    """4 m, ground + 2, beige: open pho shop, striped awning, iron balcony with lanterns, shuttered window,
     mono-pitch tiled roof sloping to the street."""
     h = Far("FarHouseE", 4.0, TILE, CREAM, WOOD, BLACK)
     gh, fh = 4.4, 3.1
@@ -630,7 +627,7 @@ def house_e():
 
 
 def house_f():
-    """4.5 m, ground + 3, blue grey: pharmacy with a glass shopfront and a green cross light box, projecting
+    """4.5 m, ground + 3, yellow: pharmacy with a glass shopfront and a green cross light box, projecting
     window frame, rail balcony, timber fins, solar water heater."""
     h = Far("FarHouseF", 4.5, YELLOW, CREAM, METAL, METAL, side=CURB)
     gh, fh = 4.4, 3.2
@@ -643,13 +640,13 @@ def house_f():
     h.quad_z(xl, xr, ot, gh, 0.0, h.wall)
     h.box((xl - 0.1, 0, 0.05), (xr + 0.1, 0.06, 0.35), CURB, "ft")
     h.pilasters(top + 0.6, gh)
-    # glass shopfront: aluminium frame, kick plate, cross decal; shutter let down over the top
+    # glass shopfront: aluminium frame, kick plate, cross decal; the shutter rolled up
     h.quad_z(xl, xr, 0.0, ot, -0.03, GLASS)
     h.box((xl, 0.0, -0.03), (xr, 0.45, 0.03), METAL, "ft")
     h.frame(xl, xr, 0.45, ot - 0.5, mullions=3)
     for lo, hi in (((-1.3, 1.55), (-0.9, 1.67)), ((-1.16, 1.41), (-1.04, 1.81))):
         h.quad_z(lo[0], hi[0], lo[1], hi[1], 0.01, SIGN_GREEN)
-    h.shutter(xl, xr, ot, closed=0.55)
+    h.shutter(xl, xr, ot)
     h.sign_mount("SignNhaThuoc", ot + 0.34)
     # green cross light box on a steel arm: two crossed bars, green faces, white rims
     cx, cy, cz, a, t = hw - 0.2, gh + 1.6, 1.35, 0.57, 0.24
@@ -694,7 +691,7 @@ def house_f():
 
 
 def house_g():
-    """3.5 m, ground + 4, pink: narrow home over a small grocery; a balcony on every floor with pots, washing on a
+    """3.5 m, ground + 4, cream: narrow home over a small grocery; a balcony on every floor with pots, washing on a
     line, a bird cage, folding gate, roof tank."""
     h = Far("FarHouseG", 3.5, CREAM, TILE, WOOD, BLACK, side=CURB)
     gh, fh = 4.15, 2.95

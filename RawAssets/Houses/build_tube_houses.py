@@ -170,37 +170,35 @@ class House(Mesh):
         self.xl, self.xr = -self.hw + 0.28, self.hw - 0.28      # inner edges of the side pilasters
         self.wall, self.trim, self.frame, self.iron = wall, trim, frame, iron
 
-    # --- ground floor: open shop with a half-lowered roll-up shutter and a sign board
-    def ground_floor(self, gh, sign, goods):
+    # --- ground floor: a dark glass shop window in a slim frame, a door in it, and a sign board
+    def ground_floor(self, gh, sign):
         hw, xl, xr = self.hw, self.xl, self.xr
-        back = -1.6
-        ot = gh - 1.15                                               # top of the shop opening
-        self.box((xl, 0, -DEPTH + 0.2), (xr, gh, back), GLASS)       # dark interior
+        ot = gh - 1.15                                               # top of the shop window
         self.box((-hw, 0, -DEPTH), (xl, gh, 0), self.side)          # party walls
         self.box((xr, 0, -DEPTH), (hw, gh, 0), self.side)
-        self.box((xl, ot, back), (xr, gh, 0), self.wall)             # lintel / shop ceiling
-        self.box((xl, 0, back), (xr, 0.12, 0.05), TILE)              # shop floor
+        self.box((xl, ot, -DEPTH), (xr, gh, 0), self.wall)          # lintel
+        self.box((xl, 0, -DEPTH), (xr, 0.12, 0.05), TILE)            # floor slab
         self.box((xl - 0.1, 0, 0.05), (xr + 0.1, 0.06, 0.35), CURB)  # front step
-        # shelves and goods against the back wall
-        self.box((xl + 0.1, 0.12, back), (xr - 0.1, 1.9, back + 0.45), WOOD)
-        for t, c in enumerate(goods):
-            x0 = xl + 0.25 + t * 0.75
-            self.box((x0, 0.9 + 0.5 * (t % 2), back + 0.05), (x0 + 0.55, 1.3 + 0.5 * (t % 2), back + 0.5), c)
-        # roll-up shutter: housing box and a corrugated half-lowered curtain
-        self.box((xl - 0.05, ot, -0.15), (xr + 0.05, ot + 0.42, 0.22), METAL, 0.04)
-        prof, y, step = [], ot, 0.15
-        while y > ot - 0.85:
-            prof += [(-0.02, y), (0.04, y - step * 0.5)]
-            y -= step
-        prof += [(-0.02, y), (-0.08, y), (-0.08, ot)]
-        self.extrude(prof[::-1], "x", xl, xr, METAL, caps=False)
-        self.box((xl, y - 0.06, -0.06), (xr, y + 0.02, 0.06), STAIN)  # bottom bar
+        self.box((xl, 0.12, -DEPTH), (xr, ot, -0.04), GLASS)         # the glass, dark as in the rain
+        self.box((xl, 0.12, -0.04), (xr, 0.4, 0.03), self.frame)     # kick plate
+        self.frame_bars(xl, xr, 0.12, ot, mullions=2, transom=2.3)
+        for x in (-0.1, 0.06):                                       # door handles in the middle bay
+            self.box((x, 0.95, 0.06), (x + 0.03, 1.45, 0.1), METAL)
         self.box((xr - 0.02, 1.9, 0.16), (xr + 0.22, 2.08, 0.18), SIGN_BLUE)   # house-number plate
         # sign board: dark frame, coloured face
         sy0, sy1 = ot + 0.45, gh + 0.05
         self.box((-hw + 0.05, sy0, 0.1), (hw - 0.05, sy1, 0.3), BLACK, 0.03)
         self.box((-hw + 0.15, sy0 + 0.08, 0.3), (hw - 0.15, sy1 - 0.08, 0.34), sign)
         self.box((-hw + 0.3, sy0 + 0.22, 0.34), (hw - 0.3, sy0 + 0.3, 0.35), CREAM)  # stripe where text would go
+
+    def light_box(self, y, colour, side=1):
+        """A sign box sticking out at right angles from the edge of the facade on a steel arm: dark rim, coloured
+        faces, a cream stripe where the text would go."""
+        x = side * (self.hw - 0.15)
+        self.box((x - 0.04, y + 0.36, 0.0), (x + 0.04, y + 0.46, 0.25), METAL)              # arm
+        self.box((x - 0.12, y, 0.25), (x + 0.12, y + 0.85, 1.45), BLACK)                    # rim
+        self.box((x - 0.14, y + 0.06, 0.31), (x + 0.14, y + 0.79, 1.39), colour)             # faces
+        self.box((x - 0.145, y + 0.33, 0.45), (x + 0.145, y + 0.47, 1.25), CREAM)
 
     def pilasters(self, top):
         for x0, x1 in ((-self.hw, self.xl), (self.xr, self.hw)):
@@ -488,7 +486,8 @@ def house_a():
     gh, fh = 3.6, 3.2
     top = gh + 3 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, RED, [SIGN_BLUE, TARP_ORANGE, SIGN_GREEN, RED])
+    h.ground_floor(gh, RED)
+    h.light_box(gh + 0.9, SIGN_GREEN, -1)
     h.pilasters(top)
     f = gh
     h.slab(f)
@@ -509,12 +508,13 @@ def house_a():
 
 
 def house_b():
-    """4 m, ground + 4, mint: tall and slim, alternating windows and balconies, tin lean-to roof."""
+    """4 m, ground + 4, cream: tall and slim, alternating windows and balconies, tin lean-to roof."""
     h = House("TubeHouseB", 4.0, CREAM, TILE, METAL, METAL, side=CURB)
     gh, fh = 3.8, 3.1
     top = gh + 4 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, SIGN_BLUE, [SIGN_YELLOW, RED, TARP_BLUE, SIGN_GREEN])
+    h.ground_floor(gh, SIGN_BLUE)
+    h.light_box(gh + 1.1, RED)
     h.pilasters(top + 0.9)
     f = gh
     h.slab(f)
@@ -554,12 +554,13 @@ def house_b():
 
 
 def house_c():
-    """5 m, ground + 2, pink: deep full-width iron balcony, twin awning windows, front tiled gable."""
+    """5 m, ground + 2, yellow: deep full-width iron balcony, twin awning windows, front tiled gable."""
     h = House("TubeHouseC", 5.0, YELLOW, CREAM, WOOD, BLACK)
     gh, fh = 3.4, 3.4
     top = gh + 2 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, SIGN_GREEN, [RED, SIGN_YELLOW, TARP_BLUE, TARP_ORANGE, RED])
+    h.ground_floor(gh, SIGN_GREEN)
+    h.light_box(gh + 0.8, RED, -1)
     h.pilasters(top)
     f = gh
     h.slab(f)
@@ -602,12 +603,13 @@ def house_c():
 
 
 def house_d():
-    """3.5 m, ground + 3, blue-grey: narrowest; grilled windows, AC, small balcony, horizontal tank."""
+    """3.5 m, ground + 3, cream: narrowest; grilled windows, AC, small balcony, horizontal tank."""
     h = House("TubeHouseD", 3.5, CREAM, TILE, METAL, BLACK, side=CURB)
     gh, fh = 3.5, 3.0
     top = gh + 3 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, SIGN_YELLOW, [SIGN_BLUE, RED, SIGN_GREEN])
+    h.ground_floor(gh, SIGN_YELLOW)
+    h.light_box(gh + 1.0, SIGN_GREEN)
     h.pilasters(top)
     f = gh
     h.slab(f)
@@ -632,7 +634,7 @@ WHITE = 18   # lane-line white: steam, the pharmacy cross rim
 
 
 def house_e():
-    """4 m, ground + 2, mint: open pho shop (steaming pots, glass cabinet, low tables), striped awning, iron
+    """4 m, ground + 2, beige: open pho shop (steaming pots, glass cabinet, low tables), striped awning, iron
     balcony with lanterns, shuttered window, mono-pitch tiled roof sloping to the street."""
     h = House("TubeHouseE", 4.0, TILE, CREAM, WOOD, BLACK)
     gh, fh = 4.4, 3.1
@@ -701,7 +703,7 @@ def house_e():
 
 
 def house_f():
-    """4.5 m, ground + 3, blue grey: pharmacy with a glass shopfront and a green cross light box, projecting
+    """4.5 m, ground + 3, yellow: pharmacy with a glass shopfront and a green cross light box, projecting
     window frame, modern rail balcony, timber fins, solar water heater."""
     h = House("TubeHouseF", 4.5, YELLOW, CREAM, METAL, METAL, side=CURB)
     gh, fh = 4.4, 3.2
@@ -712,7 +714,7 @@ def house_f():
     h.shop_shell(gh, ot, back)
     h.box((xl, 0, -DEPTH + 0.2), (xr, gh, back), GLASS)
     h.pilasters(top + 0.6)
-    # glass shopfront: aluminium frame, kick plate, door handles, cross decal; shutter let down over the top
+    # glass shopfront: aluminium frame, kick plate, door handles, cross decal; the shutter rolled up
     h.box((xl, 0.12, -0.04), (xr, ot, -0.02), GLASS)
     h.box((xl, 0.12, -0.02), (xr, 0.45, 0.03), METAL)
     h.frame_bars(xl, xr, 0.12, ot - 0.5, mullions=3)
@@ -720,7 +722,7 @@ def house_f():
         h.box((x, 0.95, 0.06), (x + 0.03, 1.45, 0.1), METAL)
     for lo, hi in (((-1.3, 1.55), (-0.9, 1.67)), ((-1.16, 1.41), (-1.04, 1.81))):
         h.box((lo[0], lo[1], 0.0), (hi[0], hi[1], 0.02), SIGN_GREEN)
-    h.shutter_housing(xl, xr, ot, closed=0.55)
+    h.shutter_housing(xl, xr, ot)
     h.sign_mount("SignNhaThuoc", ot + 0.34)
     # green cross light box, sticking out at right angles on a steel arm
     cx, cy, cz, a, t = hw - 0.2, gh + 1.6, 1.35, 0.5, 0.17
@@ -770,7 +772,7 @@ def house_f():
 
 
 def house_g():
-    """3.5 m, ground + 4, pink: narrow home over a small grocery; a balcony on every floor crowded with pots,
+    """3.5 m, ground + 4, cream: narrow home over a small grocery; a balcony on every floor crowded with pots,
     washing on a line, a bird cage, folding gate, roof tank."""
     h = House("TubeHouseG", 3.5, CREAM, TILE, WOOD, BLACK, side=CURB)
     gh, fh = 4.15, 2.95
