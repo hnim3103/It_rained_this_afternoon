@@ -13,9 +13,12 @@ Assets/Art/Models/Houses/<Name>.fbx for the houses and Assets/Art/Models/Props/<
 centre).
 """
 import os
+import random
 import sys
 
+import bmesh
 import bpy
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_tube_houses as kit                                    # noqa: E402
@@ -140,19 +143,27 @@ def far_low_house(name, width, wall):
 
 
 def street_tree():
-    """The reference's street tree, 7.5 m: a dark trunk forking into a Y of three branches under a crown of a few big
-    faceted lobes in two greens, in a square tree pit with a raised kerb. Pivot: the base, at the sidewalk's level."""
+    """The reference's street tree, 7.5 m: a dark trunk leaning a little and forking into a Y of three branches under an
+    irregular crown of big lumpy faceted lobes in two greens, in a square tree pit with a soft raised kerb. Pivot: the
+    base, at the sidewalk's level."""
     from build_colonial_street import limb
     m = Mesh("StreetTree")
-    m.box((-0.65, 0.0, -0.65), (0.65, 0.12, 0.65), KERB)                                      # the pit's kerb
+    m.soft_box((-0.65, 0.0, -0.65), (0.65, 0.12, 0.65), KERB, 0.025)                        # the pit's kerb
     m.box((-0.55, 0.0, -0.55), (0.55, 0.13, 0.55), SOIL)
-    limb(m, (0.0, 0.0, 0.0), (0.05, 2.4, 0.0), 0.2, 0.15, 6, TRUNK)
-    for tip in ((-1.2, 4.3, 0.3), (1.1, 4.5, -0.4), (0.2, 4.9, 1.0)):                       # the fork
-        limb(m, (0.05, 2.3, 0.0), tip, 0.13, 0.07, 5, TRUNK)
-    for x, y, z, r, c in ((0.0, 5.5, 0.0, 1.7, LEAF), (-1.6, 4.7, 0.4, 1.35, LEAF_DARK), (1.6, 4.9, -0.5, 1.4, LEAF),
-                          (0.3, 4.5, 1.5, 1.25, LEAF_DARK), (-0.6, 4.6, -1.5, 1.25, LEAF), (1.2, 5.9, 0.9, 1.15, LEAF),
-                          (-1.1, 6.1, -0.3, 1.2, LEAF_DARK), (0.2, 6.8, -0.4, 1.15, LEAF)):
-        m.blob((x, y, z), r, (1.0, 0.85, 1.0), c)
+    fork = (0.18, 2.35, 0.08)                                                                  # the trunk leans
+    limb(m, (0.0, 0.0, 0.0), fork, 0.2, 0.15, 7, TRUNK)
+    for tip in ((-1.0, 4.3, 0.35), (1.3, 4.4, -0.35), (0.35, 4.9, 1.05)):
+        limb(m, fork, tip, 0.13, 0.07, 6, TRUNK)
+    rnd = random.Random(7)
+    for x, y, z, r, c in ((0.1, 5.5, 0.0, 1.7, LEAF), (-1.5, 4.8, 0.4, 1.3, LEAF_DARK), (1.7, 4.9, -0.5, 1.45, LEAF),
+                          (0.4, 4.5, 1.5, 1.2, LEAF_DARK), (-0.5, 4.7, -1.5, 1.25, LEAF), (1.3, 6.0, 0.9, 1.1, LEAF),
+                          (-1.1, 6.2, -0.4, 1.2, LEAF_DARK), (0.3, 6.9, -0.3, 1.1, LEAF)):
+        scale = Matrix.Diagonal((rnd.uniform(0.9, 1.15), rnd.uniform(0.9, 1.15), rnd.uniform(0.75, 0.9), 1.0))
+        res = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=r,
+                                         matrix=Matrix.Translation(Vector(kit.to_blender((x, y, z)))) @ scale)
+        for v in res["verts"]:                                                                 # lumpy, not a ball
+            v.co += Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))) * r * 0.12
+        m._tag({f for v in res["verts"] for f in v.link_faces}, c)
     return m
 
 
