@@ -176,17 +176,11 @@ def dream():
 
 
 def cub():
-    """The reference's dial: cream, black ticks and small numbers round the middle, a black odometer under it."""
-    INK, CREAM = "1C1C1E", "E8DCC4"
+    """The reference's dial (zoomed, 2026-11-22): a plain cream face, no ticks or numbers, and a plain black
+    rounded odometer window under the middle."""
+    INK, CREAM = "23262E", "FAF0D8"
     arc_band("bg", 0.0, 2.1, 0, 2 * math.pi, 0.0, CREAM, seg=64)
-    for v in range(0, 121, 10):
-        tick(angle(v), 1.45, 1.85 if v % 20 == 0 else 1.7, 0.09 if v % 20 == 0 else 0.06, INK)
-    for v in range(0, 121, 40):
-        x, y, _ = polar(1.12, angle(v), 0)
-        text(str(v), x, y, 0.3, INK)
-    rect("odo_bg", 0.0, -0.95, 0.9, 0.3, 0.02, INK)
-    for i, d in enumerate("03817"):
-        text(d, -0.34 + i * 0.17, -0.95, 0.2, CREAM)
+    rect("odo_bg", 0.0, -1.0, 1.6, 0.42, 0.02, INK)
 
 
 def wave():
