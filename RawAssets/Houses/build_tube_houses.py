@@ -510,7 +510,7 @@ def house_a():
 
 def house_b():
     """4 m, ground + 4, mint: tall and slim, alternating windows and balconies, tin lean-to roof."""
-    h = House("TubeHouseB", 4.0, MINT, CREAM, METAL, METAL, side=CURB)
+    h = House("TubeHouseB", 4.0, CREAM, TILE, METAL, METAL, side=CURB)
     gh, fh = 3.8, 3.1
     top = gh + 4 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
@@ -534,7 +534,7 @@ def house_b():
     # roof terrace: low parapet and a blue tin lean-to over the back
     hw = h.hw
     h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, 0.03)
-    h.box((h.xl, top, -0.05), (h.xr, top + 0.9, 0.1), MINT)
+    h.box((h.xl, top, -0.05), (h.xr, top + 0.9, 0.1), h.wall)
     h.box((-hw - 0.04, top + 0.9, -0.1), (hw + 0.04, top + 1.0, 0.22), CREAM, 0.02)
     h.box((-hw + 0.15, top, -DEPTH + 0.15), (hw - 0.15, top + 0.06, -0.05), STAIN)
     for x0, x1 in ((-hw, -hw + 0.15), (hw - 0.15, hw)):
@@ -555,7 +555,7 @@ def house_b():
 
 def house_c():
     """5 m, ground + 2, pink: deep full-width iron balcony, twin awning windows, front tiled gable."""
-    h = House("TubeHouseC", 5.0, PINK, CREAM, WOOD, BLACK)
+    h = House("TubeHouseC", 5.0, YELLOW, CREAM, WOOD, BLACK)
     gh, fh = 3.4, 3.4
     top = gh + 2 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
@@ -603,7 +603,7 @@ def house_c():
 
 def house_d():
     """3.5 m, ground + 3, blue-grey: narrowest; grilled windows, AC, small balcony, horizontal tank."""
-    h = House("TubeHouseD", 3.5, BLUEGREY, CREAM, METAL, BLACK, side=CURB)
+    h = House("TubeHouseD", 3.5, CREAM, TILE, METAL, BLACK, side=CURB)
     gh, fh = 3.5, 3.0
     top = gh + 3 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
@@ -634,7 +634,7 @@ WHITE = 18   # lane-line white: steam, the pharmacy cross rim
 def house_e():
     """4 m, ground + 2, mint: open pho shop (steaming pots, glass cabinet, low tables), striped awning, iron
     balcony with lanterns, shuttered window, mono-pitch tiled roof sloping to the street."""
-    h = House("TubeHouseE", 4.0, MINT, CREAM, WOOD, BLACK)
+    h = House("TubeHouseE", 4.0, TILE, CREAM, WOOD, BLACK)
     gh, fh = 4.4, 3.1
     top = gh + 2 * fh
     hw, xl, xr = h.hw, h.xl, h.xr
@@ -703,7 +703,7 @@ def house_e():
 def house_f():
     """4.5 m, ground + 3, blue grey: pharmacy with a glass shopfront and a green cross light box, projecting
     window frame, modern rail balcony, timber fins, solar water heater."""
-    h = House("TubeHouseF", 4.5, BLUEGREY, CREAM, METAL, METAL, side=CURB)
+    h = House("TubeHouseF", 4.5, YELLOW, CREAM, METAL, METAL, side=CURB)
     gh, fh = 4.4, 3.2
     top = gh + 3 * fh
     hw, xl, xr = h.hw, h.xl, h.xr
@@ -755,7 +755,7 @@ def house_f():
         h.box((x - 0.04, f + 0.55, 0.25), (x + 0.04, f + 2.75, 0.55), WOOD)
     # roof: low parapet, solar water heater on a frame
     h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, 0.03)
-    h.box((xl, top, -0.05), (xr, top + 0.6, 0.1), BLUEGREY)
+    h.box((xl, top, -0.05), (xr, top + 0.6, 0.1), h.wall)
     h.box((-hw - 0.04, top + 0.6, -0.1), (hw + 0.04, top + 0.7, 0.22), CREAM, 0.02)
     h.box((-hw + 0.15, top, -DEPTH + 0.15), (hw - 0.15, top + 0.06, -0.05), STAIN)
     for x0, x1 in ((-hw, -hw + 0.15), (hw - 0.15, hw)):
@@ -772,7 +772,7 @@ def house_f():
 def house_g():
     """3.5 m, ground + 4, pink: narrow home over a small grocery; a balcony on every floor crowded with pots,
     washing on a line, a bird cage, folding gate, roof tank."""
-    h = House("TubeHouseG", 3.5, PINK, CREAM, WOOD, BLACK, side=CURB)
+    h = House("TubeHouseG", 3.5, CREAM, TILE, WOOD, BLACK, side=CURB)
     gh, fh = 4.15, 2.95
     top = gh + 4 * fh
     hw, xl, xr = h.hw, h.xl, h.xr

@@ -449,7 +449,7 @@ def house_a():
 
 def house_b():
     """4 m, ground + 4, mint: tall and slim, alternating windows and balconies, blue tin lean-to on the roof."""
-    h = Far("FarHouseB", 4.0, MINT, CREAM, METAL, METAL, side=CURB)
+    h = Far("FarHouseB", 4.0, CREAM, TILE, METAL, METAL, side=CURB)
     gh, fh = 3.8, 3.1
     top = gh + 4 * fh
     hw = h.hw
@@ -471,7 +471,7 @@ def house_b():
     h.window(f, fh, -0.8, 0.8, 0.9, 2.3, awning=TARP_BLUE)
     # roof terrace: low parapet and a blue tin lean-to on two front posts (cut short at 4 m deep)
     h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, "fulr")
-    h.quad_z(h.xl, h.xr, top, top + 0.9, 0.1, MINT)
+    h.quad_z(h.xl, h.xr, top, top + 0.9, 0.1, h.wall)
     h.box((-hw - 0.04, top + 0.9, -0.1), (hw + 0.04, top + 1.0, 0.22), CREAM, "fulr")
     h.deck(top + 0.06)
     zf, zb, yf, yb = -1.6, -4.0, top + 2.4, top + 2.4 + 0.9 * 2.4 / 8.4
@@ -485,7 +485,7 @@ def house_b():
 
 def house_c():
     """5 m, ground + 2, pink: deep full-width iron balcony, twin awning windows, front tiled gable."""
-    h = Far("FarHouseC", 5.0, PINK, CREAM, WOOD, BLACK)
+    h = Far("FarHouseC", 5.0, YELLOW, CREAM, WOOD, BLACK)
     gh, fh = 3.4, 3.4
     top = gh + 2 * fh
     hw, ridge = h.hw, 2.0
@@ -533,7 +533,7 @@ def house_c():
 
 def house_d():
     """3.5 m, ground + 3, blue-grey: narrowest; grilled windows, AC, small balcony, horizontal tank."""
-    h = Far("FarHouseD", 3.5, BLUEGREY, CREAM, METAL, BLACK, side=CURB)
+    h = Far("FarHouseD", 3.5, CREAM, TILE, METAL, BLACK, side=CURB)
     gh, fh = 3.5, 3.0
     top = gh + 3 * fh
     h.body(top + 0.9)
@@ -558,7 +558,7 @@ def house_d():
 def house_e():
     """4 m, ground + 2, mint: open pho shop, striped awning, iron balcony with lanterns, shuttered window,
     mono-pitch tiled roof sloping to the street."""
-    h = Far("FarHouseE", 4.0, MINT, CREAM, WOOD, BLACK)
+    h = Far("FarHouseE", 4.0, TILE, CREAM, WOOD, BLACK)
     gh, fh = 4.4, 3.1
     top = gh + 2 * fh
     hw, xl, xr = h.hw, h.xl, h.xr
@@ -632,7 +632,7 @@ def house_e():
 def house_f():
     """4.5 m, ground + 3, blue grey: pharmacy with a glass shopfront and a green cross light box, projecting
     window frame, rail balcony, timber fins, solar water heater."""
-    h = Far("FarHouseF", 4.5, BLUEGREY, CREAM, METAL, METAL, side=CURB)
+    h = Far("FarHouseF", 4.5, YELLOW, CREAM, METAL, METAL, side=CURB)
     gh, fh = 4.4, 3.2
     top = gh + 3 * fh
     hw, xl, xr = h.hw, h.xl, h.xr
@@ -682,7 +682,7 @@ def house_f():
         h.box((x - 0.04, f + 0.55, 0.25), (x + 0.04, f + 2.75, 0.55), WOOD, "flru")
     # roof: low parapet, solar water heater on a frame
     h.slab(top)
-    h.quad_z(xl, xr, top, top + 0.6, 0.1, BLUEGREY)
+    h.quad_z(xl, xr, top, top + 0.6, 0.1, h.wall)
     h.cslab(-hw - 0.04, hw + 0.04, top + 0.6, top + 0.7, -0.1, 0.22, CREAM, c=0.03)
     h.deck(top + 0.06)
     h.cyl("x", -1.2, 1.2, -1.0, top + 1.55, 0.3, 6, METAL, caps=(True, True))
@@ -696,7 +696,7 @@ def house_f():
 def house_g():
     """3.5 m, ground + 4, pink: narrow home over a small grocery; a balcony on every floor with pots, washing on a
     line, a bird cage, folding gate, roof tank."""
-    h = Far("FarHouseG", 3.5, PINK, CREAM, WOOD, BLACK, side=CURB)
+    h = Far("FarHouseG", 3.5, CREAM, TILE, WOOD, BLACK, side=CURB)
     gh, fh = 4.15, 2.95
     top = gh + 4 * fh
     hw, xl, xr = h.hw, h.xl, h.xr
