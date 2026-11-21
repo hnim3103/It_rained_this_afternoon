@@ -72,7 +72,7 @@ magenta so a wrong UV shows at once. Point filter, no mipmaps, uncompressed, sRG
 | 3 | Wall pink | `E4A9A0` | 19 | Curb | `9C9890` |
 | 4 | Wall blue grey | `8FA7B5` | 20 | Sidewalk tile | `B5A58F` |
 | 5 | Concrete stain | `7D7A72` | 21 | Tree green | `4F8A3C` |
-| 6 | Window dark (navy glass) | `2F4363` | 22 | Tree dark | `2F5B2A` |
+| 6 | Window dark | `2E3440` | 22 | Tree dark | `2F5B2A` |
 | 7 | Metal / shutter grey | `A3A8AD` | 23 | Power line black | `1C1C1E` |
 | 8 | Sign red | `D1392B` | 24 | Sky clear | `8EC9EE` |
 | 9 | Sign yellow | `F2C230` | 25 | Sky overcast | `9AA3AB` |
@@ -92,7 +92,7 @@ The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, fram
 | 34 | Wall brick | `9E4F3C` | 40 | Kerb dark grey | `85827B` |
 | 35 | Wall warm grey / concrete pole | `9E978C` | 41 | Tree trunk | `3A2B1F` |
 | 36 | Frame sage | `7C8F68` | 42 | Soil / shop shade | `3E2F25` |
-| 37 | Awning brown | `5E4330` | | | |
+| 37 | Awning brown | `5E4330` | 43 | House glass navy | `2F4363` |
 
 The sky swatches set the camera background and fog colours; `WeatherLook` blends clear → overcast → storm with the
 darkness value it already computes. Vehicles reuse sign colours (red, blue, green, yellow) and the window dark.
