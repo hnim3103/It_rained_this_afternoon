@@ -28,3 +28,20 @@ MonoBehaviour:
   _shakeOffset: 0.06
   _shakeRoll: 3
   _shakeFrequency: 25
+  _arrivalFov: 50
+  _arrivalFrom: {x: 5, y: 0.7, z: 0.5}
+  _arrivalPushIn: 0.6
+  _closeUpFov: 30
+  _closeUpDistance: 2.4
+  _closeUpAngle: 35
+  _closeUpAngleStep: 15
+  _sightRadius: 0.5
+  _twoShotFrom: {x: 2.8, y: 1.6, z: 1.4}
+  _twoShotHeight: 1.2
+  _twoShotFill: 0.5
+  _twoShotMinFov: 32
+  _twoShotMaxFov: 50
+  _roomFov: 60
+  _cutDistance: 1.5
+  _shotSmoothTime: 0.45
+  _facadeGap: 0.5
