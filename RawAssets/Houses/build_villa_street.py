@@ -111,13 +111,13 @@ def villa_a():
 
 
 def villa_b():
-    """5 m, mint, a flat roof with a water tank, a sliding steel gate."""
-    return villa("VillaB", 5.0, MINT, CREAM, 3.0, "flat", "sliding", (-0.4, 1.6), WHITE, -1.4)
+    """5 m, yellow, a flat roof with a water tank, a sliding steel gate."""
+    return villa("VillaB", 5.0, YELLOW, CREAM, 3.0, "flat", "sliding", (-0.4, 1.6), WHITE, -1.4)
 
 
 def villa_c():
-    """7 m, pink, a tiled roof, a wide folding gate, a hedge along the wall."""
-    h = villa("VillaC", 7.0, PINK, WHITE, 3.6, "tile", "folding", (-2.4, 0.2), CREAM, 2.2)
+    """7 m, cream, a tiled roof, a wide folding gate, a hedge along the wall."""
+    h = villa("VillaC", 7.0, CREAM, WHITE, 3.6, "tile", "folding", (-2.4, 0.2), CREAM, 2.2)
     h.box((0.5, WALL + 0.08, -0.6), (1.1, WALL + 0.55, -0.25), LEAF_DARK)                    # hedge behind the wall
     return h
 
@@ -152,7 +152,7 @@ def street_tree():
 
 
 BUILDINGS = [villa_a, villa_b, villa_c,
-             lambda: far_low_house("FarLowHouseA", 6.0, CREAM), lambda: far_low_house("FarLowHouseB", 7.0, PINK)]
+             lambda: far_low_house("FarLowHouseA", 6.0, CREAM), lambda: far_low_house("FarLowHouseB", 7.0, YELLOW)]
 PROPS = [street_tree]
 
 
