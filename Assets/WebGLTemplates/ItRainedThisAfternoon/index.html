@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <meta name="description" content="Một chiều Sài Gòn, trời đổ mưa bất chợt. Chạy xe máy tới nơi cho đúng giờ, đừng để ướt như chuột lột mà cũng đừng trùm áo mưa lúc trời tạnh.">
+    <meta property="og:title" content="{{{ PRODUCT_NAME }}}">
+    <meta property="og:description" content="Game lái xe máy dưới cơn mưa Sài Gòn, chơi ngay trên trình duyệt.">
+    <meta property="og:type" content="website">
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1E2A44; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #1E2A44; }
+      #cover { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+               gap: 18px; padding: 16px; box-sizing: border-box; background: #1E2A44; color: #E8DCC4; text-align: center;
+               font-family: "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif; }
+      #cover h1 { margin: 0; font-size: clamp(28px, 6vw, 56px); color: #F2C230; font-weight: 700; }
+      #cover p { margin: 0; max-width: 34em; font-size: clamp(15px, 2.4vw, 19px); line-height: 1.5; }
+      #bar { width: min(420px, 80vw); height: 10px; border-radius: 5px; background: #4B5560; overflow: hidden; }
+      #fill { width: 0; height: 100%; background: #F2C230; transition: width 0.2s; }
+      #cover button { font: inherit; font-size: 16px; padding: 10px 22px; border: 0; border-radius: 6px;
+                      background: #E07A2F; color: #fff; cursor: pointer; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="cover">
+      <h1>{{{ PRODUCT_NAME }}}</h1>
+      <div id="loading">
+        <p id="status">Đang tải… 0%</p>
+        <div id="bar"><div id="fill"></div></div>
+      </div>
+      <div id="touch" class="hidden">
+        <p>Trò chơi này chơi trên máy tính, bằng bàn phím hoặc webcam.</p>
+        <button id="anyway" type="button">Vẫn mở</button>
+      </div>
+      <p id="error" class="hidden"></p>
+    </div>
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var cover = document.getElementById("cover");
+      var statusText = document.getElementById("status");
+      var fill = document.getElementById("fill");
+
+      function start() {
+        document.getElementById("touch").classList.add("hidden");
+        document.getElementById("loading").classList.remove("hidden");
+        createUnityInstance(document.getElementById("unity-canvas"), {
+          dataUrl: "Build/{{{ DATA_FILENAME }}}",
+          frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+          codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+          symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+          productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+          productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        }, function (progress) {
+          var percent = Math.round(progress * 100);
+          statusText.textContent = "Đang tải… " + percent + "%";
+          fill.style.width = percent + "%";
+        }).then(function () {
+          cover.classList.add("hidden");
+          document.getElementById("unity-canvas").focus();
+        }).catch(function (message) {
+          document.getElementById("loading").classList.add("hidden");
+          var error = document.getElementById("error");
+          error.textContent = "Không mở được trò chơi: " + message;
+          error.classList.remove("hidden");
+        });
+      }
+
+      // A touch-only device has no keyboard to ride with: say so first, and let the visitor try anyway.
+      var touchOnly = window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches;
+      if (touchOnly) {
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("touch").classList.remove("hidden");
+        document.getElementById("anyway").addEventListener("click", start);
+      } else {
+        start();
+      }
+    </script>
+  </body>
+</html>
