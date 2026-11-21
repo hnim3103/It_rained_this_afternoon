@@ -124,7 +124,7 @@ namespace ItRained.EditorTools {
             new Theme {
                 Segments = new[] { ("SegmentA", 11), ("SegmentB", 23), ("SegmentC", 37), ("SegmentD", 41) },
                 Levels = new[] { 1 },
-                Buildings = ShophouseBuildings, FarSide = FarHouses, Trees = BigTrees,
+                Buildings = ShophouseBuildings, FarSide = FarHouses, Trees = BigTrees, Sidewalk = AddCurbTrees,
             },
             // Level 2, the interview: a business street (RawAssets/Houses/build_office_blocks.py).
             new Theme {
@@ -587,6 +587,13 @@ namespace ItRained.EditorTools {
             if (random.NextDouble() < 0.5) {
                 string pot = random.NextDouble() < 0.5 ? "Ours/Props/PlantPotLarge" : "Ours/Props/PlantPotSmall";
                 AddPrefab(decoration, pot, 0f, b => new Vector3(FacadeX - 0.55f - b.center.x, 0.15f - b.min.y, start + width - 0.6f - b.center.z));
+            }
+        }
+
+        /// <summary>A row of street trees along the curb, between the poles and the lamps, as in the ride reference.</summary>
+        private static void AddCurbTrees(Batch decoration, System.Random random) {
+            foreach (float z in new[] { 6.25f, 18.75f, 31.25f, 43.75f }) {
+                AddPrefab(decoration, "Ours/Props/StreetTree", random.Next(4) * 90f, b => new Vector3(5.75f - b.center.x, 0.15f - b.min.y, z - b.center.z));
             }
         }
 
