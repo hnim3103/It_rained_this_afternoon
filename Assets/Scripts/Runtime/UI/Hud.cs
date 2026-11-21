@@ -148,7 +148,7 @@ namespace ItRained.UI {
                     _introLine.SetText(level.Monologue.Count > 0 ? string.Empty : level.Intro);   // the monologue says it instead
                     break;
                 case SessionState.Countdown:
-                    _title.SetText(level.Title);
+                    _title.SetText(string.Format(_text.LevelNumber, level.Number));
                     break;
                 case SessionState.Paused:
                     selected = _resume.gameObject;

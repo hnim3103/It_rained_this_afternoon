@@ -22,6 +22,16 @@ namespace ItRained.Tests {
         public void TearDown() => Object.DestroyImmediate(_host);
 
         [Test]
+        public void AHintEndingInAKey_ShowsTheKeyInItsOwnCap() {
+            Assert.That(HudFormat.SplitKey("Mưa rồi! Tấp vào lề (D)", out string key), Is.EqualTo("Mưa rồi! Tấp vào lề"));
+            Assert.That(key, Is.EqualTo("D"));
+            Assert.That(HudFormat.SplitKey("Giữ W để chạy", out key), Is.EqualTo("Giữ W để chạy"));
+            Assert.That(key, Is.Empty);
+            Assert.That(HudFormat.SplitKey("Nhìn gương (rồi hãy ra làn)", out key), Is.EqualTo("Nhìn gương (rồi hãy ra làn)"), "words in brackets are not a key");
+            Assert.That(key, Is.Empty);
+        }
+
+        [Test]
         public void Time_ShowsMinutesAndSeconds() {
             HudFormat.Time(_label, 65f, new SessionTuning());
             Assert.That(_label.text, Is.EqualTo("1:05"));
