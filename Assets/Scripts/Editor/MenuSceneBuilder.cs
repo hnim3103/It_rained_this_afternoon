@@ -28,6 +28,11 @@ namespace ItRained.EditorTools {
         internal static readonly Color Focus = new Color(0.878f, 0.478f, 0.184f, 1f);        // palette 13, tarp orange
         internal static readonly Color Cream = new Color(0.91f, 0.863f, 0.769f, 1f);         // palette 0
         internal static readonly Color Yellow = new Color(0.961f, 0.773f, 0.094f, 1f);       // palette 30
+        // The reference menu (designer, 2026-11-22).
+        private static readonly Color TitleNavy = new Color32(0x1B, 0x26, 0x42, 0xFF);
+        private static readonly Color ButtonNavy = new Color32(0x2B, 0x3A, 0x5E, 0xFF);
+        private static readonly Color TitleCream = new Color32(0xF6, 0xEE, 0xDE, 0xFF);
+        private static readonly Color DropBlue = new Color32(0x3B, 0x8E, 0xDB, 0xFF);
 
         private static TMP_FontAsset _font;
         private static Sprite _sprite;
@@ -180,16 +185,51 @@ namespace ItRained.EditorTools {
             RectTransform root = (RectTransform)canvasGo.transform;
             MainMenu menu = canvasGo.AddComponent<MainMenu>();
 
-            // Title: a dark panel down the left third, the street visible on the right.
+            // Title, as in the reference menu (designer, 2026-11-22): an opaque navy panel down the left, the title in cream
+            // with a blue drop after it, four pill buttons (the selected one yellow and glowing), a speaker bottom right.
+            Sprite rounded = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Rounded.png");   // HudBuilder's
+            Sprite glow = HudBuilder.Icon("Glow", Glow, 56);
             RectTransform title = Screen(root, "TitleScreen");
-            RectTransform side = Box(title, "Panel", Panel, new Vector2(0f, 0f), new Vector2(0.38f, 1f));
-            var column = Column(side, 28f, new RectOffset(110, 80, 170, 120));
-            TMP_Text gameTitle = Label(column, "GameTitle", text.GameTitle, 92f, Yellow, 230f);   // two lines at 92 px
-            Spacer(column, 40f);
-            UnityEngine.UI.Button play = Button(column, "PlayButton", 96f, 50f);
-            UnityEngine.UI.Button levelsButton = Button(column, "LevelsButton", 84f, 40f);
-            UnityEngine.UI.Button bikeButton = Button(column, "BikeButton", 84f, 40f);
-            UnityEngine.UI.Button settingsButton = Button(column, "SettingsButton", 84f, 40f);
+            RectTransform side = Box(title, "Panel", TitleNavy, new Vector2(0f, 0f), new Vector2(0.366f, 1f));
+            var column = Column(side, 32f, new RectOffset(110, 110, 120, 110));
+            column.GetComponent<UnityEngine.UI.VerticalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
+            TMP_Text gameTitle = Label(column, "GameTitle", text.GameTitle, 84f, TitleCream, 220f);
+            gameTitle.alignment = TextAlignmentOptions.Center;
+            gameTitle.enableAutoSizing = true;   // two lines, as large as fit
+            gameTitle.fontSizeMin = 56f;
+            gameTitle.fontSizeMax = 84f;
+            var drop = new GameObject("Drop", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+            drop.transform.SetParent(gameTitle.transform, false);
+            drop.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/UI/Drop.png");
+            drop.color = DropBlue;
+            drop.raycastTarget = false;
+            drop.rectTransform.sizeDelta = new Vector2(40f, 40f);
+            Spacer(column, 30f);
+            UnityEngine.UI.Button play = TitleButton(column, "PlayButton", rounded, glow);
+            UnityEngine.UI.Button levelsButton = TitleButton(column, "LevelsButton", rounded, glow);
+            UnityEngine.UI.Button bikeButton = TitleButton(column, "BikeButton", rounded, glow);
+            UnityEngine.UI.Button settingsButton = TitleButton(column, "SettingsButton", rounded, glow);
+            Sprite soundOn = HudBuilder.Icon("SoundOn", p => Speaker(p, muted: false));
+            Sprite soundOff = HudBuilder.Icon("SoundOff", p => Speaker(p, muted: true));
+            UnityEngine.UI.Button mute = Button(title, "MuteButton", 92f, 30f);
+            Object.DestroyImmediate(mute.GetComponentInChildren<TMP_Text>().gameObject);
+            var muteRt = (RectTransform)mute.transform;
+            muteRt.anchorMin = muteRt.anchorMax = muteRt.pivot = new Vector2(1f, 0f);
+            muteRt.anchoredPosition = new Vector2(-36f, 36f);
+            muteRt.sizeDelta = new Vector2(92f, 92f);
+            var muteImage = mute.GetComponent<UnityEngine.UI.Image>();
+            muteImage.sprite = rounded;
+            muteImage.pixelsPerUnitMultiplier = 2f;
+            UnityEngine.UI.ColorBlock muteColors = mute.colors;
+            muteColors.normalColor = TitleNavy;
+            muteColors.highlightedColor = muteColors.selectedColor = ButtonNavy;
+            muteColors.pressedColor = ButtonNavy * 0.85f;
+            mute.colors = muteColors;
+            var muteIcon = new GameObject("Icon", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+            muteIcon.transform.SetParent(mute.transform, false);
+            muteIcon.sprite = soundOn;
+            muteIcon.raycastTarget = false;
+            muteIcon.rectTransform.sizeDelta = new Vector2(54f, 54f);
 
             // Levels: a 4 + 3 grid of cards over a full-screen dim panel.
             RectTransform levelScreen = Screen(root, "LevelScreen");
@@ -296,6 +336,11 @@ namespace ItRained.EditorTools {
             so.FindProperty("_bikeScreen").objectReferenceValue = bikeScreen.gameObject;
             so.FindProperty("_settingsScreen").objectReferenceValue = settingsScreen.gameObject;
             so.FindProperty("_gameTitle").objectReferenceValue = gameTitle;
+            so.FindProperty("_titleDrop").objectReferenceValue = drop.rectTransform;
+            so.FindProperty("_mute").objectReferenceValue = mute;
+            so.FindProperty("_muteIcon").objectReferenceValue = muteIcon;
+            so.FindProperty("_soundOn").objectReferenceValue = soundOn;
+            so.FindProperty("_soundOff").objectReferenceValue = soundOff;
             so.FindProperty("_playButton").objectReferenceValue = play;
             so.FindProperty("_levelsButton").objectReferenceValue = levelsButton;
             so.FindProperty("_bikeButton").objectReferenceValue = bikeButton;
@@ -427,6 +472,62 @@ namespace ItRained.EditorTools {
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             Object.DestroyImmediate(label.GetComponent<UnityEngine.UI.LayoutElement>());
             return button;
+        }
+
+        // A title-menu pill: navy, yellow with navy text and a glow while selected (MenuButtonLook).
+        private static UnityEngine.UI.Button TitleButton(Transform parent, string name, Sprite rounded, Sprite glow) {
+            UnityEngine.UI.Button button = Button(parent, name, 113f, 44f, 470f);
+            var image = button.GetComponent<UnityEngine.UI.Image>();
+            image.sprite = rounded;
+            image.pixelsPerUnitMultiplier = 0.7f;   // corners of half the button's height: a pill
+            UnityEngine.UI.ColorBlock colors = button.colors;
+            colors.normalColor = ButtonNavy;
+            colors.highlightedColor = colors.selectedColor = Yellow;
+            colors.pressedColor = Yellow * 0.9f;
+            button.colors = colors;
+            var halo = new GameObject("Glow", typeof(RectTransform), typeof(UnityEngine.UI.Image)).GetComponent<UnityEngine.UI.Image>();
+            halo.transform.SetParent(button.transform, false);
+            halo.transform.SetAsFirstSibling();   // under the label
+            halo.sprite = glow;
+            halo.type = UnityEngine.UI.Image.Type.Sliced;
+            halo.color = new Color(Yellow.r, Yellow.g, Yellow.b, 0.5f);
+            halo.raycastTarget = false;
+            halo.rectTransform.anchorMin = Vector2.zero;
+            halo.rectTransform.anchorMax = Vector2.one;
+            halo.rectTransform.offsetMin = new Vector2(-26f, -26f);
+            halo.rectTransform.offsetMax = new Vector2(26f, 26f);
+            halo.gameObject.SetActive(false);
+            var look = button.gameObject.AddComponent<MenuButtonLook>();
+            var so = new SerializedObject(look);
+            so.FindProperty("_label").objectReferenceValue = button.GetComponentInChildren<TMP_Text>(true);
+            so.FindProperty("_glow").objectReferenceValue = halo.gameObject;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return button;
+        }
+
+        // A soft rounded halo, opaque inside and fading over its outer edge.
+        private static Color Glow(Vector2 p) {
+            const float inset = 0.42f;
+            var inner = new Vector2(Mathf.Clamp(p.x, inset, 1f - inset), Mathf.Clamp(p.y, inset, 1f - inset));
+            float fade = Mathf.Clamp01(1f - Vector2.Distance(p, inner) / inset);
+            return new Color(1f, 1f, 1f, fade * fade);
+        }
+
+        // A speaker; sound waves beside it, or a cross when muted.
+        private static Color Speaker(Vector2 p, bool muted) {
+            Vector2[] cone = { new Vector2(0.14f, 0.38f), new Vector2(0.3f, 0.38f), new Vector2(0.5f, 0.2f), new Vector2(0.5f, 0.8f),
+                new Vector2(0.3f, 0.62f), new Vector2(0.14f, 0.62f) };
+            bool mark;
+            if (muted) {
+                mark = HudBuilder.Segment(p, new Vector2(0.62f, 0.36f), new Vector2(0.86f, 0.64f)) < 0.04f
+                    || HudBuilder.Segment(p, new Vector2(0.62f, 0.64f), new Vector2(0.86f, 0.36f)) < 0.04f;
+            }
+            else {
+                float r = Vector2.Distance(p, new Vector2(0.5f, 0.5f));
+                bool right = p.x > 0.56f && Mathf.Abs(p.y - 0.5f) < (p.x - 0.5f) * 1.2f;
+                mark = right && (Mathf.Abs(r - 0.17f) < 0.035f || Mathf.Abs(r - 0.3f) < 0.035f);
+            }
+            return Inside(cone, p) || mark ? Color.white : Color.clear;
         }
 
         private static LevelCard Card(Transform parent, int number) {

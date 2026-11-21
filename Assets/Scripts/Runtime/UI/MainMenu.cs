@@ -44,6 +44,11 @@ namespace ItRained.UI {
 
         [Header("Title")]
         [SerializeField] private TMP_Text _gameTitle;
+        [SerializeField, Tooltip("the blue drop after the title's last letter")] private RectTransform _titleDrop;
+        [SerializeField, Tooltip("bottom right: mutes and unmutes")] private UnityEngine.UI.Button _mute;
+        [SerializeField] private UnityEngine.UI.Image _muteIcon;
+        [SerializeField] private Sprite _soundOn;
+        [SerializeField] private Sprite _soundOff;
         [SerializeField] private UnityEngine.UI.Button _playButton;
         [SerializeField] private UnityEngine.UI.Button _levelsButton;
         [SerializeField] private UnityEngine.UI.Button _bikeButton;
@@ -115,7 +120,10 @@ namespace ItRained.UI {
             foreach (UnityEngine.UI.Button back in _backButtons) {
                 Wire(back, _text.Back, () => _screens.Back());
             }
-            _volume.onValueChanged.AddListener(value => { _progress.Volume = value; ApplySettings(); });
+            _volume.onValueChanged.AddListener(value => { _progress.Volume = value; _progress.Muted = false; ApplySettings(); });
+            if (_mute != null) {   // null until the menu is rebuilt
+                _mute.onClick.AddListener(() => { _progress.Muted = !_progress.Muted; ApplySettings(); });
+            }
             _lowQuality.onValueChanged.AddListener(on => { _progress.LowQuality = on; ApplySettings(); });
 
             _firstFocus[_titleScreen] = _playButton.gameObject;
@@ -139,7 +147,15 @@ namespace ItRained.UI {
             }
         }
 
-        private void Start() => Open(_titleScreen);
+        private void Start() {
+            Open(_titleScreen);
+            if (_titleDrop != null) {   // after the layout: the title's last letter has its place by now
+                Canvas.ForceUpdateCanvases();
+                _gameTitle.ForceMeshUpdate();
+                TMP_CharacterInfo last = _gameTitle.textInfo.characterInfo[_gameTitle.textInfo.characterCount - 1];
+                _titleDrop.localPosition = (Vector3)(Vector2)last.topRight + new Vector3(_titleDrop.rect.width * 0.6f, -_titleDrop.rect.height * 0.1f);
+            }
+        }
 
         private void OnDestroy() {
             if (_clicks != null) {
@@ -301,7 +317,10 @@ namespace ItRained.UI {
         }
 
         private void ApplySettings() {
-            AudioListener.volume = _progress.Volume;
+            AudioListener.volume = _progress.Loudness;
+            if (_muteIcon != null) {
+                _muteIcon.sprite = _progress.Muted ? _soundOff : _soundOn;
+            }
             if (!_progress.HasQualityChoice) {
                 return;   // the Web build's default quality stands until the player picks one
             }
