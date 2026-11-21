@@ -84,8 +84,8 @@ MonoBehaviour:
       _ridesWithMinh: 0
     - _prefab: {fileID: 6362001531392639730, guid: 37806a8349d59de439a582449d5a9a58, type: 3}
       _name: "Ch\u1ECB Mai"
-      _position: {x: 2.05, y: 0, z: 0}
-      _yaw: 188
+      _position: {x: 1.25, y: 0, z: 0.3}
+      _yaw: 168
       _ridesWithMinh: 0
     _cutPoses:
     - Scolding
@@ -158,8 +158,8 @@ MonoBehaviour:
       _ridesWithMinh: 0
     - _prefab: {fileID: 6362001531392639730, guid: 37806a8349d59de439a582449d5a9a58, type: 3}
       _name: "Ch\u1ECB Mai"
-      _position: {x: 2.05, y: 0, z: 0}
-      _yaw: 188
+      _position: {x: 1.25, y: 0, z: 0.3}
+      _yaw: 168
       _ridesWithMinh: 0
     _cutPoses:
     - HandsOnHips

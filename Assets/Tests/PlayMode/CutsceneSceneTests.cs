@@ -75,7 +75,7 @@ namespace ItRained.Tests {
         }
 
         [UnityTest]
-        public IEnumerator EveryShot_StaysOnOneSideOfTheLine_AndTheCameraNeverJumps() {   // the 180° rule; smooth moves
+        public IEnumerator EveryShot_StaysOnOneSideOfTheLine_AndTheCameraCutsOrEases() {   // the 180° rule; no whip through the scene
             Vector3 boss = _game.Stage.Cast[0].position;
             int side = 0;
             Vector3 last = Camera.position;
@@ -86,7 +86,10 @@ namespace ItRained.Tests {
                     side = side == 0 ? now : side;
                     Assert.That(now, Is.EqualTo(side), $"crossed the line in {_game.Arrival.Phase}");
                 }
-                Assert.That(Vector3.Distance(Camera.position, last), Is.LessThan(1.5f), $"jumped in {_game.Arrival.Phase}");
+                // A new shot is a cut straight onto it; anything else is a small eased move (designer, 2026-11-15: the 5 m
+                // swings from shot to shot, through the people, were the worst of the old camera).
+                Assert.That(Vector3.Distance(Camera.position, last) < 0.5f || Vector3.Distance(Camera.position, _game.Director.ShotFrom) < 0.01f,
+                    $"swung across the scene in {_game.Arrival.Phase}");
                 last = Camera.position;
                 yield return null;
             }
@@ -124,8 +127,11 @@ namespace ItRained.Tests {
             Vector3 head = _game.Director.Minh.position + Vector3.up * 1.5f;
             Assert.That(Vector3.Distance(_game.Director.ShotSubject, head), Is.LessThan(0.05f));
             Assert.That(Vector3.Distance(_game.Director.ShotFrom, head), Is.LessThan(3.5f), "close");
-            Vector3 boss = _game.Stage.Cast[0].InverseTransformPoint(_game.Director.ShotFrom);
-            Assert.That(new Vector2(boss.x, boss.z).magnitude, Is.LessThan(1.5f), "the reverse shot: over the boss's shoulder");
+            Vector3 toBoss = _game.Stage.Cast[0].position - _game.Director.Minh.position;
+            Assert.That(Vector3.Dot(_game.Director.ShotFrom - _game.Director.Minh.position, toBoss), Is.GreaterThan(0f),
+                "the reverse shot: from the boss's side of Minh");
+            Assert.That(_game.Stage.Set.InverseTransformPoint(_game.Director.ShotFrom).z, Is.GreaterThan(0f), "in front of the facade, not in a wall");
+            Assert.That(UnityEngine.Camera.main.fieldOfView, Is.LessThan(40f), "a long lens: a close-up, not a wide shot");
             Time.timeScale = 1f;
             yield return new WaitForSeconds(1f);
             if (_game.Arrival.Phase == CutscenePhase.CloseUp) {
