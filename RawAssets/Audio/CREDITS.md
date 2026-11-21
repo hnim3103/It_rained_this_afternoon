@@ -1,14 +1,16 @@
 # Sound credits
 
 Every sound in `Assets/Audio/SFX/` is cut from a recording on [Freesound](https://freesound.org) released under
-**CC0 1.0** (public domain: no attribution required; credited anyway). `build_sfx.py` fetches and cuts them.
+**CC0 1.0** (public domain: no attribution required; credited anyway), except those `build_sfx.py` synthesizes
+itself, from no recording: every bike's engine (`EngineIdleLoop` and `EngineLoop` for the Dream, `Wave…`, `Cub…` and
+`Vision…` for the others) and `GearShift`. `build_sfx.py` fetches and cuts the others.
 
 | Game sound | Freesound | Title | Author |
 |---|---|---|---|
 | RainLoop | [56311](https://freesound.org/s/56311/) | Rain_06.wav | Q.K. |
 | ThunderA | [244053](https://freesound.org/s/244053/) | Thunder.ogg | lennyboy |
 | ThunderB | [193170](https://freesound.org/s/193170/) | thunder | netaj |
-| EngineLoop | [747916](https://freesound.org/s/747916/) | Scooter engine loop | Dmitry_mansurev64 |
+| EngineIdleLoopRecorded, EngineLoopRecorded (the other engine candidate, not in the mix) | [773003](https://freesound.org/s/773003/) | honda-monkey-sound-8 (a Honda Monkey 50 idling, played slower and faster) | jonatantevaniemi |
 | TrafficBedLoop | [666730](https://freesound.org/s/666730/) | HCMC_traffic.WAV (recorded in Ho Chi Minh City) | polymorpheva |
 | HornHigh | [378351](https://freesound.org/s/378351/) | 13FMikovaA_simson klakson.wav | 13FPanska_Mikova_Adela |
 | HornLow | [434878](https://freesound.org/s/434878/) | Car Honking | MicktheMicGuy |

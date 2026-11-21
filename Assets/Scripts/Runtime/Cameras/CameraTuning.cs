@@ -5,14 +5,13 @@ namespace ItRained.Cameras {
     [CreateAssetMenu(menuName = "It Rained/Camera Tuning", fileName = "CameraTuning")]
     public sealed class CameraTuning : ScriptableObject {
         [SerializeField, Min(0f), Tooltip("m")] private float _eyeHeight = 1.42f;
-        [SerializeField, Range(30f, 100f), Tooltip("degrees at a standstill")] private float _restFov = 60f;
-        [SerializeField, Range(30f, 100f), Tooltip("degrees at the outer lane's top speed")] private float _fastFov = 72f;
+        [SerializeField, Range(30f, 100f), Tooltip("degrees at a standstill")] private float _restFov = 70f;
+        [SerializeField, Range(30f, 100f), Tooltip("degrees at the outer lane's top speed")] private float _fastFov = 82f;
         [SerializeField, Range(0f, 30f), Tooltip("degrees of lean at full heading")] private float _maxRoll = 8f;
         [SerializeField, Min(0f), Tooltip("s to ease FOV and lean")] private float _smoothing = 0.15f;
         [SerializeField, Range(0f, 90f), Tooltip("degrees the throttle grip turns (Phase 2 hands)")] private float _throttleTwist = 25f;
         [SerializeField, Min(0.01f), Tooltip("s for the grip to twist or spring back")] private float _throttleTwistTime = 0.08f;
         [SerializeField, Min(1f), Tooltip("km/h at the end of the speedometer scale")] private float _speedoMaxKmh = 120f;
-        [SerializeField, Range(90f, 360f), Tooltip("degrees from 0 to the end of the scale")] private float _speedoSweep = 270f;
         [SerializeField, Min(0.01f), Tooltip("s the needle takes to catch up (a real gauge lags a little)")] private float _needleLag = 0.12f;
 
         [SerializeField, Range(0f, 1f), Tooltip("red alpha right after a crash")] private float _crashFlashAlpha = 0.5f;
@@ -21,6 +20,31 @@ namespace ItRained.Cameras {
         [SerializeField, Min(0f), Tooltip("m the eye moves at most, sideways and up")] private float _shakeOffset = 0.06f;
         [SerializeField, Range(0f, 15f), Tooltip("degrees of roll at most")] private float _shakeRoll = 3f;
         [SerializeField, Min(0.1f), Tooltip("how fast the shake wobbles (noise steps a second)")] private float _shakeFrequency = 25f;
+
+        [Header("Arrival scenes (Docs/story_plan.md §7)")]
+        [SerializeField, Range(10f, 100f), Tooltip("degrees: the wide shot of the bike riding in and Minh getting off")] private float _arrivalFov = 50f;
+        [SerializeField, Tooltip("the arrival camera: x m up the road from the person waiting, y m above their feet, z m out from the curb onto the road")]
+        private Vector3 _arrivalFrom = new Vector3(5f, 0.7f, 0.5f);
+        [SerializeField, Min(0f), Tooltip("m the arrival camera pushes in toward Minh while he gets off")] private float _arrivalPushIn = 0.6f;
+        [SerializeField, Range(10f, 100f), Tooltip("degrees: the close-up on Minh, a long lens")] private float _closeUpFov = 30f;
+        [SerializeField, Min(0.5f), Tooltip("m from Minh's helmet to the close-up camera")] private float _closeUpDistance = 2.4f;
+        [SerializeField, Range(0f, 80f), Tooltip("degrees the close-up camera stands off the line from Minh to the person waiting, on their right")]
+        private float _closeUpAngle = 35f;
+        [SerializeField, Range(1f, 45f), Tooltip("degrees the close-up camera steps farther round, up to side-on, while someone stands between it and Minh")]
+        private float _closeUpAngleStep = 15f;
+        [SerializeField, Min(0f), Tooltip("m around a person that the close-up's sight line to Minh must clear")] private float _sightRadius = 0.5f;
+        [SerializeField, Tooltip("a line's 3/4 two-shot, in the space of the speaker looking at Minh: x across the line (+ the speaker's right), y up, z past Minh")]
+        private Vector3 _twoShotFrom = new Vector3(2.8f, 1.6f, 1.4f);
+        [SerializeField, Min(0f), Tooltip("m above their feet the two-shot aims at: below the heads, so the faces sit above the dialogue box")]
+        private float _twoShotHeight = 1.2f;
+        [SerializeField, Range(0.1f, 0.9f), Tooltip("share of the frame's width between the speaker and Minh in a two-shot")] private float _twoShotFill = 0.5f;
+        [SerializeField, Range(10f, 100f), Tooltip("degrees: the longest lens a two-shot zooms to")] private float _twoShotMinFov = 32f;
+        [SerializeField, Range(10f, 100f), Tooltip("degrees: the widest lens of a two-shot")] private float _twoShotMaxFov = 50f;
+        [SerializeField, Range(10f, 100f), Tooltip("degrees: inside a room the scene cuts to, where the camera stands close")] private float _roomFov = 60f;
+        [SerializeField, Min(0f), Tooltip("m: a new shot farther than this from the camera is a cut; nearer, the camera eases onto it")] private float _cutDistance = 1.5f;
+        [SerializeField, Min(0.01f), Tooltip("s the camera takes to ease onto a shot")] private float _shotSmoothTime = 0.45f;
+        [SerializeField, Min(0f), Tooltip("m the camera keeps in front of the destination's facade, so it never films from inside a wall")]
+        private float _facadeGap = 0.5f;
 
         public float EyeHeight => _eyeHeight;
         public float RestFov => _restFov;
@@ -34,10 +58,26 @@ namespace ItRained.Cameras {
         public float ShakeOffset => _shakeOffset;
         public float ShakeRoll => _shakeRoll;
         public float ShakeFrequency => _shakeFrequency;
-                public float ThrottleTwistTime => _throttleTwistTime;
+        public float ThrottleTwistTime => _throttleTwistTime;
         public float SpeedoMaxKmh => _speedoMaxKmh;
-        public float SpeedoSweep => _speedoSweep;
         public float NeedleLag => _needleLag;
+        public float ArrivalFov => _arrivalFov;
+        public Vector3 ArrivalFrom => _arrivalFrom;
+        public float ArrivalPushIn => _arrivalPushIn;
+        public float CloseUpFov => _closeUpFov;
+        public float CloseUpDistance => _closeUpDistance;
+        public float CloseUpAngle => _closeUpAngle;
+        public float CloseUpAngleStep => _closeUpAngleStep;
+        public float SightRadius => _sightRadius;
+        public Vector3 TwoShotFrom => _twoShotFrom;
+        public float TwoShotHeight => _twoShotHeight;
+        public float TwoShotFill => _twoShotFill;
+        public float TwoShotMinFov => _twoShotMinFov;
+        public float TwoShotMaxFov => _twoShotMaxFov;
+        public float RoomFov => _roomFov;
+        public float CutDistance => _cutDistance;
+        public float ShotSmoothTime => _shotSmoothTime;
+        public float FacadeGap => _facadeGap;
 
     }
 }

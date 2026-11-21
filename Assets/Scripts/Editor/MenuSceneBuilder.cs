@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 namespace ItRained.EditorTools {
     /// <summary>
     /// Builds Assets/Scenes/Menu.unity: the street from Main's segments as a slowly gliding backdrop under Main's sky and
-    /// light, and a uGUI menu (title, level select, bike select, settings) scaled from 1920 × 1080, keyboard and gamepad
+    /// light, and a uGUI menu (title, level select, bike select, settings, the input choice, the keyboard card, camera setup) scaled from 1920 × 1080, keyboard and gamepad
     /// navigable. Re-run it after layout changes; it recreates the scene and keeps the data assets.
     /// </summary>
     public static class MenuSceneBuilder {
@@ -23,11 +23,11 @@ namespace ItRained.EditorTools {
         private const string BikesPath = "Assets/Data/Bikes/BikeCatalog.asset";
         private const string FontPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
 
-        private static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
-        private static readonly Color Panel = new Color(0.06f, 0.08f, 0.13f, 0.72f);
-        private static readonly Color Focus = new Color(0.878f, 0.478f, 0.184f, 1f);        // palette 13, tarp orange
-        private static readonly Color Cream = new Color(0.91f, 0.863f, 0.769f, 1f);         // palette 0
-        private static readonly Color Yellow = new Color(0.961f, 0.773f, 0.094f, 1f);       // palette 30
+        internal static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
+        internal static readonly Color Panel = new Color(0.06f, 0.08f, 0.13f, 0.72f);
+        internal static readonly Color Focus = new Color(0.878f, 0.478f, 0.184f, 1f);        // palette 13, tarp orange
+        internal static readonly Color Cream = new Color(0.91f, 0.863f, 0.769f, 1f);         // palette 0
+        internal static readonly Color Yellow = new Color(0.961f, 0.773f, 0.094f, 1f);       // palette 30
 
         private static TMP_FontAsset _font;
         private static Sprite _sprite;
@@ -47,7 +47,8 @@ namespace ItRained.EditorTools {
             Scene main = EditorSceneManager.OpenScene(MainPath, OpenSceneMode.Single);
             var look = (sky: RenderSettings.skybox, mode: RenderSettings.ambientMode, skyColor: RenderSettings.ambientSkyColor,
                 equator: RenderSettings.ambientEquatorColor, ground: RenderSettings.ambientGroundColor);
-            Light mainSun = Object.FindAnyObjectByType<Light>();
+            // the sun, not any light: Main also holds lamps and headlights far brighter than a directional light
+            Light mainSun = System.Array.Find(Object.FindObjectsByType<Light>(FindObjectsSortMode.None), l => l.type == LightType.Directional);
             var sunLook = (rotation: mainSun.transform.rotation, color: mainSun.color, intensity: mainSun.intensity,
                 shadows: mainSun.shadows, strength: mainSun.shadowStrength);
             VolumeProfile post = Object.FindAnyObjectByType<Volume>().sharedProfile;
@@ -104,17 +105,46 @@ namespace ItRained.EditorTools {
             BikeCatalog catalog = LoadOrCreate<BikeCatalog>(BikesPath);
             var so = new SerializedObject(catalog);
             SerializedProperty list = so.FindProperty("_bikes");
-            if (list.arraySize == 0) {
-                (string id, string name, string prefab)[] bikes = {
-                    ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab"),
-                    ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab"),
+            // Adds each bike the catalog lacks, so a catalog seeded before the Wave and the Vision gets them too.
+            // Body swatches: the cockpit's (build_player_bike.py) and the traffic look's (build_traffic_bikes.py).
+            (string id, string name, string prefab, int cockpit, int standIn)[] bikes = {
+                ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 8, 15),
+                ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 12, 28),
+                ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 14, 14),
+                ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 2, 2),
+            };
+            foreach (var bike in bikes) {
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++) {
+                    present |= list.GetArrayElementAtIndex(i).FindPropertyRelative("Id").stringValue == bike.id;
+                }
+                var cockpit = AssetDatabase.LoadAssetAtPath<Cockpit>(bike.prefab);
+                if (present || cockpit == null) {   // no prefab yet: run It Rained/Art/Build Bike Cockpits first
+                    continue;
+                }
+                list.arraySize++;
+                SerializedProperty entry = list.GetArrayElementAtIndex(list.arraySize - 1);
+                entry.FindPropertyRelative("Id").stringValue = bike.id;
+                entry.FindPropertyRelative("Name").stringValue = bike.name;
+                entry.FindPropertyRelative("Cockpit").objectReferenceValue = cockpit;
+                entry.FindPropertyRelative("CockpitBody").intValue = bike.cockpit;
+                entry.FindPropertyRelative("StandInBody").intValue = bike.standIn;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SerializedProperty colours = so.FindProperty("_colours");
+            if (colours.arraySize == 0) {   // palette swatches (Docs/art_direction.md §4); names are drafts
+                (string name, int swatch, string hex)[] paints = {
+                    ("Màu gốc", -1, "#5A5F66"), ("Đỏ", 8, "#D1392B"), ("Xanh dương", 10, "#2F6DB5"), ("Xanh biển", 12, "#3A7CA5"),
+                    ("Xanh lá", 11, "#2E9E5B"), ("Xanh than", 28, "#1E2A44"), ("Đen", 23, "#1C1C1E"), ("Kem", 0, "#E8DCC4"),
+                    ("Vàng", 9, "#F2C230"), ("Nâu", 15, "#7A5233"),
                 };
-                list.arraySize = bikes.Length;
-                for (int i = 0; i < bikes.Length; i++) {
-                    SerializedProperty entry = list.GetArrayElementAtIndex(i);
-                    entry.FindPropertyRelative("Id").stringValue = bikes[i].id;
-                    entry.FindPropertyRelative("Name").stringValue = bikes[i].name;
-                    entry.FindPropertyRelative("Cockpit").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Cockpit>(bikes[i].prefab);
+                colours.arraySize = paints.Length;
+                for (int i = 0; i < paints.Length; i++) {
+                    SerializedProperty paint = colours.GetArrayElementAtIndex(i);
+                    paint.FindPropertyRelative("Name").stringValue = paints[i].name;
+                    paint.FindPropertyRelative("Swatch").intValue = paints[i].swatch;
+                    ColorUtility.TryParseHtmlString(paints[i].hex, out Color shown);
+                    paint.FindPropertyRelative("Shown").colorValue = shown;
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
@@ -155,7 +185,6 @@ namespace ItRained.EditorTools {
             RectTransform side = Box(title, "Panel", Panel, new Vector2(0f, 0f), new Vector2(0.38f, 1f));
             var column = Column(side, 28f, new RectOffset(110, 80, 170, 120));
             TMP_Text gameTitle = Label(column, "GameTitle", text.GameTitle, 92f, Yellow, 230f);   // two lines at 92 px
-            TMP_Text tagline = Label(column, "Tagline", text.Tagline, 34f, Cream, 70f);
             Spacer(column, 40f);
             UnityEngine.UI.Button play = Button(column, "PlayButton", 96f, 50f);
             UnityEngine.UI.Button levelsButton = Button(column, "LevelsButton", 84f, 40f);
@@ -193,28 +222,80 @@ namespace ItRained.EditorTools {
             for (int i = 0; i < bikeButtons.Length; i++) {
                 bikeButtons[i] = Button(bikeColumn, $"Bike{i}", 84f, 40f);
             }
+            UnityEngine.UI.Button colourChoice = Button(bikeColumn, "ColourButton", 84f, 40f);
             UnityEngine.UI.Button bikeBack = Button(bikeColumn, "BackButton", 80f, 36f);
 
             // Settings: volume slider and the low-quality toggle.
             RectTransform settingsScreen = Screen(root, "SettingsScreen");
             Box(settingsScreen, "Dim", Panel, Vector2.zero, Vector2.one);
-            var settingsColumn = Column(Stretch(settingsScreen, "Content", new Vector2(0.3f, 0.25f), new Vector2(0.7f, 0.8f)), 26f, new RectOffset(0, 0, 0, 0));
+            var settingsColumn = Column(Stretch(settingsScreen, "Content", new Vector2(0.3f, 0.15f), new Vector2(0.7f, 0.88f)), 26f, new RectOffset(0, 0, 0, 0));
             Label(settingsColumn, "Heading", text.Settings, 64f, Yellow, 90f);
             TMP_Text volumeLabel = Label(settingsColumn, "VolumeLabel", text.Volume, 36f, Cream, 50f);
             UnityEngine.UI.Slider volume = Slider(settingsColumn);
             (UnityEngine.UI.Toggle lowQuality, TMP_Text lowQualityLabel) = Toggle(settingsColumn, text.LowQuality);
+            UnityEngine.UI.Button inputSetting = Button(settingsColumn, "InputButton", 72f, 34f);
+            UnityEngine.UI.Button replayGuide = Button(settingsColumn, "ReplayGuideButton", 72f, 34f);
             UnityEngine.UI.Button settingsBack = Button(settingsColumn, "BackButton", 80f, 36f);
+
+            // Input choice (camera-control plan §12): keyboard or camera, asked on the first Play, changed in the settings.
+            RectTransform inputScreen = Screen(root, "InputScreen");
+            Box(inputScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            var inputColumn = Column(Stretch(inputScreen, "Content", new Vector2(0.3f, 0.2f), new Vector2(0.7f, 0.85f)), 26f, new RectOffset(0, 0, 0, 0));
+            TMP_Text inputHeading = Label(inputColumn, "Heading", text.InputHeading, 64f, Yellow, 90f);
+            UnityEngine.UI.Button keyboardChoice = Button(inputColumn, "KeyboardButton", 96f, 44f);
+            UnityEngine.UI.Button cameraChoice = Button(inputColumn, "CameraButton", 96f, 44f);
+            TMP_Text inputHint = Label(inputColumn, "Hint", text.InputHint, 30f, Cream, 100f);
+            UnityEngine.UI.Button inputBack = Button(inputColumn, "BackButton", 80f, 36f);
+
+            // The keyboard's controls card, shown before the first keyboard ride.
+            RectTransform keyboardScreen = Screen(root, "KeyboardScreen");
+            Box(keyboardScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            var keyboardColumn = Column(Stretch(keyboardScreen, "Content", new Vector2(0.28f, 0.15f), new Vector2(0.72f, 0.88f)), 24f, new RectOffset(0, 0, 0, 0));
+            TMP_Text keyboardHeading = Label(keyboardColumn, "Heading", text.KeyboardHeading, 64f, Yellow, 90f);
+            TMP_Text keyboardControls = Label(keyboardColumn, "Controls", text.KeyboardControls, 34f, Cream, 300f);
+            UnityEngine.UI.Button keyboardStart = Button(keyboardColumn, "StartButton", 90f, 42f);
+            UnityEngine.UI.Button keyboardBack = Button(keyboardColumn, "BackButton", 80f, 36f);
+
+            // Camera setup: why and privacy, the browser's prompt, loading, calibration, the practice; the preview is the
+            // page's own canvas, bottom right.
+            RectTransform cameraRoot = Screen(root, "CameraScreen");
+            Box(cameraRoot, "Dim", Panel, Vector2.zero, Vector2.one);
+            var cameraColumn = Column(Stretch(cameraRoot, "Content", new Vector2(0.22f, 0.1f), new Vector2(0.72f, 0.9f)), 18f, new RectOffset(0, 0, 0, 0));
+            TMP_Text cameraTitle = Label(cameraColumn, "Heading", text.CameraHeading, 64f, Yellow, 90f);
+            TMP_Text cameraBody = Label(cameraColumn, "Body", "", 32f, Cream, 170f);
+            RectTransform barBack = Box(cameraColumn, "Bar", new Color(1f, 1f, 1f, 0.15f), Vector2.zero, Vector2.one);
+            barBack.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 24f;
+            UnityEngine.UI.Image bar = Box(barBack, "Fill", Focus, Vector2.zero, Vector2.one).GetComponent<UnityEngine.UI.Image>();
+            bar.sprite = _sprite;
+            bar.type = UnityEngine.UI.Image.Type.Filled;
+            bar.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            var practice = new TMP_Text[text.Practice.Length];
+            for (int i = 0; i < practice.Length; i++) {
+                practice[i] = Label(cameraColumn, $"Practice{i}", text.Practice[i], 32f, Cream, 44f);
+            }
+            UnityEngine.UI.Button cameraPrimary = Button(cameraColumn, "PrimaryButton", 84f, 40f);
+            UnityEngine.UI.Button cameraKeyboard = Button(cameraColumn, "KeyboardButton", 84f, 40f);
+            UnityEngine.UI.Button cameraBack = Button(cameraColumn, "BackButton", 80f, 36f);
+            CameraSetupScreen cameraScreen = cameraRoot.gameObject.AddComponent<CameraSetupScreen>();
+            var cameraSo = new SerializedObject(cameraScreen);
+            cameraSo.FindProperty("_title").objectReferenceValue = cameraTitle;
+            cameraSo.FindProperty("_body").objectReferenceValue = cameraBody;
+            cameraSo.FindProperty("_bar").objectReferenceValue = bar;
+            Array(cameraSo, "_practice", practice);
+            cameraSo.FindProperty("_primary").objectReferenceValue = cameraPrimary;
+            cameraSo.FindProperty("_keyboard").objectReferenceValue = cameraKeyboard;
+            cameraSo.ApplyModifiedPropertiesWithoutUndo();
 
             var so = new SerializedObject(menu);
             so.FindProperty("_text").objectReferenceValue = text;
             Array(so, "_levels", levels);
             so.FindProperty("_bikes").objectReferenceValue = bikes;
+            so.FindProperty("_mix").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItRained.Audio.AudioMix>(AudioWiring.MixPath);
             so.FindProperty("_titleScreen").objectReferenceValue = title.gameObject;
             so.FindProperty("_levelScreen").objectReferenceValue = levelScreen.gameObject;
             so.FindProperty("_bikeScreen").objectReferenceValue = bikeScreen.gameObject;
             so.FindProperty("_settingsScreen").objectReferenceValue = settingsScreen.gameObject;
             so.FindProperty("_gameTitle").objectReferenceValue = gameTitle;
-            so.FindProperty("_tagline").objectReferenceValue = tagline;
             so.FindProperty("_playButton").objectReferenceValue = play;
             so.FindProperty("_levelsButton").objectReferenceValue = levelsButton;
             so.FindProperty("_bikeButton").objectReferenceValue = bikeButton;
@@ -222,11 +303,26 @@ namespace ItRained.EditorTools {
             Array(so, "_levelCards", cards);
             Array(so, "_bikeChoices", bikeButtons);
             so.FindProperty("_bikeHint").objectReferenceValue = bikeHint;
+            so.FindProperty("_colourChoice").objectReferenceValue = colourChoice;
             so.FindProperty("_volume").objectReferenceValue = volume;
             so.FindProperty("_lowQuality").objectReferenceValue = lowQuality;
             so.FindProperty("_volumeLabel").objectReferenceValue = volumeLabel;
             so.FindProperty("_lowQualityLabel").objectReferenceValue = lowQualityLabel;
-            Array(so, "_backButtons", new Object[] { levelBack, bikeBack, settingsBack });
+            Array(so, "_backButtons", new Object[] { levelBack, bikeBack, settingsBack, inputBack, keyboardBack, cameraBack });
+            so.FindProperty("_inputScreen").objectReferenceValue = inputScreen.gameObject;
+            so.FindProperty("_keyboardScreen").objectReferenceValue = keyboardScreen.gameObject;
+            so.FindProperty("_cameraScreen").objectReferenceValue = cameraScreen;
+            so.FindProperty("_handTuning").objectReferenceValue = AssetDatabase.LoadAssetAtPath<HandControlTuning>(LevelSeeder.HandTuningPath);
+            so.FindProperty("_inputHeading").objectReferenceValue = inputHeading;
+            so.FindProperty("_inputHint").objectReferenceValue = inputHint;
+            so.FindProperty("_keyboardChoice").objectReferenceValue = keyboardChoice;
+            so.FindProperty("_cameraChoice").objectReferenceValue = cameraChoice;
+            so.FindProperty("_keyboardHeading").objectReferenceValue = keyboardHeading;
+            so.FindProperty("_keyboardControls").objectReferenceValue = keyboardControls;
+            so.FindProperty("_keyboardStart").objectReferenceValue = keyboardStart;
+            so.FindProperty("_inputSetting").objectReferenceValue = inputSetting;
+            so.FindProperty("_replayGuide").objectReferenceValue = replayGuide;
+            EditorUtility.SetDirty(text);   // the new lines' defaults get written into MenuText.asset
             InputActionAsset actions = InputSystem.actions;
             InputAction cancel = actions != null ? actions.FindAction("UI/Cancel") : null;
             if (cancel != null) {
@@ -244,9 +340,15 @@ namespace ItRained.EditorTools {
 
         // ---- building blocks ------------------------------------------------------------------------------------------
 
+        /// <summary>For other builders (HudBuilder): the font and button sprite the blocks below use.</summary>
+        internal static void UseStyle(TMP_FontAsset font) {
+            _font = font;
+            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+        }
+
         private static RectTransform Screen(RectTransform parent, string name) => Stretch(parent, name, Vector2.zero, Vector2.one);
 
-        private static RectTransform Stretch(Transform parent, string name, Vector2 min, Vector2 max) {
+        internal static RectTransform Stretch(Transform parent, string name, Vector2 min, Vector2 max) {
             var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.anchorMin = min;
@@ -255,7 +357,7 @@ namespace ItRained.EditorTools {
             return rt;
         }
 
-        private static RectTransform Box(Transform parent, string name, Color color, Vector2 min, Vector2 max) {
+        internal static RectTransform Box(Transform parent, string name, Color color, Vector2 min, Vector2 max) {
             RectTransform rt = Stretch(parent, name, min, max);
             var image = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
             image.color = color;
@@ -263,7 +365,7 @@ namespace ItRained.EditorTools {
             return rt;
         }
 
-        private static Transform Column(Transform parent, float spacing, RectOffset padding) {
+        internal static Transform Column(Transform parent, float spacing, RectOffset padding) {
             var layout = parent.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             layout.spacing = spacing;
             layout.padding = padding;
@@ -275,7 +377,7 @@ namespace ItRained.EditorTools {
             return parent;
         }
 
-        private static TMP_Text Label(Transform parent, string name, string content, float size, Color color, float height) {
+        internal static TMP_Text Label(Transform parent, string name, string content, float size, Color color, float height) {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI), typeof(UnityEngine.UI.LayoutElement));
             go.transform.SetParent(parent, false);
             var label = go.GetComponent<TextMeshProUGUI>();
@@ -295,7 +397,7 @@ namespace ItRained.EditorTools {
             go.GetComponent<UnityEngine.UI.LayoutElement>().preferredHeight = height;
         }
 
-        private static UnityEngine.UI.Button Button(Transform parent, string name, float height, float fontSize, float width = -1f) {
+        internal static UnityEngine.UI.Button Button(Transform parent, string name, float height, float fontSize, float width = -1f) {
             var go = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Button),
                 typeof(UnityEngine.UI.LayoutElement));
             go.transform.SetParent(parent, false);
@@ -379,7 +481,7 @@ namespace ItRained.EditorTools {
         }
 
         /// <summary>A white five-point star, drawn once into Assets/Art/UI/Star.png (the font has no star glyph).</summary>
-        private static Sprite StarSprite() {
+        internal static Sprite StarSprite() {
             const string path = "Assets/Art/UI/Star.png";
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite != null) {
@@ -415,7 +517,7 @@ namespace ItRained.EditorTools {
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        private static bool Inside(Vector2[] polygon, Vector2 p) {   // even-odd rule
+        internal static bool Inside(Vector2[] polygon, Vector2 p) {   // even-odd rule
             bool inside = false;
             for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++) {
                 if ((polygon[i].y > p.y) != (polygon[j].y > p.y)
@@ -461,7 +563,7 @@ namespace ItRained.EditorTools {
             return (toggle, label);
         }
 
-        private static void Array(SerializedObject so, string property, Object[] values) {
+        internal static void Array(SerializedObject so, string property, Object[] values) {
             SerializedProperty list = so.FindProperty(property);
             list.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) {
