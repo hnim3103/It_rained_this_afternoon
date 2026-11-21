@@ -25,6 +25,7 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("the Gate 2 worst case, started by ?stress in the Web address")] private LevelConfig _stressLevel;
         [SerializeField] private PerfOverlay _perf;
         [SerializeField] private RideInputSource _input;
+        [SerializeField, Tooltip("camera mode's gestures")] private HandControlTuning _handTuning;
         [SerializeField] private BikeController _bike;
         [SerializeField] private RaincoatController _raincoat;
         [SerializeField] private PlayerStatus _status;
@@ -67,6 +68,7 @@ namespace ItRained.Core {
         private Progress _progress;
         private InputAction _menu;
         private int _monologueLine = -1;   // the intro line Minh is saying; -1 = none, the goals show
+        private CameraRideInput _hands;    // camera mode; null on the keyboard
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -96,6 +98,8 @@ namespace ItRained.Core {
         internal AudioDirector AudioDirector => _audio;
         internal QualityProfile Quality => _quality;
         internal bool InMonologue => _monologueLine >= 0;
+        internal bool UsesHands => _hands != null;
+        internal bool HandPaused { get; private set; }   // the hands left the camera; fists resume
         internal static IProgressStore StoreOverride { get; set; }
         internal bool CanGoNext {   // a won level with one after it
             get {
@@ -157,18 +161,22 @@ namespace ItRained.Core {
             _weatherView.UseQuality(_quality.RainShare);
             bool stress = UrlFlag.Has(Application.absoluteURL, "stress");
             _perf.gameObject.SetActive(stress);
+            if (MenuChoice.Calibration != null && _handTuning != null) {
+                UseHands(MenuChoice.Tracker, MenuChoice.Calibration.GripHeight);
+            }
             StartLevel(stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level);
         }
 
         private void Update() {
+            RideCommands commands = _input.Read();   // first: camera mode's gestures drive the session too
             HandleSessionKeys();
+            if (_hands != null) {
+                HandleHands();
+            }
             if (InMonologue && _flow.State != SessionState.Intro) {
                 Say(-1);   // the ride started without the last Enter (tests): the monologue is over
             }
             float dt = _flow.Tick(Time.deltaTime);
-
-            RideCommands commands = default;
-            commands = _input.Read();
 
             if (dt > 0f) {
                 if (_flow.State == SessionState.Arriving) {
@@ -223,8 +231,9 @@ namespace ItRained.Core {
             _statusBars.Apply(_status.Meter);
             _dialogue.Apply(Time.deltaTime);
             string hint = _flow.State != SessionState.Playing ? string.Empty
-                : _hints != null ? _hintTuning.TextFor(_hints.Current, _text)
-                : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn ? _text.PullOverHint   // levels 2-7
+                : _hints != null ? _hintTuning.TextFor(_hints.Current, _text, UsesHands)
+                : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn
+                    ? UsesHands ? _text.PullOverHintHands : _text.PullOverHint   // levels 2-7
                 : string.Empty;
             _hintBar.Apply(Time.unscaledDeltaTime, hint, _hintTuning.FadeTime);
             _mirror.enabled = _quality.RendersMirror(Time.frameCount); // a skipped frame keeps the last mirror image
@@ -238,6 +247,13 @@ namespace ItRained.Core {
                 EngineOn = _arrival == null || _arrival.Phase <= CutscenePhase.RideIn,   // switched off once parked
                 ChangingCoat = _raincoat.Change.IsChanging,
             });
+        }
+
+        /// <summary>Camera mode: the hands on the handlebar ride, merged with the keyboard.</summary>
+        internal void UseHands(IHandTracker tracker, float gripHeight) {
+            _hands = gameObject.AddComponent<CameraRideInput>();
+            _hands.Begin(tracker, _handTuning, gripHeight, _input);
+            _input = _hands;
         }
 
         public void StartLevel(LevelConfig level) {
@@ -316,6 +332,30 @@ namespace ItRained.Core {
                     }
                     break;
             }
+        }
+
+        // Fists held start the level (one intro line at a time, like Enter); hands out of view pause the ride, and fists
+        // resume only that pause: a pause from Esc resumes from the keyboard.
+        private void HandleHands() {
+            switch (_flow.State) {
+                case SessionState.Intro:
+                    if (_hands.GripStarted) {
+                        AdvanceIntro();
+                    }
+                    break;
+                case SessionState.Playing:
+                    if (_hands.WentAway) {
+                        _flow.TogglePause();
+                        HandPaused = true;
+                    }
+                    break;
+                case SessionState.Paused:
+                    if (HandPaused && _hands.GripStarted) {
+                        _flow.TogglePause();
+                    }
+                    break;
+            }
+            HandPaused &= _flow.State == SessionState.Paused;
         }
 
         // One Enter does one thing: finish the typing, or the next line, or (once the goals show) start the ride.

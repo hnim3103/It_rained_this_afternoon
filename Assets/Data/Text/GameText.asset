@@ -31,5 +31,17 @@ MonoBehaviour:
   _holdRaincoatHint: "Gi\u1EEF E \u0111\u1EC3 m\u1EB7c \xE1o m\u01B0a"
   _backToSpeedHint: "Nh\xECn g\u01B0\u01A1ng tr\xE1i tr\u01B0\u1EDBc khi ra l\xE0n
     ngo\xE0i"
+  _startHintHands: "Nh\u1EA5n Enter, ho\u1EB7c n\u1EAFm hai tay gi\u1EEF 1 gi\xE2y
+    \u0111\u1EC3 b\u1EAFt \u0111\u1EA7u"
+  _handsResumeHint: "N\u1EAFm hai tay \u0111\u1EC3 ch\u1EA1y ti\u1EBFp."
+  _throttleHintHands: "N\u1EAFm hai tay nh\u01B0 c\u1EA7m tay l\xE1i \u0111\u1EC3
+    ch\u1EA1y"
+  _changeLaneHintHands: "Nghi\xEAng tay l\xE1i sang tr\xE1i \u0111\u1EC3 ra l\xE0n
+    ngo\xE0i"
+  _pullOverHintHands: "M\u01B0a r\u1ED3i! Nghi\xEAng ph\u1EA3i v\xE0o l\u1EC1, m\u1EDF
+    hai b\xE0n tay \u0111\u1EC3 phanh"
+  _holdRaincoatHintHands: "Gi\u01A1 hai tay l\xEAn ngang m\u1EB7t v\xE0 gi\u1EEF
+    \u0111\u1EC3 m\u1EB7c \xE1o m\u01B0a"
+  _backToSpeedHintHands: "N\u1EAFm hai tay l\u1EA1i \u0111\u1EC3 ch\u1EA1y ti\u1EBFp"
   _wetLabel: "\u01AF\u1EDBt"
   _embarrassmentLabel: "Qu\xEA"

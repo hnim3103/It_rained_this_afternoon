@@ -13,6 +13,9 @@ namespace ItRained.Core {
         private const string BikeColourKey = "bike.colour";
         private const string VolumeKey = "settings.volume";
         private const string LowQualityKey = "settings.lowQuality";
+        private const string CameraKey = "settings.camera";   // -1 not chosen yet, 0 keyboard, 1 camera
+        private const string CameraGuideKey = "guide.camera";
+        private const string KeyboardCardKey = "guide.keyboard";
         private const string DefaultBike = "Dream";
 
         private readonly IProgressStore _store;
@@ -55,6 +58,27 @@ namespace ItRained.Core {
 
         /// <summary>False until the player picks a quality: until then each platform keeps its own default level.</summary>
         public bool HasQualityChoice => _readable && _store.GetInt(LowQualityKey, -1) != -1;
+
+        /// <summary>False until the player picks the keyboard or the camera: the first Play asks.</summary>
+        public bool HasInputChoice => _readable && _store.GetInt(CameraKey, -1) != -1;
+
+        /// <summary>Ride with the webcam's view of both hands (camera mode) rather than the keyboard; off by default.</summary>
+        public bool UseCamera {
+            get => _readable && _store.GetInt(CameraKey, 0) == 1;
+            set => Write(() => _store.SetInt(CameraKey, value ? 1 : 0));
+        }
+
+        /// <summary>The camera's first-time guide (why, permission, calibration, practice) was played to the end.</summary>
+        public bool CameraGuideDone {
+            get => _readable && _store.GetInt(CameraGuideKey, 0) == 1;
+            set => Write(() => _store.SetInt(CameraGuideKey, value ? 1 : 0));
+        }
+
+        /// <summary>The keyboard's controls card was shown once.</summary>
+        public bool KeyboardCardSeen {
+            get => _readable && _store.GetInt(KeyboardCardKey, 0) == 1;
+            set => Write(() => _store.SetInt(KeyboardCardKey, value ? 1 : 0));
+        }
 
         private static string StarsKey(int level) => $"level.{level}.stars";
 

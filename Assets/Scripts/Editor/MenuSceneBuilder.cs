@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 namespace ItRained.EditorTools {
     /// <summary>
     /// Builds Assets/Scenes/Menu.unity: the street from Main's segments as a slowly gliding backdrop under Main's sky and
-    /// light, and a uGUI menu (title, level select, bike select, settings) scaled from 1920 × 1080, keyboard and gamepad
+    /// light, and a uGUI menu (title, level select, bike select, settings, the input choice, the keyboard card, camera setup) scaled from 1920 × 1080, keyboard and gamepad
     /// navigable. Re-run it after layout changes; it recreates the scene and keeps the data assets.
     /// </summary>
     public static class MenuSceneBuilder {
@@ -228,12 +228,63 @@ namespace ItRained.EditorTools {
             // Settings: volume slider and the low-quality toggle.
             RectTransform settingsScreen = Screen(root, "SettingsScreen");
             Box(settingsScreen, "Dim", Panel, Vector2.zero, Vector2.one);
-            var settingsColumn = Column(Stretch(settingsScreen, "Content", new Vector2(0.3f, 0.25f), new Vector2(0.7f, 0.8f)), 26f, new RectOffset(0, 0, 0, 0));
+            var settingsColumn = Column(Stretch(settingsScreen, "Content", new Vector2(0.3f, 0.15f), new Vector2(0.7f, 0.88f)), 26f, new RectOffset(0, 0, 0, 0));
             Label(settingsColumn, "Heading", text.Settings, 64f, Yellow, 90f);
             TMP_Text volumeLabel = Label(settingsColumn, "VolumeLabel", text.Volume, 36f, Cream, 50f);
             UnityEngine.UI.Slider volume = Slider(settingsColumn);
             (UnityEngine.UI.Toggle lowQuality, TMP_Text lowQualityLabel) = Toggle(settingsColumn, text.LowQuality);
+            UnityEngine.UI.Button inputSetting = Button(settingsColumn, "InputButton", 72f, 34f);
+            UnityEngine.UI.Button replayGuide = Button(settingsColumn, "ReplayGuideButton", 72f, 34f);
             UnityEngine.UI.Button settingsBack = Button(settingsColumn, "BackButton", 80f, 36f);
+
+            // Input choice (camera-control plan §12): keyboard or camera, asked on the first Play, changed in the settings.
+            RectTransform inputScreen = Screen(root, "InputScreen");
+            Box(inputScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            var inputColumn = Column(Stretch(inputScreen, "Content", new Vector2(0.3f, 0.2f), new Vector2(0.7f, 0.85f)), 26f, new RectOffset(0, 0, 0, 0));
+            TMP_Text inputHeading = Label(inputColumn, "Heading", text.InputHeading, 64f, Yellow, 90f);
+            UnityEngine.UI.Button keyboardChoice = Button(inputColumn, "KeyboardButton", 96f, 44f);
+            UnityEngine.UI.Button cameraChoice = Button(inputColumn, "CameraButton", 96f, 44f);
+            TMP_Text inputHint = Label(inputColumn, "Hint", text.InputHint, 30f, Cream, 100f);
+            UnityEngine.UI.Button inputBack = Button(inputColumn, "BackButton", 80f, 36f);
+
+            // The keyboard's controls card, shown before the first keyboard ride.
+            RectTransform keyboardScreen = Screen(root, "KeyboardScreen");
+            Box(keyboardScreen, "Dim", Panel, Vector2.zero, Vector2.one);
+            var keyboardColumn = Column(Stretch(keyboardScreen, "Content", new Vector2(0.28f, 0.15f), new Vector2(0.72f, 0.88f)), 24f, new RectOffset(0, 0, 0, 0));
+            TMP_Text keyboardHeading = Label(keyboardColumn, "Heading", text.KeyboardHeading, 64f, Yellow, 90f);
+            TMP_Text keyboardControls = Label(keyboardColumn, "Controls", text.KeyboardControls, 34f, Cream, 300f);
+            UnityEngine.UI.Button keyboardStart = Button(keyboardColumn, "StartButton", 90f, 42f);
+            UnityEngine.UI.Button keyboardBack = Button(keyboardColumn, "BackButton", 80f, 36f);
+
+            // Camera setup: why and privacy, the browser's prompt, loading, calibration, the practice; the preview is the
+            // page's own canvas, bottom right.
+            RectTransform cameraRoot = Screen(root, "CameraScreen");
+            Box(cameraRoot, "Dim", Panel, Vector2.zero, Vector2.one);
+            var cameraColumn = Column(Stretch(cameraRoot, "Content", new Vector2(0.22f, 0.1f), new Vector2(0.72f, 0.9f)), 18f, new RectOffset(0, 0, 0, 0));
+            TMP_Text cameraTitle = Label(cameraColumn, "Heading", text.CameraHeading, 64f, Yellow, 90f);
+            TMP_Text cameraBody = Label(cameraColumn, "Body", "", 32f, Cream, 170f);
+            RectTransform barBack = Box(cameraColumn, "Bar", new Color(1f, 1f, 1f, 0.15f), Vector2.zero, Vector2.one);
+            barBack.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 24f;
+            UnityEngine.UI.Image bar = Box(barBack, "Fill", Focus, Vector2.zero, Vector2.one).GetComponent<UnityEngine.UI.Image>();
+            bar.sprite = _sprite;
+            bar.type = UnityEngine.UI.Image.Type.Filled;
+            bar.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            var practice = new TMP_Text[text.Practice.Length];
+            for (int i = 0; i < practice.Length; i++) {
+                practice[i] = Label(cameraColumn, $"Practice{i}", text.Practice[i], 32f, Cream, 44f);
+            }
+            UnityEngine.UI.Button cameraPrimary = Button(cameraColumn, "PrimaryButton", 84f, 40f);
+            UnityEngine.UI.Button cameraKeyboard = Button(cameraColumn, "KeyboardButton", 84f, 40f);
+            UnityEngine.UI.Button cameraBack = Button(cameraColumn, "BackButton", 80f, 36f);
+            CameraSetupScreen cameraScreen = cameraRoot.gameObject.AddComponent<CameraSetupScreen>();
+            var cameraSo = new SerializedObject(cameraScreen);
+            cameraSo.FindProperty("_title").objectReferenceValue = cameraTitle;
+            cameraSo.FindProperty("_body").objectReferenceValue = cameraBody;
+            cameraSo.FindProperty("_bar").objectReferenceValue = bar;
+            Array(cameraSo, "_practice", practice);
+            cameraSo.FindProperty("_primary").objectReferenceValue = cameraPrimary;
+            cameraSo.FindProperty("_keyboard").objectReferenceValue = cameraKeyboard;
+            cameraSo.ApplyModifiedPropertiesWithoutUndo();
 
             var so = new SerializedObject(menu);
             so.FindProperty("_text").objectReferenceValue = text;
@@ -257,7 +308,21 @@ namespace ItRained.EditorTools {
             so.FindProperty("_lowQuality").objectReferenceValue = lowQuality;
             so.FindProperty("_volumeLabel").objectReferenceValue = volumeLabel;
             so.FindProperty("_lowQualityLabel").objectReferenceValue = lowQualityLabel;
-            Array(so, "_backButtons", new Object[] { levelBack, bikeBack, settingsBack });
+            Array(so, "_backButtons", new Object[] { levelBack, bikeBack, settingsBack, inputBack, keyboardBack, cameraBack });
+            so.FindProperty("_inputScreen").objectReferenceValue = inputScreen.gameObject;
+            so.FindProperty("_keyboardScreen").objectReferenceValue = keyboardScreen.gameObject;
+            so.FindProperty("_cameraScreen").objectReferenceValue = cameraScreen;
+            so.FindProperty("_handTuning").objectReferenceValue = AssetDatabase.LoadAssetAtPath<HandControlTuning>(LevelSeeder.HandTuningPath);
+            so.FindProperty("_inputHeading").objectReferenceValue = inputHeading;
+            so.FindProperty("_inputHint").objectReferenceValue = inputHint;
+            so.FindProperty("_keyboardChoice").objectReferenceValue = keyboardChoice;
+            so.FindProperty("_cameraChoice").objectReferenceValue = cameraChoice;
+            so.FindProperty("_keyboardHeading").objectReferenceValue = keyboardHeading;
+            so.FindProperty("_keyboardControls").objectReferenceValue = keyboardControls;
+            so.FindProperty("_keyboardStart").objectReferenceValue = keyboardStart;
+            so.FindProperty("_inputSetting").objectReferenceValue = inputSetting;
+            so.FindProperty("_replayGuide").objectReferenceValue = replayGuide;
+            EditorUtility.SetDirty(text);   // the new lines' defaults get written into MenuText.asset
             InputActionAsset actions = InputSystem.actions;
             InputAction cancel = actions != null ? actions.FindAction("UI/Cancel") : null;
             if (cancel != null) {

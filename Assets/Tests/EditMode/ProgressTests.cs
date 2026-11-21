@@ -108,6 +108,31 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void CameraSetting_DefaultsOff_AndRoundTrips() {
+            Assert.That(_progress.UseCamera, Is.False);
+            _progress.UseCamera = true;
+            Assert.That(new Progress(_store).UseCamera, Is.True);
+        }
+
+        [Test]
+        public void TheInputChoice_IsAskedOnce_ThenRemembered() {   // the first Play asks; later ones go straight on
+            Assert.That(_progress.HasInputChoice, Is.False);
+            _progress.UseCamera = false;
+            var later = new Progress(_store);
+            Assert.That(later.HasInputChoice, Is.True);
+            Assert.That(later.UseCamera, Is.False);
+        }
+
+        [Test]
+        public void TheGuides_AreShownUntilDone_AndRemembered() {
+            Assert.That(_progress.CameraGuideDone || _progress.KeyboardCardSeen, Is.False);
+            _progress.CameraGuideDone = true;
+            _progress.KeyboardCardSeen = true;
+            var later = new Progress(_store);
+            Assert.That(later.CameraGuideDone && later.KeyboardCardSeen, Is.True);
+        }
+
+        [Test]
         public void TheSave_CarriesItsVersion() {
             _progress.Record(1, 1);
             Assert.That(_store.GetInt("progress.version", 0), Is.EqualTo(Progress.Version));

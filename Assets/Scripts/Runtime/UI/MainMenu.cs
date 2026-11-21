@@ -26,6 +26,21 @@ namespace ItRained.UI {
         [SerializeField] private GameObject _levelScreen;
         [SerializeField] private GameObject _bikeScreen;
         [SerializeField] private GameObject _settingsScreen;
+        [SerializeField, Tooltip("keyboard or camera: asked on the first Play")] private GameObject _inputScreen;
+        [SerializeField, Tooltip("the keyboard's controls, shown once")] private GameObject _keyboardScreen;
+        [SerializeField] private CameraSetupScreen _cameraScreen;
+
+        [Header("Input")]
+        [SerializeField] private HandControlTuning _handTuning;
+        [SerializeField] private TMP_Text _inputHeading;
+        [SerializeField] private TMP_Text _inputHint;
+        [SerializeField] private UnityEngine.UI.Button _keyboardChoice;
+        [SerializeField] private UnityEngine.UI.Button _cameraChoice;
+        [SerializeField] private TMP_Text _keyboardHeading;
+        [SerializeField] private TMP_Text _keyboardControls;
+        [SerializeField, Tooltip("Bắt đầu, or Đã hiểu from the settings")] private UnityEngine.UI.Button _keyboardStart;
+        [SerializeField, Tooltip("on the settings screen: opens the input choice")] private UnityEngine.UI.Button _inputSetting;
+        [SerializeField, Tooltip("on the settings screen")] private UnityEngine.UI.Button _replayGuide;
 
         [Header("Title")]
         [SerializeField] private TMP_Text _gameTitle;
@@ -57,13 +72,20 @@ namespace ItRained.UI {
         private ScreenStack<GameObject> _screens;
         private Progress _progress;
         private AudioSource _clicks;
+        private LevelConfig _pending;   // the level the input screens lead to; null when opened from the settings
 
         internal static IProgressStore StoreOverride { get; set; }   // tests swap in a memory store
         internal Progress Progress => _progress;
         internal GameObject CurrentScreen => _screens.Top;
         internal LevelCard[] LevelCards => _levelCards;
+        internal GameObject InputScreen => _inputScreen;
+        internal GameObject KeyboardScreen => _keyboardScreen;
+        internal CameraSetupScreen CameraScreen => _cameraScreen;
+        internal UnityEngine.UI.Button CameraChoice => _cameraChoice;
 
         private void Awake() {
+            MenuChoice.Tracker.Stop();   // back from a camera ride: the camera's light goes off, the next Play calibrates again
+            MenuChoice.Calibration = null;
             _progress = new Progress(StoreOverride ?? new PlayerPrefsStore());
             ApplySettings();
             _clicks = new GameObject("UiClicks").AddComponent<AudioSource>();
@@ -74,12 +96,19 @@ namespace ItRained.UI {
                 hide.SetActive(false);
                 Open(show);
             };
-            foreach (GameObject screen in new[] { _levelScreen, _bikeScreen, _settingsScreen }) {
+            foreach (GameObject screen in new[] { _levelScreen, _bikeScreen, _settingsScreen, _inputScreen, _keyboardScreen, _cameraScreen.gameObject }) {
                 screen.SetActive(false);
             }
 
             _gameTitle.SetText(_text.GameTitle);
-            Wire(_playButton, _text.Play, () => Play(NextLevel()));
+            Wire(_playButton, _text.Play, () => Choose(NextLevel()));
+            _inputHeading.SetText(_text.InputHeading);
+            _inputHint.SetText(_text.InputHint);
+            Wire(_keyboardChoice, _text.Keyboard, () => Pick(camera: false));
+            Wire(_cameraChoice, _text.Camera, () => Pick(camera: true));
+            _keyboardHeading.SetText(_text.KeyboardHeading);
+            _keyboardControls.SetText(_text.KeyboardControls);
+            Wire(_replayGuide, _text.ReplayGuide, () => { _pending = null; OpenGuide(replay: true); });
             Wire(_levelsButton, _text.Levels, () => { FillLevels(); _screens.Push(_levelScreen); });
             Wire(_bikeButton, _text.Bike, () => { FillBikes(); _screens.Push(_bikeScreen); });
             Wire(_settingsButton, _text.Settings, () => { FillSettings(); _screens.Push(_settingsScreen); });
@@ -93,6 +122,8 @@ namespace ItRained.UI {
             _firstFocus[_levelScreen] = _levelCards[0].Button.gameObject;
             _firstFocus[_bikeScreen] = _bikeChoices[0].gameObject;
             _firstFocus[_settingsScreen] = _volume.gameObject;
+            _firstFocus[_inputScreen] = _keyboardChoice.gameObject;
+            _firstFocus[_keyboardScreen] = _keyboardStart.gameObject;
         }
 
         private void OnEnable() {
@@ -118,9 +149,81 @@ namespace ItRained.UI {
 
         internal void Back() => _screens.Back();
 
-        internal void Play(LevelConfig level) {
+        /// <summary>Play a level: the first time, ask keyboard or camera; then that control's guide once; then ride.</summary>
+        internal void Choose(LevelConfig level) {
+            _pending = level;
+            if (_progress.HasInputChoice) {
+                OpenGuide(replay: false);
+            }
+            else {
+                _screens.Push(_inputScreen);
+            }
+        }
+
+        internal void Play(LevelConfig level, HandCalibration grip = null) {
             MenuChoice.Level = level;
+            MenuChoice.Calibration = grip;   // null rides on the keyboard
             SceneManager.LoadScene(GameScene);
+        }
+
+        // From the input screen: before a level, go on to that control; from the settings, only save it.
+        private void Pick(bool camera) {
+            _progress.UseCamera = camera;
+            if (_pending != null) {
+                OpenGuide(replay: false);
+            }
+            else {
+                FillSettings();
+                _screens.Back();
+            }
+        }
+
+        // The saved control's next screen: the camera always sets up (with the full guide the first time or on a replay);
+        // the keyboard shows its card the first time or on a replay, else the level starts at once.
+        private void OpenGuide(bool replay) {
+            if (_progress.UseCamera) {
+                bool firstTime = replay || !_progress.CameraGuideDone;
+                _cameraScreen.Begin(_text, _handTuning, MenuChoice.Tracker, firstTime, grip => {
+                    if (firstTime) {
+                        _progress.CameraGuideDone = true;
+                    }
+                    if (_pending != null) {
+                        _cameraScreen.HandOff();
+                        Play(_pending, grip);
+                    }
+                    else {
+                        _screens.Back();   // a replay from the settings: the camera closes
+                    }
+                }, UseKeyboardInstead);
+                _screens.Push(_cameraScreen.gameObject);
+            }
+            else if (replay || !_progress.KeyboardCardSeen) {
+                Wire(_keyboardStart, _pending != null ? _text.Start : _text.GotIt, () => {
+                    _progress.KeyboardCardSeen = true;
+                    if (_pending != null) {
+                        Play(_pending);
+                    }
+                    else {
+                        _screens.Back();
+                    }
+                });
+                _screens.Push(_keyboardScreen);
+            }
+            else {
+                Play(_pending);
+            }
+        }
+
+        // The camera cannot run, or the player gave up on it: the keyboard is saved, and the level goes on with it.
+        private void UseKeyboardInstead() {
+            _progress.UseCamera = false;
+            _screens.Back();
+            if (_pending != null) {
+                OpenGuide(replay: false);
+            }
+            else {
+                FillSettings();
+            }
         }
 
         /// <summary>The first open level without stars, or the last open one when every open level has stars.</summary>
@@ -156,7 +259,7 @@ namespace ItRained.UI {
                 }
                 LevelConfig level = _levels[i];
                 _levelCards[i].Show(string.Format(_text.LevelNumber, level.Number), level.Title,
-                    _progress.Stars(level.Number), _progress.IsOpen(level.Number), _text.Locked, () => { Click(); Play(level); });
+                    _progress.Stars(level.Number), _progress.IsOpen(level.Number), _text.Locked, () => { Click(); Choose(level); });
             }
         }
 
@@ -191,6 +294,10 @@ namespace ItRained.UI {
             _lowQualityLabel.SetText(_text.LowQuality);
             _volume.SetValueWithoutNotify(_progress.Volume);
             _lowQuality.SetIsOnWithoutNotify(_progress.LowQuality);
+            Wire(_inputSetting, string.Format(_text.InputSetting, _progress.UseCamera ? _text.Camera : _text.Keyboard), () => {
+                _pending = null;
+                _screens.Push(_inputScreen);
+            });
         }
 
         private void ApplySettings() {
