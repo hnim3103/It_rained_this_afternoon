@@ -113,8 +113,8 @@ namespace ItRained.EditorTools {
         private static readonly string[] Standers = { "Ours/People/Ped03", "Ours/People/Ped07" };
         private const string SignMaterial = "Assets/Art/Materials/SignAtlas.mat";
         private const string SignTexture = "Assets/Art/Textures/SignAtlas.png";
-        private static readonly string[] BigTrees = { "Natures/Natures_Big Tree", "Natures/Natures_Big Tree", "Natures/Natures_Bush_01" };
-        private static readonly string[] Awnings = { "Ours/Props/AwningTarpBlue", "Ours/Props/AwningTarpOrange" };
+        private static readonly string[] BigTrees = { "Ours/Props/StreetTree", "Ours/Props/StreetTree", "Natures/Natures_Bush_01" };
+        private static readonly string[] Awnings = { "Ours/Props/AwningTarpBlue", "Ours/Props/AwningTarpOrange", "Ours/Props/AwningTarpGreen" };
         private static readonly string[] Stools = { "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticRed", "Ours/Props/StoolPlasticBlue" };
 
         // Themes 6 and 7: the quiet residential street, by day and in the storm (RawAssets/Houses/build_villa_street.py).
@@ -184,7 +184,7 @@ namespace ItRained.EditorTools {
                 Segments = new[] { ("ResidentialA", 113), ("ResidentialB", 127), ("ResidentialC", 131) },
                 Levels = new[] { 6 },
                 Buildings = Villas, FarSide = LowFarHouses,
-                Trees = new[] { "Natures/Natures_Big Tree", "Ours/Props/StreetTree", "Ours/Props/StreetTree" },
+                Trees = new[] { "Ours/Props/StreetTree" },
                 Homely = false, Flags = false, ShopFront = AddVillaFront, Sidewalk = AddResidentialSidewalk,
             },
             // Level 7, the storm at night: theme 6's houses (PaletteNight lights their windows), bent trees, branches
@@ -193,7 +193,7 @@ namespace ItRained.EditorTools {
                 Segments = new[] { ("StormA", 137), ("StormB", 139), ("StormC", 149) },
                 Levels = new[] { 7 },
                 Buildings = Villas, FarSide = LowFarHouses,
-                Trees = new[] { "Natures/Natures_Big Tree" },   // the bent trees come with the sidewalk: they all lean one way
+                Trees = new[] { "Ours/Props/StreetTree" },   // the bent trees come with the sidewalk: they all lean one way
                 Homely = false, Flags = false, ShopFront = AddVillaFront, Sidewalk = AddStormSidewalk,
             },
         };
@@ -324,7 +324,7 @@ namespace ItRained.EditorTools {
 
             var lamps = new List<Vector3>();
             foreach (float z in StreetLightZ) {
-                AddPrefab(decoration, "Props/Props_Street Light", StreetLightYaw, b => {
+                AddPrefab(decoration, "Ours/Props/StreetLamp", StreetLightYaw, b => {
                     var at = new Vector3(PoleX - b.center.x, 0.15f - b.min.y, z - b.center.z);
                     lamps.Add(new Vector3(at.x + b.min.x + 0.4f, at.y + b.max.y - 0.3f, z));   // under the head, at the arm's end
                     return at;
