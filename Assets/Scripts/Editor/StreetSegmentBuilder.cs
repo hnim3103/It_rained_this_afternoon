@@ -137,7 +137,7 @@ namespace ItRained.EditorTools {
                     "Ours/Houses/GlassShopFront", "Buildings/Building Sky_small_color03",
                 },
                 FarSide = new[] { "Ours/Houses/FarOfficeA", "Ours/Houses/FarOfficeB", "Ours/Houses/FarHouseB", "Ours/Houses/FarHouseF" },
-                Trees = new[] { "Natures/Natures_Cube Tree", "Natures/Natures_Cube Tree", "Natures/Natures_Bush_01" },
+                Trees = new[] { "Ours/Props/StreetTree", "Ours/Props/StreetTree", "Natures/Natures_Bush_01" },
                 Homely = false, ShopFront = AddOfficeFront, Sidewalk = AddBusinessSidewalk,
             },
             // Level 3, the first date at sunset: the French colonial old quarter, the only street with no tube houses
@@ -325,7 +325,7 @@ namespace ItRained.EditorTools {
             var lamps = new List<Vector3>();
             foreach (float z in StreetLightZ) {
                 AddPrefab(decoration, "Ours/Props/StreetLamp", StreetLightYaw, b => {
-                    var at = new Vector3(PoleX - b.center.x, 0.15f - b.min.y, z - b.center.z);
+                    var at = new Vector3(PoleX, 0.15f - b.min.y, z);   // the pivot is the foot of the pole
                     lamps.Add(new Vector3(at.x + b.min.x + 0.4f, at.y + b.max.y - 0.3f, z));   // under the head, at the arm's end
                     return at;
                 });
