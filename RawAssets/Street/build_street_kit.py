@@ -24,6 +24,7 @@ HAND_EDITED = set()   # piece names to leave alone
 # Palette swatch indices (Docs/art_direction.md §4).
 STAIN, METAL, WOOD = 5, 7, 15
 ASPHALT, LINE_WHITE, CURB, TREE, WIRE = 16, 18, 19, 21, 23
+SIDEWALK, KERB, POLE = 39, 40, 35
 
 
 def swatch_uv(index):
@@ -74,24 +75,28 @@ class Piece:
 
 
 def road_segment():
-    """50 m of street from z 0 to 50: road 9.2 m wide centred on x 0, the curb on the right (+X); the sidewalk
-    comes from the pack."""
+    """50 m of street from z 0 to 50: road 9.2 m wide centred on x 0, a dark kerb, and on both sides a 3.1 m sidewalk
+    of light warm grey slabs up to the house fronts (x 8)."""
     p = Piece("RoadSegment")
     p.box((-10, -0.12, 0), (30, -0.1, 50), STAIN)   # ground under everything, up to the canal bank
     p.box((-4.6, -0.1, 0), (4.6, 0, 50), ASPHALT)
     for x in (-1.5, 1.5):                                         # dashed lane lines, 2.5 m every 5 m
         for z in range(0, 50, 5):
             p.box((x - 0.07, 0, z + 1.25), (x + 0.07, 0.01, z + 3.75), LINE_WHITE)
-    p.box((4.6, 0, 0), (4.9, 0.15, 50), CURB)
-    p.box((-4.9, 0, 0), (-4.6, 0.2, 50), CURB)                    # median kerb
-    p.box((-10, -0.1, 0), (-4.9, 0.05, 50), TREE)                 # grass strip beyond the median
+    for side in (1, -1):
+        x0, x1 = sorted((side * 4.6, side * 4.9))
+        p.box((x0, -0.1, 0), (x1, 0.15, 50), KERB)
+        x0, x1 = sorted((side * 4.9, side * 8.0))
+        p.box((x0, -0.1, 0), (x1, 0.15, 50), SIDEWALK)
+        for z in range(2, 50, 2):                                  # slab joints, a shade darker
+            p.box((x0, 0.15, z - 0.015), (x1, 0.152, z + 0.015), CURB)
     return p
 
 
 def power_pole():
-    """A weathered wooden pole, 9 m: two cross-arms with insulators, a transformer can and a meter box."""
+    """A weathered grey concrete pole, 9 m: two wooden cross-arms with insulators, a transformer can and a meter box."""
     p = Piece("PowerPole")
-    p.box((-0.14, 0, -0.14), (0.14, 9, 0.14), WOOD)
+    p.box((-0.15, 0, -0.15), (0.15, 9, 0.15), POLE)
     for y, half in ((8.2, 0.9), (7.6, 0.7)):
         p.box((-half, y, -0.07), (half, y + 0.14, 0.07), WOOD)
         for x in (-half + 0.1, -0.3, 0.3, half - 0.1):
@@ -114,11 +119,11 @@ def wire_bundle():
     for x, top, sag in wires:
         points = [(x, top - sag * 4 * t * (1 - t), 25.0 * t) for t in (i / segments for i in range(segments + 1))]
         for a, b in zip(points, points[1:]):
-            p.beam(a, b, 0.035, WIRE)
+            p.beam(a, b, 0.055, WIRE)
     for z_end, y_end in ((4.0, 5.6), (9.5, 6.2), (17.0, 5.8)):   # service drops to the facades (x 8 - pole x 5.2)
         points = [(2.8 * t, 7.7 - (7.7 - y_end) * t - 0.6 * t * (1 - t), z_end * t) for t in (i / 5 for i in range(6))]
         for a, b in zip(points, points[1:]):
-            p.beam(a, b, 0.03, WIRE)
+            p.beam(a, b, 0.045, WIRE)
     return p
 
 
