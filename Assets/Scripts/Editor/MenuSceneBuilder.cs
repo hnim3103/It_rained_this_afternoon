@@ -109,7 +109,7 @@ namespace ItRained.EditorTools {
             // Body swatches: the cockpit's (build_player_bike.py) and the traffic look's (build_traffic_bikes.py).
             (string id, string name, string prefab, int cockpit, int standIn)[] bikes = {
                 ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 8, 15),
-                ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 12, 28),
+                ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 28, 28),
                 ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 14, 14),
                 ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 2, 2),
             };

@@ -93,5 +93,21 @@ namespace ItRained.Tests {
             Assert.That(gauges.NeedleAngle, Is.EqualTo(Zero));
             Assert.That(gauges.ThrottleAngle, Is.EqualTo(0f));
         }
+
+        [Test]
+        public void Steering_TurnsTheBars_UpToTheTuningsAngle_AndBack() {
+            var gauges = new CockpitGauges(_tuning, Sweep);
+            for (float t = 0f; t < 2f; t += Frame) {
+                gauges.Tick(Frame, 5f, false, 1f);
+            }
+            Assert.That(gauges.BarAngle, Is.EqualTo(_tuning.HandlebarTurn).Within(0.01f), "full right");
+            for (float t = 0f; t < 2f; t += Frame) {
+                gauges.Tick(Frame, 5f, false, -3f);
+            }
+            Assert.That(gauges.BarAngle, Is.EqualTo(-_tuning.HandlebarTurn).Within(0.01f), "full left, clamped");
+            gauges.Tick(Frame, 5f, false, 0f);
+            Assert.That(gauges.BarAngle, Is.GreaterThan(-_tuning.HandlebarTurn), "eases back, no snap");
+            Assert.That(gauges.BarAngle, Is.LessThan(0f));
+        }
     }
 }
