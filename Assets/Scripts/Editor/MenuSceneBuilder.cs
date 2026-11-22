@@ -1,6 +1,8 @@
 using ItRained.Core;
 using ItRained.Player;
 using ItRained.UI;
+using ItRained.Weather;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -24,6 +26,11 @@ namespace ItRained.EditorTools {
         private const string FontPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
         private const string CubPath = "Assets/Art/Models/Traffic/TrafficCubParked.fbx";   // build_traffic_bikes.py
         private const string PaletteMaterial = "Assets/Art/Materials/Palette.mat";
+        private const string BikePath = "Assets/Prefabs/Player/Bike.prefab";
+        private const string LightPath = "Assets/Data/Lighting/Menu.asset";
+        private const string SkyPath = "Assets/Art/Materials/SkyMenu.mat";
+        private const string StormCloudPath = "Assets/Art/Materials/CloudStorm.mat";
+        private const string WeatherLookPath = "Assets/Data/Weather/WeatherLook.asset";
         private const float CubScale = 1.84f;
 
         internal static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
@@ -51,14 +58,12 @@ namespace ItRained.EditorTools {
             _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
             _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
 
-            // Main's look, read before the new scene replaces it in the editor.
+            // Main's ambient mode, sun shadows and post-processing, read before the new scene replaces it in the editor.
             Scene main = EditorSceneManager.OpenScene(MainPath, OpenSceneMode.Single);
-            var look = (sky: RenderSettings.skybox, mode: RenderSettings.ambientMode, skyColor: RenderSettings.ambientSkyColor,
-                equator: RenderSettings.ambientEquatorColor, ground: RenderSettings.ambientGroundColor);
+            AmbientMode ambientMode = RenderSettings.ambientMode;
             // the sun, not any light: Main also holds lamps and headlights far brighter than a directional light
             Light mainSun = System.Array.Find(Object.FindObjectsByType<Light>(FindObjectsSortMode.None), l => l.type == LightType.Directional);
-            var sunLook = (rotation: mainSun.transform.rotation, color: mainSun.color, intensity: mainSun.intensity,
-                shadows: mainSun.shadows, strength: mainSun.shadowStrength);
+            var shadows = (type: mainSun.shadows, strength: mainSun.shadowStrength);
             VolumeProfile post = Object.FindAnyObjectByType<Volume>().sharedProfile;
             string[] levelPaths = System.Array.ConvertAll(LevelsIn(main), AssetDatabase.GetAssetPath);
 
@@ -68,28 +73,31 @@ namespace ItRained.EditorTools {
             MenuText text = LoadOrCreate<MenuText>(TextPath);
             BikeCatalog bikes = Bikes();
             _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-            RenderSettings.skybox = look.sky;
-            RenderSettings.ambientMode = look.mode;
-            RenderSettings.ambientSkyColor = look.skyColor;
-            RenderSettings.ambientEquatorColor = look.equator;
-            RenderSettings.ambientGroundColor = look.ground;
+            // The menu reference's light (Data/Lighting/Menu.asset): a low golden sun down the street, a warm haze.
+            TimeOfDay light = MenuLight();
+            var weather = AssetDatabase.LoadAssetAtPath<WeatherLook>(WeatherLookPath);
+            RenderSettings.skybox = light.Sky;
+            RenderSettings.ambientMode = ambientMode;
+            RenderSettings.ambientSkyColor = light.AmbientSky;
+            RenderSettings.ambientEquatorColor = light.AmbientEquator;
+            RenderSettings.ambientGroundColor = light.AmbientGround;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogDensity = 0.012f;
-            RenderSettings.fogColor = new Color(0.75f, 0.8f, 0.85f);
+            RenderSettings.fogDensity = weather.Fog.Min;
+            RenderSettings.fogColor = weather.ClearFogColor * light.SkyTint;   // as the levels tint it (WeatherGreybox)
 
             var sun = new GameObject("Directional Light").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.transform.rotation = sunLook.rotation;
-            sun.color = sunLook.color;
-            sun.intensity = sunLook.intensity;
-            sun.shadows = sunLook.shadows;
-            sun.shadowStrength = sunLook.strength;
+            sun.transform.rotation = light.SunRotation;
+            sun.color = light.SunColor;
+            sun.intensity = light.SunIntensity;
+            sun.shadows = shadows.type;
+            sun.shadowStrength = shadows.strength;
             var volume = new GameObject("PostProcessing").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = post;
 
-            Backdrop();
+            Backdrop(weather);
             MainMenu menu = Canvas(text, bikes, levels);
             EventSystemFor(menu);
 
@@ -159,7 +167,31 @@ namespace ItRained.EditorTools {
             return catalog;
         }
 
-        private static void Backdrop() {
+        /// <summary>The menu's light, made once from the menu reference; afterwards the asset is the designer's to tune.</summary>
+        private static TimeOfDay MenuLight() {
+            var light = AssetDatabase.LoadAssetAtPath<TimeOfDay>(LightPath);
+            if (light != null) {
+                return light;
+            }
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(SkyPath);
+            if (sky == null) {   // the dusk sky's gradient shader, recoloured: pale cream overhead, peach at the horizon
+                sky = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/SkyDusk.mat"));
+                sky.SetColor("_SkyGradientTop", new Color32(0xCD, 0xCB, 0xB8, 0xFF));
+                sky.SetColor("_SkyGradientBottom", new Color32(0xEA, 0xCB, 0x94, 0xFF));
+                sky.SetFloat("_SkyGradientExponent", 2f);
+                AssetDatabase.CreateAsset(sky, SkyPath);
+            }
+            // The sun low (24°) down the street and over the far row (208°): it lights the shop fronts and the parked Cub,
+            // and the far row's shadows reach across the road, leaving the lane by the curb in the sun as in the reference. The tint
+            // turns the levels' fog colour into the reference's tan haze.
+            light = ScriptableObject.CreateInstance<TimeOfDay>();
+            light.Configure(24f, 208f, new Color32(0xFF, 0xD6, 0xA4, 0xFF), 1.6f, new Color32(0xAB, 0xA9, 0x9E, 0xFF),
+                new Color32(0xA0, 0x84, 0x70, 0xFF), new Color32(0x4E, 0x40, 0x34, 0xFF), sky, false, new Color(0.88f, 0.7f, 0.52f));
+            AssetDatabase.CreateAsset(light, LightPath);
+            return light;
+        }
+
+        private static void Backdrop(WeatherLook weather) {
             var street = new GameObject("Street").transform;
             string[] segments = { "MenuStreetA", "MenuStreetB", "MenuStreetA", "MenuStreetB", "MenuStreetA", "MenuStreetB" };
             // The power poles and wires stand only in the menu's street, as in the menu reference (the ride has none).
@@ -168,6 +200,13 @@ namespace ItRained.EditorTools {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Environment/{segments[i]}.prefab");
                 var segment = (GameObject)PrefabUtility.InstantiatePrefab(prefab, street);
                 segment.transform.position = new Vector3(0f, 0f, i * 50f);
+                // The houses have no backs, and the low sun stands behind the far row: two-sided, they still throw
+                // their long shadows across the road.
+                foreach (MeshRenderer renderer in segment.GetComponentsInChildren<MeshRenderer>()) {
+                    if (renderer.shadowCastingMode == ShadowCastingMode.On) {
+                        renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
+                    }
+                }
                 ((GameObject)PrefabUtility.InstantiatePrefab(poles, street)).transform.position = segment.transform.position;
             }
             // The menu reference's still shot (reference_menu.jpg, fitted on its kerb, vanishing point and poles, 2026-11-22):
@@ -189,6 +228,60 @@ namespace ItRained.EditorTools {
             cub.transform.SetPositionAndRotation(new Vector3(5.92f, 0.15f, pole + 4.99f), Quaternion.Euler(0f, -4.9f, 0f));
             cub.transform.localScale = Vector3.one * CubScale;
             cub.GetComponentInChildren<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterial);
+            StormClouds(cam, weather);
+            // The street's far end, closed by big blocks fading into the haze as in the reference: far houses scaled up,
+            // fronts to the camera, 40 m past the first segment's start.
+            var palette = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterial);
+            (string house, float x)[] blocks = { ("FarHouseB", -16.9f), ("FarHouseE", -5.85f), ("FarHouseD", 5.85f), ("FarHouseG", 16.9f) };
+            foreach (var block in blocks) {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Models/Houses/{block.house}.fbx"), street);
+                go.transform.SetPositionAndRotation(new Vector3(block.x, 0f, -40f), Quaternion.identity);
+                go.transform.localScale = Vector3.one * 2.9f;
+                foreach (MeshRenderer renderer in go.GetComponentsInChildren<MeshRenderer>()) {
+                    renderer.sharedMaterial = palette;
+                }
+            }
+            // Rain as the rider sees it: the bike's own rain (Bike.prefab) under the camera, at the levels' "rain" rate.
+            Transform source = AssetDatabase.LoadAssetAtPath<GameObject>(BikePath).GetComponentsInChildren<ParticleSystem>(true)
+                .First(p => p.name == "Rain").transform;
+            var rain = Object.Instantiate(source.gameObject, street);
+            rain.name = "Rain";
+            rain.transform.SetPositionAndRotation(new Vector3(camera.transform.position.x, 0f, camera.transform.position.z), camera.transform.rotation);
+            ParticleSystem.EmissionModule emission = rain.GetComponent<ParticleSystem>().emission;
+            emission.rateOverTime = weather.RainPerSecond(WeatherLevel.Rain);
+        }
+
+        /// <summary>
+        /// The reference's storm clouds, massed over the far end of the street in the upper right: each where the shot
+        /// shows it (a point on the 1024 × 572 reference), its distance and width in metres, and which storm mesh.
+        /// </summary>
+        private static void StormClouds(Camera cam, WeatherLook weather) {
+            (float u, float v, float distance, float width, string mesh, float yaw)[] clouds = {
+                (790f, 30f, 140f, 70f, "Cloud05", 20f), (950f, 50f, 150f, 80f, "Cloud06", 140f), (870f, 150f, 170f, 75f, "Cloud05", 250f),
+                (750f, 170f, 180f, 55f, "Cloud06", 70f), (1020f, 160f, 160f, 60f, "Cloud05", 310f),
+            };
+            var material = AssetDatabase.LoadAssetAtPath<Material>(StormCloudPath);
+            if (material == null) {   // the levels' cloud material in the look's darkest cloud colour, made once
+                material = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/Cloud.mat"));
+                material.SetColor("_BaseColor", weather.Evaluate(1f, WeatherLevel.Downpour).CloudColor);
+                AssetDatabase.CreateAsset(material, StormCloudPath);
+            }
+            var root = new GameObject("Clouds").transform;
+            cam.aspect = 1024f / 572f;   // the reference's frame, for the rays below
+            foreach (var cloud in clouds) {
+                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>($"Assets/Art/Models/Sky/{cloud.mesh}.fbx");
+                var go = new GameObject(cloud.mesh, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetParent(root, false);
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                Ray ray = cam.ViewportPointToRay(new Vector3(cloud.u / 1024f, 1f - cloud.v / 572f, 0f));
+                go.transform.SetPositionAndRotation(ray.GetPoint(cloud.distance), Quaternion.Euler(0f, cloud.yaw, 0f));
+                go.transform.localScale = Vector3.one * (cloud.width / mesh.bounds.size.x);
+            }
+            cam.ResetAspect();
         }
 
         private static MainMenu Canvas(MenuText text, BikeCatalog bikes, LevelConfig[] levels) {
