@@ -393,10 +393,12 @@ def vision():
     chassis(m, wheel_r, floorboard=True)
     cast_rims(m, wheel_r, METAL, 6)
     front_disc(m, wheel_r)
-    front_fender(m, PLASTIC_RED, wheel_r, 15, 135, 0.07)
+    front_fender(m, PLASTIC_RED, wheel_r, -5, 140, 0.085)   # a big mudguard sweeping low at the front
     apron = [(0.18, 0.32), (0.40, 0.36), (0.53, 0.56), (0.55, 0.80), (0.46, 0.99), (0.28, 0.98), (0.23, 0.70),
              (0.19, 0.42)]
-    m.add(profile(apron, lambda z, y: max(0.11, 0.26 - 0.34 * (z - 0.18)), 0.06), PLASTIC_RED)
+    # rounded like the reference's scooter: a shield narrowing toward the floor, its edges bevelled in three steps
+    apron = profile(apron, lambda z, y: max(0.11, 0.26 - 0.34 * (z - 0.18)) * (0.65 + 0.35 * min(1.0, (y - 0.32) / 0.5)))
+    m.add(bevel(apron, 0.09, segments=3), PLASTIC_RED)
     m.add(box((0.15, 0.86, 0.40), (0.20, 0.90, 0.46), 0.01), ORANGE, mirror_x=True)   # signals in the apron
     # handlebar cover: rounded, the wide headlight in its front, dark at the back
     m.add(loft([((0, 1.06, 0.24), 0.12, 0.06), ((0, 1.07, 0.32), 0.18, 0.075), ((0, 1.07, 0.44), 0.17, 0.07),
@@ -407,7 +409,7 @@ def vision():
     m.add(profile([(-0.18, 0.22), (0.24, 0.24), (0.26, 0.34), (-0.18, 0.34)], lambda z, y: 0.185, 0.015), PLASTIC_RED)
     body = [(-0.14, 0.34), (-0.40, 0.32), (-0.62, 0.40), (-0.88, 0.52), (-1.02, 0.66), (-1.0, 0.76), (-0.88, 0.80),
             (-0.20, 0.79), (-0.15, 0.62)]
-    m.add(profile(body, rear_taper(0.21, 0.11), 0.06), PLASTIC_RED)
+    m.add(bevel(profile(body, rear_taper(0.21, 0.11)), 0.09, segments=3), PLASTIC_RED)
     m.add(box((-0.10, 0.70, -1.035), (0.10, 0.78, -1.0)), RED)                        # tail lamp
     m.add(box((-0.17, 0.18, -0.62), (-0.10, 0.36, -0.06), 0.02), DARK)                # belt case on the left
     seat(m)
