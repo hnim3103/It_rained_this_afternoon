@@ -159,10 +159,13 @@ namespace ItRained.EditorTools {
         private static void Backdrop() {
             var street = new GameObject("Street").transform;
             string[] segments = { "SegmentA", "SegmentC", "SegmentB", "SegmentD", "SegmentA", "SegmentC" };
+            // The power poles and wires stand only in the menu's street, as in the menu reference (the ride has none).
+            var poles = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/StreetPoles.prefab");
             for (int i = 0; i < segments.Length; i++) {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Environment/{segments[i]}.prefab");
                 var segment = (GameObject)PrefabUtility.InstantiatePrefab(prefab, street);
                 segment.transform.position = new Vector3(0f, 0f, i * 50f);
+                ((GameObject)PrefabUtility.InstantiatePrefab(poles, street)).transform.position = segment.transform.position;
             }
             var camera = new GameObject("Main Camera") { tag = "MainCamera" };
             Camera cam = camera.AddComponent<Camera>();

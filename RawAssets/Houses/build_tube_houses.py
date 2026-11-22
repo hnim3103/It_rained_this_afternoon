@@ -12,6 +12,7 @@ facade faces Unity +Z and the body runs back to z = -10. With --preview, renders
 """
 import math
 import os
+import random
 import sys
 
 import bmesh
@@ -121,6 +122,14 @@ class Mesh:
         if bevel:
             self._bevel(faces[1:2], colour, bevel)
 
+    def soft_box(self, lo, hi, colour, soft=0.03):
+        """A box with every edge chamfered (up to soft metres, less on thin parts) so no edge is a razor line."""
+        faces = self.extrude([(lo[2], lo[1]), (hi[2], lo[1]), (hi[2], hi[1]), (lo[2], hi[1])], "x", lo[0], hi[0],
+                             colour)
+        off = min(soft, 0.12 * min(abs(hi[i] - lo[i]) for i in range(3)))
+        if off > 0.004:
+            self._bevel(faces, colour, off)
+
     def bar(self, axis, a0, a1, u, v, size, colour):
         """A thin open square tube along axis (its ends hide inside rails or slabs)."""
         s = size / 2.0
@@ -170,31 +179,20 @@ class House(Mesh):
         self.xl, self.xr = -self.hw + 0.28, self.hw - 0.28      # inner edges of the side pilasters
         self.wall, self.trim, self.frame, self.iron = wall, trim, frame, iron
 
-    # --- ground floor: open shop with a half-lowered roll-up shutter and a sign board
-    def ground_floor(self, gh, sign, goods):
+    # --- ground floor: a dark glass shop window in a slim frame, a door in it, and a sign board
+    def ground_floor(self, gh, sign):
         hw, xl, xr = self.hw, self.xl, self.xr
-        back = -1.6
-        ot = gh - 1.15                                               # top of the shop opening
-        self.box((xl, 0, -DEPTH + 0.2), (xr, gh, back), GLASS)       # dark interior
+        ot = gh - 1.15                                               # top of the shop window
         self.box((-hw, 0, -DEPTH), (xl, gh, 0), self.side)          # party walls
         self.box((xr, 0, -DEPTH), (hw, gh, 0), self.side)
-        self.box((xl, ot, back), (xr, gh, 0), self.wall)             # lintel / shop ceiling
-        self.box((xl, 0, back), (xr, 0.12, 0.05), TILE)              # shop floor
+        self.box((xl, ot, -DEPTH), (xr, gh, 0), self.wall)          # lintel
+        self.box((xl, 0, -DEPTH), (xr, 0.12, 0.05), TILE)            # floor slab
         self.box((xl - 0.1, 0, 0.05), (xr + 0.1, 0.06, 0.35), CURB)  # front step
-        # shelves and goods against the back wall
-        self.box((xl + 0.1, 0.12, back), (xr - 0.1, 1.9, back + 0.45), WOOD)
-        for t, c in enumerate(goods):
-            x0 = xl + 0.25 + t * 0.75
-            self.box((x0, 0.9 + 0.5 * (t % 2), back + 0.05), (x0 + 0.55, 1.3 + 0.5 * (t % 2), back + 0.5), c)
-        # roll-up shutter: housing box and a corrugated half-lowered curtain
-        self.box((xl - 0.05, ot, -0.15), (xr + 0.05, ot + 0.42, 0.22), METAL, 0.04)
-        prof, y, step = [], ot, 0.15
-        while y > ot - 0.85:
-            prof += [(-0.02, y), (0.04, y - step * 0.5)]
-            y -= step
-        prof += [(-0.02, y), (-0.08, y), (-0.08, ot)]
-        self.extrude(prof[::-1], "x", xl, xr, METAL, caps=False)
-        self.box((xl, y - 0.06, -0.06), (xr, y + 0.02, 0.06), STAIN)  # bottom bar
+        self.box((xl, 0.12, -DEPTH), (xr, ot, -0.04), GLASS)         # the glass, dark as in the rain
+        self.box((xl, 0.12, -0.04), (xr, 0.4, 0.03), self.frame)     # kick plate
+        self.frame_bars(xl, xr, 0.12, ot, mullions=2, transom=2.3)
+        for x in (-0.1, 0.06):                                       # door handles in the middle bay
+            self.box((x, 0.95, 0.06), (x + 0.03, 1.45, 0.1), METAL)
         self.box((xr - 0.02, 1.9, 0.16), (xr + 0.22, 2.08, 0.18), SIGN_BLUE)   # house-number plate
         # sign board: dark frame, coloured face
         sy0, sy1 = ot + 0.45, gh + 0.05
@@ -481,418 +479,270 @@ class House(Mesh):
 
 
 # ------------------------------------------------------------------------------------------------------------ houses
+# The reference look (Docs/references/reference_hud.jpg, reference_menu.jpg): chunky masses of big flat planes, 2-3
+# storeys and now and then a set-back top floor; deep shop fronts of huge navy glass in thick plain frames under a flat
+# fascia, or an open shop with its wooden stools and shelves; few, big, dark upper windows in thick frames; balconies
+# as one solid slab with a solid parapet; muted sand, cream, ochre, brick, warm grey and sage walls.
+
+WHITE = 18   # lane-line white
+SAND, OCHRE, BRICK, WARM_GREY, SAGE, AWNING, FRAME_DARK = 32, 33, 34, 35, 36, 37, 38
+INTERIOR = 42   # a shop's deep warm shade
+NAVY = 43       # the houses' navy glass (slot 6 stays the vehicles' and the night glow's)
+GH = 4.2         # ground floor with its fascia; the first floor's slab is the flags' and lanterns' height
+FH = 3.2         # an upper floor
+FASCIA = 3.0     # top of the shop opening, bottom of the fascia band
+
+
+class Block(House):
+    """A chunky reference-style tube house: facade +Z at z 0, pivot at the bottom centre of the facade."""
+
+    def __init__(self, name, width, wall, frame, fascia, side=None):
+        super().__init__(name, width, wall, CREAM, frame, FRAME_DARK, side=side if side is not None else WARM_GREY)
+        self.fascia = fascia
+        self.pier = 0.35
+        rnd = random.Random(name)
+        self.jog = rnd.uniform(0.0, 0.07)          # the upper floors stand a few cm out of line with the neighbours'
+        self.lift = rnd.uniform(-0.06, 0.06)       # and the fascia and awning sit a little higher or lower
+
+    def box(self, lo, hi, colour, bevel=0.0):
+        """Every box of these houses is soft-edged: 3 cm chamfers on walls and slabs, about 1 cm on frames."""
+        self.soft_box(lo, hi, colour)
+
+    # --- ground floor
+    def shop_glass(self, door=0.0, awning=True, recess=0.6, t=0.1, bays=None, top=FASCIA):
+        """Huge navy glass panes in slim plain frames t thick (the reference frame's are 7-10 cm), set back recess metres
+        between the piers, a door bay; a glass top under the fascia leaves a lintel in the wall's colour."""
+        hw, p, f = self.hw, self.pier, self.frame
+        x0, x1 = -hw + p, hw - p
+        self._ground_shell(recess)
+        self.box((x0, 0.12, -DEPTH), (x1, top, -recess), NAVY)                           # the glass
+        if top < FASCIA:
+            self.box((x0, top, -recess), (x1, FASCIA, 0.06), self.wall)                   # the lintel
+        for x in (x0, x1 - t):
+            self.box((x, 0.12, -recess), (x + t, top, -recess + 0.12), f)
+        self.box((x0, top - t, -recess), (x1, top, -recess + 0.12), f)
+        self.box((x0, 0.12, -recess), (x1, 0.12 + 3 * t, -recess + 0.12), f)               # kick rail
+        bays = bays or (3 if x1 - x0 > 4.0 else 2)
+        for k in range(1, bays):
+            x = x0 + (x1 - x0) * k / bays
+            self.box((x - t / 2, 0.12, -recess), (x + t / 2, top, -recess + 0.12), f)
+        dx = door if door else x0 + (x1 - x0) / (2 * bays)
+        for x in (dx - 0.08, dx + 0.05):                                                  # door handles
+            self.box((x, 1.0, -recess + 0.1), (x + 0.03, 1.5, -recess + 0.14), METAL)
+        if awning:
+            self.flat_awning(x0 - 0.1, x1 + 0.1)
+
+    def shop_open(self, goods, stools=2, recess=0.3):
+        """An open shop: a warm room 3.5 m deep with wooden shelves of goods, a counter and stools, the shutter rolled
+        up in its box under the fascia."""
+        hw, p = self.hw, self.pier
+        x0, x1 = -hw + p, hw - p
+        back = -3.8
+        self._ground_shell(recess)
+        self.box((x0, 0.0, -DEPTH), (x1, FASCIA, back), INTERIOR)                         # back wall, in the shade
+        self.box((x0, 0.0, back), (x1, 0.12, -recess), WARM_GREY)                         # floor
+        self.box((x0, FASCIA - 0.1, back), (x1, FASCIA, -recess), INTERIOR)              # ceiling
+        self.box((x0 + 0.1, 0.12, back), (x1 - 0.1, 2.3, back + 0.45), WOOD)              # shelving
+        for row, y in enumerate((0.55, 1.2, 1.85)):
+            self.box((x0 + 0.1, y - 0.04, back + 0.45), (x1 - 0.1, y, back + 0.5), AWNING)
+            for t, c in enumerate(goods):
+                gx = x0 + 0.25 + ((t + row) % len(goods)) * (x1 - x0 - 0.5) / len(goods)
+                self.box((gx, y, back + 0.5), (gx + 0.45, y + 0.4, back + 0.85), goods[(t + row) % len(goods)])
+        self.box((x0 + 0.2, 0.12, -2.2), (x0 + 1.4, 1.0, -1.6), WOOD)                    # counter
+        self.box((x0 + 0.15, 1.0, -2.25), (x0 + 1.45, 1.06, -1.55), AWNING)
+        for s in range(stools):                                                            # low wooden stools
+            sx, sz = x1 - 0.6 - s * 0.55, -1.2 - (s % 2) * 0.5
+            self.box((sx - 0.17, 0.12, sz - 0.17), (sx + 0.17, 0.45, sz + 0.17), WOOD)
+        self.box((x0 - 0.05, FASCIA - 0.4, -recess - 0.3), (x1 + 0.05, FASCIA, -recess + 0.05), WARM_GREY)  # shutter box
+
+    def _ground_shell(self, recess):
+        hw, p = self.hw, self.pier
+        self.box((-hw, 0, -DEPTH), (-hw + p, GH, 0.06), self.wall)                        # piers
+        self.box((hw - p, 0, -DEPTH), (hw, GH, 0.06), self.wall)
+        self.box((-hw + p, 0, -recess), (hw - p, 0.12, 0.06), TILE)                       # the step into the shop
+        self.box((-hw, FASCIA + self.lift, -recess), (hw, GH - 0.15, 0.45), self.fascia)  # the deep plain fascia band
+        self.box((-hw, GH - 0.15, -0.05), (hw, GH, 0.5), self.trim)                       # its cap
+
+    def flat_awning(self, x0, x1, out=1.4, y=FASCIA):
+        """A flat brown awning: a board sloping out from under the fascia, a deep front edge, chamfered soft."""
+        y += self.lift
+        faces = self.extrude([(0.12, y + 0.02), (out, y - 0.32), (out, y - 0.42), (0.12, y - 0.08)], "x", x0, x1, AWNING)
+        self._bevel(faces, AWNING, 0.02)
+        self.box((x0, y - 0.6, out - 0.06), (x1, y - 0.28, out + 0.02), AWNING)
+
+    # --- upper floors
+    def body(self, top, front=None, y0=GH):
+        self.box((-self.hw, y0, -DEPTH), (self.hw, top, self.jog if front is None else front), self.wall)
+
+    def big_window(self, x0, x1, y0, y1, z=None, frame=None, t=0.16):
+        """A big dark window set deep in a plain frame t thick that stands well out, so its reveal holds a soft shadow."""
+        f, z = frame if frame is not None else self.frame, self.jog if z is None else z
+        self.box((x0, y0, z - 0.1), (x1, y1, z + 0.02), NAVY)
+        for lo, hi in (((x0 - t, y0 - t, z), (x0, y1 + t, z + 0.2)), ((x1, y0 - t, z), (x1 + t, y1 + t, z + 0.2)),
+                       ((x0, y1, z), (x1, y1 + t, z + 0.2)), ((x0, y0 - t, z), (x1, y0, z + 0.2))):
+            self.box(lo, hi, f)
+        self.box((x0 - t - 0.04, y0 - t - 0.08, z), (x1 + t + 0.04, y0 - t, z + 0.28), f)   # sill
+
+    def windows(self, y, n, frame=None, h=1.7, sill=0.75, margin=0.55, gap=0.5, t=0.16):
+        span = 2 * (self.hw - margin)
+        w = (span - gap * (n - 1)) / n
+        for k in range(n):
+            x0 = -self.hw + margin + k * (w + gap)
+            self.big_window(x0, x0 + w, y + sill, y + sill + h, frame=frame, t=t)
+
+    def canopy(self, out, y0, y1):
+        """A deep flat concrete canopy over the shop in the wall's colour (the reference frame's nearest house)."""
+        self.box((-self.hw - 0.05, y0 + self.lift, -0.05), (self.hw + 0.05, y1 + self.lift, out), self.wall)
+
+    def solid_balcony(self, y, colour=None, depth=1.0, rail=False):
+        """One slab with a solid parapet (or a plain bar rail), and the tall glass door behind it."""
+        hw, c = self.hw, colour if colour is not None else self.wall
+        self.big_window(-hw + 0.7, hw - 0.7, y + 0.05, y + 2.45)
+        self.box((-hw, y - 0.22, 0.0), (hw, y + 0.04, depth), c)                           # slab
+        if rail:
+            for y1 in (y + 0.98, y + 0.5):
+                self.box((-hw + 0.05, y1, depth - 0.08), (hw - 0.05, y1 + 0.06, depth - 0.02), FRAME_DARK)
+            for x in (-hw + 0.05, 0.0, hw - 0.11):
+                self.box((x, y + 0.04, depth - 0.08), (x + 0.06, y + 1.04, depth - 0.02), FRAME_DARK)
+        else:
+            self.box((-hw, y + 0.04, depth - 0.14), (hw, y + 1.0, depth), c)               # parapet
+            for x0 in (-hw, hw - 0.14):
+                self.box((x0, y + 0.04, 0.0), (x0 + 0.14, y + 1.0, depth - 0.14), c)
+        self.box((-hw - 0.02, y + 1.0, -0.02), (hw + 0.02, y + 1.08, depth + 0.02), self.trim)  # coping
+
+    def roof(self, top, front=0.0, parapet=0.7):
+        hw = self.hw
+        self.box((-hw, top, -DEPTH), (hw, top + parapet, front), self.wall)                 # parapet mass
+        self.box((-hw - 0.06, top + parapet, -DEPTH), (hw + 0.06, top + parapet + 0.14, front + 0.08), self.trim)
+
+    def setback(self, y, top, back=2.4):
+        """A top floor set back behind a terrace, its parapet along the front."""
+        hw = self.hw
+        self.box((-hw, y, -back), (hw, y + 0.9, 0.0), self.wall)                           # terrace parapet front
+        self.box((-hw - 0.04, y + 0.9, -0.06), (hw + 0.04, y + 1.0, 0.06), self.trim)
+        self.body(top, front=-back, y0=y)
+        self.big_window(-hw + 0.8, hw - 0.8, y + 0.9, y + 2.5, z=-back)
+        self.roof(top, front=-back, parapet=0.35)
+
+    def sign_box(self, y, colour, side=1):
+        """A plain thick sign box out from the edge of the facade on a steel arm, wide and low like the menu reference's
+        (about 1.3 m out, 0.7 m tall), a thin light line inset round each face."""
+        x = side * (self.hw - 0.2)
+        self.box((x - 0.04, y + 0.3, 0.0), (x + 0.04, y + 0.4, 0.3), METAL)
+        self.box((x - 0.14, y, 0.3), (x + 0.14, y + 0.7, 1.6), colour)
+        self.box((x - 0.15, y + 0.07, 0.37), (x + 0.15, y + 0.63, 1.53), WHITE if colour != WHITE else RED)
+        self.box((x - 0.155, y + 0.1, 0.4), (x + 0.155, y + 0.6, 1.5), colour)
+
 
 def house_a():
-    """4 m, ground + 3, yellow: iron balcony, tiled-awning window with AC, solid balcony, parapet + tank."""
-    h = House("TubeHouseA", 4.0, YELLOW, CREAM, WOOD, BLACK)
-    gh, fh = 3.6, 3.2
-    top = gh + 3 * fh
-    h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, RED, [SIGN_BLUE, TARP_ORANGE, SIGN_GREEN, RED])
-    h.pilasters(top)
-    f = gh
-    h.slab(f)
-    h.door_opening(f, fh)
-    h.balcony(f, 1.0, "iron", [(-1.35, 0.55, STOOL, True), (1.3, 0.5, WOOD, False)])
-    f += fh
-    h.slab(f)
-    h.window(f, fh, -0.95, 0.95, 0.9, 2.35, grille=True, awning=ROOF_TILE)
-    f += fh
-    h.slab(f)
-    h.door_opening(f, fh)
-    h.balcony(f, 0.85, "solid", [(-1.2, 0.4, STOOL, False)])
-    h.ac_unit(1.1, f + 2.55, 0.14)
-    h.parapet(top, 1.0, pediment=0.7)
-    h.tank_vertical(-0.9, top, -2.6)
-    h.stair_hut(top, -7.5, -5.0, -0.4, 1.85)
+    """4 m, ground + 2, the reference frame's nearest house (measured on reference_hud.jpg, 2026-11-22): an ochre ground
+    floor, its glass in a slim warm-grey frame with one mullion under a deep ochre concrete canopy; sand upper floors
+    with big dark windows in slim dark frames."""
+    h = Block("TubeHouseA", 4.0, OCHRE, WARM_GREY, SAND)
+    top = GH + 2 * FH
+    h.shop_glass(awning=False, recess=0.25, t=0.08, bays=2, top=2.4)   # its glass about 2.3 m tall, by the chairs
+    h.canopy(out=1.0, y0=2.72, y1=FASCIA)
+    h.wall = SAND
+    h.body(top)
+    for k in range(2):
+        h.windows(GH + k * FH, 2, frame=FRAME_DARK, h=1.9, sill=0.6, margin=0.35, gap=0.25, t=0.06)
+    h.roof(top)
     return h
 
 
 def house_b():
-    """4 m, ground + 4, mint: tall and slim, alternating windows and balconies, tin lean-to roof."""
-    h = House("TubeHouseB", 4.0, MINT, CREAM, METAL, METAL, side=CURB)
-    gh, fh = 3.8, 3.1
-    top = gh + 4 * fh
-    h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, SIGN_BLUE, [SIGN_YELLOW, RED, TARP_BLUE, SIGN_GREEN])
-    h.pilasters(top + 0.9)
-    f = gh
-    h.slab(f)
-    h.window(f, fh, -1.2, 1.2, 0.8, 2.4, grille=True, mullions=2)
-    f += fh
-    h.slab(f)
-    h.door_opening(f, fh)
-    h.balcony(f, 0.8, "solid")
-    h.ac_unit(-1.05, f + 1.3, 0.85)
-    f += fh
-    h.slab(f)
-    h.door_opening(f, fh)
-    h.balcony(f, 0.9, "iron", [(-1.3, 0.5, STOOL, True), (-0.75, 0.55, WOOD, False), (1.3, 0.5, STOOL, False)])
-    f += fh
-    h.slab(f)
-    h.window(f, fh, -0.8, 0.8, 0.9, 2.3, awning=TARP_BLUE)
-    # roof terrace: low parapet and a blue tin lean-to over the back
-    hw = h.hw
-    h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, 0.03)
-    h.box((h.xl, top, -0.05), (h.xr, top + 0.9, 0.1), MINT)
-    h.box((-hw - 0.04, top + 0.9, -0.1), (hw + 0.04, top + 1.0, 0.22), CREAM, 0.02)
-    h.box((-hw + 0.15, top, -DEPTH + 0.15), (hw - 0.15, top + 0.06, -0.05), STAIN)
-    for x0, x1 in ((-hw, -hw + 0.15), (hw - 0.15, hw)):
-        h.box((x0, top, -DEPTH), (x1, top + 0.9, -0.05), h.side)
-    zf, zb, yf, yb = -1.6, -DEPTH, top + 2.4, top + 3.3
-    for x in (-hw + 0.12, hw - 0.12):
-        h.box((x - 0.06, top, zf - 0.06), (x + 0.06, yf, zf + 0.06), METAL)
-    h.box((-hw - 0.05, yf - 0.1, zf - 0.06), (hw + 0.05, yf, zf + 0.06), METAL)
-    h.extrude([(zf - 0.2, yf - 0.02), (zb, yb - 0.02), (zb, yb + 0.04), (zf - 0.2, yf + 0.04)], "x",
-              -hw - 0.15, hw + 0.15, TARP_BLUE)
-    n = 6
-    for r in range(n + 1):
-        x = -hw - 0.1 + (2 * hw + 0.2) * r / n
-        h.extrude([(zf - 0.2, yf + 0.04), (zb, yb + 0.04), (zb, yb + 0.1), (zf - 0.2, yf + 0.1)], "x",
-                  x - 0.03, x + 0.03, TARP_BLUE, caps=False)
+    """4 m, cream, ground + 2 and a set-back top floor: an open shop with stools; a red sign box."""
+    h = Block("TubeHouseB", 4.0, CREAM, FRAME_DARK, WARM_GREY)
+    y2 = GH + 2 * FH
+    h.shop_open([SIGN_GREEN, TARP_ORANGE, RED, SIGN_BLUE], stools=3)
+    h.body(y2)
+    h.windows(GH, 1, margin=0.6)
+    h.solid_balcony(GH + FH, colour=WARM_GREY, depth=0.8, rail=True)
+    h.setback(y2, y2 + 2.9)
+    h.sign_box(GH + 0.4, RED)
     return h
 
 
 def house_c():
-    """5 m, ground + 2, pink: deep full-width iron balcony, twin awning windows, front tiled gable."""
-    h = House("TubeHouseC", 5.0, PINK, CREAM, WOOD, BLACK)
-    gh, fh = 3.4, 3.4
-    top = gh + 2 * fh
-    h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, SIGN_GREEN, [RED, SIGN_YELLOW, TARP_BLUE, TARP_ORANGE, RED])
-    h.pilasters(top)
-    f = gh
-    h.slab(f)
-    h.door_opening(f, fh, top=2.6)
-    h.balcony(f, 1.25, "iron", [(-1.9, 0.6, STOOL, True), (-1.35, 0.7, WOOD, False), (1.9, 0.6, STOOL, True),
-                                (0.4, 0.75, WOOD, False)])
-    f += fh
-    h.slab(f)
-    wins = [(-1.75, -0.45), (0.45, 1.75)]
-    h.infill(f, fh, [(a, b, f + 0.9, f + 2.4) for a, b in wins])
-    for a, b in wins:
-        h.window_parts(f, a, b, 0.9, 2.4, grille=(a > 0), awning=RED, mullions=1)
-    h.ac_unit(0.0, f + 1.0, 0.14)
-    # front-facing tiled gable roof (stepped tile courses on both slopes)
-    hw, ridge = h.hw, 2.0
-    h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, 0.03)
-    h.extrude([(-hw, top), (hw, top), (0, top + ridge)], "z", -DEPTH, 0.0, h.wall)
-    h.cylinder("z", 0.0, 0.04, 0.0, top + 0.75, 0.32, 8, CREAM)
-    h.cylinder("z", 0.04, 0.06, 0.0, top + 0.75, 0.22, 8, GLASS)
-    ov, courses = 0.45, 5
-    for side in (-1, 1):
-        prof = []
-        x_eave, y_eave = side * (hw + ov), top - ov * ridge / hw
-        for c in range(courses):
-            t0, t1 = c / courses, (c + 1) / courses
-            xa, ya = x_eave * (1 - t0), y_eave + (top + ridge - y_eave) * t0
-            xb, yb = x_eave * (1 - t1), y_eave + (top + ridge - y_eave) * t1
-            prof += [(xa, ya + 0.06), (xb, yb + 0.14)]
-        prof += [(0, top + ridge + 0.14), (0, top + ridge + 0.02), (x_eave, y_eave - 0.04)]
-        if side > 0:
-            prof = prof[::-1]
-        h.extrude(prof, "z", -DEPTH - 0.2, 0.45, ROOF_TILE)
-        h.extrude([(x_eave, y_eave - 0.04), (x_eave, y_eave - 0.18), (x_eave - side * 0.08, y_eave - 0.18),
-                   (x_eave - side * 0.08, y_eave - 0.04)], "z", -DEPTH - 0.2, 0.45, CREAM)  # gutter board
-    h.box((-0.12, top + ridge + 0.05, -DEPTH - 0.2), (0.12, top + ridge + 0.25, 0.5), RED)   # ridge cap
-    h.extrude([(-hw - ov, top - ov * ridge / hw - 0.04), (0, top + ridge + 0.02), (hw + ov, top - ov * ridge / hw - 0.04),
-               (hw + ov - 0.15, top - ov * ridge / hw - 0.04), (0, top + ridge - 0.15),
-               (-hw - ov + 0.15, top - ov * ridge / hw - 0.04)], "z", 0.45, 0.55, CREAM)            # bargeboard
+    """5 m, ground + 2, the reference frame's second house: a dark-brown glass shop front under a brown awning, a solid
+    dark balcony, sand above with big windows in slim warm-grey frames."""
+    h = Block("TubeHouseC", 5.0, SAND, AWNING, AWNING)
+    top = GH + 2 * FH
+    h.shop_glass(t=0.08)
+    h.body(top)
+    h.solid_balcony(GH, colour=FRAME_DARK, depth=0.9)
+    h.windows(GH + FH, 3, frame=WARM_GREY, h=1.8, sill=0.65, margin=0.4, gap=0.12, t=0.07)
+    h.roof(top, parapet=0.9)
     return h
 
 
 def house_d():
-    """3.5 m, ground + 3, blue-grey: narrowest; grilled windows, AC, small balcony, horizontal tank."""
-    h = House("TubeHouseD", 3.5, BLUEGREY, CREAM, METAL, BLACK, side=CURB)
-    gh, fh = 3.5, 3.0
-    top = gh + 3 * fh
-    h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
-    h.ground_floor(gh, SIGN_YELLOW, [SIGN_BLUE, RED, SIGN_GREEN])
-    h.pilasters(top)
-    f = gh
-    h.slab(f)
-    h.window(f, fh, -0.75, 0.75, 0.8, 2.3, grille=True)
-    f += fh
-    h.slab(f)
-    h.door_opening(f, fh, top=2.3)
-    h.balcony(f, 0.7, "iron", [(-1.15, 0.4, STOOL, True), (1.15, 0.4, WOOD, False)])
-    f += fh
-    h.slab(f)
-    h.window(f, fh, -0.65, 0.65, 0.9, 2.2, grille=True, awning=TARP_ORANGE)
-    h.ac_unit(1.06, f + 1.0, 0.14)
-    h.parapet(top, 0.9)
-    h.tank_horizontal(0.0, top, -2.4, METAL)
-    h.box((-h.hw + 0.15, top + 0.06, -9.5), (h.hw - 0.15, top + 2.3, -6.5), METAL)   # tin shed
-    h.extrude([(-6.3, top + 2.3), (-9.7, top + 2.6), (-9.7, top + 2.68), (-6.3, top + 2.38)], "x",
-              -h.hw - 0.05, h.hw + 0.05, TARP_BLUE)
+    """3.5 m, warm grey, ground + 2: an open shop full of goods, a solid balcony, a green sign box."""
+    h = Block("TubeHouseD", 3.5, WARM_GREY, CREAM, SAND, side=SAND)
+    top = GH + 2 * FH
+    h.shop_open([RED, SIGN_YELLOW, TARP_BLUE, SIGN_GREEN, TARP_ORANGE], stools=1)
+    h.body(top)
+    h.solid_balcony(GH, colour=CREAM)
+    h.windows(GH + FH, 1, margin=0.6)
+    h.roof(top)
+    h.sign_box(GH + 1.0, SIGN_GREEN, -1)
     return h
 
 
-WHITE = 18   # lane-line white: steam, the pharmacy cross rim
-
-
 def house_e():
-    """4 m, ground + 2, mint: open pho shop (steaming pots, glass cabinet, low tables), striped awning, iron
-    balcony with lanterns, shuttered window, mono-pitch tiled roof sloping to the street."""
-    h = House("TubeHouseE", 4.0, MINT, CREAM, WOOD, BLACK)
-    gh, fh = 4.4, 3.1
-    top = gh + 2 * fh
-    hw, xl, xr = h.hw, h.xl, h.xr
-    h.box((-hw, gh, -DEPTH), (hw, top, -0.05), h.side)
-    ot, back = 2.8, -4.2
-    h.shop_shell(gh, ot, back)
-    h.pilasters(top)
-    h.box((xl, 0, back - 0.2), (xr, ot, back), CREAM)                         # back wall
-    h.box((xl, 0.12, back), (xr, 1.1, back + 0.02), TILE)                       # tiled dado
-    h.box((-0.3, 0.12, back), (0.6, 2.2, back + 0.03), GLASS)                   # kitchen doorway
-    h.box((xr - 0.85, 2.0, back), (xr - 0.15, 2.1, back + 0.35), RED)           # altar shelf
-    h.box((xr - 0.7, 2.1, back + 0.05), (xr - 0.3, 2.4, back + 0.3), SIGN_YELLOW)
-    h.box((xl + 0.1, 0.12, back + 0.05), (xl + 0.8, 1.9, back + 0.7), WHITE, 0.02)   # drinks fridge
-    h.box((xl + 0.18, 0.3, back + 0.7), (xl + 0.72, 1.75, back + 0.72), GLASS)
-    h.shutter_housing(xl, xr, ot)
-    # pho counter at the front: steel stand, two steaming pots, a glass cabinet with a red band
-    h.box((-1.65, 0, -0.35), (-0.15, 0.95, 0.45), METAL, 0.02)
-    h.box((-1.6, 0.15, 0.45), (-0.2, 0.75, 0.47), RED)
-    h.cylinder("y", 0.95, 1.45, -1.3, 0.05, 0.27, 8, METAL)
-    h.cylinder("y", 1.45, 1.5, -1.3, 0.05, 0.22, 8, STAIN)
-    h.cylinder("y", 0.95, 1.3, -0.95, 0.15, 0.17, 7, METAL)
-    h.blob((-1.28, 1.78, 0.05), 0.2, (1.0, 1.5, 1.0), WHITE)
-    h.blob((-1.18, 2.25, 0.15), 0.15, (1.2, 1.3, 1.0), WHITE)
-    h.blob((-0.95, 1.55, 0.18), 0.12, (1.0, 1.4, 1.0), WHITE)
-    h.box((-0.75, 0.95, -0.25), (-0.2, 1.5, 0.35), GLASS)
-    h.box((-0.78, 1.5, -0.28), (-0.17, 1.55, 0.38), METAL)
-    h.box((-0.75, 1.15, 0.35), (-0.2, 1.27, 0.37), RED)
-    for x, z in ((0.85, -1.1), (0.85, -2.7)):
-        h.low_table(x, z)
-    for x, z, c in ((0.85, -0.45, STOOL), (0.85, -1.75, SIGN_BLUE), (1.45, -1.1, STOOL), (0.85, -3.3, STOOL),
-                    (0.25, -2.7, SIGN_BLUE), (-0.9, -1.85, STOOL)):
-        h.stool(x, z, c)
-    # striped awning under the sign, on two iron arms
-    y, out, drop, n = ot - 0.05, 1.7, 0.45, 6
-    prof = [(0.1, y), (0.1 + out, y - drop), (0.1 + out, y - drop - 0.22), (0.06 + out, y - drop - 0.22),
-            (0.06 + out, y - drop - 0.05), (0.1, y - 0.05)]
-    for k in range(n):
-        x0 = -hw - 0.05 + (2 * hw + 0.1) * k / n
-        h.extrude(prof, "x", x0, x0 + (2 * hw + 0.1) / n, RED if k % 2 == 0 else CREAM)
-    for x in (-hw + 0.2, hw - 0.2):
-        h.extrude([(0.1, y - 0.9), (0.1, y - 0.75), (out - 0.1, y - drop + 0.02)], "x", x - 0.02, x + 0.02, h.iron)
-    h.sign_mount("SignPhoHaNoi", ot + 0.3)
-    f = gh
-    h.slab(f)
-    h.door_opening(f, fh, top=2.45)
-    h.balcony(f, 0.9, "iron", [(-1.35, 0.5, STOOL, True), (1.35, 0.5, WOOD, False)])
-    for x in (-0.9, 0.9):                                                    # red lanterns under the slab above
-        h.strip("y", f + fh - 0.75, f + fh - 0.2, x, 0.6, 0.012, BLACK)
-        h.cylinder("y", f + fh - 1.15, f + fh - 0.75, x, 0.6, 0.18, 6, RED)
-        h.cylinder("y", f + fh - 1.22, f + fh - 1.15, x, 0.6, 0.1, 6, SIGN_YELLOW)
-    f += fh
-    h.slab(f)
-    h.window(f, fh, -0.7, 0.7, 0.75, 2.2, mullions=1)
-    for x0 in (-1.42, 0.72):                                                 # open shutters on the wall
-        h.box((x0, f + 0.78, 0.12), (x0 + 0.7, f + 2.18, 0.16), WOOD)
-        for t in range(4):
-            h.strip("x", x0 + 0.06, x0 + 0.64, 0.164, f + 0.95 + t * 0.32, 0.05, STAIN)
-    # mono-pitch tiled roof sloping down to the street, behind a gable wall on each side
-    h.extrude([(-0.05, top), (-DEPTH, top), (-DEPTH, top + 2.4), (-0.05, top + 0.25)], "x", -hw, hw, h.side)
-    h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, 0.03)
-    h.tile_slope(-hw - 0.25, hw + 0.25, (-DEPTH - 0.1, top + 2.55), (0.75, top + 0.2), 8, ROOF_TILE)
-    h.box((-hw - 0.25, top + 0.02, 0.68), (hw + 0.25, top + 0.14, 0.78), CREAM)   # fascia
+    """4 m, sand, ground + 2: the phở shop, open, low stools inside; its sign board on brackets over the fascia."""
+    h = Block("TubeHouseE", 4.0, SAND, FRAME_DARK, CREAM)
+    top = GH + 2 * FH
+    h.shop_open([CREAM, WHITE, RED, CREAM], stools=4)
+    h.body(top)
+    h.windows(GH, 2)
+    h.solid_balcony(GH + FH, colour=OCHRE, depth=0.8)
+    h.roof(top, parapet=0.5)
+    h.sign_mount("SignPhoHaNoi", 3.10)
     return h
 
 
 def house_f():
-    """4.5 m, ground + 3, blue grey: pharmacy with a glass shopfront and a green cross light box, projecting
-    window frame, modern rail balcony, timber fins, solar water heater."""
-    h = House("TubeHouseF", 4.5, BLUEGREY, CREAM, METAL, METAL, side=CURB)
-    gh, fh = 4.4, 3.2
-    top = gh + 3 * fh
-    hw, xl, xr = h.hw, h.xl, h.xr
-    h.box((-hw, gh, -DEPTH), (hw, top, -0.05), h.side)
-    ot, back = 2.85, -1.8
-    h.shop_shell(gh, ot, back)
-    h.box((xl, 0, -DEPTH + 0.2), (xr, gh, back), GLASS)
-    h.pilasters(top + 0.6)
-    # glass shopfront: aluminium frame, kick plate, door handles, cross decal; shutter let down over the top
-    h.box((xl, 0.12, -0.04), (xr, ot, -0.02), GLASS)
-    h.box((xl, 0.12, -0.02), (xr, 0.45, 0.03), METAL)
-    h.frame_bars(xl, xr, 0.12, ot - 0.5, mullions=3)
-    for x in (-0.08, 0.06):
-        h.box((x, 0.95, 0.06), (x + 0.03, 1.45, 0.1), METAL)
-    for lo, hi in (((-1.3, 1.55), (-0.9, 1.67)), ((-1.16, 1.41), (-1.04, 1.81))):
-        h.box((lo[0], lo[1], 0.0), (hi[0], hi[1], 0.02), SIGN_GREEN)
-    h.shutter_housing(xl, xr, ot, closed=0.55)
-    h.sign_mount("SignNhaThuoc", ot + 0.34)
-    # green cross light box, sticking out at right angles on a steel arm
-    cx, cy, cz, a, t = hw - 0.2, gh + 1.6, 1.35, 0.5, 0.17
-    cross = lambda s: [(cz - t - s, cy + a + s), (cz + t + s, cy + a + s), (cz + t + s, cy + t + s), (cz + a + s, cy + t + s),
-                       (cz + a + s, cy - t - s), (cz + t + s, cy - t - s), (cz + t + s, cy - a - s), (cz - t - s, cy - a - s),
-                       (cz - t - s, cy - t - s), (cz - a - s, cy - t - s), (cz - a - s, cy + t + s), (cz - t - s, cy + t + s)]
-    h.extrude(cross(0.07)[::-1], "x", cx - 0.1, cx + 0.1, WHITE)
-    h.extrude(cross(0.0)[::-1], "x", cx - 0.12, cx + 0.12, SIGN_GREEN)
-    h.box((cx - 0.04, cy - 0.05, -0.05), (cx + 0.04, cy + 0.05, cz - a - 0.05), METAL)
-    f = gh
-    h.slab(f)
-    h.window(f, fh, xl + 0.15, xr - 0.15, 0.5, 2.7, mullions=2)
-    for x0, x1 in ((-hw + 0.08, -hw + 0.3), (hw - 0.3, hw - 0.08)):          # projecting box frame
-        h.box((x0, f + 0.05, 0.1), (x1, f + 3.0, 0.75), CREAM, 0.03)
-    h.box((-hw + 0.08, f + 2.85, 0.1), (hw - 0.08, f + 3.0, 0.75), CREAM, 0.03)
-    h.box((-hw + 0.3, f + 0.05, 0.1), (hw - 0.3, f + 0.45, 0.7), CREAM, 0.03)
-    f += fh
-    h.slab(f)
-    h.door_opening(f, fh)
-    h.box((-hw + 0.04, f - 0.18, 0.0), (hw - 0.04, f + 0.06, 1.0), CREAM, 0.03)   # balcony slab, steel rail
-    for x in (-hw + 0.15, 0.0, hw - 0.15):
-        h.box((x - 0.03, f + 0.06, 0.88), (x + 0.03, f + 1.05, 0.94), METAL)
-    for y in (f + 0.35, f + 0.65, f + 1.0):
-        h.box((-hw + 0.12, y, 0.89), (hw - 0.12, y + 0.05, 0.93), METAL)
-    h.plant(-1.6, f + 0.06, 0.5, STOOL, True)
-    h.ac_unit(1.3, f + 2.55, 0.14)
-    f += fh
-    h.slab(f)
-    h.window(f, fh, -1.2, 1.2, 0.7, 2.5, mullions=2)
-    for k in range(6):                                                      # timber sun fins
-        x = -1.25 + 2.5 * k / 5
-        h.box((x - 0.04, f + 0.55, 0.25), (x + 0.04, f + 2.75, 0.55), WOOD)
-    # roof: low parapet, solar water heater on a frame
-    h.box((-hw - 0.06, top - 0.2, -0.05), (hw + 0.06, top + 0.04, 0.32), CREAM, 0.03)
-    h.box((xl, top, -0.05), (xr, top + 0.6, 0.1), BLUEGREY)
-    h.box((-hw - 0.04, top + 0.6, -0.1), (hw + 0.04, top + 0.7, 0.22), CREAM, 0.02)
-    h.box((-hw + 0.15, top, -DEPTH + 0.15), (hw - 0.15, top + 0.06, -0.05), STAIN)
-    for x0, x1 in ((-hw, -hw + 0.15), (hw - 0.15, hw)):
-        h.box((x0, top, -DEPTH), (x1, top + 0.6, -0.05), h.side)
-    h.box((-hw + 0.15, top, -DEPTH), (hw - 0.15, top + 0.6, -DEPTH + 0.15), h.side)
-    h.cylinder("x", -1.2, 1.2, -2.0, top + 1.55, 0.3, 8, METAL)
-    h.extrude([(-1.9, top + 1.2), (-1.9, top + 1.3), (-3.6, top + 0.5), (-3.6, top + 0.4)], "x", -1.15, 1.15, GLASS)
-    for x in (-1.0, 1.0):
-        h.extrude([(-1.8, top + 0.06), (-1.8, top + 1.3), (-3.7, top + 0.45), (-3.7, top + 0.06)], "x", x - 0.03,
-                  x + 0.03, METAL)
+    """4.5 m, cream with sage frames, ground + 2 and a set-back top: the pharmacy's glass front, a green cross box."""
+    h = Block("TubeHouseF", 4.5, CREAM, SAGE, SAGE)
+    y2 = GH + 2 * FH
+    h.shop_glass()
+    h.body(y2)
+    h.windows(GH, 2)
+    h.windows(GH + FH, 2)
+    h.setback(y2, y2 + 2.9, back=2.0)
+    h.sign_mount("SignNhaThuoc", 3.19)
+    cx, cy, cz = h.hw - 0.2, GH + 1.2, 1.0                       # the green cross light box on its arm
+    h.box((cx - 0.04, cy - 0.05, 0.0), (cx + 0.04, cy + 0.05, cz - 0.45), METAL)
+    for lo, hi in (((cx - 0.12, cy - 0.17, cz - 0.5), (cx + 0.12, cy + 0.17, cz + 0.5)),
+                   ((cx - 0.12, cy - 0.5, cz - 0.17), (cx + 0.12, cy + 0.5, cz + 0.17))):
+        h.box(lo, hi, SIGN_GREEN)
     return h
 
 
 def house_g():
-    """3.5 m, ground + 4, pink: narrow home over a small grocery; a balcony on every floor crowded with pots,
-    washing on a line, a bird cage, folding gate, roof tank."""
-    h = House("TubeHouseG", 3.5, PINK, CREAM, WOOD, BLACK, side=CURB)
-    gh, fh = 4.15, 2.95
-    top = gh + 4 * fh
-    hw, xl, xr = h.hw, h.xl, h.xr
-    h.box((-hw, gh, -DEPTH), (hw, top, -0.05), h.side)
-    ot, back = 2.7, -1.5
-    h.shop_shell(gh, ot, back)
-    h.box((xl, 0, -DEPTH + 0.2), (xr, gh, back), GLASS)
-    h.pilasters(top)
-    h.box((xl + 0.1, 0.12, back), (xr - 0.1, 1.9, back + 0.45), WOOD)        # shelves
-    for x, y, c in ((0.6, 0.12, TARP_BLUE), (0.6, 0.47, TARP_BLUE), (1.05, 0.12, RED), (0.82, 0.82, SIGN_YELLOW)):
-        h.box((x - 0.2, y, -0.55), (x + 0.2, y + 0.35, -0.15), c)             # stacked crates of drinks
-    for k in range(10):                                                     # folding gate, half drawn across
-        h.strip("y", 0.12, ot - 0.05, xl + 0.05 + k * 0.15, 0.03 * (k % 2), 0.035, METAL if k % 2 else STAIN)
-    for y in (0.15, ot - 0.1):
-        h.box((xl, y - 0.03, -0.03), (xr, y + 0.03, 0.03), METAL)
-    h.shutter_housing(xl, xr, ot, h=0.26)
-    h.sign_mount("SignTapHoa", ot + 0.3, 0.85)
-    f = gh                                                                  # 1: light rail, pots behind it
-    h.slab(f)
-    h.door_opening(f, fh, top=2.3)
-    h.rail_balcony(f, 0.85, [(-1.3, 0.45, STOOL, True), (-0.8, 0.5, WOOD, False), (1.3, 0.45, WOOD, True)])
-    f += fh                                                                 # 2: solid parapet, pots on its coping
-    h.slab(f)
-    h.door_opening(f, fh, top=2.3)
-    h.balcony(f, 0.8, "solid")
-    for x, c, big in ((-1.25, STOOL, True), (-0.7, WOOD, False), (1.25, STOOL, False)):
-        h.plant(x, f + 1.08, 0.73, c, big)
-    h.clothes_line(-hw + 0.15, hw - 0.15, f + 2.05, 0.5, [TARP_BLUE, CREAM, SIGN_YELLOW, RED, WHITE])
-    f += fh                                                                 # 3: rail again, bird cage
-    h.slab(f)
-    h.door_opening(f, fh, top=2.3)
-    h.rail_balcony(f, 0.8, [(-1.3, 0.45, WOOD, True), (-0.75, 0.5, STOOL, False), (1.3, 0.45, STOOL, True)])
-    h.bird_cage(0.6, f + 1.9, 0.5)
-    f += fh                                                                 # 4: window with a planter box
-    h.slab(f)
-    h.window(f, fh, -0.8, 0.8, 0.9, 2.3)
-    h.box((-0.95, f + 0.62, 0.12), (0.95, f + 0.8, 0.45), WOOD)
-    for x in (-0.45, 0.45):
-        h.blob((x, f + 0.95, 0.3), 0.24, (1.4, 0.9, 0.9), LEAF if x < 0 else LEAF_DARK)
-    h.parapet(top, 0.8)
-    h.cylinder("y", top + 0.06, top + 1.3, 0.6, -2.6, 0.45, 8, SIGN_BLUE)    # stainless-look roof tank
+    """3.5 m, ochre, ground + 3: the grocery, open, crates of goods; a balcony slab every other floor."""
+    h = Block("TubeHouseG", 3.5, OCHRE, FRAME_DARK, CREAM, side=SAND)
+    top = GH + 3 * FH
+    h.shop_open([SIGN_YELLOW, RED, SIGN_GREEN, TARP_BLUE, TARP_ORANGE], stools=1)
+    h.body(top)
+    h.solid_balcony(GH, colour=CREAM, depth=0.8)
+    h.windows(GH + FH, 1, margin=0.6)
+    h.solid_balcony(GH + 2 * FH, colour=CREAM, depth=0.8)
+    h.roof(top, parapet=0.5)
+    h.sign_mount("SignTapHoa", 3.00, 0.85)
     return h
 
 
 def house_h():
-    """5 m, ground + 1 + roof terrace, faded cream: French-colonial shophouse with round arches, yellow louvred
-    shutters, layered cornice with dentils, tiled roof edge and a balustrade."""
-    h = House("TubeHouseH", 5.0, CREAM, TILE, WOOD, BLACK, side=CURB)
-    gh, fh = 4.6, 3.9
-    top = gh + fh
-    hw, xl, xr = h.hw, h.xl, h.xr
-    h.box((-hw, gh, -DEPTH), (hw, top, -0.05), h.side)
-    h.box((-hw, 0, -DEPTH), (xl, gh, 0), h.side)
-    h.box((xr, 0, -DEPTH), (hw, gh, 0), h.side)
-    h.pilasters(top)
-    for x0, x1 in ((-hw, xl), (xr, hw)):                                     # pilaster plinths and capitals
-        h.box((x0 - 0.05, 0, -0.05), (x1 + 0.05, 0.6, 0.22), TILE, 0.03)
-        for y in (gh - 0.75, top - 0.6):
-            h.box((x0 - 0.05, y, -0.05), (x1 + 0.05, y + 0.2, 0.24), TILE, 0.03)
-    # ground: three round arches, the middle one open to the shop, the outer two shuttered
-    ys = 2.3
-    arches = [(-2.0, -1.0), (-0.65, 0.65), (1.0, 2.0)]
-    h.infill(0, gh, [(a, b, 0.0, ys + (b - a) / 2) for a, b in arches], depth=0.16)
-    h.box((-0.65, 0, -0.05), (0.65, 0.12, 0.12), TILE)                       # threshold
-    for a, b in arches:
-        h.arch_head(a, b, ys, depth=0.16)
-        h.strip("x", a, b, 0.0, ys, 0.06, h.frame)                           # transom under the fanlight
-        if a != -0.65:
-            h.louvres(a + 0.04, b - 0.04, 0.05, ys - 0.03, 0.0, YELLOW)
-    h.box((-0.55, 0.0, -0.04), (0.55, 0.9, 0.06), WOOD)                     # low wooden counter in the doorway
+    """5 m, brick, ground + 1 and a set-back top: the gold shop's wide glass front under a brown awning."""
+    h = Block("TubeHouseH", 5.0, BRICK, CREAM, CREAM, side=SAND)
+    y1 = GH + FH
+    h.shop_glass()
+    h.body(y1)
+    h.solid_balcony(GH, colour=CREAM, depth=0.9)
+    h.setback(y1, y1 + 3.0)
     h.sign_mount("SignTiemVang", 3.05)
-    # first-floor cornice: layered bands
-    f = gh
-    h.box((-hw - 0.1, f - 0.42, -0.05), (hw + 0.1, f - 0.25, 0.26), TILE, 0.02)
-    h.box((-hw - 0.14, f - 0.25, -0.05), (hw + 0.14, f + 0.05, 0.38), CREAM, 0.03)
-    # first floor: three tall arched French windows with Juliet rails; left shuttered, middle open, right half open
-    ys = f + 2.3
-    wins = [(-2.0, -1.2), (-0.4, 0.4), (1.2, 2.0)]
-    h.infill(f, fh, [(a, b, f + 0.15, ys + (b - a) / 2) for a, b in wins])
-    for a, b in wins:
-        h.arch_head(a, b, ys)
-        h.strip("x", a, b, -0.01, ys, 0.06, h.frame)
-        h.box((a - 0.12, f + 0.08, -0.05), (b + 0.12, f + 0.15, 0.3), TILE)          # sill
-        h.box((a - 0.06, f + 0.15, 0.06), (b + 0.06, f + 0.22, 0.34), h.iron)      # rail bottom bar
-        for k in range(6):
-            h.strip("y", f + 0.22, f + 0.98, a - 0.03 + (b - a + 0.06) * k / 5, 0.32, 0.025, h.iron)
-        h.strip("x", a - 0.03, b + 0.03, 0.32, f + 0.6, 0.03, h.iron)
-        h.box((a - 0.08, f + 0.98, 0.26), (b + 0.08, f + 1.05, 0.38), h.iron)
-    h.louvres(-1.96, -1.24, f + 1.0, ys - 0.03, 0.02, YELLOW)
-    h.louvres(1.6, 1.96, f + 1.0, ys - 0.03, 0.02, YELLOW, leaves=1)
-    for x0 in (-0.8, 0.4, 0.8):                                             # open leaves folded flat on the wall
-        h.louvres(x0, x0 + 0.4, f + 0.2, ys - 0.03, 0.16, YELLOW, leaves=1, pitch=0.3)
-    for x, y0, n in ((-1.75, top - 0.45, 0.8), (-0.8, top - 0.45, 1.1), (0.85, top - 0.45, 0.6),
-                     (1.75, top - 0.45, 0.9)):                               # faded paint: rain streaks
-        h.quad([(x - 0.03, y0 - n, 0.125), (x + 0.03, y0 - n, 0.125), (x + 0.09, y0, 0.125), (x - 0.09, y0, 0.125)],
-               STAIN, (0, 0, 1))
-    # main cornice: three stepped bands over a row of dentils, then a tiled roof edge
-    h.box((-hw - 0.05, top - 0.45, -0.05), (hw + 0.05, top - 0.3, 0.22), TILE)
-    for k in range(10):
-        x = -hw + 0.2 + (2 * hw - 0.4) * k / 9
-        h.box((x - 0.07, top - 0.3, 0.1), (x + 0.07, top - 0.18, 0.3), CREAM)
-    h.box((-hw - 0.1, top - 0.18, -0.05), (hw + 0.1, top - 0.02, 0.38), CREAM, 0.03)
-    h.box((-hw - 0.16, top - 0.02, -0.05), (hw + 0.16, top + 0.12, 0.5), TILE, 0.03)
-    h.tile_slope(-hw - 0.16, hw + 0.16, (-0.75, top + 0.75), (0.62, top + 0.14), 4, ROOF_TILE)
-    h.box((-hw - 0.16, top + 0.72, -0.85), (hw + 0.16, top + 0.85, -0.65), ROOF_TILE)  # ridge
-    # roof terrace: balustrade behind the tiles, party-wall ends, deck, stair hut
-    yb = top + 0.85
-    h.box((-hw, top, -0.95), (hw, yb, -0.75), h.wall)
-    for x in (-hw + 0.15, 0.0, hw - 0.15):
-        h.box((x - 0.13, yb, -0.98), (x + 0.13, yb + 0.7, -0.72), h.wall)
-    for k in range(12):
-        x = -hw + 0.4 + (2 * hw - 0.8) * k / 11
-        if abs(x) > 0.2:
-            h.bar("y", yb, yb + 0.62, x, -0.85, 0.08, h.wall)
-    h.box((-hw - 0.03, yb + 0.62, -1.0), (hw + 0.03, yb + 0.72, -0.7), TILE)
-    for x0, x1 in ((-hw, -hw + 0.15), (hw - 0.15, hw)):
-        h.box((x0, top, -DEPTH), (x1, top + 1.0, -0.95), h.side)
-    h.box((-hw + 0.15, top, -DEPTH + 0.15), (hw - 0.15, top + 0.06, -0.95), STAIN)
-    h.stair_hut(top, -6.5, -4.0, -2.2, -0.2)
-    h.plant(1.6, top + 0.06, -1.6, STOOL, True)
     return h
 
 
