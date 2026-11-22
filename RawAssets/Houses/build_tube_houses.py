@@ -509,21 +509,23 @@ class Block(House):
         self.soft_box(lo, hi, colour)
 
     # --- ground floor
-    def shop_glass(self, door=0.0, awning=True, recess=0.6):
-        """Huge navy glass panes in thick plain frames, set back recess metres between the piers, a door bay."""
+    def shop_glass(self, door=0.0, awning=True, recess=0.6, t=0.1, bays=None, top=FASCIA):
+        """Huge navy glass panes in slim plain frames t thick (the reference frame's are 7-10 cm), set back recess metres
+        between the piers, a door bay; a glass top under the fascia leaves a lintel in the wall's colour."""
         hw, p, f = self.hw, self.pier, self.frame
         x0, x1 = -hw + p, hw - p
         self._ground_shell(recess)
-        self.box((x0, 0.12, -DEPTH), (x1, FASCIA, -recess), NAVY)                        # the glass
-        t = 0.2
+        self.box((x0, 0.12, -DEPTH), (x1, top, -recess), NAVY)                           # the glass
+        if top < FASCIA:
+            self.box((x0, top, -recess), (x1, FASCIA, 0.06), self.wall)                   # the lintel
         for x in (x0, x1 - t):
-            self.box((x, 0.12, -recess), (x + t, FASCIA, -recess + 0.12), f)
-        self.box((x0, FASCIA - t, -recess), (x1, FASCIA, -recess + 0.12), f)
-        self.box((x0, 0.12, -recess), (x1, 0.45, -recess + 0.12), f)                      # kick rail
-        bays = 3 if x1 - x0 > 4.0 else 2
+            self.box((x, 0.12, -recess), (x + t, top, -recess + 0.12), f)
+        self.box((x0, top - t, -recess), (x1, top, -recess + 0.12), f)
+        self.box((x0, 0.12, -recess), (x1, 0.12 + 3 * t, -recess + 0.12), f)               # kick rail
+        bays = bays or (3 if x1 - x0 > 4.0 else 2)
         for k in range(1, bays):
             x = x0 + (x1 - x0) * k / bays
-            self.box((x - t / 2, 0.12, -recess), (x + t / 2, FASCIA, -recess + 0.12), f)
+            self.box((x - t / 2, 0.12, -recess), (x + t / 2, top, -recess + 0.12), f)
         dx = door if door else x0 + (x1 - x0) / (2 * bays)
         for x in (dx - 0.08, dx + 0.05):                                                  # door handles
             self.box((x, 1.0, -recess + 0.1), (x + 0.03, 1.5, -recess + 0.14), METAL)
@@ -572,22 +574,25 @@ class Block(House):
     def body(self, top, front=None, y0=GH):
         self.box((-self.hw, y0, -DEPTH), (self.hw, top, self.jog if front is None else front), self.wall)
 
-    def big_window(self, x0, x1, y0, y1, z=None, frame=None):
-        """A big dark window set deep in a thick plain frame that stands well out, so its reveal holds a soft shadow."""
-        f, t, z = frame if frame is not None else self.frame, 0.16, self.jog if z is None else z
+    def big_window(self, x0, x1, y0, y1, z=None, frame=None, t=0.16):
+        """A big dark window set deep in a plain frame t thick that stands well out, so its reveal holds a soft shadow."""
+        f, z = frame if frame is not None else self.frame, self.jog if z is None else z
         self.box((x0, y0, z - 0.1), (x1, y1, z + 0.02), NAVY)
         for lo, hi in (((x0 - t, y0 - t, z), (x0, y1 + t, z + 0.2)), ((x1, y0 - t, z), (x1 + t, y1 + t, z + 0.2)),
                        ((x0, y1, z), (x1, y1 + t, z + 0.2)), ((x0, y0 - t, z), (x1, y0, z + 0.2))):
             self.box(lo, hi, f)
         self.box((x0 - t - 0.04, y0 - t - 0.08, z), (x1 + t + 0.04, y0 - t, z + 0.28), f)   # sill
 
-    def windows(self, y, n, frame=None, h=1.7, sill=0.75, margin=0.55):
+    def windows(self, y, n, frame=None, h=1.7, sill=0.75, margin=0.55, gap=0.5, t=0.16):
         span = 2 * (self.hw - margin)
-        gap = 0.5
         w = (span - gap * (n - 1)) / n
         for k in range(n):
             x0 = -self.hw + margin + k * (w + gap)
-            self.big_window(x0, x0 + w, y + sill, y + sill + h, frame=frame)
+            self.big_window(x0, x0 + w, y + sill, y + sill + h, frame=frame, t=t)
+
+    def canopy(self, out, y0, y1):
+        """A deep flat concrete canopy over the shop in the wall's colour (the reference frame's nearest house)."""
+        self.box((-self.hw - 0.05, y0 + self.lift, -0.05), (self.hw + 0.05, y1 + self.lift, out), self.wall)
 
     def solid_balcony(self, y, colour=None, depth=1.0, rail=False):
         """One slab with a solid parapet (or a plain bar rail), and the tall glass door behind it."""
@@ -629,13 +634,17 @@ class Block(House):
 
 
 def house_a():
-    """4 m, ochre, ground + 2: glass shop under a brown awning, a solid balcony, two big windows."""
-    h = Block("TubeHouseA", 4.0, OCHRE, CREAM, SAND)
+    """4 m, ground + 2, the reference frame's nearest house (measured on reference_hud.jpg, 2026-11-22): an ochre ground
+    floor, its glass in a slim warm-grey frame with one mullion under a deep ochre concrete canopy; sand upper floors
+    with big dark windows in slim dark frames."""
+    h = Block("TubeHouseA", 4.0, OCHRE, WARM_GREY, SAND)
     top = GH + 2 * FH
-    h.shop_glass()
+    h.shop_glass(awning=False, recess=0.25, t=0.08, bays=2, top=2.4)   # its glass about 2.3 m tall, by the chairs
+    h.canopy(out=1.0, y0=2.72, y1=FASCIA)
+    h.wall = SAND
     h.body(top)
-    h.solid_balcony(GH)
-    h.windows(GH + FH, 2)
+    for k in range(2):
+        h.windows(GH + k * FH, 2, frame=FRAME_DARK, h=1.9, sill=0.6, margin=0.35, gap=0.25, t=0.06)
     h.roof(top)
     return h
 
@@ -654,14 +663,14 @@ def house_b():
 
 
 def house_c():
-    """5 m, sand, ground + 2: a brick-red glass shop front under a brown awning, one long window per floor."""
-    h = Block("TubeHouseC", 5.0, SAND, BRICK, BRICK)
+    """5 m, ground + 2, the reference frame's second house: a dark-brown glass shop front under a brown awning, a solid
+    dark balcony, sand above with big windows in slim warm-grey frames."""
+    h = Block("TubeHouseC", 5.0, SAND, AWNING, AWNING)
     top = GH + 2 * FH
-    h.shop_glass()
+    h.shop_glass(t=0.08)
     h.body(top)
-    for k in range(2):
-        h.big_window(-1.9, 1.9, GH + k * FH + 0.8, GH + k * FH + 2.4)
-        h.strip("y", GH + k * FH + 0.8, GH + k * FH + 2.4, 0.0, 0.08, 0.12, BRICK)           # mullion
+    h.solid_balcony(GH, colour=FRAME_DARK, depth=0.9)
+    h.windows(GH + FH, 3, frame=WARM_GREY, h=1.8, sill=0.65, margin=0.4, gap=0.12, t=0.07)
     h.roof(top, parapet=0.9)
     return h
 
