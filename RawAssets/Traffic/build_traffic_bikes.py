@@ -479,10 +479,11 @@ def cub():
 
 # ---------------------------------------------------------------- the rider
 
-# the reference riders sit short (measured on reference_hud.jpg, 2026-11-22): shoulders 1.33 m, helmet top 1.61 m
-SHOULDER, ELBOW, WRIST = (0.20, 1.23, -0.25), (0.27, 1.12, -0.03), (0.30, 1.08, 0.28)
+# real size, the reference's proportions (2026-11-22): its riders sit shorter on the bike than a tall man, so the
+# helmet top is 1.70 m (0.82 m over the seat, an average adult leaning forward), shoulders 1.37 m
+SHOULDER, ELBOW, WRIST = (0.20, 1.30, -0.25), (0.27, 1.14, -0.03), (0.30, 1.08, 0.28)
 HIP, KNEE, ANKLE = (0.10, 0.93, -0.36), (0.165, 0.87, 0.09), (0.15, 0.43, 0.14)
-HEAD = (0.0, 1.43, -0.12)
+HEAD = (0.0, 1.50, -0.12)
 
 
 def add_legs_head_hands(m, helmet):
@@ -491,7 +492,7 @@ def add_legs_head_hands(m, helmet):
           mirror_x=True)
     m.add(rotate(box((0.27, 1.04, 0.29), (0.34, 1.11, 0.39), 0.015), (0.3, 1.07, 0.34), "Y", -8), SKIN,
           mirror_x=True)
-    m.add(loft([((0, 1.28, -0.22), 0.055, 0.05), ((0, 1.37, -0.16), 0.05, 0.045)], 6), SKIN)       # neck
+    m.add(loft([((0, 1.35, -0.22), 0.055, 0.05), ((0, 1.44, -0.16), 0.05, 0.045)], 6), SKIN)       # neck
     m.add(ellipsoid(HEAD, (0.105, 0.12, 0.115), 8, 5), SKIN)
     if helmet is not None:
         add_helmet(m, helmet)
@@ -511,8 +512,8 @@ def add_helmet(m, colour):
 def rider(helmet=WHITE, shirt=RED):   # the reference view: white helmet, red jacket
     m = Model("TrafficRider")
     # Torso leaning forward, wider at the chest, flat front to back.
-    m.add(loft([((0, 0.87, -0.42), 0.16, 0.12), ((0, 1.00, -0.38), 0.15, 0.115), ((0, 1.14, -0.31), 0.20, 0.13),
-                ((0, 1.25, -0.27), 0.20, 0.12), ((0, 1.32, -0.24), 0.11, 0.075)], 8, ref=(1, 0, 0),
+    m.add(loft([((0, 0.87, -0.42), 0.16, 0.12), ((0, 1.01, -0.38), 0.15, 0.115), ((0, 1.20, -0.31), 0.20, 0.13),
+                ((0, 1.32, -0.27), 0.20, 0.12), ((0, 1.39, -0.24), 0.11, 0.075)], 8, ref=(1, 0, 0),
                phase=math.pi / 8), shirt)
     m.add(loft([(SHOULDER, 0.07, 0.07), (ELBOW, 0.056, 0.056), (WRIST, 0.045, 0.045)], 6), shirt, mirror_x=True)
     add_legs_head_hands(m, helmet)
@@ -525,10 +526,10 @@ def raincoat_rider(name, colour, helmet):
     """A fitted, hooded raincoat jacket as the reference's riders wear: roomier than the shirt, its hem flared over
     the seat, the hood down at the back of the neck, sleeves to the wrists with a darker cuff."""
     m = Model(name)
-    m.add(loft([((0, 0.84, -0.46), 0.20, 0.16), ((0, 0.92, -0.42), 0.185, 0.14), ((0, 1.00, -0.38), 0.17, 0.13),
-                ((0, 1.14, -0.31), 0.215, 0.145), ((0, 1.25, -0.27), 0.215, 0.135), ((0, 1.31, -0.245), 0.15, 0.10),
-                ((0, 1.34, -0.235), 0.075, 0.06)], 10, ref=(1, 0, 0), phase=math.pi / 10), colour)
-    m.add(ellipsoid((0, 1.31, -0.34), (0.13, 0.07, 0.075), 10, 5), colour)                  # the hood, down
+    m.add(loft([((0, 0.84, -0.46), 0.20, 0.16), ((0, 0.92, -0.42), 0.185, 0.14), ((0, 1.02, -0.38), 0.17, 0.13),
+                ((0, 1.20, -0.31), 0.215, 0.145), ((0, 1.32, -0.27), 0.215, 0.135), ((0, 1.38, -0.245), 0.15, 0.10),
+                ((0, 1.41, -0.235), 0.075, 0.06)], 10, ref=(1, 0, 0), phase=math.pi / 10), colour)
+    m.add(ellipsoid((0, 1.38, -0.34), (0.13, 0.07, 0.075), 10, 5), colour)                  # the hood, down
     m.add(loft([(SHOULDER, 0.08, 0.08), (ELBOW, 0.064, 0.064), (WRIST, 0.054, 0.054)], 8), colour, mirror_x=True)
     cuff = [Vector(WRIST) + (Vector(WRIST) - Vector(ELBOW)).normalized() * d for d in (-0.035, 0.0)]
     m.add(loft([(tuple(cuff[0]), 0.056, 0.056), (tuple(cuff[1]), 0.056, 0.056)], 8), NAVY, mirror_x=True)
