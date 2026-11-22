@@ -155,15 +155,18 @@ def main():
             place("Props/StreetLamp", 5.2, 0.15, z, 90.0, mat)   # arm over the road
     menu = "menu" in argv[2:]
     if menu:
-        print("PREVIEW cub", len(place("Traffic/TrafficCub", 6.7, 0.15, 26.0, 75.0, mat)))   # the parked Cub in the menu reference
+        print("PREVIEW cub", len(place("Traffic/TrafficCub", 7.1, 0.15, 28.0, 75.0, mat)))   # the parked Cub in the menu reference
 
     cam = bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
     bpy.context.collection.objects.link(cam)
     cam.data.sensor_fit = "VERTICAL"
-    if menu:   # the menu reference's framing: by the curb, looking back along the shops (on the left), 3° up
-        cam.location = to_blender(4.3, 1.5, 29.5)   # between two curb trees
-        cam.rotation_euler = (math.radians(93), 0, math.radians(24))
-        cam.data.angle_y = math.radians(55)
+    if menu:   # the menu reference's camera, fitted on reference_menu.jpg (2026-11-22): a low wide shot from the kerb,
+        # 0.6 m over the sidewalk, level (its verticals stay vertical) with the lens shifted up so the horizon sits at row
+        # 407 of 572, turned 40 deg toward the shops so the street's vanishing point lands at x 880 of 1024, 67 deg tall
+        cam.location = to_blender(4.9, 0.75, 30.75)   # just past a curb tree, out of the shot
+        cam.rotation_euler = (math.radians(90), 0, math.radians(float(os.environ.get("YAW", "40.4"))))
+        cam.data.angle_y = math.radians(67)
+        cam.data.shift_y = 121 / 572   # in units of the fitted (vertical) side
     else:      # the reference frame's camera (the cockpit fit): the rider's eye 1.37 m up, 12 deg down, 70 deg tall;
         # 1.6 m out, its kerb (2.5-3 m to the right in the reference) and house fronts (6.8 m) land where the reference has them
         cam.location = to_blender(1.6, 1.37, -6.0)
