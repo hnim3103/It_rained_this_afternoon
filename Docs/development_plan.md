@@ -324,6 +324,13 @@ has little margin (35 against 30); the next lever is shadows, as High draws abou
 (591 k against 199 k, mostly four shadow cascades over 60 m). Per-frame garbage in the build is gone (the street recycler
 and the wheel splashes allocated 72 bytes a frame; both now allocate nothing, with a test).
 
+**Re-measured after the reference restyle (2026-11-22).** Web build of `feat/reference-restyle` (21.3 MB to download:
+data 14.6, code 6.5; over the slice's 20 MB, inside the game's 30 MB), opened with `?stress` in headless Firefox on
+Fedora, Intel UHD (TGL GT1), the Web default Mobile quality, 60 Hz. `PerfOverlay`, 31 s of downpour over three tries
+(the rider soaked before the 60 s window filled): average 59 FPS, 1 % low 30. The browser's own frame times over the
+same 126 s: 14 frames slower than 33 ms, none slower than 35 ms, so the slow 1 % are single missed refreshes, not
+stalls. The title menu (storm clouds, rain, two-sided shadows) holds 60 FPS, 1 % low 58.
+
 ### Phase 3 — Content (weeks 9–11)
 
 | # | Branch | Deliverable | Done when | Skills |
