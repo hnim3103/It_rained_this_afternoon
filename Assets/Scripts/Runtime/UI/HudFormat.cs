@@ -18,6 +18,20 @@ namespace ItRained.UI {
         /// <summary>"350 m", rounded up.</summary>
         public static void Distance(TMP_Text label, float metresLeft) => label.SetText(Buffer, 0, WriteDistance(metresLeft));
 
+        /// <summary>
+        /// A hint ending in a key in brackets, "Tấp vào lề (D)", without it ("Tấp vào lề"), the key ("D") going in
+        /// `key` for the HUD's key cap; a hint with none comes back whole and `key` empty.
+        /// </summary>
+        public static string SplitKey(string hint, out string key) {
+            key = string.Empty;
+            int open = hint.LastIndexOf('(');
+            if (open < 0 || !hint.EndsWith(")") || hint.Length - open - 2 is < 1 or > 3) {
+                return hint;
+            }
+            key = hint.Substring(open + 1, hint.Length - open - 2);
+            return hint.Substring(0, open).TrimEnd();
+        }
+
         internal static int WriteTime(float seconds) {
             int whole = Mathf.CeilToInt(Mathf.Max(0f, seconds));
             int at = Write(whole / 60, 1, 0);

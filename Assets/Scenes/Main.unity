@@ -6274,7 +6274,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5211bd6d2966a61439dd3ffd447aade5, type: 2}
   _mirror: {fileID: 947870843}
   _stressLevel: {fileID: 11400000, guid: 1600ea2b53e9323489224dffb0b6bffb, type: 2}
-  _perf: {fileID: 8721892972648286010}
+  _perf: {fileID: 6346184253975508962}
   _input: {fileID: 1333201391}
   _handTuning: {fileID: 11400000, guid: 72214717ab06e5bdca793a9000064ef0, type: 2}
   _bike: {fileID: 1333201390}
@@ -6287,20 +6287,20 @@ MonoBehaviour:
   _weatherView: {fileID: 658916749}
   _clouds: {fileID: 231577163}
   _traffic: {fileID: 789532675}
-  _flash: {fileID: 6442936817689867208}
-  _raincoatBar: {fileID: 6133261914472947542}
-  _hud: {fileID: 1209067772032117903}
+  _flash: {fileID: 8678901989330830096}
+  _raincoatBar: {fileID: 8360359523694276494}
+  _hud: {fileID: 3593651766011796567}
   _cockpit: {fileID: 1866795805}
   _bikes: {fileID: 11400000, guid: 5bf14c91643a2da4ab3e052886b89750, type: 2}
   _director: {fileID: 841896651}
   _stage: {fileID: 1236330351}
   _night: {fileID: 1381242635}
-  _fade: {fileID: 5231770720714308170}
-  _statusBars: {fileID: 3569827796032266290}
-  _dialogue: {fileID: 6156027658452008823}
-  _visor: {fileID: 8118407497820562092}
+  _fade: {fileID: 7602837335586720402}
+  _statusBars: {fileID: 1194259780212871402}
+  _dialogue: {fileID: 8392129204162695087}
+  _visor: {fileID: 5886819464589611636}
   _hintTuning: {fileID: 11400000, guid: 49d0662ecc082204aa8c950fa811eea7, type: 2}
-  _hintBar: {fileID: 4928986221660873463}
+  _hintBar: {fileID: 7313574613402407471}
   _splashes: {fileID: 963237913}
   _audio: {fileID: 576296502}
 --- !u!4 &2072742488
@@ -6318,10 +6318,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1209067772032117903 stripped
+--- !u!114 &1194259780212871402 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8457551468148916186, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+  m_PrefabInstance: {fileID: 7271188430026611673}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 391971e877ba59e46bececd8f75a6262, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.UI.StatusBars
+--- !u!114 &3593651766011796567 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6058090871789728615, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
+  m_PrefabInstance: {fileID: 7271188430026611673}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -6329,7 +6340,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ea1d58c1b244a58a703d01a3396d4c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.UI.Hud
---- !u!1001 &3175568682153464598
+--- !u!114 &5886819464589611636 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3782937565418405188, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+  m_PrefabInstance: {fileID: 7271188430026611673}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 472a63fab508421c944c19517b627b06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.UI.VisorDrops
+--- !u!114 &6346184253975508962 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4458478169181493458, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
+  m_PrefabInstance: {fileID: 7271188430026611673}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e464e091479267b478403fd2eccb594d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ItRained::ItRained.UI.PerfOverlay
+--- !u!1001 &7271188430026611673
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -6426,21 +6459,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
---- !u!114 &3569827796032266290 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8457551468148916186, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 391971e877ba59e46bececd8f75a6262, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ItRained::ItRained.UI.StatusBars
---- !u!114 &4928986221660873463 stripped
+--- !u!114 &7313574613402407471 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 50269593904413983, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
+  m_PrefabInstance: {fileID: 7271188430026611673}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -6448,10 +6470,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20fcaa2ef8cc4aaa915bd5c349cfb42d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.UI.HintBar
---- !u!114 &5231770720714308170 stripped
+--- !u!114 &7602837335586720402 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 886974892786836898, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
+  m_PrefabInstance: {fileID: 7271188430026611673}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -6459,10 +6481,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 632f9e6d79f43d44fb99d45d0c7c8a8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.UI.ScreenFade
---- !u!114 &6133261914472947542 stripped
+--- !u!114 &8360359523694276494 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1281388444636889278, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
+  m_PrefabInstance: {fileID: 7271188430026611673}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -6470,10 +6492,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ba58b0984b3a5742a2028376c7c9605, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.UI.RaincoatProgressBar
---- !u!114 &6156027658452008823 stripped
+--- !u!114 &8392129204162695087 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1277698196470636703, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
+  m_PrefabInstance: {fileID: 7271188430026611673}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -6481,10 +6503,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a2ad971c78e64947afd35d4be3ec6a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.UI.DialogueBox
---- !u!114 &6442936817689867208 stripped
+--- !u!114 &8678901989330830096 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2142651093135944736, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
+  m_PrefabInstance: {fileID: 7271188430026611673}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -6492,28 +6514,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96c3e068ea8107d418559eef5c9e835d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.UI.CrashFlash
---- !u!114 &8118407497820562092 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3782937565418405188, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 472a63fab508421c944c19517b627b06, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ItRained::ItRained.UI.VisorDrops
---- !u!114 &8721892972648286010 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4458478169181493458, guid: 8ac80baab6caa3db2b9b2304c1c5aea7, type: 3}
-  m_PrefabInstance: {fileID: 3175568682153464598}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e464e091479267b478403fd2eccb594d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ItRained::ItRained.UI.PerfOverlay
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6523,7 +6523,7 @@ SceneRoots:
   - {fileID: 1333201388}
   - {fileID: 2072742488}
   - {fileID: 658916751}
-  - {fileID: 3175568682153464598}
+  - {fileID: 7271188430026611673}
   - {fileID: 1372654824}
   - {fileID: 789532676}
   - {fileID: 1573737952}

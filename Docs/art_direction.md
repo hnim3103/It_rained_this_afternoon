@@ -42,6 +42,10 @@ comes only from shading (shine on the road, darker values, rain streaks).
 
 ## 3. Visual system
 
+**The reference images win (designer, 2026-11-22).** `Docs/references/reference_hud.jpg` (the ride) and
+`Docs/references/reference_menu.jpg` (the menu street) are the style target. Where this section disagrees with them,
+follow the images; compare every new model or street side by side with them, zoomed in.
+
 - **Shape language.** Boxes and slabs with chamfer-free hard edges; a building is 4 m wide (or 3–6 m for variety),
   3 to 5 floors, with a strong horizontal rhythm: shop sign, awning, balconies, window hoods.
 - **Silhouettes.** The roofline steps up and down from house to house; signs and awnings stick out toward the road so
@@ -108,10 +112,7 @@ night palette's lit windows) are on for Sunset, Dusk and Night. The presets live
 
 | | |
 |---|---|
-| Triangles | ≤ 150 k visible; one 50 m street segment ≤ 25 k; a house ≤ 600; a vehicle ≤ 400 (bus 800); hands and bike ≤ 3 k |
-| Draw calls | ≤ 150 SRP batches; the street shares one material (`Palette.mat`) |
-| Textures | `Palette.png` only for props; UI atlas ≤ 1024 × 1024; nothing else above 512 |
-| Rain | ≤ 3,000 particles (Low quality: half) |
+| Performance | No fixed triangle, draw-call or texture caps (designer, 2026-11-22: the look of the reference images comes first). Measure the frame rate in the Web build and optimise where it actually drops, toward the GDD's FPS target |
 | Scale and axes | 1 unit = 1 m, Y up; FBX exported at scale 1 with "apply transform", no embedded materials |
 | Pivots | Houses: bottom centre of the facade, facade facing +Z (rotate −90° on Y for the right-hand side of the street). Vehicles: centre of the footprint at road level. Props: base centre |
 | Layers | Everything off the road on `Decoration`. The mirror camera renders it too (decided 2026-11-06: the street must show in the mirror), with shadows and post-processing off to keep the second pass cheap |
