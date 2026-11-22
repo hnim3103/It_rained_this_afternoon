@@ -112,7 +112,7 @@ The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, fram
 | 34 | Wall brick | `9E4F3C` | 40 | Kerb dark grey | `85827B` |
 | 35 | Wall warm grey / concrete pole | `9E978C` | 41 | Tree trunk | `3A2B1F` |
 | 36 | Frame sage | `7C8F68` | 42 | Soil / shop shade | `3E2F25` |
-| 37 | Awning brown | `5E4330` | 43 | House glass navy | `2F4363` |
+| 37 | Awning brown | `5E4330` | 43 | House glass grey navy | `465462` |
 
 The sky swatches set the camera background and fog colours; `WeatherLook` blends clear → overcast → storm with the
 darkness value it already computes. Vehicles reuse sign colours (red, blue, green, yellow) and the window dark.
