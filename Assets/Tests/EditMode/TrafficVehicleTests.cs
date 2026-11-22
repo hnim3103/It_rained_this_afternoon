@@ -41,7 +41,7 @@ namespace ItRained.Tests {
         }
 
         [TestCase("Motorbike", 4)]   // Dream, Wave, Vision, Cub
-        [TestCase("Car", 3)]         // car, taxi, SUV
+        [TestCase("Car", 4)]         // the rainbow and the pink taxi, the blue and the white car
         [TestCase("Bus", 1)]
         public void EachKind_HasItsLooks_AndShowsExactlyOne(string kind, int looks) {
             TrafficVehicle vehicle = Spawn(kind);

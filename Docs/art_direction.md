@@ -21,6 +21,7 @@ comes only from shading (shine on the road, darker values, rain streaks).
   `Street/build_street_kit.py` (road, power pole, wire bundle), `Houses/build_tube_houses.py` (four tube houses),
   `Props/build_street_props.py` (awnings, stools, table, food cart, parked Dream, pots),
   `Traffic/build_traffic_bikes.py` (Dream, Wave, Vision, Cub, riders with and without the poncho),
+  `Traffic/build_traffic_cars.py` (rainbow and pink taxis, blue and white cars, bus),
   `Player/build_player_bike.py` (first-person Dream and Cub fronts, mirrors, speedometer, hands),
   `Sky/build_clouds.py` (six clouds). They author in Unity coordinates through `to_blender()` (measured: Unity =
   Blender (−x, z, −y)), export without materials and give every face the UV of one palette swatch.
@@ -160,8 +161,8 @@ recorded). Status: planned / greybox / final.
 | Street | Road, curb, median, grass, lane lines | 1 kit | made | ours | modelled |
 | Props | Tarp awnings ×2, plastic stools ×2, low table, food cart, parked Dream, pots ×2 | 9 | made | ours | modelled |
 | People | Sheltering pedestrian (one idle pose, two colourways) | 2 | made or CC0 | — | planned |
-| Traffic | Dream, Wave, Vision, Cub; rider plain, poncho blue, poncho yellow | 7 | made | ours | modelled, not in the traffic yet |
-| Traffic | Car, bus | 2 | bought: SimplePoly City | Asset Store EULA | planned |
+| Traffic | Dream, Wave, Vision, Cub; rider plain, poncho blue, poncho yellow | 7 | made | ours | in the traffic |
+| Traffic | Rainbow taxi, pink taxi, blue car, white car, bus | 5 | made | ours | in the traffic |
 | Player | Dream and Cub fronts, mirrors and glass, speedometer face and needle, throttle, hands bare / poncho blue / yellow | 1 kit | made | ours | modelled, not in the scene yet |
 | Sky | Clouds: puffs ×2, banks ×2, storm towers ×2 | 6 | made | ours | in the scene |
 | UI | Wet and embarrassment icons, star, raincoat bar | 4 | made (vector) | ours | planned |
