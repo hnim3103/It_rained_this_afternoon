@@ -77,8 +77,8 @@ namespace ItRained.EditorTools {
             }
             GameObject coatIcon = Image(bars.transform.Find("Embarrassment"), "CoatIcon", coat, new Vector2(0f, 1f), new Vector2(428f, 0f),
                 new Vector2(36f, 36f)).gameObject;
-            // Bottom centre, above the speedometer and between the mirrors (the 21:9 view brings them closest).
-            Place((RectTransform)hint.transform, new Vector2(0.5f, 0.4f), Vector2.zero, new Vector2(600f, 96f));
+            // Bottom centre, under the speedometer as in the reference image (designer, 2026-11-22).
+            Place((RectTransform)hint.transform, new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(600f, 96f));
 
             // The ride's numbers: level and time top left, weather top right (clear of the PerfOverlay), metres bottom right.
             RectTransform ride = Blocks.Stretch(hud.transform, "Ride", Vector2.zero, Vector2.one);

@@ -46,7 +46,7 @@ VISION_BODY = MINT                               # a pastel Vision, white below
 
 EYE_HEIGHT = 1.37                                # the eye above the cockpit's origin (CockpitMount under the camera);
                                                  # 1.37 and a 12 deg downward look frame the reference image
-EYE_PITCH = 12.0                                 # degrees the rider's camera looks down (CameraTuning)
+EYE_PITCH = 15.0                                 # degrees the rider's camera looks down (CameraTuning._pitch)
 BAR_Y, BAR_Z = 1.00, 0.55
 GRIP_IN, GRIP_OUT = 0.235, 0.345                 # grip span along |x|
 THROTTLE_PIVOT = Vector(((GRIP_IN + GRIP_OUT) / 2, BAR_Y, BAR_Z))
@@ -1105,7 +1105,7 @@ def preview(objects, out_dir, bikes):
     eye = (0, EYE_HEIGHT, 0)
     ahead = (0, EYE_HEIGHT, 1)
     down = (0, EYE_HEIGHT - math.tan(math.radians(EYE_PITCH)), 1)
-    views = {"ref70": (eye, down, 70, 16 / 9), "fp70": (eye, ahead, 70, 16 / 9), "fp82": (eye, ahead, 82, 16 / 9), "fp90": (eye, ahead, 90, 16 / 9),
+    views = {"game60": (eye, down, 60, 16 / 9), "game70": (eye, down, 70, 16 / 9), "ref70": (eye, down, 70, 16 / 9), "fp70": (eye, ahead, 70, 16 / 9), "fp82": (eye, ahead, 82, 16 / 9), "fp90": (eye, ahead, 90, 16 / 9),
              "fp90wide": (eye, ahead, 90, 21 / 9), "ext": ((-1.0, 1.55, 1.45), (0, 1.0, 0.5), 40, 16 / 9),
              "ext2": ((0.9, 1.5, -0.4), (0.1, 1.0, 0.55), 45, 16 / 9)}
     configs = [("Bare", bike) for bike in bikes]

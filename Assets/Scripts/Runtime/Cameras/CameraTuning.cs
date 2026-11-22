@@ -5,9 +5,13 @@ namespace ItRained.Cameras {
     [CreateAssetMenu(menuName = "It Rained/Camera Tuning", fileName = "CameraTuning")]
     public sealed class CameraTuning : ScriptableObject {
         [SerializeField, Min(0f), Tooltip("m")] private float _eyeHeight = 1.42f;
-        [SerializeField, Range(30f, 100f), Tooltip("degrees at a standstill")] private float _restFov = 70f;
-        [SerializeField, Range(30f, 100f), Tooltip("degrees at the outer lane's top speed")] private float _fastFov = 82f;
+        [SerializeField, Range(30f, 100f), Tooltip("degrees at a standstill")] private float _restFov = 60f;
+        [SerializeField, Range(30f, 100f), Tooltip("degrees at the outer lane's top speed")] private float _fastFov = 70f;
         [SerializeField, Range(0f, 30f), Tooltip("degrees of lean at full heading")] private float _maxRoll = 8f;
+        [SerializeField, Range(0f, 45f), Tooltip("degrees the rider looks down: the dial in the lower middle third, the road ahead above it")]
+        private float _pitch = 15f;
+        [SerializeField, Range(0f, 45f), Tooltip("degrees the handlebar turns at full heading, round its steering axis")]
+        private float _handlebarTurn = 12f;
         [SerializeField, Min(0f), Tooltip("s to ease FOV and lean")] private float _smoothing = 0.15f;
         [SerializeField, Range(0f, 90f), Tooltip("degrees the throttle grip turns (Phase 2 hands)")] private float _throttleTwist = 25f;
         [SerializeField, Min(0.01f), Tooltip("s for the grip to twist or spring back")] private float _throttleTwistTime = 0.08f;
@@ -50,6 +54,8 @@ namespace ItRained.Cameras {
         public float RestFov => _restFov;
         public float FastFov => _fastFov;
         public float MaxRoll => _maxRoll;
+        public float Pitch => _pitch;
+        public float HandlebarTurn => _handlebarTurn;
         public float Smoothing => _smoothing;
         public float ThrottleTwist => _throttleTwist;
         public float CrashFlashAlpha => _crashFlashAlpha;
