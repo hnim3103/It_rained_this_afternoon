@@ -104,7 +104,7 @@ def main():
     water = bpy.data.materials.new("Water")
     water.use_nodes = True
     water.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.16, 0.17, 1)
-    wet = palette_material(roughness=0.5)   # the road and sidewalk shine in the rain (the game's wet-road shader)
+    wet = palette_material(roughness=float(os.environ.get("WET", "0.3")))   # the road and sidewalk shine in the rain (the game's wet-road shader)
     atlas = palette_material(os.path.join(ROOT, "Assets", "Art", "Textures", "SignAtlas.png"))
 
     tarps = ("Props/AwningTarpBlue", "Props/AwningTarpOrange", "Props/AwningTarpGreen")
@@ -164,17 +164,18 @@ def main():
         cam.location = to_blender(4.3, 1.5, 29.5)   # between two curb trees
         cam.rotation_euler = (math.radians(93), 0, math.radians(24))
         cam.data.angle_y = math.radians(55)
-    else:      # the rider: curb lane, 1.3 m, looking down the street like the reference frame
-        cam.location = to_blender(1.6, 1.3, -6.0)
-        cam.rotation_euler = (math.radians(81), 0, math.radians(180))   # pitched down like the reference
-        cam.data.angle_y = math.radians(60)
+    else:      # the reference frame's camera (the cockpit fit): the rider's eye 1.37 m up, 12 deg down, 70 deg tall;
+        # 1.6 m out, its kerb (2.5-3 m to the right in the reference) and house fronts (6.8 m) land where the reference has them
+        cam.location = to_blender(1.6, 1.37, -6.0)
+        cam.rotation_euler = (math.radians(78), 0, math.radians(180))
+        cam.data.angle_y = math.radians(70)
     cam.data.clip_end = 600
     bpy.context.scene.camera = cam
 
     world = bpy.data.worlds.new("Sky")
     world.use_nodes = True
     nt = world.node_tree
-    sky = (0.92, 0.76, 0.48) if menu else (0.56, 0.61, 0.67)
+    sky = (0.92, 0.76, 0.48) if menu else tuple(float(v) for v in os.environ.get("SKY", "0.37,0.48,0.60").split(","))
     nt.nodes["Background"].inputs["Color"].default_value = sky + (1,)
     nt.nodes["Background"].inputs["Strength"].default_value = 1.0
     for m in bpy.data.materials:   # distance fog fading to the sky's colour (a world volume renders black headless)
@@ -212,6 +213,7 @@ def main():
         scene.view_settings.look = "AgX - Medium High Contrast"
     except TypeError:
         scene.view_settings.view_transform = "Standard"
+    scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "0" if menu else "-0.35"))   # matched to the reference's tones
     scene.render.filepath = out
     bpy.ops.render.render(write_still=True)
     print("PREVIEW wrote", out)
