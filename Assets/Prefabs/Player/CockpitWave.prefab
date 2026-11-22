@@ -455,6 +455,8 @@ MonoBehaviour:
   _speedoSweep: 180
   _throttle: {fileID: 4053391698558011200}
   _throttleAxis: {x: -1, y: 0, z: 0}
+  _handlebar: {fileID: 0}
+  _steerAxis: {x: 0, y: 0.92718387, z: -0.37460658}
   _bareArms:
   - {fileID: 2660306062766757968}
   - {fileID: 6791809483049112507}
@@ -1210,7 +1212,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7592891252627629916}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 1.0356, z: 0.6054}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

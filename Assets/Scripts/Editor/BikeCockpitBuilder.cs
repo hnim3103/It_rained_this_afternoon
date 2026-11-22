@@ -13,26 +13,33 @@ namespace ItRained.EditorTools {
         private const string Models = "Assets/Art/Models/Player";
         private const string DreamDial = "Assets/Art/Materials/SpeedoDial.mat";
 
-        // DIAL_N from build_player_bike.py's printout: every dial lies at the same angle (designer, 2026-11-15).
+        // DIAL_N from build_player_bike.py's printout: the dial's axis; the Cub's face looks up at the rider (CUB_N).
         private static readonly Vector3 NeedleAxis = new Vector3(0f, 0.9659f, -0.2588f);
+        private static readonly Vector3 CubNeedleAxis = new Vector3(0f, 0.866f, -0.5f);
 
-        // Name, the suffix of its models, the suffix of its mirrors, and from the printout its needle pivot and sweep.
-        private static readonly (string name, string models, string mirrors, Vector3 pivot, float sweep)[] Bikes = {
-            ("Dream", "", "", new Vector3(0f, 1.0337f, 0.5981f), 200f),
-            ("Cub", "Cub", "Cub", new Vector3(0f, 1.0447f, 0.609f), 120f),
-            ("Wave", "Wave", "", new Vector3(0f, 1.0356f, 0.6054f), 180f),
-            ("Vision", "Vision", "Vision", new Vector3(0f, 1.0471f, 0.6269f), 240f),
+        // The Cub's steering head (the cockpit brief): the bars turn round an axis through it, its top leaning back 22 deg.
+        private static readonly Vector3 SteeringHead = new Vector3(0f, 0.95f, 0.65f);
+        private static readonly Vector3 SteerAxis = Quaternion.Euler(-22f, 0f, 0f) * Vector3.up;
+
+        // Name, the suffix of its models, the suffix of its mirrors, from the printout its needle pivot, axis and sweep,
+        // and whether its bars turn (it then has a still Apron: PlayerBikeApron<models>).
+        private static readonly (string name, string models, string mirrors, Vector3 pivot, Vector3 axis, float sweep, bool turns)[] Bikes = {
+            ("Dream", "", "", new Vector3(0f, 1.0337f, 0.5981f), NeedleAxis, 200f, false),
+            ("Cub", "Cub", "Cub", new Vector3(0f, 1.0301f, 0.5942f), CubNeedleAxis, 120f, true),
+            ("Wave", "Wave", "", new Vector3(0f, 1.0356f, 0.6054f), NeedleAxis, 180f, false),
+            ("Vision", "Vision", "Vision", new Vector3(0f, 1.0471f, 0.6269f), NeedleAxis, 240f, false),
         };
 
         [MenuItem("It Rained/Art/Build Bike Cockpits")]
         public static void Build() {
             foreach (var bike in Bikes) {
-                Build(bike.name, bike.models, bike.mirrors, bike.pivot, bike.sweep);
+                Build(bike.name, bike.models, bike.mirrors, bike.pivot, bike.axis, bike.sweep, bike.turns);
             }
             AssetDatabase.SaveAssets();
         }
 
-        private static void Build(string name, string models, string mirrors, Vector3 pivot, float sweep) {
+        private static void Build(string name, string models, string mirrors, Vector3 pivot, Vector3 axis, float sweep,
+                                  bool turns) {
             string prefab = $"{Folder}/Cockpit{name}.prefab";
             if (AssetDatabase.LoadAssetAtPath<GameObject>(prefab) == null
                 && !AssetDatabase.CopyAsset($"{Folder}/CockpitDream.prefab", prefab)) {
@@ -42,16 +49,23 @@ namespace ItRained.EditorTools {
             GameObject root = PrefabUtility.LoadPrefabContents(prefab);
             try {
                 root.name = $"Cockpit{name}";   // GameManager and the tests know a cockpit by this name
+                Transform handlebar = turns ? Handlebar(root) : null;
+                if (turns) {
+                    Dress(root, prefab, "Apron", $"PlayerBikeApron{models}", null);
+                }
                 Dress(root, prefab, "Front", $"PlayerBikeFront{models}", null);
                 Dress(root, prefab, "SpeedoFace", $"PlayerSpeedoFace{models}", dial);
-                Dress(root, prefab, "Needle", $"PlayerSpeedoNeedle{models}", null).SetLocalPositionAndRotation(pivot, Quaternion.identity);
+                Transform needle = Dress(root, prefab, "Needle", $"PlayerSpeedoNeedle{models}", null);
+                needle.SetPositionAndRotation(root.transform.TransformPoint(pivot), root.transform.rotation);
                 foreach (string side in new[] { "L", "R" }) {
                     Dress(root, prefab, $"Mirror{side}", $"PlayerMirror{mirrors}{side}", null);
                     Dress(root, prefab, $"MirrorGlass{side}", $"PlayerMirrorGlass{mirrors}{side}", null);
                 }
 
                 var cockpit = new SerializedObject(root.GetComponent<Cockpit>());
-                cockpit.FindProperty("_needleAxis").vector3Value = NeedleAxis;
+                cockpit.FindProperty("_needleAxis").vector3Value = axis;   // the handlebar does not rotate at rest
+                cockpit.FindProperty("_handlebar").objectReferenceValue = handlebar;
+                cockpit.FindProperty("_steerAxis").vector3Value = SteerAxis;
                 cockpit.FindProperty("_speedoSweep").floatValue = sweep;
                 cockpit.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(root, prefab);
@@ -61,8 +75,45 @@ namespace ItRained.EditorTools {
             Debug.Log($"{prefab}: front, speedometer ({sweep}°) and mirrors of the {name}");
         }
 
+        // Every part but the still Apron moves under a Handlebar pivot at the steering head (the cockpit brief). The pivot
+        // has no rotation, so the parts keep their axes; Cockpit turns it round SteerAxis.
+        private static Transform Handlebar(GameObject root) {
+            Transform handlebar = root.transform.Find("Handlebar");
+            if (handlebar == null) {
+                handlebar = new GameObject("Handlebar").transform;
+                handlebar.SetParent(root.transform, false);
+                handlebar.localPosition = SteeringHead;
+                var parts = new System.Collections.Generic.List<Transform>();
+                foreach (Transform child in root.transform) {
+                    if (child != handlebar) {
+                        parts.Add(child);
+                    }
+                }
+                foreach (Transform part in parts) {
+                    part.SetParent(handlebar, true);
+                }
+            }
+            if (Find(root.transform, "Apron") == null) {
+                Transform front = Find(root.transform, "Front");
+                var apron = Object.Instantiate(front.gameObject, root.transform).transform;   // same material and layer
+                apron.name = "Apron";
+                apron.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                apron.localScale = front.lossyScale;
+            }
+            return handlebar;
+        }
+
+        private static Transform Find(Transform root, string name) {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) {
+                if (child.name == name) {
+                    return child;
+                }
+            }
+            return null;
+        }
+
         private static Transform Dress(GameObject root, string prefab, string child, string model, Material material) {
-            Transform part = root.transform.Find(child);
+            Transform part = Find(root.transform, child);
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{Models}/{model}.fbx");
             if (part == null || mesh == null) {
                 throw new System.InvalidOperationException($"{prefab}: missing child {child} or mesh {model}");

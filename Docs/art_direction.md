@@ -87,6 +87,18 @@ magenta so a wrong UV shows at once. Point filter, no mipmaps, uncompressed, sRG
 | 14 | Plastic stool red | `C8312A` | 30 | Raincoat yellow | `F5C518` |
 | 15 | Wood brown | `7A5233` | 31 | Skin | `C98E6B` |
 
+The player's cockpit (swatches 48–59; 32–47 are kept for the streets): colours sampled from the reference image
+`Docs/references/reference_hud.jpg` (designer, 2026-11-22).
+
+| # | Role | Hex | # | Role | Hex |
+|---|---|---|---|---|---|
+| 48 | Cub body navy | `2A4866` | 54 | Horn button yellow | `C9A21A` |
+| 49 | Dial cream | `E9DFC4` | 55 | Lamp orange | `E0974F` |
+| 50 | Bezel silver | `B9BDC1` | 56 | Mirror stalk grey | `9AA1A7` |
+| 51 | Needle and odometer ink | `232323` | 57 | Rider skin | `D4AD8C` |
+| 52 | Switch housing grey | `8C959D` | 58 | Rider raincoat blue | `3D78B8` |
+| 53 | Rubber and switch black | `1F2123` | 59 | Leg shield cream | `D8CDB0` |
+
 The sky swatches set the camera background and fog colours; `WeatherLook` blends clear → overcast → storm with the
 darkness value it already computes. Vehicles reuse sign colours (red, blue, green, yellow) and the window dark.
 

@@ -1,5 +1,5 @@
 """Render the instrument cluster's face texture (Assets/Art/Textures/SpeedoDial.png, 512 x 366), or with `-- --cub`
-the Super Cub's (SpeedoDialCub.png, 512 x 335), `-- --wave` the Wave's (SpeedoDialWave.png, 512 x 296) or
+the Cub's (SpeedoDialCub.png, 512 x 512), `-- --wave` the Wave's (SpeedoDialWave.png, 512 x 296) or
 `-- --vision` the Vision's (SpeedoDialVision.png, 512 x 410).
 
 Run headless:
@@ -12,9 +12,9 @@ y -1.43..1.43, +Y = image top), which build_player_bike.py maps onto the face me
 (FACE_W x FACE_H there).
 Scale: 0..120 km/h over 200 deg clockwise about PIVOT; angle from up = -100 + v * 200 / 120. Keep PIVOT and the
 sweep equal to DIAL_PIVOT_UV in build_player_bike.py and CockpitDream's Cockpit._speedoSweep.
-The Cub's face is the small TV-shaped window of a Super Cub (the designer's photo from the seat): black, the numbers
-in an arc across the top, a white odometer strip under the pivot, over a 4 x 2.6 rectangle. 0..120 km/h over 120 deg
-about its pivot (CUB_PIVOT_UV and CUB_SWEEP in build_player_bike.py, CockpitCub's Cockpit._speedoSweep).
+The Cub's face is the designer's reference dial (Docs/references/reference_hud.jpg): round and cream, black ticks
+round the pivot in its middle, a small black odometer under it, over a 4 x 4 square. 0..120 km/h over 120 deg about
+the middle (CUB_SWEEP in build_player_bike.py, CockpitCub's Cockpit._speedoSweep).
 The Wave's is a black fan over a 4 x 2.31 rectangle: a sweeping 0..120 km/h scale over 180 deg, the odometer inside
 the arc, the fuel gauge and the lamps low in the corners (WAVE_PIVOT_UV, WAVE_SWEEP). The Vision's is a round dial
 over a 4 x 3.2 rectangle: 0..120 km/h over 240 deg round a pivot above the middle, a small LCD window (odometer and
@@ -33,9 +33,9 @@ FONTS = ["C:/Windows/Fonts/ARIALNB.TTF",                       # Arial Narrow Bo
          "/usr/share/fonts/urw-base35/NimbusSansNarrow-Bold.otf",  # its metric twin on Linux
          "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), "")         # else Blender's default font
-PIVOT = {"": (0.0, -0.55), "cub": (0.0, -0.45), "wave": (0.0, -0.45), "vision": (0.0, 0.15)}[BIKE]   # the needle's pivot
+PIVOT = {"": (0.0, -0.55), "cub": (0.0, 0.0), "wave": (0.0, -0.45), "vision": (0.0, 0.15)}[BIKE]   # the needle's pivot
 SWEEP = {"": 200.0, "cub": 120.0, "wave": 180.0, "vision": 240.0}[BIKE]   # degrees from 0 to 120 km/h
-SIZE = {"": (512, 366), "cub": (512, 335), "wave": (512, 296), "vision": (512, 410)}[BIKE]
+SIZE = {"": (512, 366), "cub": (512, 512), "wave": (512, 296), "vision": (512, 410)}[BIKE]
 
 
 def lin(hex_rgb):
@@ -176,25 +176,10 @@ def dream():
 
 
 def cub():
-    """The Super Cub's speedometer: black, the scale in an arc across the top, the odometer strip under the pivot."""
-    rect("bg", 0, 0, 4.2, 3.0, 0.0, BG)
-    arc_band("scale", 1.33, 1.36, angle(0), angle(120), 0.02, WHITE, seg=96)
-    for v in range(0, 121, 5):
-        if v % 20 == 0:
-            tick(angle(v), 1.36, 1.60, 0.06, WHITE)
-        else:
-            tick(angle(v), 1.36, 1.50 if v % 10 == 0 else 1.44, 0.035, WHITE)
-    for v in range(0, 121, 20):
-        x, y, _ = polar(1.08, angle(v), 0)
-        text(str(v), x, y, 0.28, WHITE)
-    text("km/h", PIVOT[0], PIVOT[1] + 0.62, 0.15, GREY)
-    # odometer: a white strip of five cells with black digits
-    ox, oy = PIVOT[0], PIVOT[1] - 0.48
-    rect("odo_bg", ox, oy, 1.02, 0.30, 0.02, WHITE)
-    for i, d in enumerate("03817"):
-        cx = ox - 0.4 + i * 0.2
-        rect(f"odo_line_{i}", cx + 0.1, oy, 0.012, 0.30, 0.025, GREY)
-        text(d, cx, oy, 0.24, BG)
+    """The reference's dial (zoomed, 2026-11-22): a plain cream face, no ticks or numbers. The odometer window is a
+    quad in the model (the cockpit brief)."""
+    CREAM = "E9DFC4"   # the reference's dial (palette 49)
+    arc_band("bg", 0.0, 2.1, 0, 2 * math.pi, 0.0, CREAM, seg=64)
 
 
 def wave():

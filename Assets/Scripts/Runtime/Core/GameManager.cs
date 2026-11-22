@@ -133,9 +133,23 @@ namespace ItRained.Core {
             _director.UseBike(_cockpit.gameObject, bike.Id);
             int colour = _progress.BikeColour;
             if (colour >= 0) {
-                Paint(_cockpit.transform.Find("Front").gameObject, bike.CockpitBody, colour);
+                foreach (string part in new[] { "Front", "Apron" }) {   // Apron: the still leg shield of a bike whose bars turn
+                    Transform found = Deep(_cockpit.transform, part);
+                    if (found != null) {
+                        Paint(found.gameObject, bike.CockpitBody, colour);
+                    }
+                }
                 Paint(_director.StandInLook, bike.StandInBody, colour);
             }
+        }
+
+        private static Transform Deep(Transform root, string name) {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) {
+                if (child.name == name) {
+                    return child;
+                }
+            }
+            return null;
         }
 
         private static void Paint(GameObject part, int body, int colour) {
@@ -214,7 +228,9 @@ namespace ItRained.Core {
             else {
                 _camera.Apply(_bike.Motion, dt);
             }
-            _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn);
+            // heading + is a left turn (BikeController); the bars turn right for a positive share
+            _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn,
+                -_bike.Motion.Heading / _tuning.Bike.MaxHeading);
             _weatherView.Apply(_weather.Machine, dt);
             _clouds.Apply(_weather.Machine, _bike.Motion.Distance, dt);
             _raincoatBar.Apply(_raincoat.Change);
