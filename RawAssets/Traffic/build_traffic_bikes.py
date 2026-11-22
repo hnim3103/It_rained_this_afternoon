@@ -5,7 +5,8 @@ Run headless from the repository root:
         --python RawAssets/Traffic/build_traffic_bikes.py [-- --preview <png dir>]
 
 Writes RawAssets/Traffic/TrafficBikes.blend and Assets/Art/Models/Traffic/<Name>.fbx: the bikes TrafficDream,
-TrafficWave, TrafficVision and TrafficCub (Vietnam's everyday Hondas, one seat height), and the riders TrafficRider,
+TrafficWave, TrafficVision and TrafficCub (Vietnam's everyday Hondas, one seat height), TrafficCubParked (the Cub on
+its centre stand, for the menu and the street), and the riders TrafficRider,
 TrafficRiderRaincoatBlue, TrafficRiderRaincoatYellow and TrafficRiderRaincoatGreen (a ride-hailing driver's uniform: a generic
 green, no company's name or logo) that sit on any of them. All share one pivot: the centre of the bike's footprint at
 road level, the bike travelling toward Unity +Z. Same conventions as RawAssets/Street/build_street_kit.py: coordinates
@@ -14,7 +15,6 @@ Assets/Art/Textures/Palette.png. With --preview, also renders previews with a pr
 """
 import math
 import os
-import random
 import sys
 
 import bmesh
@@ -43,11 +43,12 @@ def to_blender(p):
 
 # ---------------------------------------------------------------- primitives (temporary bmeshes, Unity coordinates)
 
-def bevel(bm, width, min_angle=35.0):
-    """Chamfers the hard edges (faces meeting at more than min_angle degrees) with one segment."""
+def bevel(bm, width, min_angle=35.0, segments=2):
+    """Rounds the hard edges (faces meeting at more than min_angle degrees) with two segments (more for the cars'
+    rounder bodies): the reference's smooth low-poly look."""
     edges = [e for e in bm.edges if len(e.link_faces) == 2 and math.degrees(e.calc_face_angle(0)) > min_angle]
     if edges:
-        bmesh.ops.bevel(bm, geom=edges, offset=width, offset_type="OFFSET", segments=1, profile=0.5,
+        bmesh.ops.bevel(bm, geom=edges, offset=width, offset_type="OFFSET", segments=segments, profile=0.5,
                         affect="EDGES", clamp_overlap=True)
     return bm
 
@@ -178,7 +179,8 @@ class Model:
             for f in part.faces:
                 verts = [vmap[v] for v in f.verts]
                 nf = self.bm.faces.new(list(reversed(verts)) if copy else verts)
-                nf[self.col] = colour
+                # a callable paints by the part's own face (centre, normal): panels of one shell in several colours
+                nf[self.col] = colour(f.calc_center_median(), f.normal) if callable(colour) else colour
         part.free()
 
     def build(self):
@@ -206,7 +208,6 @@ class Model:
 
 REAR_Z, FRONT_Z = -0.62, 0.66
 SEAT_TOP = 0.885   # every bike seats the shared riders at this height
-MINT = 2
 PLASTIC_RED = 14
 
 
@@ -214,7 +215,8 @@ def chassis(m, wheel_r=0.28, floorboard=False, tunnel_colour=TYRE):
     """What the four bikes share: wheels, fork, handlebar and mirrors, engine and exhaust, rear suspension, the
     tail light and number plate, and where the rider's feet rest (pegs, or a scooter floorboard)."""
     for z in (REAR_Z, FRONT_Z):
-        m.add(cylinder_x((0, wheel_r, z), wheel_r, 0.10, 12, chamfer=0.03), TYRE)
+        # 0.10 wide: the rims (0.104) stand proud of the tyre's sides, or the chrome spokes vanish inside it
+        m.add(cylinder_x((0, wheel_r, z), wheel_r, 0.10, 16, chamfer=0.04), TYRE)
         m.add(cylinder_x((0, wheel_r, z), wheel_r * 0.6, 0.106, 8), DARK)
     for x in (-0.075, 0.075):
         m.add(loft([((x, wheel_r, FRONT_Z), 0.03, 0.03), ((x, 0.85, 0.40), 0.026, 0.026)], 5), METAL)
@@ -240,25 +242,26 @@ def chassis(m, wheel_r=0.28, floorboard=False, tunnel_colour=TYRE):
     m.add(loft([((0.09, 0.28, -0.36), 0.03, 0.04), ((0.09, wheel_r, REAR_Z), 0.025, 0.03)], 4), DARK, mirror_x=True)
     m.add(loft([((0.11, wheel_r + 0.02, REAR_Z), 0.025, 0.025), ((0.12, 0.66, -0.72), 0.03, 0.03)], 5), DARK,
           mirror_x=True)
-    # Tail: dark housing, red lens, amber indicators, mudguard with the number plate.
-    m.add(box((-0.11, 0.63, -1.005), (0.11, 0.73, -0.94), 0.015), GLASS)
-    m.add(box((-0.08, 0.65, -1.015), (0.08, 0.71, -1.0)), RED)
-    m.add(box((0.12, 0.64, -0.99), (0.18, 0.68, -0.95)), YELLOW, mirror_x=True)
+    # Tail: as the reference's, a big red lens in a silver rim under the seat's end (0.69-0.81 m), small amber
+    # indicators, the mudguard with the number plate up at 0.52-0.62 m
+    m.add(box((-0.13, 0.68, -1.005), (0.13, 0.80, -0.94), 0.015), METAL)
+    m.add(box((-0.11, 0.70, -1.015), (0.11, 0.78, -1.0)), RED)
+    m.add(box((0.14, 0.71, -0.99), (0.19, 0.75, -0.95)), YELLOW, mirror_x=True)
     m.add(profile([(-0.90, 0.36), (-0.97, 0.36), (-0.99, 0.62), (-0.92, 0.62)], lambda z, y: 0.07), DARK)
-    m.add(box((-0.10, 0.39, -1.0), (0.10, 0.53, -0.985)), WHITE)
+    m.add(box((-0.10, 0.52, -1.0), (0.10, 0.62, -0.985)), WHITE)
     m.add(profile(arc_zy((REAR_Z, wheel_r), wheel_r + 0.03, wheel_r + 0.055, 95, 165, 4), lambda z, y: 0.06),
           DARK)   # rear hugger
 
 
-def seat(m, flat=False):
+def seat(m, flat=False, colour=TYRE):
     pts = ([(-0.13, 0.78), (-0.18, SEAT_TOP - 0.01), (-0.88, SEAT_TOP), (-0.93, 0.80)] if flat else
            [(-0.13, 0.78), (-0.19, 0.86), (-0.30, SEAT_TOP), (-0.58, SEAT_TOP - 0.01), (-0.70, SEAT_TOP + 0.015),
             (-0.86, SEAT_TOP), (-0.91, 0.80)])
-    m.add(profile(pts, lambda z, y: 0.155 - 0.04 * max(0.0, (-z - 0.6) / 0.3), 0.025), TYRE)
+    m.add(profile(pts, lambda z, y: 0.155 - 0.04 * max(0.0, (-z - 0.6) / 0.3), 0.045), colour)
 
 
 def front_fender(m, colour, wheel_r, a0, a1, half_w=0.065):
-    m.add(profile(arc_zy((FRONT_Z, wheel_r), wheel_r + 0.025, wheel_r + 0.06, a0, a1, 6), lambda z, y: half_w),
+    m.add(profile(arc_zy((FRONT_Z, wheel_r), wheel_r + 0.025, wheel_r + 0.06, a0, a1, 6), lambda z, y: half_w, 0.012),
           colour)
 
 
@@ -307,13 +310,13 @@ def dream():
         m.add(loft([((x, 0.62, 0.47), 0.034, 0.03), ((x, 0.86, 0.40), 0.036, 0.032)], 6), BROWN)
     shield = [(0.16, 0.30), (0.42, 0.38), (0.46, 0.60), (0.46, 0.90), (0.42, 0.97), (0.26, 0.97), (0.24, 0.70),
               (0.15, 0.44)]
-    m.add(profile(shield, lambda z, y: 0.23, 0.02), BROWN)
+    m.add(profile(shield, lambda z, y: 0.23, 0.05), BROWN)
     m.add(box((-0.235, 0.84, 0.455), (0.235, 0.86, 0.468)), METAL)             # chrome strip across the shield
     m.add(box((-0.06, 0.70, 0.458), (0.06, 0.74, 0.468)), METAL)               # the badge
     m.add(box((-0.20, 0.30, 0.43), (0.20, 0.36, 0.47), 0.01), DARK)            # the shield's lower lip
     # the cowl: brown below, a black top where the speedometer sits, the square headlight in a chrome frame
     cowl = [(0.26, 0.98), (0.50, 0.98), (0.53, 1.04), (0.51, 1.10), (0.30, 1.10), (0.24, 1.05)]
-    m.add(profile(cowl, lambda z, y: 0.15, 0.015), BROWN)
+    m.add(profile(cowl, lambda z, y: 0.15, 0.035), BROWN)
     m.add(profile([(0.28, 1.095), (0.50, 1.095), (0.49, 1.125), (0.31, 1.13)], lambda z, y: 0.13, 0.01), TYRE)
     m.add(box((-0.10, 0.995, 0.525), (0.10, 1.085, 0.545), 0.008), METAL)
     m.add(box((-0.085, 1.005, 0.54), (0.085, 1.075, 0.552)), CREAM)
@@ -321,7 +324,7 @@ def dream():
     m.add(box((0.16, 1.03, 0.495), (0.20, 1.06, 0.51)), YELLOW, mirror_x=True)
     rear = [(-0.10, 0.50), (-0.30, 0.44), (-0.42, 0.46), (-0.80, 0.55), (-0.97, 0.60), (-0.97, 0.77),
             (-0.20, 0.79), (-0.12, 0.66)]
-    m.add(profile(rear, rear_taper(0.18, 0.13), 0.012), BROWN)
+    m.add(profile(rear, rear_taper(0.18, 0.13), 0.035), BROWN)
     side = [(-0.24, 0.54), (-0.50, 0.57), (-0.50, 0.74), (-0.24, 0.74)]
     m.add(profile(side, lambda z, y: rear_taper(0.18, 0.13)(z, y) + 0.008), DARK)   # black side covers
     m.add(profile([(-0.30, 0.64), (-0.44, 0.645), (-0.44, 0.665), (-0.30, 0.66)],
@@ -333,7 +336,6 @@ def dream():
     m.add(box((0.15, 0.62, -0.99), (0.17, 0.82, -0.95)), METAL, mirror_x=True)
     m.add(loft([((0.165, 0.84, -0.80), 0.012, 0.012), ((0.165, 0.86, -0.55), 0.012, 0.012),
                 ((0.13, 0.80, -0.48), 0.012, 0.012)], 4), METAL, mirror_x=True)               # grab rail
-    m.add(box((-0.07, 0.62, -0.985), (0.07, 0.66, -0.94)), METAL)                             # square tail lamp rim
     return m.build()
 
 
@@ -350,7 +352,7 @@ def wave():
     shield = [(0.17, 0.30), (0.40, 0.40), (0.50, 0.60), (0.49, 0.85), (0.40, 0.95), (0.27, 0.94), (0.22, 0.72),
               (0.15, 0.44)]
     shield_w = lambda z, y: max(0.11, 0.22 - 0.30 * (z - 0.17))
-    m.add(profile(shield, shield_w, 0.02), PLASTIC_RED)
+    m.add(profile(shield, shield_w, 0.045), PLASTIC_RED)
     # the front cowl: a pointed red mask over the top of the shield, a white stripe down each side
     mask = [(0.36, 0.86), (0.53, 0.90), (0.56, 0.97), (0.44, 0.995), (0.30, 0.98)]
     m.add(profile(mask, lambda z, y: 0.10 + 0.25 * max(0.0, 0.5 - z), 0.012), PLASTIC_RED)
@@ -358,7 +360,7 @@ def wave():
           WHITE)                                                                          # sticker down the shield
     # the handlebar cowl: angular, its nose a point, the headlight a trapezium in the nose
     cowl = [(0.24, 1.0), (0.42, 0.99), (0.58, 1.03), (0.55, 1.08), (0.36, 1.125), (0.24, 1.08)]
-    m.add(profile(cowl, lambda z, y: max(0.04, 0.17 - 0.42 * max(0.0, z - 0.32)), 0.01), TYRE)
+    m.add(profile(cowl, lambda z, y: max(0.04, 0.17 - 0.42 * max(0.0, z - 0.32)), 0.025), TYRE)
     m.add(profile([(0.25, 1.06), (0.40, 1.10), (0.40, 1.115), (0.25, 1.075)], lambda z, y: 0.172), PLASTIC_RED)
     lamp = rotate(box((-0.075, 1.025, 0.47), (0.075, 1.07, 0.54)), (0, 1.045, 0.5), "X", -18)
     m.add(lamp, CREAM)
@@ -367,13 +369,13 @@ def wave():
                      "Y", s * 40), ORANGE)
     rear = [(-0.10, 0.50), (-0.25, 0.42), (-0.42, 0.44), (-0.56, 0.52), (-0.80, 0.60), (-1.0, 0.70), (-1.03, 0.78),
             (-0.88, 0.80), (-0.20, 0.79), (-0.12, 0.66)]
-    m.add(profile(rear, rear_taper(0.18, 0.08), 0.02), PLASTIC_RED)
+    m.add(profile(rear, rear_taper(0.18, 0.08), 0.04), PLASTIC_RED)
     side = [(-0.20, 0.52), (-0.40, 0.48), (-0.40, 0.64), (-0.22, 0.70)]
     m.add(profile(side, lambda z, y: rear_taper(0.18, 0.08)(z, y) + 0.006), TYRE)     # black side panel
     for (y0, y1), colour in (((0.54, 0.61), WHITE), ((0.625, 0.655), TYRE)):         # the sticker stripes
-        stripe = [(-0.22, y0), (-0.97, y0 + 0.13), (-0.97, y1 + 0.13), (-0.22, y1)]
+        stripe = [(-0.22, y0), (-0.9, y0 + 0.12), (-0.9, y1 + 0.12), (-0.22, y1)]
         m.add(profile(stripe, lambda z, y: rear_taper(0.18, 0.08)(z, y) + 0.008), colour)
-    m.add(box((-0.06, 0.70, -1.035), (0.06, 0.75, -1.0)), RED)                         # tail lamp in the tip
+    m.add(box((-0.10, 0.70, -1.035), (0.10, 0.78, -1.0)), RED)                         # tail lamp in the tip
     seat(m)
     m.add(loft([((0.15, 0.82, -0.86), 0.012, 0.012), ((0.16, 0.84, -0.62), 0.012, 0.012),
                 ((0.14, 0.80, -0.52), 0.012, 0.012)], 4), TYRE, mirror_x=True)               # black grab rail
@@ -382,36 +384,33 @@ def wave():
 
 
 def vision():
-    """Honda Vision: a step-through scooter in two tones (pastel body, white lower panels). A big smooth front apron
-    with a white V down its face and amber signals at its top corners; a rounded handlebar cover with a wide
-    headlight; a flat floorboard with white skirts; small silver cast wheels and a front disc; the engine and
+    """Honda Vision: a step-through scooter, all red like the reference view's (reference_hud.jpg, 2026-11-22). A big
+    smooth front apron with amber signals at its top corners; a rounded handlebar cover with a wide
+    headlight; a flat floorboard; small silver cast wheels and a front disc; the engine and
     belt case hidden under a high rounded rear body; a stepped seat and a silver grab rail."""
     m = Model("TrafficVision")
     wheel_r = 0.25
     chassis(m, wheel_r, floorboard=True)
     cast_rims(m, wheel_r, METAL, 6)
     front_disc(m, wheel_r)
-    front_fender(m, MINT, wheel_r, 15, 135, 0.07)
+    front_fender(m, PLASTIC_RED, wheel_r, -5, 140, 0.085)   # a big mudguard sweeping low at the front
     apron = [(0.18, 0.32), (0.40, 0.36), (0.53, 0.56), (0.55, 0.80), (0.46, 0.99), (0.28, 0.98), (0.23, 0.70),
              (0.19, 0.42)]
-    m.add(profile(apron, lambda z, y: max(0.11, 0.26 - 0.34 * (z - 0.18)), 0.04), MINT)
-    m.add(profile([(0.40, 0.40), (0.545, 0.60), (0.56, 0.80), (0.48, 0.96), (0.47, 0.80), (0.45, 0.60)],
-                  lambda z, y: 0.045 + 0.05 * max(0.0, y - 0.6)), WHITE)            # the white V down the face
+    # rounded like the reference's scooter: a shield narrowing toward the floor, its edges bevelled in three steps
+    apron = profile(apron, lambda z, y: max(0.11, 0.26 - 0.34 * (z - 0.18)) * (0.65 + 0.35 * min(1.0, (y - 0.32) / 0.5)))
+    m.add(bevel(apron, 0.09, segments=3), PLASTIC_RED)
     m.add(box((0.15, 0.86, 0.40), (0.20, 0.90, 0.46), 0.01), ORANGE, mirror_x=True)   # signals in the apron
     # handlebar cover: rounded, the wide headlight in its front, dark at the back
     m.add(loft([((0, 1.06, 0.24), 0.12, 0.06), ((0, 1.07, 0.32), 0.18, 0.075), ((0, 1.07, 0.44), 0.17, 0.07),
-                ((0, 1.05, 0.54), 0.11, 0.05), ((0, 1.04, 0.58), 0.0, 0.0)], 10, ref=(1, 0, 0)), MINT)
+                ((0, 1.05, 0.54), 0.11, 0.05), ((0, 1.04, 0.58), 0.0, 0.0)], 10, ref=(1, 0, 0)), PLASTIC_RED)
     m.add(loft([((0, 1.035, 0.50), 0.10, 0.025), ((0, 1.035, 0.565), 0.05, 0.02)], 8, ref=(1, 0, 0)), CREAM)
     m.add(loft([((0, 1.05, 0.22), 0.11, 0.05), ((0, 1.06, 0.26), 0.15, 0.06)], 8, ref=(1, 0, 0)), DARK)
     # floorboard skirts and the rear body over the engine
-    m.add(profile([(-0.18, 0.22), (0.24, 0.24), (0.26, 0.34), (-0.18, 0.34)], lambda z, y: 0.185, 0.015), WHITE)
+    m.add(profile([(-0.18, 0.22), (0.24, 0.24), (0.26, 0.34), (-0.18, 0.34)], lambda z, y: 0.185, 0.015), PLASTIC_RED)
     body = [(-0.14, 0.34), (-0.40, 0.32), (-0.62, 0.40), (-0.88, 0.52), (-1.02, 0.66), (-1.0, 0.76), (-0.88, 0.80),
             (-0.20, 0.79), (-0.15, 0.62)]
-    m.add(profile(body, rear_taper(0.21, 0.11), 0.045), MINT)
-    lower = [(-0.16, 0.36), (-0.40, 0.34), (-0.62, 0.42), (-0.86, 0.53), (-0.86, 0.58), (-0.60, 0.50), (-0.40, 0.46),
-             (-0.17, 0.50)]
-    m.add(profile(lower, lambda z, y: rear_taper(0.21, 0.11)(z, y) + 0.006), WHITE)   # the white lower panel
-    m.add(box((-0.07, 0.68, -1.035), (0.07, 0.74, -1.0)), RED)                        # tail lamp
+    m.add(bevel(profile(body, rear_taper(0.21, 0.11)), 0.09, segments=3), PLASTIC_RED)
+    m.add(box((-0.10, 0.70, -1.035), (0.10, 0.78, -1.0)), RED)                        # tail lamp
     m.add(box((-0.17, 0.18, -0.62), (-0.10, 0.36, -0.06), 0.02), DARK)                # belt case on the left
     seat(m)
     m.add(loft([((0.16, 0.83, -0.92), 0.013, 0.013), ((0.17, 0.85, -0.66), 0.013, 0.013),
@@ -419,12 +418,14 @@ def vision():
     return m.build()
 
 
-def cub():
-    """Honda Super Cub as it runs in Vietnam (the designer's side photo, 2026-11-13): navy pressed-steel frame, rear
-    body, handlebar cover, leading-link fork and deep front fender; a big cream leg shield wrapping the front; a
-    round headlight in the cover with orange indicators on chrome stalks; a long black bench seat over a chrome
-    rack; chrome spoked rims and rear shocks; the small engine bare under the step-through, a black chain cover."""
-    m = Model("TrafficCub")
+def cub(parked=False):
+    """Honda Super Cub as the menu reference shows it (reference_menu.jpg, designer 2026-11-22; before, the designer's
+    side photo of 2026-11-13): navy pressed-steel frame, rear body, handlebar cover, leading-link fork and a slim
+    navy front fender; a wide cream leg shield wrapping the front; a round headlight in the cover with orange
+    indicators on chrome stalks; a long brown bench seat over a chrome rack, a cream oval side cover under it;
+    chrome spoked rims and rear shocks; a cream engine under the step-through, a navy chain case. `parked` (the
+    menu's and the street's TrafficCubParked) puts the centre stand down."""
+    m = Model("TrafficCubParked" if parked else "TrafficCub")
     chassis(m, tunnel_colour=NAVY)
     for z in (REAR_Z, FRONT_Z):   # chrome rims round the dark hub disc, eight spokes and a chrome hub
         m.add(cylinder_x((0, 0.28, z), 0.20, 0.104, 12), METAL)
@@ -432,54 +433,66 @@ def cub():
             m.add(rotate(box((-0.054, 0.28 - 0.004, z - 0.165), (0.054, 0.28 + 0.004, z + 0.165)), (0, 0.28, z),
                          "X", a), METAL)
         m.add(cylinder_x((0, 0.28, z), 0.05, 0.11, 8), METAL)
-    front_fender(m, NAVY, 0.28, 0, 160, 0.08)
+    front_fender(m, NAVY, 0.28, 30, 150, 0.06)
     for x in (-0.075, 0.075):     # leading-link fork: pressed-steel legs, the links reaching forward to the axle
         m.add(loft([((x, 0.40, 0.55), 0.032, 0.022), ((x, 0.95, 0.42), 0.036, 0.024)], 6), NAVY)
         m.add(loft([((x * 1.1, 0.36, 0.56), 0.022, 0.018), ((x * 1.1, 0.28, FRONT_Z), 0.02, 0.016)], 5), DARK)
     shield = profile([(0.24, 0.36), (0.30, 0.36), (0.34, 0.70), (0.30, 0.96), (0.25, 0.96), (0.28, 0.70)],
-                     lambda z, y: 0.27 if y < 0.9 else 0.21, 0.012)
+                     lambda z, y: 0.31 if y < 0.9 else 0.24, 0.012)
     for v in shield.verts:   # curve the shield back around the knees
         v.co.z -= 2.2 * v.co.x * v.co.x
     m.add(shield, CREAM)
     spine = [(0.30, 0.86), (0.40, 0.95), (0.40, 0.80), (0.20, 0.52), (-0.12, 0.44), (-0.14, 0.62), (0.10, 0.62)]
-    m.add(profile(spine, lambda z, y: 0.07), NAVY)
-    # the engine bare under the step-through: a cylinder pointing forward with a few fins
-    m.add(loft([((0, 0.26, -0.02), 0.07, 0.065), ((0, 0.25, 0.20), 0.06, 0.055)], 8), METAL)
+    m.add(profile(spine, lambda z, y: 0.07, 0.025), NAVY)
+    # the engine under the step-through, cream like the menu reference's: a cylinder pointing forward with a few
+    # fins, and a cream crankcase over the chassis' dark one
+    m.add(loft([((0, 0.26, -0.02), 0.07, 0.065), ((0, 0.25, 0.20), 0.06, 0.055)], 8), CREAM)
     for k in range(3):
         m.add(loft([((0, 0.255, 0.06 + 0.05 * k), 0.08, 0.075), ((0, 0.255, 0.075 + 0.05 * k), 0.08, 0.075)], 8),
-              DARK)
-    m.add(box((-0.13, 0.22, -0.62), (-0.085, 0.34, -0.12), 0.012), TYRE)          # chain cover, left
-    m.add(loft([((-0.10, 0.16, -0.10), 0.012, 0.012), ((-0.12, 0.14, -0.40), 0.01, 0.01)], 4), METAL)   # stand, up
+              CREAM)
+    m.add(box((-0.14, 0.16, -0.45), (0.14, 0.40, -0.03), 0.04), CREAM)
+    m.add(box((-0.15, 0.22, -0.62), (-0.10, 0.34, -0.12), 0.02), NAVY)            # chain case, left
+    m.add(cylinder_x((-0.155, 0.28, REAR_Z), 0.035, 0.02, 8), METAL)              # its chrome end at the axle
+    if parked:   # centre stand down: two splayed black legs from under the engine to the ground, a foot bar
+        for x in (-0.1, 0.1):
+            m.add(loft([((x, 0.20, -0.22), 0.016, 0.016), ((x * 1.3, 0.01, -0.08), 0.016, 0.016)], 4), TYRE)
+        m.add(loft([((-0.13, 0.02, -0.09), 0.012, 0.012), ((0.13, 0.02, -0.09), 0.012, 0.012)], 4, ref=(0, 1, 0)),
+              TYRE)
+    else:
+        m.add(loft([((-0.10, 0.16, -0.10), 0.012, 0.012), ((-0.12, 0.14, -0.40), 0.01, 0.01)], 4), METAL)  # stand up
     nacelle = [(0.28, 0.99), (0.45, 0.98), (0.50, 1.04), (0.46, 1.11), (0.32, 1.12), (0.26, 1.06)]
-    m.add(profile(nacelle, lambda z, y: 0.12, 0.02), NAVY)
+    m.add(profile(nacelle, lambda z, y: 0.12, 0.04), NAVY)
     m.add(loft([((0, 1.04, 0.47), 0.085, 0.085), ((0, 1.04, 0.53), 0.085, 0.085)], 8, ref=(1, 0, 0)), METAL)
     m.add(loft([((0, 1.04, 0.53), 0.07, 0.07), ((0, 1.04, 0.54), 0.07, 0.07)], 8, ref=(1, 0, 0)), CREAM)
     m.add(loft([((0.10, 1.05, 0.44), 0.008, 0.008), ((0.19, 1.06, 0.48), 0.008, 0.008)], 4), METAL, mirror_x=True)
     m.add(ellipsoid((0.20, 1.06, 0.49), (0.03, 0.03, 0.035), 6, 4), ORANGE, mirror_x=True)
     rear = [(-0.12, 0.52), (-0.30, 0.46), (-0.56, 0.52), (-0.80, 0.57), (-0.97, 0.62), (-0.99, 0.72),
             (-0.88, 0.80), (-0.20, 0.79), (-0.13, 0.66)]
-    m.add(profile(rear, rear_taper(0.17, 0.11), 0.03), NAVY)
+    m.add(profile(rear, rear_taper(0.17, 0.11), 0.05), NAVY)
     for x in (-0.115, 0.115):     # chrome shocks over the chassis' dark ones
         m.add(loft([((x, 0.32, REAR_Z), 0.03, 0.03), ((x * 1.05, 0.66, -0.72), 0.034, 0.034)], 6), METAL)
-    seat(m, flat=True)
+    m.add(ellipsoid((0.15, 0.53, -0.30), (0.04, 0.12, 0.17), 10, 4), CREAM, mirror_x=True)   # oval side covers
+    seat(m, flat=True, colour=BROWN)
     m.add(box((-0.16, 0.80, -1.0), (0.16, 0.83, -0.78)), METAL)
     return m.build()
 
 
 # ---------------------------------------------------------------- the rider
 
-SHOULDER, ELBOW, WRIST = (0.20, 1.36, -0.25), (0.27, 1.17, -0.03), (0.30, 1.08, 0.28)
+# real size, the reference's proportions (2026-11-22): its riders sit shorter on the bike than a tall man, so the
+# helmet top is 1.70 m (0.82 m over the seat, an average adult leaning forward), shoulders 1.37 m
+SHOULDER, ELBOW, WRIST = (0.20, 1.30, -0.25), (0.27, 1.14, -0.03), (0.30, 1.08, 0.28)
 HIP, KNEE, ANKLE = (0.10, 0.93, -0.36), (0.165, 0.87, 0.09), (0.15, 0.43, 0.14)
-HEAD = (0.0, 1.56, -0.12)
+HEAD = (0.0, 1.50, -0.12)
 
 
 def add_legs_head_hands(m, helmet):
-    m.add(loft([(HIP, 0.09, 0.085), (KNEE, 0.065, 0.065), (ANKLE, 0.048, 0.048)], 6), DARK, mirror_x=True)
+    m.add(loft([(HIP, 0.09, 0.085), (KNEE, 0.065, 0.065), (ANKLE, 0.048, 0.048)], 6), NAVY, mirror_x=True)   # jeans
     m.add(rotate(box((0.11, 0.35, 0.06), (0.19, 0.42, 0.27), 0.015), (0.15, 0.38, 0.16), "Y", 6), BROWN,
           mirror_x=True)
     m.add(rotate(box((0.27, 1.04, 0.29), (0.34, 1.11, 0.39), 0.015), (0.3, 1.07, 0.34), "Y", -8), SKIN,
           mirror_x=True)
-    m.add(loft([((0, 1.41, -0.22), 0.055, 0.05), ((0, 1.50, -0.16), 0.05, 0.045)], 6), SKIN)       # neck
+    m.add(loft([((0, 1.35, -0.22), 0.055, 0.05), ((0, 1.44, -0.16), 0.05, 0.045)], 6), SKIN)       # neck
     m.add(ellipsoid(HEAD, (0.105, 0.12, 0.115), 8, 5), SKIN)
     if helmet is not None:
         add_helmet(m, helmet)
@@ -496,98 +509,32 @@ def add_helmet(m, colour):
     m.add(loft([((0, y + 0.035, z), 0.137, 0.152), ((0, y + 0.055, z), 0.137, 0.152)], 10, ref=(1, 0, 0)), DARK)
 
 
-def rider(helmet=BLUE, shirt=NAVY):
+def rider(helmet=WHITE, shirt=RED):   # the reference view: white helmet, red jacket
     m = Model("TrafficRider")
     # Torso leaning forward, wider at the chest, flat front to back.
-    m.add(loft([((0, 0.87, -0.42), 0.16, 0.12), ((0, 1.04, -0.38), 0.15, 0.115), ((0, 1.26, -0.31), 0.20, 0.13),
-                ((0, 1.38, -0.27), 0.20, 0.12), ((0, 1.45, -0.24), 0.11, 0.075)], 8, ref=(1, 0, 0),
+    m.add(loft([((0, 0.87, -0.42), 0.16, 0.12), ((0, 1.01, -0.38), 0.15, 0.115), ((0, 1.20, -0.31), 0.20, 0.13),
+                ((0, 1.32, -0.27), 0.20, 0.12), ((0, 1.39, -0.24), 0.11, 0.075)], 8, ref=(1, 0, 0),
                phase=math.pi / 8), shirt)
     m.add(loft([(SHOULDER, 0.07, 0.07), (ELBOW, 0.056, 0.056), (WRIST, 0.045, 0.045)], 6), shirt, mirror_x=True)
     add_legs_head_hands(m, helmet)
     return m.build()
 
 
-# ---------------------------------------------------------------- the poncho (áo mưa cánh dơi)
+# ---------------------------------------------------------------- the raincoat jacket (the reference view, 2026-11-22)
 
-# Centre line of the poncho seen from the side, (z, y, half-width, droop): from over the tail, up the rider's back,
-# over the shoulders, along the arms to the handlebar and a short drop in front of the cowl.
-PONCHO_SPINE = [(-0.95, 0.90, 0.40, 0.26), (-0.74, 1.00, 0.48, 0.36), (-0.58, 1.14, 0.50, 0.36),
-                (-0.46, 1.34, 0.43, 0.24), (-0.32, 1.50, 0.44, 0.16), (-0.16, 1.49, 0.46, 0.20),
-                (0.02, 1.38, 0.47, 0.27), (0.20, 1.28, 0.50, 0.26), (0.38, 1.22, 0.50, 0.24),
-                (0.52, 1.19, 0.46, 0.21), (0.62, 1.06, 0.40, 0.16)]
-
-
-def poncho(colour, seed):
-    rng = random.Random(seed)
-    cols, rows = 8, 12
-    # Resample the spine at even arc length so the facets are even.
-    pts = PONCHO_SPINE
-    seg = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]
-    total = sum(seg)
-    spine = []
-    for r in range(rows + 1):
-        d, i = total * r / rows, 0
-        while i < len(seg) - 1 and d > seg[i]:
-            d -= seg[i]
-            i += 1
-        f = d / seg[i]
-        spine.append([a + (b - a) * f for a, b in zip(pts[i], pts[i + 1])])
-    bm = bmesh.new()
-    grid = []
-    for r, (z, y, hw, droop) in enumerate(spine):
-        row = []
-        edge_row = r in (0, rows)
-        for c in range(cols + 1):
-            s = -1 + 2 * c / cols
-            pleat = 0.025 * math.sin(3.2 * math.pi * s + r * 0.9) * abs(s)       # folds hanging off the arms
-            x = s * hw * (1.08 if abs(s) == 1 else 1.0)
-            yy = y - droop * s * s + pleat + rng.uniform(-0.012, 0.012)
-            zz = z + rng.uniform(-0.015, 0.015) + (0.03 * abs(s) * (1 if r == rows else -1 if r == 0 else 0))
-            if edge_row or abs(s) == 1:
-                yy -= 0.025                                                       # hems hang a bit lower
-            row.append(bm.verts.new((x, yy, zz)))
-        grid.append(row)
-    for r in range(rows):
-        for c in range(cols):
-            bm.faces.new((grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    if bm.faces[0].normal.y < 0:   # make the sheet face up/out before giving it thickness
-        bmesh.ops.reverse_faces(bm, faces=bm.faces)
-    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.012)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return bm
-
-
-def hood(colour):
-    """Hood over the helmet: a dome that reaches down the back of the neck, open face at the front."""
-    x, y, z = HEAD
-    bm = loft([((x, y - 0.03, z - 0.02), 0.165, 0.175), ((x, y + 0.08, z - 0.01), 0.15, 0.165),
-               ((x, y + 0.155, z - 0.01), 0.115, 0.125), ((x, y + 0.20, z - 0.01), 0.055, 0.06),
-               ((x, y + 0.21, z - 0.01), 0.0, 0.0)], 10, ref=(1, 0, 0))
-    for v in bm.verts:   # pull the lower ring down at the back onto the shoulders, up at the front to open the face
-        if v.co.y < y:
-            back = (z - v.co.z) / 0.17
-            if back > 0:
-                v.co.y -= 0.2 * back
-                v.co.z -= 0.04 * back
-            elif back < -0.3:
-                v.co.y = y + 0.06
-                v.co.z -= 0.03
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return bm
-
-
-def raincoat_rider(name, colour, seed, helmet=BLUE):
+def raincoat_rider(name, colour, helmet):
+    """A fitted, hooded raincoat jacket as the reference's riders wear: roomier than the shirt, its hem flared over
+    the seat, the hood down at the back of the neck, sleeves to the wrists with a darker cuff."""
     m = Model(name)
-    # Body under the poncho: only what can show (legs, hands, face); the brim peeks out of the hood.
-    m.add(loft([(ELBOW, 0.048, 0.048), (WRIST, 0.04, 0.04)], 6), NAVY, mirror_x=True)
-    add_legs_head_hands(m, helmet=None)
-    x, y, z = HEAD
-    brim = [(-0.10, z + 0.11), (-0.05, z + 0.19), (0.0, z + 0.21), (0.05, z + 0.19), (0.10, z + 0.11),
-            (0.0, z + 0.12)]
-    m.add(rotate(slab_y(brim, y + 0.06, y + 0.075, 0.004), (0, y + 0.07, z + 0.1), "X", 12), helmet)
-    m.add(hood(colour), colour)
-    m.add(poncho(colour, seed), colour)
+    m.add(loft([((0, 0.84, -0.46), 0.20, 0.16), ((0, 0.92, -0.42), 0.185, 0.14), ((0, 1.02, -0.38), 0.17, 0.13),
+                ((0, 1.20, -0.31), 0.215, 0.145), ((0, 1.32, -0.27), 0.215, 0.135), ((0, 1.38, -0.245), 0.15, 0.10),
+                ((0, 1.41, -0.235), 0.075, 0.06)], 10, ref=(1, 0, 0), phase=math.pi / 10), colour)
+    m.add(ellipsoid((0, 1.38, -0.34), (0.13, 0.07, 0.075), 10, 5), colour)                  # the hood, down
+    m.add(loft([(SHOULDER, 0.08, 0.08), (ELBOW, 0.064, 0.064), (WRIST, 0.054, 0.054)], 8), colour, mirror_x=True)
+    cuff = [Vector(WRIST) + (Vector(WRIST) - Vector(ELBOW)).normalized() * d for d in (-0.035, 0.0)]
+    m.add(loft([(tuple(cuff[0]), 0.056, 0.056), (tuple(cuff[1]), 0.056, 0.056)], 8), NAVY, mirror_x=True)
+    add_legs_head_hands(m, helmet)
+    m.add(ellipsoid((0, HEAD[1] - 0.035, HEAD[2] + 0.05), (0.095, 0.05, 0.07), 8, 4), WHITE)   # a cloth face mask
     return m.build()
 
 
@@ -595,9 +542,10 @@ BIKES = ["TrafficDream", "TrafficWave", "TrafficVision", "TrafficCub"]
 
 
 def models():
-    return [dream(), wave(), vision(), cub(), rider(), raincoat_rider("TrafficRiderRaincoatBlue", COAT_BLUE, 7),
-            raincoat_rider("TrafficRiderRaincoatYellow", COAT_YELLOW, 11),
-            raincoat_rider("TrafficRiderRaincoatGreen", GREEN, 13, helmet=GREEN)]   # the uniform's helmet matches
+    # the reference's riders: red jacket and white helmet (dry), blue with a blue helmet, yellow with a red one
+    return [dream(), wave(), vision(), cub(), cub(parked=True), rider(), raincoat_rider("TrafficRiderRaincoatBlue", COAT_BLUE, BLUE),
+            raincoat_rider("TrafficRiderRaincoatYellow", COAT_YELLOW, RED),
+            raincoat_rider("TrafficRiderRaincoatGreen", GREEN, GREEN)]   # the uniform's helmet matches
 
 
 # ---------------------------------------------------------------- export and preview
@@ -662,7 +610,7 @@ def preview(objs, out_dir):
         shots += [(bike, coat, v) for v in ("rear34", "front34")]
         shots.append((bike, None, "side34"))   # the bike alone, from the exhaust side
     for bike, rider_name, view in shots:
-        for name in BIKES + riders:
+        for name in objs:
             objs[name].hide_render = name not in (bike, rider_name)
         cam.location = to_blender(views[view])
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
@@ -671,7 +619,7 @@ def preview(objs, out_dir):
     # the four side by side, near and from 30 m behind-left (at the game's 70 deg view, as traffic is seen)
     for i, name in enumerate(BIKES):
         objs[name].location = to_blender(((i - 1.5) * 1.3, 0, (i - 1.5) * 0.5))
-    for name in BIKES + riders:
+    for name in objs:
         objs[name].hide_render = name not in BIKES
     for shot, eye, look_at, lens in (("lineup", (5.2, 2.0, 4.4), (0, 0.55, 0), 30),
                                      ("lineup30m", (8.0, 1.3, -29.0), (0, 0.6, 0), 24)):
@@ -699,4 +647,5 @@ def main():
         preview(objs, argv[argv.index("--preview") + 1])
 
 
-main()
+if __name__ == "__main__":   # build_traffic_cars.py imports the kit above
+    main()
