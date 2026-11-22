@@ -143,21 +143,24 @@ def far_low_house(name, width, wall):
 
 
 def street_tree():
-    """The reference's street tree, 7.5 m: a dark trunk leaning a little and forking into a Y of three branches under an
-    irregular crown of big lumpy faceted lobes in two greens, in a square tree pit with a soft raised kerb. Pivot: the
-    base, at the sidewalk's level."""
+    """The reference frame's street tree (measured on reference_hud.jpg, 10 m out, 2026-11-22): a dark trunk 0.27 m thick,
+    nearly straight up to 3.9 m where one branch forks off, under an irregular crown of big faceted lobes in two greens
+    from 4.3 m up, 4.4 m across, in a raised square planter 1.8 m wide with a light concrete rim. Pivot: the base, at the
+    sidewalk's level."""
     from build_colonial_street import limb
     m = Mesh("StreetTree")
-    m.soft_box((-0.65, 0.0, -0.65), (0.65, 0.12, 0.65), KERB, 0.025)                        # the pit's kerb
-    m.box((-0.55, 0.0, -0.55), (0.55, 0.13, 0.55), SOIL)
-    fork = (0.18, 2.35, 0.08)                                                                  # the trunk leans
-    limb(m, (0.0, 0.0, 0.0), fork, 0.2, 0.15, 7, TRUNK)
-    for tip in ((-1.0, 4.3, 0.35), (1.3, 4.4, -0.35), (0.35, 4.9, 1.05)):
-        limb(m, fork, tip, 0.13, 0.07, 6, TRUNK)
+    m.soft_box((-0.9, 0.0, -0.9), (0.9, 0.2, 0.9), KERB, 0.025)                              # the planter's rim
+    m.box((-0.78, 0.0, -0.78), (0.78, 0.21, 0.78), SOIL)
+    bend, fork, top = (-0.06, 2.0, 0.02), (0.05, 3.9, 0.0), (0.15, 4.9, -0.05)                 # the trunk bows a little
+    limb(m, (0.0, 0.0, 0.0), bend, 0.14, 0.12, 7, TRUNK)
+    limb(m, bend, fork, 0.12, 0.1, 7, TRUNK)
+    limb(m, fork, top, 0.1, 0.07, 6, TRUNK)
+    limb(m, fork, (0.95, 4.75, -0.2), 0.07, 0.045, 6, TRUNK)                                   # the one side branch
+    limb(m, (0.08, 4.3, 0.0), (-0.75, 5.0, 0.35), 0.06, 0.04, 6, TRUNK)
     rnd = random.Random(7)
-    for x, y, z, r, c in ((0.1, 5.5, 0.0, 1.7, LEAF), (-1.5, 4.8, 0.4, 1.3, LEAF_DARK), (1.7, 4.9, -0.5, 1.45, LEAF),
-                          (0.4, 4.5, 1.5, 1.2, LEAF_DARK), (-0.5, 4.7, -1.5, 1.25, LEAF), (1.3, 6.0, 0.9, 1.1, LEAF),
-                          (-1.1, 6.2, -0.4, 1.2, LEAF_DARK), (0.3, 6.9, -0.3, 1.1, LEAF)):
+    for x, y, z, r, c in ((0.1, 6.0, 0.0, 1.3, LEAF), (-1.15, 5.4, 0.3, 1.0, LEAF_DARK), (1.25, 5.5, -0.4, 1.1, LEAF),
+                          (0.3, 5.2, 1.15, 0.95, LEAF_DARK), (-0.4, 5.3, -1.15, 0.95, LEAF), (1.0, 6.5, 0.7, 0.85, LEAF),
+                          (-0.85, 6.7, -0.3, 0.9, LEAF_DARK), (0.2, 7.3, -0.2, 0.85, LEAF)):
         scale = Matrix.Diagonal((rnd.uniform(0.9, 1.15), rnd.uniform(0.9, 1.15), rnd.uniform(0.75, 0.9), 1.0))
         res = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=r,
                                          matrix=Matrix.Translation(Vector(kit.to_blender((x, y, z)))) @ scale)
