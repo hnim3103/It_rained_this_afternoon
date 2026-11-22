@@ -31,6 +31,7 @@ namespace ItRained.EditorTools {
             public double AlleyChance = 0.2;   // a hẻm between two houses, on both rows
             public System.Action<Batch, System.Random, float, float, bool> ShopFront = AddShopFront;   // the sidewalk in front of one building
             public System.Action<Batch, System.Random> Sidewalk;   // what else stands along the street, after the houses
+            public bool Lamps = true;    // street lamps on the curb side
         }
 
         // The segment where a level ends: the curb side leaves a gap at its middle for the destination set
@@ -174,6 +175,13 @@ namespace ItRained.EditorTools {
                 Homely = false, Flags = false, ShopFront = AddVillaFront, Sidewalk = AddStormSidewalk,
             },
         };
+        // The title menu's street (MenuSceneBuilder), as in the menu reference: the shop houses under their tarps, and
+        // on the sidewalk only the poles and the shops' own fronts; no curb trees, lamps, trash bags or vendors.
+        private static readonly Theme MenuTheme = new Theme {
+            Segments = new[] { ("MenuStreetA", 83), ("MenuStreetB", 89) },
+            Levels = new int[0],
+            Buildings = ShophouseBuildings, Homely = false, Lamps = false,
+        };
         private const string StoryFolder = "Assets/Data/Levels/Story";
         private static Theme _theme;   // the one being built
         private static bool _far;      // laying out the far row: every piece is turned 180° about the road's centre line
@@ -197,8 +205,18 @@ namespace ItRained.EditorTools {
                 }
             }
             Build(Themes[0], EndSegment, EndSeed, gap: true, crosswalk: false);   // shared: the destination set makes each ending
-            BuildPoles();
+            BuildMenuStreet();
             AssignStreets();
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The title menu's street segments and its power poles and wires.</summary>
+        [MenuItem("It Rained/Art/Build Menu Street")]
+        public static void BuildMenuStreet() {
+            foreach ((string name, int seed) in MenuTheme.Segments) {
+                Build(MenuTheme, name, seed, gap: false, crosswalk: false);
+            }
+            BuildPoles();
             AssetDatabase.SaveAssets();
         }
 
@@ -255,7 +273,7 @@ namespace ItRained.EditorTools {
             var houses = Row(theme, random, decoration, gap, landmark);
 
             var lamps = new List<Vector3>();
-            foreach (float z in StreetLightZ) {
+            foreach (float z in theme.Lamps ? StreetLightZ : new float[0]) {
                 AddPrefab(decoration, "Ours/Props/StreetLamp", StreetLightYaw, b => {
                     var at = new Vector3(PoleX, 0.15f - b.min.y, z);   // the pivot is the foot of the pole
                     lamps.Add(new Vector3(at.x + b.min.x + 0.4f, at.y + b.max.y - 0.3f, z));   // under the head, at the arm's end
