@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 
 namespace ItRained.EditorTools {
     /// <summary>
-    /// Builds Assets/Scenes/Menu.unity: the street from Main's segments as a slowly gliding backdrop under Main's sky and
+    /// Builds Assets/Scenes/Menu.unity: the menu's own street (StreetSegmentBuilder.BuildMenuStreet) framed like the menu reference under Main's sky and
     /// light, and a uGUI menu (title, level select, bike select, settings, the input choice, the keyboard card, camera setup) scaled from 1920 × 1080, keyboard and gamepad
     /// navigable. Re-run it after layout changes; it recreates the scene and keeps the data assets.
     /// </summary>
@@ -22,6 +22,9 @@ namespace ItRained.EditorTools {
         private const string TextPath = "Assets/Data/Text/MenuText.asset";
         private const string BikesPath = "Assets/Data/Bikes/BikeCatalog.asset";
         private const string FontPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
+        private const string CubPath = "Assets/Art/Models/Traffic/TrafficCubParked.fbx";   // build_traffic_bikes.py
+        private const string PaletteMaterial = "Assets/Art/Materials/Palette.mat";
+        private const float CubScale = 1.84f;
 
         internal static readonly Color Navy = new Color(0.118f, 0.165f, 0.267f, 0.9f);       // palette 28
         internal static readonly Color Panel = new Color(0.06f, 0.08f, 0.13f, 0.72f);
@@ -158,7 +161,7 @@ namespace ItRained.EditorTools {
 
         private static void Backdrop() {
             var street = new GameObject("Street").transform;
-            string[] segments = { "SegmentA", "SegmentC", "SegmentB", "SegmentD", "SegmentA", "SegmentC" };
+            string[] segments = { "MenuStreetA", "MenuStreetB", "MenuStreetA", "MenuStreetB", "MenuStreetA", "MenuStreetB" };
             // The power poles and wires stand only in the menu's street, as in the menu reference (the ride has none).
             var poles = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/StreetPoles.prefab");
             for (int i = 0; i < segments.Length; i++) {
@@ -167,14 +170,25 @@ namespace ItRained.EditorTools {
                 segment.transform.position = new Vector3(0f, 0f, i * 50f);
                 ((GameObject)PrefabUtility.InstantiatePrefab(poles, street)).transform.position = segment.transform.position;
             }
+            // The menu reference's still shot (reference_menu.jpg, fitted on its kerb, vanishing point and poles, 2026-11-22):
+            // from the outer lane 1.28 m up, 9 m short of a pole, looking back down the street turned 41° toward the shops,
+            // level and 67° tall with the lens shifted up so the horizon sits low (row 408 of 572).
+            float pole = 100f;   // StreetSegmentBuilder.PoleZ's first, in the third segment (MenuStreetA: nothing behind the Cub)
             var camera = new GameObject("Main Camera") { tag = "MainCamera" };
             Camera cam = camera.AddComponent<Camera>();
-            cam.fieldOfView = 55f;
+            cam.usePhysicalProperties = true;
+            cam.gateFit = Camera.GateFitMode.Vertical;   // wider screens see more street sideways, never less height
+            cam.fieldOfView = 67f;
+            cam.lensShift = new Vector2(0f, 0.2135f);
             cam.farClipPlane = 400f;
             camera.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true;
             camera.AddComponent<AudioListener>();
-            camera.transform.SetPositionAndRotation(new Vector3(-1.5f, 2.2f, 0f), Quaternion.Euler(-4f, 12f, 0f));
-            camera.AddComponent<MenuBackdrop>();
+            camera.transform.SetPositionAndRotation(new Vector3(1.79f, 1.28f, pole + 8.97f), Quaternion.Euler(0f, 139f, 0f));
+            // The reference's parked Cub, on the sidewalk facing the camera; drawn 1.84 times real size against the street.
+            var cub = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CubPath), street);
+            cub.transform.SetPositionAndRotation(new Vector3(5.92f, 0.15f, pole + 4.99f), Quaternion.Euler(0f, -4.9f, 0f));
+            cub.transform.localScale = Vector3.one * CubScale;
+            cub.GetComponentInChildren<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(PaletteMaterial);
         }
 
         private static MainMenu Canvas(MenuText text, BikeCatalog bikes, LevelConfig[] levels) {

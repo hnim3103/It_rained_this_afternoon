@@ -141,23 +141,26 @@ def main():
                 cursor += w
                 if cursor > z0 + 46:
                     break
-            for z in (6.25, 18.75, 31.25, 43.75):
+            for z in (6.25, 18.75, 31.25, 43.75) if not menu else ():   # the menu's street has no curb trees or lamps
                 place(theme["tree"], side * 5.75, 0.15, z0 + z, 90 * (int(z) % 4), mat)   # the curb trees
-        for z in (z0 + 12.5, z0 + 37.5):
+        for z in (z0 + 12.5, z0 + 37.5) if not menu else ():
             place("Props/StreetLamp", 5.2, 0.15, z, 90.0, mat)   # arm over the road
     if menu:
-        print("PREVIEW cub", len(place("Traffic/TrafficCub", 7.1, 0.15, 28.0, 75.0, mat)))   # the parked Cub in the menu reference
+        cub = place("Traffic/TrafficCubParked", 5.92, 0.15, 25.0 + 4.99, -4.9, mat)   # the parked Cub, as MenuSceneBuilder
+        for o in cub:
+            if o.parent is None:
+                o.scale = tuple(1.84 * c for c in o.scale)   # drawn 1.84 times real size in the menu reference
 
     cam = bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
     bpy.context.collection.objects.link(cam)
     cam.data.sensor_fit = "VERTICAL"
-    if menu:   # the menu reference's camera, fitted on reference_menu.jpg (2026-11-22): a low wide shot from the kerb,
-        # 0.6 m over the sidewalk, level (its verticals stay vertical) with the lens shifted up so the horizon sits at row
-        # 407 of 572, turned 40 deg toward the shops so the street's vanishing point lands at x 880 of 1024, 67 deg tall
-        cam.location = to_blender(4.9, 0.75, 30.75)   # just past a curb tree, out of the shot
-        cam.rotation_euler = (math.radians(90), 0, math.radians(float(os.environ.get("YAW", "40.4"))))
+    if menu:   # MenuSceneBuilder's shot, fitted on reference_menu.jpg's kerb, vanishing point (888, 408) and poles: from the
+        # outer lane 1.28 m up, 9 m short of the pole at z 25, level, turned 41 deg toward the shops, 67 deg tall, the lens
+        # shifted up so the horizon sits at row 408 of 572
+        cam.location = to_blender(1.79, 1.28, 25.0 + 8.97)
+        cam.rotation_euler = (math.radians(90), 0, math.radians(41.0))
         cam.data.angle_y = math.radians(67)
-        cam.data.shift_y = 121 / 572   # in units of the fitted (vertical) side
+        cam.data.shift_y = 122 / 572   # in units of the fitted (vertical) side
     else:      # the reference frame's camera (the cockpit fit): the rider's eye 1.37 m up, 12 deg down, 70 deg tall;
         # 1.6 m out, its kerb (2.5-3 m to the right in the reference) and house fronts (6.8 m) land where the reference has them
         cam.location = to_blender(1.6, 1.37, -6.0)
