@@ -625,12 +625,13 @@ class Block(House):
         self.roof(top, front=-back, parapet=0.35)
 
     def sign_box(self, y, colour, side=1):
-        """A plain thick sign box out from the edge of the facade on a steel arm."""
+        """A plain thick sign box out from the edge of the facade on a steel arm, wide and low like the menu reference's
+        (about 1.3 m out, 0.7 m tall), a thin light line inset round each face."""
         x = side * (self.hw - 0.2)
-        self.box((x - 0.04, y + 0.36, 0.0), (x + 0.04, y + 0.46, 0.3), METAL)
-        self.box((x - 0.14, y, 0.3), (x + 0.14, y + 0.85, 1.4), colour)
-        self.box((x - 0.15, y + 0.06, 0.36), (x + 0.15, y + 0.79, 1.34), WHITE if colour != WHITE else RED)
-        self.box((x - 0.155, y + 0.12, 0.42), (x + 0.155, y + 0.73, 1.28), colour)
+        self.box((x - 0.04, y + 0.3, 0.0), (x + 0.04, y + 0.4, 0.3), METAL)
+        self.box((x - 0.14, y, 0.3), (x + 0.14, y + 0.7, 1.6), colour)
+        self.box((x - 0.15, y + 0.07, 0.37), (x + 0.15, y + 0.63, 1.53), WHITE if colour != WHITE else RED)
+        self.box((x - 0.155, y + 0.1, 0.4), (x + 0.155, y + 0.6, 1.5), colour)
 
 
 def house_a():
