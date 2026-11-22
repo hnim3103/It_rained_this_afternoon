@@ -2,8 +2,9 @@
 
     OCIO=<config> blender --background --factory-startup --python RawAssets/Street/preview_street.py -- <out.png> [theme] [menu]
 
-A stand-in for the segment StreetSegmentBuilder.cs bakes, for looking only: the houses' facades on x 8 turned to face
-the road, trees, lamps and poles on the curb side, the canal and the far bank on the left. The ride is lit like the
+A stand-in for the segment StreetSegmentBuilder.cs bakes, for looking only: houses on both sides, their facades on
+x +-8 turned to face the road, trees along both curbs, lamps on the curb side, and the power poles and wires only in
+the menu's street (as in both references). The ride is lit like the
 reference frame (overcast, soft shadows, AO, fog fading to blue grey, AgX); "menu" switches to the menu camera under a
 low golden sun with storm clouds. AgX needs an OCIO config this Blender's library can load (Blender 5.2's ships as
 version 2.5: a copy with "ocio_profile_version: 2.4" works); without one the render falls back to Standard.
@@ -18,20 +19,17 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MODELS = os.path.join(ROOT, "Assets", "Art", "Models")
 PALETTE = os.path.join(ROOT, "Assets", "Art", "Textures", "Palette.png")
 
-FAR = [f"Houses/TubeHouse{c}" for c in "EHGFDCBA"]
-LOW = ["Houses/FarLowHouseA", "Houses/FarLowHouseB", "Houses/FarHouseD"] * 3
 THEMES = {   # the theme table of StreetSegmentBuilder.cs, our own models only
-    "default": dict(right=[f"Houses/TubeHouse{c}" for c in "ACBDHEFG"], far=FAR, tree="Props/StreetTree"),
+    "default": dict(right=[f"Houses/TubeHouse{c}" for c in "ACBDHEFG"], tree="Props/StreetTree"),
     "business": dict(right=["Houses/OfficeBlockA", "Houses/GlassShopFront", "Houses/OfficeBlockB", "Houses/OfficeBlockC"] * 2,
-                     far=["Houses/FarOfficeA", "Houses/FarOfficeB", "Houses/FarHouseB", "Houses/FarHouseF"] * 2,
                      tree="Props/StreetTree"),
-    "colonial": dict(right=["Houses/ColonialShophouseA", "Houses/ColonialShophouseB", "Houses/ColonialVilla"] * 3, far=LOW,
+    "colonial": dict(right=["Houses/ColonialShophouseA", "Houses/ColonialShophouseB", "Houses/ColonialVilla"] * 3,
                      tree="Props/OldStreetTree"),
     "market": dict(right=["Houses/TubeHouseE", "Houses/CafeHouseA", "Houses/HemGateSmall", "Houses/TubeHouseF",
-                          "Houses/CafeHouseB", "Houses/TubeHouseG", "Houses/TubeHouseH"], far=FAR, tree="Props/StreetTree"),
+                          "Houses/CafeHouseB", "Houses/TubeHouseG", "Houses/TubeHouseH"], tree="Props/StreetTree"),
     "eatery": dict(right=["Houses/EateryFrontA", "Houses/TubeHouseE", "Houses/EateryFrontB", "Houses/TubeHouseC",
-                          "Houses/TubeHouseG"] * 2, far=FAR, tree="Props/StreetTree"),
-    "villas": dict(right=["Houses/VillaA", "Houses/VillaB", "Houses/VillaC", "Houses/TubeHouseG"] * 2, far=LOW,
+                          "Houses/TubeHouseG"] * 2, tree="Props/StreetTree"),
+    "villas": dict(right=["Houses/VillaA", "Houses/VillaB", "Houses/VillaC", "Houses/TubeHouseG"] * 2,
                    tree="Props/StreetTree"),
 }
 
@@ -101,9 +99,6 @@ def main():
     theme = THEMES[argv[1] if len(argv) > 1 else "default"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = palette_material()
-    water = bpy.data.materials.new("Water")
-    water.use_nodes = True
-    water.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.12, 0.16, 0.17, 1)
     wet = palette_material(roughness=float(os.environ.get("WET", "0.3")))   # the road and sidewalk shine in the rain (the game's wet-road shader)
     atlas = palette_material(os.path.join(ROOT, "Assets", "Art", "Textures", "SignAtlas.png"))
 
@@ -111,49 +106,45 @@ def main():
     own_awning = {"Houses/TubeHouse" + c for c in "ACFH"}
     signs = {"Houses/TubeHouseE": ("SignPhoHaNoi", 3.10, 1.0), "Houses/TubeHouseF": ("SignNhaThuoc", 3.19, 1.0),
              "Houses/TubeHouseG": ("SignTapHoa", 3.00, 0.85), "Houses/TubeHouseH": ("SignTiemVang", 3.05, 1.0)}
+    menu = "menu" in argv[2:]
     for z0 in (-50.0, 0.0, 50.0, 100.0, 150.0):
         place("Street/RoadSegment", 0, 0, z0, material=wet if not os.environ.get("DRY") else mat)
-        for kit in ("RiverBank", "RiverRailing"):
-            place("Street/" + kit, 0, 0, z0, material=mat)
-        place("Street/RiverWater", 0, 0, z0, material=water)
-        for z in (z0, z0 + 25):
-            place("Street/PowerPole", 5.2, 0, z, material=mat)
-            place("Street/WireBundle", 5.2, 0, z, material=mat)
-        cursor, k = z0, int(z0) // 50
-        for i, name in enumerate(theme["right"][k % 2 * 3:] + theme["right"][:k % 2 * 3]):
-            objs = place(name, 8.0, 0.0, 0.0, -90.0, mat)
-            w = max((o.dimensions.x for o in objs if o.type == "MESH"), default=6.0)   # the house's width, its own X
-            for o in objs:
-                if o.parent is None:
-                    o.location = to_blender(8.0, 0.0, cursor + w / 2)
-            if name in signs:
-                sign, y, scale = signs[name]
-                for o in place("Street/Signs/" + sign, 8.0 - 0.18, y, cursor + w / 2, -90.0, atlas):
-                    o.scale = (scale,) * 3
-            if theme is THEMES["default"] and name not in own_awning:   # every open shop front has its tarp
-                place(tarps[(i + k) % 3], 8.0, 0.15, cursor + w / 2, -90.0, mat)
-            if theme is THEMES["default"] and (i + k) % 3 == 0:
-                place("Props/TableLowMetal", 6.7, 0.15, cursor + w / 2, 0, mat)
-                for dz, stool in ((-0.6, "Props/StoolPlasticRed"), (0.6, "Props/StoolPlasticBlue"), (0.0, "Props/StoolPlasticRed")):
-                    place(stool, 6.1 if dz == 0 else 6.7, 0.15, cursor + w / 2 + dz, 0, mat)
-            cursor += w
-            if cursor > z0 + 46:
-                break
-        far = 0.0
-        for name in theme["far"]:      # across the canal, fronts to the road
-            objs = place(name, -44.0, 0.0, 0.0, 90.0, mat)
-            w = max((o.dimensions.x for o in objs if o.type == "MESH"), default=6.0)
-            for o in objs:
-                if o.parent is None:
-                    o.location = to_blender(-44.0, 0.0, z0 + far + w / 2)
-            far += w
-        for z in range(int(z0) + 6, int(z0) + 50, 11):
-            place(theme["tree"], -6.9, 0.15, z, 0, mat)     # the promenade trees
-        for z in (6.25, 18.75, 31.25, 43.75):
-            place(theme["tree"], 5.75, 0.15, z0 + z, 90 * (int(z) % 4), mat)   # the curb trees
+        if menu:   # the poles and wires stand only in the menu's street
+            for z in (z0, z0 + 25):
+                place("Street/PowerPole", 5.2, 0, z, material=mat)
+                place("Street/WireBundle", 5.2, 0, z, material=mat)
+        k = int(z0) // 50
+        for side in (1, -1):   # the curb row on x +8, the far row on x -8 (its own order), fronts to the road
+            names = theme["right"][k % 2 * 3:] + theme["right"][:k % 2 * 3]
+            names = names if side == 1 else names[4:] + names[:4]
+            turn = 0.0 if side == 1 else 180.0
+            cursor = z0
+            for i, name in enumerate(names):
+                objs = place(name, side * 8.0, 0.0, 0.0, -90.0 + turn, mat)
+                w = max((o.dimensions.x for o in objs if o.type == "MESH"), default=6.0)   # the house's width, its own X
+                c = cursor + w / 2
+                for o in objs:
+                    if o.parent is None:
+                        o.location = to_blender(side * 8.0, 0.0, c)
+                if name in signs:
+                    sign, y, scale = signs[name]
+                    for o in place("Street/Signs/" + sign, side * (8.0 - 0.18), y, c, -90.0 + turn, atlas):
+                        o.scale = (scale,) * 3
+                if theme is THEMES["default"] and name not in own_awning:   # every open shop front has its tarp
+                    place(tarps[(i + k) % 3], side * 8.0, 0.15, c, -90.0 + turn, mat)
+                if theme is THEMES["default"] and (i + k + side) % 3 == 0:   # a café: round table, wooden chairs facing it
+                    place("Props/CafeTableRound", side * 6.6, 0.15, c, 0, mat)
+                    for a in (0.3, 2.4, 4.4):
+                        place("Props/CafeChairWood", side * 6.6 + 0.62 * math.cos(a), 0.15, c + 0.62 * math.sin(a),
+                              math.degrees(math.atan2(-math.cos(a), -math.sin(a))), mat)
+                    place("Props/PotShrub", side * 7.6, 0.15, c + w / 2 - 0.5, 0, mat)
+                cursor += w
+                if cursor > z0 + 46:
+                    break
+            for z in (6.25, 18.75, 31.25, 43.75):
+                place(theme["tree"], side * 5.75, 0.15, z0 + z, 90 * (int(z) % 4), mat)   # the curb trees
         for z in (z0 + 12.5, z0 + 37.5):
             place("Props/StreetLamp", 5.2, 0.15, z, 90.0, mat)   # arm over the road
-    menu = "menu" in argv[2:]
     if menu:
         print("PREVIEW cub", len(place("Traffic/TrafficCub", 7.1, 0.15, 28.0, 75.0, mat)))   # the parked Cub in the menu reference
 
