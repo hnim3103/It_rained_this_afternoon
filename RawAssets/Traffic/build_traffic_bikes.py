@@ -93,6 +93,21 @@ def slab_y(poly_xz, y0, y1, bevel_w=0.0):
     return bevel(bm, bevel_w) if bevel_w else bm
 
 
+def slab_z(poly_xy, z0, z1):
+    """A flat plate: an (X, Y) outline extruded from z0 to z1 (lamps on a nose or a tail)."""
+    bm = bmesh.new()
+    back = [bm.verts.new((x, y, z0)) for x, y in poly_xy]
+    front = [bm.verts.new((x, y, z1)) for x, y in poly_xy]
+    bm.faces.new(front)
+    bm.faces.new(list(reversed(back)))
+    n = len(poly_xy)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((back[i], back[j], front[j], front[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def loft(rings, sides, ref=(1, 0, 0), phase=0.0, caps=True):
     """A tube through rings of (centre, radius_u, radius_w): tapered limbs, torsos, tyres and domes. Each ring lies
     across the local direction of the path; u follows `ref` (world X by default), w completes the frame."""
@@ -178,7 +193,8 @@ class Model:
             for f in part.faces:
                 verts = [vmap[v] for v in f.verts]
                 nf = self.bm.faces.new(list(reversed(verts)) if copy else verts)
-                nf[self.col] = colour
+                # a callable paints by the part's own face (centre, normal): panels of one shell in several colours
+                nf[self.col] = colour(f.calc_center_median(), f.normal) if callable(colour) else colour
         part.free()
 
     def build(self):

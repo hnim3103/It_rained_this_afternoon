@@ -82,6 +82,10 @@ magenta so a wrong UV shows at once. Point filter, no mipmaps, uncompressed, sRG
 | 13 | Tarp orange | `E07A2F` | 29 | Raincoat blue | `2F80D1` |
 | 14 | Plastic stool red | `C8312A` | 30 | Raincoat yellow | `F5C518` |
 | 15 | Wood brown | `7A5233` | 31 | Skin | `C98E6B` |
+| 44 | Taxi hood blue | `40A0D6` | 60 | Taxi nose brick | `B0502F` |
+| 45 | Taxi pink | `E94288` | 61 | Car glass | `2F4A5B` |
+| 46 | Taxi yellow | `E8C524` | | | |
+| 47 | Taxi green | `52C47F` | | | |
 
 The sky swatches set the camera background and fog colours; `WeatherLook` blends clear → overcast → storm with the
 darkness value it already computes. Vehicles reuse sign colours (red, blue, green, yellow) and the window dark.

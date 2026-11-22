@@ -1,10 +1,10 @@
 """Builds the traffic cars, taxis and bus in the reference view's look (designer, 2026-11-22): rounded low-poly bodies,
-flat palette colours, dark glass, chunky wheels; the taxis one colour each with a yellow roof sign.
+flat palette colours, dark glass, chunky wheels; the taxis with a yellow roof sign.
 
 Run headless from the repository root, after build_traffic_bikes.py (whose kit it reuses):
     blender --background --factory-startup --python RawAssets/Traffic/build_traffic_cars.py [-- --preview <png dir>]
 
-Writes Assets/Art/Models/Traffic/<Name>.fbx: TrafficTaxi (green), TrafficTaxiPink, TrafficCar (blue), TrafficCarWhite
+Writes Assets/Art/Models/Traffic/<Name>.fbx: TrafficTaxi (rainbow patchwork, brick-red nose), TrafficTaxiPink, TrafficCar (blue), TrafficCarWhite
 and TrafficBus. Same conventions as the bikes: Unity coordinates (metres, Y up, travelling toward +Z), pivot at the
 centre of the footprint on the road, no materials, each face's UVs on one swatch of Assets/Art/Textures/Palette.png.
 Footprints stay inside the VehicleType sizes: cars 4.5 m × 0.6 lane (1.8 m), the bus 10 m × 0.8 lane (2.4 m).
@@ -13,6 +13,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -22,7 +23,19 @@ from build_traffic_bikes import Model, box, cylinder_x, profile   # noqa: E402
 
 PINK, GREEN, BLUE, WHITE, RED, YELLOW, CREAM = 3, 11, 10, 18, 8, 9, 0
 GLASS, METAL, DARK, TYRE = 6, 7, 16, 23
-CLEAR, BUMPER = 4, 25   # the reference's light blue-grey glass, grey bumpers
+CLEAR, BUMPER = 4, 25   # the bus's light blue-grey glass, grey bumpers
+# the reference taxi's own colours (sampled from reference_hud.jpg): hood blue, pink, yellow, green, brick-red nose,
+# the cars' dark blue-grey glass; and the grille, plate and headlights
+TAXI_BLUE, TAXI_PINK, TAXI_YELLOW, TAXI_GREEN, TAXI_NOSE, CAR_GLASS = 44, 45, 46, 47, 60, 61
+GRILLE, PLATE, HEADLIGHT, ORANGE = 17, 19, 18, 13
+
+
+def cut_z(bm, zs):
+    """Slices a shell across Z, so a painter can give each panel along the body its own colour."""
+    for z in zs:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z),
+                               plane_no=(0, 0, 1))
+    return bm
 
 
 def wheels(m, xs, zs, radius, width):
@@ -32,41 +45,81 @@ def wheels(m, xs, zs, radius, width):
             m.add(cylinder_x((x + math.copysign(0.02, x), radius, z), radius * 0.5, width, 8), METAL)
 
 
-def car(name, body, taxi=False):
-    """A rounded little car as in the reference view, 4.4 × 1.76 m: short nose, tall rounded cabin of light glass,
-    body-coloured roof; the taxis are sedans with a trunk and a yellow roof sign, the others hatchbacks."""
+def car(name, body, taxi=False, fascia=None, panels=None):
+    """The reference view's little car (measured on Docs/references/reference_hud.jpg, 2026-11-22): a chunky hatchback
+    as tall as it is wide, 3.6 × 1.5 m, its tall nose up to 0.95 m, a short hood sloping up to a big dark windscreen
+    framed by thick pillars, a rounded roof. `fascia` paints the nose, a colour or a painter (the rainbow taxi's is brick red), `panels`(z, y,
+    normal) the rainbow taxi's patchwork; the taxis carry a yellow roof sign."""
     m = Model(name)
-    hw = 0.86
-    tail = -2.1 if taxi else -2.0
-    deck = -1.25 if taxi else -1.8           # where the cabin meets the trunk / the tailgate
-    lower = [(tail, 0.32), (2.12, 0.32), (2.2, 0.45), (2.18, 0.62), (2.02, 0.76), (1.5, 0.84), (0.95, 0.88),
-             (deck, 0.9), (tail + 0.12, 0.86), (tail - 0.05, 0.72), (tail - 0.07, 0.5)]
-    m.add(profile(lower, lambda z, y: hw - 0.12 * max(0.0, y - 0.6), 0.09), body)
+    zf, zr, hw = 1.8, -1.8, 0.75
+    lower = [(zr + 0.05, 0.30), (zf - 0.05, 0.30), (zf, 0.40), (zf + 0.02, 0.62), (zf - 0.02, 0.80), (zf - 0.15, 0.92),
+             (zf - 0.55, 1.01), (zf - 0.85, 1.08), (zr + 0.25, 1.06), (zr + 0.05, 0.95), (zr - 0.02, 0.75),
+             (zr, 0.45), (zr + 0.03, 0.33)]
+    nose = fascia if fascia is not None else body
+
+    def paint(c, n):
+        if n.z > 0.8 and c.z > zf - 0.3:     # the upright nose; its sloping top belongs to the hood
+            return nose(c, n) if callable(nose) else nose
+        return panels(c, n) if panels else body
+    shell = profile(lower, lambda z, y: hw - 0.3 * max(0.0, y - 0.85), 0.06)
+    m.add(cut_z(shell, PANEL_CUTS) if panels else shell, paint)
 
     def cabin_w(z, y):                       # the cabin leans in toward the roof
-        return 0.8 - 0.3 * (y - 0.86)
-    back = (-0.75, -0.95) if taxi else (-1.2, -1.45)
-    cabin = [(1.0, 0.86), (deck - 0.1, 0.86), (deck + 0.02, 0.95), (back[1], 1.4), (back[0], 1.47), (0.15, 1.47),
-             (0.35, 1.4)]
-    m.add(profile(cabin, cabin_w, 0.05), CLEAR)
-    m.add(profile([(0.32, 1.38), (back[1] - 0.02, 1.38), (back[0], 1.49), (0.15, 1.49)],
-                  lambda z, y: cabin_w(z, y) + 0.012, 0.03), body)                          # the roof
-    m.add(profile([(-0.2, 0.86), (-0.32, 0.86), (-0.32, 1.42), (-0.2, 1.42)],
-                  lambda z, y: cabin_w(z, y) + 0.01), body)                                 # the B pillar
-    for x in (-hw, hw - 0.04):                                                              # door mirrors
-        m.add(box((x, 0.9, 0.75), (x + 0.08, 1.0, 0.88), 0.015), body)
+        return 0.70 - 0.28 * max(0.0, y - 1.0)
+    m.add(profile([(zf - 0.88, 1.0), (zr + 0.15, 1.0), (zr + 0.45, 1.53), (zf - 1.55, 1.55)], cabin_w, 0.06), body)
+    # glass, a few mm proud of the cabin: windscreen between thick pillars, side windows, rear window
+    ws = [(zf - 1.0, 1.11), (zf - 0.94, 1.09), (zf - 1.41, 1.49), (zf - 1.47, 1.50)]
+    m.add(profile(ws, lambda z, y: cabin_w(z, y) - 0.12, 0.0), CAR_GLASS)
+    # side windows: the front one leaves a thick A-pillar behind the windscreen; a black B-pillar between them
+    for z0, z1 in ((zf - 1.14, -0.05), (-0.17, zr + 0.55)):
+        side = [(z0, 1.11), (z1, 1.11), (z1 + (0.18 if z1 < 0 else 0.0), 1.45), (z0 - (0.41 if z0 > 0 else 0.0), 1.45)]
+        m.add(profile(side, lambda z, y: cabin_w(z, y) + 0.008), CAR_GLASS)
+    m.add(profile([(-0.03, 1.09), (-0.19, 1.09), (-0.19, 1.47), (-0.03, 1.47)], lambda z, y: cabin_w(z, y) + 0.004),
+          DARK)
+    m.add(profile([(zr + 0.19, 1.12), (zr + 0.14, 1.10), (zr + 0.40, 1.47), (zr + 0.45, 1.48)],
+                  lambda z, y: cabin_w(z, y) - 0.12), CAR_GLASS)
+    for s in (-1, 1):                                                            # door mirrors, black
+        m.add(box((s * 0.70, 1.07, zf - 1.04), (s * 0.86, 1.18, zf - 0.94), 0.02), DARK)
 
-    m.add(box((-hw - 0.01, 0.3, 2.06), (hw + 0.01, 0.48, 2.24), 0.06), BUMPER)
-    m.add(box((-hw - 0.01, 0.3, tail - 0.12), (hw + 0.01, 0.48, tail + 0.06), 0.06), BUMPER)
-    m.add(box((-0.2, 0.34, 2.2), (0.2, 0.46, 2.26)), WHITE)                                # number plates
-    m.add(box((-0.2, 0.52, tail - 0.1), (0.2, 0.64, tail - 0.04)), WHITE)
-    for sign in (-1, 1):
-        m.add(box((sign * 0.45, 0.56, 2.1), (sign * 0.74, 0.68, 2.21), 0.025), CREAM)      # headlights
-        m.add(box((sign * 0.5, 0.62, tail - 0.1), (sign * 0.76, 0.76, tail), 0.02), RED)   # tail lights
-    wheels(m, (-0.74, 0.74), (-1.35, 1.35), 0.34, 0.24)
-    if taxi:
-        m.add(box((-0.25, 1.49, -0.45), (0.25, 1.66, -0.15), 0.04), YELLOW)               # the roof sign
+    # the nose: dark grille between the headlights, plate, dark intake under it (the rainbow taxi's), bumper lip
+    m.add(box((-0.30, 0.70, zf - 0.04), (0.30, 0.83, zf + 0.03), 0.02), GRILLE)
+    m.add(box((-0.40, 0.42, zf - 0.02), (0.40, 0.53, zf + 0.04), 0.02), GRILLE)
+    m.add(box((-0.20, 0.55, zf), (0.20, 0.65, zf + 0.045)), PLATE)
+    m.add(box((0.46, 0.45, zf), (0.56, 0.50, zf + 0.045)), ORANGE)              # a reflector by the intake
+    for s in (-1, 1):                                                            # headlights: teardrops up the corners
+        pts = [(s * 0.34, 0.72), (s * 0.72, 0.76), (s * 0.74, 0.92), (s * 0.62, 0.95), (s * 0.44, 0.82)]
+        m.add(kit.slab_z(pts, zf - 0.07, zf + 0.035), HEADLIGHT)
+    # the back: tail lights high on the corners, plate, bumper
+    for s in (-1, 1):
+        m.add(box((s * 0.48, 0.74, zr - 0.04), (s * 0.72, 0.92, zr + 0.05), 0.02), RED)
+    m.add(box((-0.2, 0.55, zr - 0.05), (0.2, 0.65, zr)), PLATE)
+    m.add(box((-hw, 0.30, zr - 0.06), (hw, 0.46, zr + 0.1), 0.05), GRILLE)
+    wheels(m, (-0.63, 0.63), (zr + 0.62, zf - 0.62), 0.32, 0.22)
+    if taxi:   # the roof sign: a yellow wedge, narrower on top
+        m.add(profile([(-0.15, 1.54), (0.15, 1.54), (0.10, 1.69), (-0.10, 1.69)], lambda z, y: 0.21 - 0.4 * (y - 1.54)),
+              TAXI_YELLOW)
     return m.build()
+
+
+PANEL_CUTS = (0.85, -0.1, -1.0)   # where rainbow() changes colour along the body
+
+
+def rainbow(c, n):
+    """The reference taxi's patchwork: blue hood, pink fenders, a yellow front door, green rear door and roof."""
+    if n.y > 0.6 and c.z > 0.85:
+        return TAXI_BLUE
+    if c.z > 0.85:
+        return TAXI_PINK
+    if c.z > -0.1:
+        return TAXI_YELLOW
+    if c.z > -1.0:
+        return TAXI_GREEN
+    return TAXI_PINK
+
+
+def pink_nose(c, n):
+    """The pink taxi's nose: pink up to the headlights, a dark grey bumper below them."""
+    return TAXI_PINK if c.y > 0.62 else GRILLE
 
 
 def bus():
@@ -93,7 +146,8 @@ def bus():
 
 
 def models():
-    return [car("TrafficTaxi", GREEN, taxi=True), car("TrafficTaxiPink", PINK, taxi=True), car("TrafficCar", BLUE),
+    return [car("TrafficTaxi", TAXI_GREEN, taxi=True, fascia=TAXI_NOSE, panels=rainbow),
+            car("TrafficTaxiPink", TAXI_PINK, taxi=True, fascia=pink_nose), car("TrafficCar", BLUE),
             car("TrafficCarWhite", WHITE), bus()]
 
 
