@@ -463,8 +463,8 @@ MonoBehaviour:
   _minh: {fileID: 2344282463042269904, guid: a05444e65ac01b24ca89598ccf014d68, type: 3}
   _minhPoncho: {fileID: 2635843385338542027, guid: 540b03e4972735145b87ed8e7707694b, type: 3}
   _poses: {fileID: 11400000, guid: 515986a40cdf6464b8177c884f839d12, type: 2}
-  _seat: {x: 0, y: -0.1, z: -0.2}
-  _pillion: {x: 0, y: -0.05, z: -0.62}
+  _seat: {x: 0, y: -0.2, z: -0.2}
+  _pillion: {x: 0, y: -0.15, z: -0.62}
   _beside: {x: 0.9, y: 0, z: 0.4}
   _atTheDoor: {x: 0, y: 0, z: 0.4}
   _cutWalk: 1.4

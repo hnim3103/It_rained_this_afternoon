@@ -22,8 +22,8 @@ namespace ItRained.Cameras {
         [SerializeField, Tooltip("Minh in his poncho")] private GameObject _minhPoncho;
         [SerializeField, Tooltip("the poses the scenes name (Data/Story/PoseLibrary.asset)")] private PoseLibrary _poses;
         [Header("Minh, in the bike's space")]
-        [SerializeField, Tooltip("his feet's origin while seated")] private Vector3 _seat = new Vector3(0f, -0.1f, -0.2f);
-        [SerializeField, Tooltip("a pillion passenger's feet's origin, behind him")] private Vector3 _pillion = new Vector3(0f, -0.05f, -0.62f);
+        [SerializeField, Tooltip("his feet's origin while seated")] private Vector3 _seat = new Vector3(0f, -0.2f, -0.2f);
+        [SerializeField, Tooltip("a pillion passenger's feet's origin, behind him")] private Vector3 _pillion = new Vector3(0f, -0.15f, -0.62f);
         [SerializeField, Tooltip("where he stands once off, toward the curb (+X)")] private Vector3 _beside = new Vector3(0.9f, 0f, 0.4f);
         [SerializeField, Tooltip("set space: where Minh walks to on a failure, just outside the door")] private Vector3 _atTheDoor = new Vector3(0f, 0f, 0.4f);
         [SerializeField, Tooltip("m in front of where Minh stops in the cut: the door he walks in by")] private float _cutWalk = 1.4f;
