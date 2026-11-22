@@ -61,7 +61,7 @@ namespace ItRained.Tests {
             foreach (MeshFilter part in _game.Cockpit.GetComponentsInChildren<MeshFilter>(true)) {
                 if (part.name == "Front" || part.name == "Apron") {   // the cover turns with the bars, the apron stays
                     Assert.That(part.sharedMesh.uv, Has.Some.EqualTo(red), $"{part.name} is red");
-                    Assert.That(part.sharedMesh.uv, Has.None.EqualTo(BodyPaint.SwatchUv(28)), $"{part.name}: none of the Cub's navy is left");
+                    Assert.That(part.sharedMesh.uv, Has.None.EqualTo(BodyPaint.SwatchUv(48)), $"{part.name}: none of the Cub's navy is left");
                 }
             }
             foreach (MeshFilter part in _game.Director.StandInLook.GetComponentsInChildren<MeshFilter>(true)) {

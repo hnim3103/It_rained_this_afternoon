@@ -39,7 +39,10 @@ VISION_DIAL_PATH = os.path.join(ROOT, "Assets", "Art", "Textures", "SpeedoDialVi
 CREAM, BLUE_GREY, GLASS, METAL, RED, YELLOW, BLUE, TEAL, ORANGE = 0, 4, 6, 7, 8, 9, 10, 12, 13
 DARK, OFF_WHITE, BLACK, NAVY, COAT_BLUE, COAT_YELLOW, SKIN = 16, 18, 23, 28, 29, 30, 31
 BODY = RED
-CUB_BODY = NAVY                                  # the designer's cockpit brief: navy 1E2A44 (the player can repaint it)
+# The Cub cockpit's own colours, sampled from the reference image (Docs/art_direction.md §4, swatches 48-59)
+CUB_NAVY, CUB_DIAL, CUB_RING, CUB_INK, CUB_GREY, CUB_BLACK = 48, 49, 50, 51, 52, 53
+CUB_YELLOW, CUB_LAMP_ORANGE, CUB_STALK, RIDER_SKIN, RIDER_COAT, CUB_SHIELD = 54, 55, 56, 57, 58, 59
+CUB_BODY = CUB_NAVY                               # the reference's navy (the player can repaint it)
 MINT, PLASTIC_RED = 2, 14
 WAVE_BODY = PLASTIC_RED                          # a red Wave Alpha; sign red stays for the starter tab and lamps
 VISION_BODY = MINT                               # a pastel Vision, white below
@@ -50,10 +53,11 @@ EYE_PITCH = 15.0                                 # degrees the rider's camera lo
 BAR_Y, BAR_Z = 1.00, 0.55
 GRIP_IN, GRIP_OUT = 0.235, 0.345                 # grip span along |x|
 THROTTLE_PIVOT = Vector(((GRIP_IN + GRIP_OUT) / 2, BAR_Y, BAR_Z))
-GRIP_SHIFT = 0.045                                # grips and hands sit this far out of the pivot, along the bar (the
+GRIP_SHIFT = 0.040                                # grips and hands sit this far out of the pivot, along the bar (the
                                                   # reference's fists sit beside the housings); the axis stays put
-HAND_ROLL = 15.0                                  # the wrist dropped round the grip: the fist seen from behind
-HAND_DROP = 0.01                                  # the fist hangs a little lower on the grip
+HAND_ROLL = 10.0                                  # the wrist dropped round the grip: the fist seen from behind
+HAND_SCALE = 1.2                                  # the reference's hands are big in the frame
+HAND_DROP = 0.018                                 # the fist hangs a little lower on the grip
 MIRROR_CENTRE = Vector((0.45, 1.15, 0.60))       # right mirror; the left one is mirrored in x
 MIRROR_SIZE = (0.22, 0.12)
 GLASS_SIZE = (0.19, 0.09)
@@ -397,13 +401,20 @@ def bar_controls(b, s, stalk_colour, style="", housing=BLACK, tab=None, button=N
     if s > 0:
         b.box(m((0.226 + dx, 1.008, face - 0.002)), (0.014, 0.012, 0.008), tab or RED, bevel=0.002)          # starter
     elif style == "Cub":    # the reference's left housing: an upright black switch, a wide black knob, a yellow horn below
-        b.box(m((housing_x - 0.006, BAR_Y + 0.014, face - 0.002)), (0.011, 0.02, 0.008), BLACK, bevel=0.002)
-        b.box(m((housing_x + 0.002, BAR_Y - 0.010, face - 0.003)), (0.022, 0.01, 0.01), BLACK, bevel=0.002)
+        b.box(m((housing_x - 0.006, BAR_Y + 0.014, face - 0.002)), (0.011, 0.02, 0.008), CUB_BLACK, bevel=0.002)
+        b.box(m((housing_x + 0.002, BAR_Y - 0.010, face - 0.003)), (0.022, 0.01, 0.01), CUB_BLACK, bevel=0.002)
         b.box(m((housing_x + 0.004, BAR_Y + 0.003 - housing_size[1] / 2 - 0.004, face + 0.004)), (0.012, 0.012, 0.012),
               button or YELLOW, bevel=0.002)
     else:
         b.box(m((0.226 + dx, 1.012, face - 0.001)), (0.016, 0.008, 0.010), button or tab or METAL, bevel=0.002)   # indicator
         b.box(m((0.226 + dx, 0.99, face + 0.001)), (0.014, 0.01, 0.007), DARK, bevel=0.002)                 # horn
+    if style == "Cub":      # the reference shows no lever, perch or bar end: only the housing, the collar and the stalk
+        top = mirror_mount(s, style)
+        b.cylinder(m(CUB_COLLAR), Y, 0.012, 0.011, CUB_COLLAR_H, 10, CUB_BLACK)
+        base = m(CUB_COLLAR + Y * (CUB_COLLAR_H / 2 - 0.003))
+        kink = base.lerp(top, 0.82) + Vector((s * -0.012, 0.012, 0))   # straight up and out, a slight bend near the top
+        b.tube([(base, 0.0072, 0.0072), (kink, 0.0066, 0.0066), (top, 0.0062, 0.0062)], stalk_colour, ngon(6), hint=Z)
+        return
     # perch clamp and brake lever (in front of the fingers)
     b.box(m((0.222, 1.0, 0.592)), (0.03, 0.03, 0.03), METAL, bevel=0.005)
     b.tube([(m((0.226, 1.0, 0.598)), 0.009, 0.006), (m((0.255 + GRIP_SHIFT, 1.0, 0.612)), 0.008, 0.005),
@@ -419,13 +430,6 @@ def bar_controls(b, s, stalk_colour, style="", housing=BLACK, tab=None, button=N
                 (m((GRIP_OUT + GRIP_SHIFT + 0.04, BAR_Y + 0.07, BAR_Z + 0.02)), 0.007, 0.007),
                 (top + Vector((-s * 0.015, -0.01, 0)), 0.0065, 0.0065), (top, 0.0065, 0.0065)], stalk_colour, ngon(6),
                hint=Z)
-        return
-    if style == "Cub":      # the reference: a black collar on the housing, a thin straight grey stalk to the mirror
-        b.cylinder(m(CUB_COLLAR), Y, 0.012, 0.011, CUB_COLLAR_H, 10, BLACK)
-        base = m(CUB_COLLAR + Y * (CUB_COLLAR_H / 2 - 0.003))
-        kink = base.lerp(top, 0.82) + Vector((s * -0.012, 0.012, 0))   # straight up and out, a slight bend near the top
-        b.tube([(base, 0.0072, 0.0072), (kink, 0.0066, 0.0066), (top, 0.0062, 0.0062)], stalk_colour,
-               ngon(6), hint=Z)
         return
     # chrome mirror stalk from the clamp: up, then out to the back of the mirror head
     b.box(m((0.222, 1.022, 0.59)), (0.022, 0.016, 0.022), METAL, bevel=0.004)
@@ -550,94 +554,89 @@ def neck_ring(y, hw, z, hz):
     return [Vector((hw * math.cos(a), y, z + hz * math.sin(a))) for a in (2 * math.pi * k / 16 for k in range(16))]
 
 
-# The Cub cover as the reference draws it (Docs/references/reference_hud.jpg, zoomed, 2026-11-22): one faceted
-# handlebar cover in the body colour. A round head holds the cream dial under a thick bezel and a thin light ring, its
-# face turned up toward the rider; arms of the same cover run out along the bar to the grey switch housings; the head
-# narrows under the dial into the neck. A small orange lamp sits on each arm next to the head. Positions measured on
-# the reference from the rider's eye (EYE_HEIGHT, EYE_PITCH, FOV 70).
+# The Cub cover as the reference draws it (Docs/references/reference_hud.jpg, zoomed, 2026-11-22): ONE handlebar cover
+# in the body colour, flat-shaded, with sharp creases. The round head and the two arms are the same piece: the arms'
+# top sweeps up into the head's shoulders. The head holds the dial, set in its rider-facing face under a raised silver
+# bezel, a dome cap above it; under the dial the face comes down to a V. The neck under the cover is a separate,
+# smaller block tucked in under it. Its tones come from the light alone. Positions measured on the reference.
 CUB_C = Vector((0, 1.03, 0.60))                   # the dial's centre on the head's face
 CUB_FACE_TILT = 32.0                              # degrees the dial's face looks up: nearly straight at the eye, round as in the reference
 CUB_N = Vector((0, math.sin(math.radians(CUB_FACE_TILT)), -math.cos(math.radians(CUB_FACE_TILT))))
 CUB_UP = X.cross(CUB_N).normalized()              # "up" in the face: away from the rider
-CUB_HEAD_R = 0.080                                # the head's half width (the bezel's outer edge plus the cover)
-# side sections as (z, y), from under the dial up the face, over the top, down the front and back under the head
-def _on_face(t, out=0.0):
-    p = CUB_C + CUB_UP * t - CUB_N * out
+CUB_HEAD_R = 0.082                                # the round face's radius round the dial: the bezel plus a rim of cover
+
+
+def _on_face(t, back=0.0):
+    """(z, y) of the point t up the dial's face from its centre, `back` m behind the face."""
+    p = CUB_C + CUB_UP * t - CUB_N * back
     return (p.z, p.y)
-CUB_HEAD = [_on_face(-0.080, 0.01), _on_face(-0.04), _on_face(0.0), _on_face(0.04), _on_face(0.074),
-            _on_face(0.082, 0.015), (0.725, 1.068), (0.760, 1.025), (0.755, 0.975), (0.700, 0.93), (0.630, 0.90),
-            (0.560, 0.915)]                       # the head's bottom stays inside the arms: they are separate blocks
-# the arm's section (z, y) by the head and at the housings: rear crease, rear top, front top, front bottom, rear bottom
-CUB_ARM_NEAR = [(0.505, 1.010), (0.535, 1.052), (0.612, 1.062), (0.618, 0.972), (0.568, 0.950)]
-CUB_ARM_FAR = [(0.515, 0.993), (0.532, 1.024), (0.590, 1.028), (0.595, 0.990), (0.555, 0.978)]
-CUB_ARM_TUCK = 0.10                               # m the arms slide forward where they meet the head
-CUB_V_DIP, CUB_V_HALF = 0.0, 0.13               # the arms' rear band dips into a V under the dial
+
+
+# A section is six points (z, y): 0 the V's bottom edge / the arm's lower rear crease, 1 the face's bottom / the arm's
+# rear crease, 2 the face's top / the arm's rear top edge, 3 the dome's top / the arm's front top edge, 4 front
+# bottom, 5 underside. Faces between them: 0-1 lower band, 1-2 the face (the dial) or the arm's rear band, 2-3 the top.
+CUB_HEAD_TOP, CUB_HEAD_FRONT, CUB_HEAD_UNDER = (0.725, 1.068), (0.760, 0.960), (0.640, 0.900)
+CUB_V_BOTTOM = (0.555, 0.905)                     # the V's point under the dial
+CUB_ARM_NEAR = [(0.515, 0.968), (0.505, 1.008), (0.535, 1.050), (0.612, 1.060), (0.618, 0.972), (0.570, 0.952)]
+CUB_ARM_FAR = [(0.522, 0.988), (0.515, 0.998), (0.532, 1.024), (0.590, 1.028), (0.595, 0.994), (0.555, 0.988)]
+CUB_SHOULDER = (0.05, 0.115)                      # |x| over which the head's section turns into the arm's
 CUB_ARM_END = 0.195
-CUB_LAMP_X = 0.184
+CUB_LAMP_X = 0.177
 CUB_HOUSING, CUB_HOUSING_X = (0.052, 0.05, 0.055), 0.226   # the switch housings: 50 x 51 px in the reference
 CUB_COLLAR, CUB_COLLAR_H = Vector((0.215, BAR_Y + 0.058, BAR_Z + 0.005)), 0.05   # the black collar under the stalk
 
 
-def cub_lamp(s):
-    """The orange lamp sits on the arm's top, by the head."""
-    top = max(cub_arm_section(CUB_LAMP_X), key=lambda p: p.y)
-    return Vector((s * CUB_LAMP_X, top.y - 0.004, top.z + 0.01))
-
-
-def cub_head_section(x):
-    """The round head round the dial, seen from the seat: its section shrinks toward its ends."""
-    k = max(0.3, math.sqrt(max(0.0, 1 - (x / CUB_HEAD_R) ** 2)))
-    v = max(0.3, 1 - abs(x) / CUB_HEAD_R)          # the bottom comes to a point under the dial: a V
-    return [Vector((x, CUB_C.y + (y - CUB_C.y) * kk, CUB_C.z + (z - CUB_C.z) * kk))
-            for i, (z, y) in enumerate(CUB_HEAD) for kk in [v if i >= 9 else k]]
-
-
-def cub_arm_section(x):
-    """An arm of the cover, a prism of flat faces with sharp creases: the top (in the light), the rear band (half lit,
-    dipping into a V under the dial), the lower rear band (turned down, in shadow), the underside and the front. The
-    tones come from the light alone: one paint."""
+def cub_cover_section(x):
     ax = abs(x)
-    u = min(1.0, ax / CUB_ARM_END)
-    pts = [(zn + (zf - zn) * u, yn + (yf - yn) * u) for (zn, yn), (zf, yf) in zip(CUB_ARM_NEAR, CUB_ARM_FAR)]
-    pts[0] = (pts[0][0], pts[0][1] - CUB_V_DIP * max(0.0, 1 - ax / CUB_V_HALF))
-    t = max(0.0, min(1.0, (CUB_HEAD_R + 0.005 - ax) / 0.025))   # inside the head the arms run on under the dial
-    t = t * t * (3 - 2 * t)                        # toward the middle the arms pass behind the dial, into the head
-    pts = [(z + CUB_ARM_TUCK * t, y) for z, y in pts]
-    pts[4] = (pts[4][0], min(pts[4][1], pts[0][1] - 0.02))
+    h = math.sqrt(max(0.0, CUB_HEAD_R ** 2 - ax ** 2))   # the round face's half height at x
+    k = h / CUB_HEAD_R
+    top = (CUB_C.z + (CUB_HEAD_TOP[0] - CUB_C.z) * k, CUB_C.y + (CUB_HEAD_TOP[1] - CUB_C.y) * k)
+    head = [CUB_V_BOTTOM, _on_face(-h, 0.004), _on_face(h, 0.004), top, CUB_HEAD_FRONT, CUB_HEAD_UNDER]
+    u = max(0.0, min(1.0, (ax - CUB_SHOULDER[0]) / (CUB_ARM_END - CUB_SHOULDER[0])))
+    arm = [(zn + (zf - zn) * u, yn + (yf - yn) * u) for (zn, yn), (zf, yf) in zip(CUB_ARM_NEAR, CUB_ARM_FAR)]
+    t = max(0.0, min(1.0, (ax - CUB_SHOULDER[0]) / (CUB_SHOULDER[1] - CUB_SHOULDER[0])))
+    w = t * t * (3 - 2 * t)                        # the shoulders: a smooth sweep from the head into the arm
+    v = min(1.0, ax / CUB_SHOULDER[1])             # the V's edges are straight
+    pts = [(hz + (az - hz) * (v if i == 0 else w), hy + (ay - hy) * (v if i == 0 else w))
+           for i, ((hz, hy), (az, ay)) in enumerate(zip(head, arm))]
     return [Vector((x, y, z)) for z, y in pts]
+
+
+def cub_lamp(s):
+    """The orange lamp: a flat half disc standing on the arm's top, facing the rider, its lower half sunk in."""
+    sec = cub_cover_section(CUB_LAMP_X)
+    top = (sec[2] + sec[3]) / 2
+    return Vector((s * CUB_LAMP_X, top.y - 0.008, top.z))
 
 
 def bike_front_cub():
     b = Builder()
-    # three blocks, as in the reference: the round head, the arms through it, the neck tucked in under them
-    hx = [CUB_HEAD_R * t for t in (-0.98, -0.85, -0.65, -0.4, 0.0, 0.4, 0.65, 0.85, 0.98)]
-    b.loft([cub_head_section(x) for x in hx], CUB_BODY)
-    ax = [0.0, 0.04, 0.06, 0.068, 0.075, 0.08, 0.085, 0.1, 0.12, CUB_V_HALF, 0.16, CUB_ARM_END]
-    b.loft([cub_arm_section(x) for x in sorted(set([-x for x in ax] + ax))], CUB_BODY)
-    b.loft([neck_ring(0.95, 0.07, 0.64, 0.05), neck_ring(0.84, 0.075, 0.645, 0.05),
+    xs = [0.0, 0.015, 0.03, 0.045, 0.055, 0.063, 0.07, 0.076, 0.081, 0.087, 0.095, 0.105, 0.115, 0.14, 0.17, CUB_ARM_END]
+    b.loft([cub_cover_section(x) for x in [-x for x in reversed(xs[1:])] + xs], CUB_BODY)
+    # the neck: a smaller block tucked in under the cover, down to the leg shield
+    b.loft([neck_ring(0.93, 0.07, 0.65, 0.05), neck_ring(0.84, 0.075, 0.65, 0.05),
             neck_ring(0.70, 0.08, 0.66, 0.05)], CUB_BODY)
-    # the dial sits in a round recess in the head's top, under a raised 16-sided silver bezel (the cockpit brief)
+    # the dial sits in a round recess in the face, under a raised 16-sided silver bezel (the cockpit brief)
     ring = lambda grow, out: [CUB_C + CUB_N * out + X * u + CUB_UP * v for u, v in cub_outline(grow=grow, n=16)]
     b.loft([ring(0.0, -0.004), ring(0.0035, 0.002), ring(0.0035, 0.007), ring(0.0105, 0.007), ring(0.0105, 0.002),
-            ring(0.0125, -0.001)], METAL, caps=(True, False))
+            ring(0.0125, -0.003)], CUB_RING, caps=(True, False))
     # the odometer window: a dark quad just above the face, under the needle's hub
     odo = [CUB_FACE_CENTRE + CUB_N * 0.0008 + X * u - CUB_UP * (0.029 + v) for u, v in
            ((-0.024, -0.0065), (0.024, -0.0065), (0.024, 0.0065), (-0.024, 0.0065))]
-    b.loft([odo, [p + CUB_N * 0.0006 for p in odo]], BLACK)
+    b.loft([odo, [p + CUB_N * 0.0006 for p in odo]], CUB_INK)
     for s in (1, -1):
-        # the small orange lamp on the arm, by the head
-        b.cylinder(cub_lamp(s), Vector((s * 0.15, 0.35, -1)).normalized(), 0.027, 0.024, 0.012, 14, ORANGE)
-        bar_controls(b, s, METAL, style="Cub", housing=METAL, tab=RED, button=YELLOW,
+        b.cylinder(cub_lamp(s), Vector((0, 0.25, -1)).normalized(), 0.025, 0.025, 0.01, 16, CUB_LAMP_ORANGE)
+        bar_controls(b, s, CUB_STALK, style="Cub", housing=CUB_GREY, tab=RED, button=CUB_YELLOW,
                      housing_size=CUB_HOUSING, housing_x=CUB_HOUSING_X)
     # the handlebar tube, 12 sides, out of the arms to the grips (under the head it is hidden in the cover)
     for s in (1, -1):
         b.cylinder((s * (0.1 + GRIP_IN + GRIP_SHIFT) / 2, BAR_Y, BAR_Z), X, 0.011, 0.011, GRIP_IN + GRIP_SHIFT - 0.1, 12,
-                   METAL)
+                   CUB_BLACK)
     # the right housing's black cable loops down and in under the cover, a thicker sleeve on it
     cable = [Vector(p) for p in ((0.235, 0.975, 0.545), (0.215, 0.950, 0.560), (0.180, 0.940, 0.585),
                                  (0.120, 0.938, 0.610), (0.060, 0.945, 0.640))]
-    b.tube([(p, 0.0045, 0.0045) for p in cable], BLACK, octagon(), hint=Y)
-    b.tube([(cable[1].lerp(cable[2], 0.6), 0.0075, 0.0075), (cable[2].lerp(cable[3], 0.3), 0.0075, 0.0075)], BLACK,
+    b.tube([(p, 0.0045, 0.0045) for p in cable], CUB_BLACK, octagon(), hint=Y)
+    b.tube([(cable[1].lerp(cable[2], 0.6), 0.0075, 0.0075), (cable[2].lerp(cable[3], 0.3), 0.0075, 0.0075)], CUB_BLACK,
            octagon(), hint=Y)
     return b.to_object("PlayerBikeFrontCub")
 
@@ -645,7 +644,7 @@ def bike_front_cub():
 def bike_apron_cub():
     """The leg shield, floor and mudguard: they stay put while the bars turn (Apron in the cockpit prefab)."""
     b = Builder()
-    front_body(b, CREAM, CUB_BODY, 0.2, fork_colour=CUB_BODY, drop=0.1)
+    front_body(b, CUB_SHIELD, CUB_BODY, 0.2, fork_colour=CUB_BODY, drop=0.1)
     return b.to_object("PlayerBikeApronCub")
 
 
@@ -809,9 +808,9 @@ def mirror_head(s, style):
     rings = [recess, [p + Vector((0, 0, -0.004)) for p in opening], lip, scaled(1.03, 0.02),
              scaled(0.85, 0.048, 0.006), scaled(0.45, 0.064, 0.012)]
     n = len(lip)
-    sides, caps, _ = b.loft(rings, BLACK)
+    sides, caps, _ = b.loft(rings, CUB_BLACK if style == "Cub" else BLACK)
     b.paint(sides[:n] + caps[:1], GLASS)       # recess wall and back, hidden behind the glass
-    b.paint(sides[n:2 * n], BLACK if style == "Cub" else DARK)   # the front lip (the Cub's: a black rim)
+    b.paint(sides[n:2 * n], CUB_BLACK if style == "Cub" else DARK)   # the front lip (the Cub's: a black rim)
     rot, centre = mirror_frame(s, style)
     b.transform(Matrix.Translation(centre) @ rot.to_4x4())
     return b.to_object(f"PlayerMirror{style}{'R' if s > 0 else 'L'}")
@@ -880,20 +879,22 @@ def hand(b):
     segments with hard-edged knuckles, and an opposable thumb."""
     box = ngon(4, math.pi / 4)
     # the palm: a tapered box over the back and top of the grip, from the wrist to the knuckles
-    b.tube([((0.004, 0.030, -0.100), 0.034, 0.024), (polar(0.0, -55, 0.043), 0.047, 0.024),
-            (polar(0.001, -12, 0.042), 0.050, 0.021)], SKIN, box)
+    # the back of the hand covers the grip's top, from the wrist behind to the knuckles at its front (the reference)
+    b.tube([((0.004, 0.030, -0.100), 0.034, 0.024), (polar(0.0, -60, 0.044), 0.047, 0.024),
+            (polar(0.0, -10, 0.046), 0.051, 0.022), (polar(0.001, 35, 0.040), 0.050, 0.018)], RIDER_SKIN,
+           ngon(6, math.pi / 6))
     # four fingers curled over the top and down the front of the grip; index finger inboard (-x)
-    for x, w, length in ((-0.036, 0.0105, 1.0), (-0.012, 0.011, 1.04), (0.012, 0.0105, 1.0), (0.035, 0.0092, 0.86)):
+    for x, w, length in ((-0.036, 0.0125, 1.0), (-0.012, 0.0128, 1.04), (0.012, 0.0125, 1.0), (0.035, 0.0115, 0.86)):
         stations = []
-        for i, a in enumerate((8, 62, 116, 168)):
-            a = 8 + (a - 8) * length
+        for i, a in enumerate((40, 82, 126, 172)):     # from the knuckles down the grip's front and under it
+            a = 40 + (a - 40) * length
             t = (0.024, 0.024, 0.021, 0.017)[i] / 2
             k = 1.15 if i in (1, 2) else 1.0            # the knuckles stand out
             stations.append((polar(x, a, 0.0205 + t), w * k, t * k))
-        b.tube(stations, SKIN, box)
+        b.tube(stations, RIDER_SKIN, box)
     # the thumb: from the inner side of the palm, two segments resting on top of the grip toward the switches
-    b.tube([(polar(-0.034, -55, 0.044), 0.015, 0.017), (polar(-0.052, -18, 0.039), 0.013, 0.013),
-            (polar(-0.058, 22, 0.034), 0.010, 0.010)], SKIN, box, hint=Y)
+    b.tube([(polar(-0.032, -55, 0.044), 0.015, 0.017), (polar(-0.044, -15, 0.038), 0.013, 0.013),
+            (polar(-0.046, 25, 0.033), 0.010, 0.010)], RIDER_SKIN, box, hint=Y)
 
 
 # The forearm falls steeply from the grip toward the bottom of the frame, as in the reference (2026-11-22).
@@ -903,7 +904,7 @@ ELBOW = Vector((0.12, -0.30, -0.36))
 def bare_arm(b):
     path = [((0.004, 0.032, -0.10), 0.031, 0.026), ((0.03, -0.02, -0.18), 0.036, 0.031),
             ((0.07, -0.12, -0.27), 0.041, 0.037), (ELBOW + Vector((0, 0.03, 0.03)), 0.045, 0.041)]
-    b.tube(path, SKIN, octagon(0.5), hint=X)
+    b.tube(path, RIDER_SKIN, octagon(0.5), hint=X)
     # short shirt sleeve at the elbow
     sleeve = [(ELBOW + Vector((0, 0.04, 0.035)), 0.058, 0.055), (ELBOW + Vector((0, -0.06, -0.02)), 0.064, 0.062),
               (ELBOW + Vector((0, -0.16, -0.05)), 0.066, 0.064)]
@@ -915,12 +916,12 @@ def poncho_sleeve(b, colour, inner_colour, seed):
     the frame, three loops near the cuff for low-poly fabric folds."""
     rnd = random.Random(seed)
     n = 8
-    path = [((0.014, 0.008, -0.068), 0.050, 0.050),                 # cuff
-            ((0.020, 0.000, -0.085), 0.060, 0.061),                 # fold
-            ((0.026, -0.010, -0.100), 0.055, 0.056),                # pinch
-            ((0.034, -0.022, -0.118), 0.068, 0.070),                # fold
-            ((0.08, -0.10, -0.20), 0.090, 0.095), ((0.14, -0.21, -0.28), 0.105, 0.112),
-            ((0.20, -0.33, -0.35), 0.114, 0.122), ((0.24, -0.44, -0.38), 0.118, 0.128)]
+    path = [((0.012, 0.012, -0.052), 0.054, 0.052),                 # cuff, right behind the knuckles' row
+            ((0.018, 0.004, -0.070), 0.066, 0.064),                 # fold
+            ((0.024, -0.006, -0.087), 0.060, 0.059),                # pinch
+            ((0.032, -0.018, -0.106), 0.074, 0.074),                # fold
+            ((0.10, -0.10, -0.20), 0.092, 0.097), ((0.18, -0.21, -0.28), 0.108, 0.115),   # out toward the frame's
+            ((0.27, -0.33, -0.35), 0.117, 0.125), ((0.34, -0.44, -0.38), 0.121, 0.131)]   # bottom corner
     rings = []
     for k, (c, w, h) in enumerate(path):
         c = Vector(c)
@@ -947,13 +948,14 @@ def hand_piece(name, side, coat):
     else:
         colour, inner, seed = coat
         poncho_sleeve(b, colour, inner, seed + (0 if side > 0 else 7))
-    b.transform(Matrix.Translation(Vector((GRIP_SHIFT, -HAND_DROP, 0))) @ Matrix.Rotation(math.radians(-HAND_ROLL), 4, "X"))
+    b.transform(Matrix.Translation(Vector((GRIP_SHIFT, -HAND_DROP, 0))) @ Matrix.Rotation(math.radians(-HAND_ROLL), 4, "X")
+                @ Matrix.Scale(HAND_SCALE, 4))   # the reference's fist is about 14 cm across
     if side < 0:
         b.transform(Matrix.Translation(Vector((-THROTTLE_PIVOT.x, BAR_Y, BAR_Z))) @ Matrix.Diagonal((-1, 1, 1, 1)))
     return b.to_object(name)
 
 
-COATS = {"Bare": None, "RaincoatBlue": (COAT_BLUE, BLUE, 11), "RaincoatYellow": (COAT_YELLOW, YELLOW, 23)}
+COATS = {"Bare": None, "RaincoatBlue": (RIDER_COAT, BLUE, 11), "RaincoatYellow": (COAT_YELLOW, YELLOW, 23)}
 
 
 # ---------------------------------------------------------------- export and preview
@@ -1105,7 +1107,8 @@ def preview(objects, out_dir, bikes):
     eye = (0, EYE_HEIGHT, 0)
     ahead = (0, EYE_HEIGHT, 1)
     down = (0, EYE_HEIGHT - math.tan(math.radians(EYE_PITCH)), 1)
-    views = {"game60": (eye, down, 60, 16 / 9), "game70": (eye, down, 70, 16 / 9), "ref70": (eye, down, 70, 16 / 9), "fp70": (eye, ahead, 70, 16 / 9), "fp82": (eye, ahead, 82, 16 / 9), "fp90": (eye, ahead, 90, 16 / 9),
+    ref_down = (0, EYE_HEIGHT - math.tan(math.radians(REF_PITCH)), 1)
+    views = {"game60": (eye, down, 60, 16 / 9), "game70": (eye, down, 70, 16 / 9), "ref70": (eye, ref_down, 70, 16 / 9), "fp70": (eye, ahead, 70, 16 / 9), "fp82": (eye, ahead, 82, 16 / 9), "fp90": (eye, ahead, 90, 16 / 9),
              "fp90wide": (eye, ahead, 90, 21 / 9), "ext": ((-1.0, 1.55, 1.45), (0, 1.0, 0.5), 40, 16 / 9),
              "ext2": ((0.9, 1.5, -0.4), (0.1, 1.0, 0.55), 45, 16 / 9)}
     configs = [("Bare", bike) for bike in bikes]
@@ -1127,7 +1130,7 @@ def preview(objects, out_dir, bikes):
 # ---------------------------------------------------------------- fit against the reference (`-- --fit`)
 # Landmarks measured on Docs/references/reference_hud.jpg (1024 x 572 px, centre 512, 286), zoomed (2026-11-22).
 # Symmetric pairs are given for the right side as an offset from the centre line, averaged over both sides.
-REF_W, REF_H, REF_FOV = 1024, 572, 70.0
+REF_W, REF_H, REF_FOV, REF_PITCH = 1024, 572, 70.0, 12.0   # the reference image's camera
 REF = {
     "horizon y": 200, "dial centre x": 513, "dial centre y": 418, "dial face r": 37, "ring outer r": 43,
     "cowl top y": 365, "head half width at y 395": 50,
@@ -1143,7 +1146,7 @@ REF = {
 def project(p, eye_h=None, pitch=None, fov=REF_FOV):
     """Unity bike-local point -> reference pixel (x, y) through the rider camera looking down `pitch` deg."""
     eye_h = EYE_HEIGHT if eye_h is None else eye_h
-    pitch = math.radians(EYE_PITCH if pitch is None else pitch)
+    pitch = math.radians(REF_PITCH if pitch is None else pitch)
     r = Vector(p) - Vector((0, eye_h, 0))
     fwd = Vector((0, -math.sin(pitch), math.cos(pitch)))
     up = Vector((0, math.cos(pitch), math.sin(pitch)))
@@ -1161,12 +1164,12 @@ def fit_report():
     ring = CUB_DIAL_R + 0.0035 + 0.00375
     m["ring outer r"] = (project(CUB_FACE_CENTRE + X * ring)[0] - project(CUB_FACE_CENTRE - X * ring)[0]) / 2
     pts = [(q, project(q)) for x in [i * 0.005 for i in range(int(CUB_ARM_END / 0.005) + 1)]
-           for q in cub_arm_section(x) + (cub_head_section(x) if x < CUB_HEAD_R else [])]
+           for q in cub_cover_section(x)]
     m["cowl top y"] = min(sy for q, (sx, sy) in pts if abs(q.x) < 0.02)
     band = [abs(sx - REF_W / 2) for q, (sx, sy) in pts if abs(sy - 395) < 4]
     m["head half width at y 395"] = max(band) if band else float("nan")
     for name, x in (("at housing", 0.19), ("by head", 0.10)):
-        ys = [project(q)[1] for q in cub_arm_section(x)]
+        ys = [project(q)[1] for q in cub_cover_section(x)]
         m[f"arm top y {name}"], m[f"arm bottom y {name}"] = min(ys), max(ys)
     hs, hc = CUB_HOUSING, Vector((CUB_HOUSING_X, BAR_Y + 0.003, BAR_Z + 0.002))
     corners = [project(hc + Vector((a * hs[0], b * hs[1], e * hs[2])) / 2) for a in (-1, 1) for b in (-1, 1) for e in (-1, 1)]
@@ -1206,7 +1209,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     built = [bike_front_dream(), bike_front_cub(), bike_apron_cub(), speedo_face(), speedo_needle(), throttle(), grip_left(),
              speedo_face("PlayerSpeedoFaceCub", cub_outline(), CUB_FACE_CENTRE, (CUB_FACE_W, CUB_FACE_H), CUB_N, CUB_UP),
-             speedo_needle("PlayerSpeedoNeedleCub", 0.041, BLACK, BLACK, CUB_N, CUB_UP, base_w=0.006, hub=0.0085, diamond=True),
+             speedo_needle("PlayerSpeedoNeedleCub", 0.041, CUB_INK, CUB_INK, CUB_N, CUB_UP, base_w=0.006, hub=0.0085, diamond=True),
              bike_front_wave(),
              speedo_face("PlayerSpeedoFaceWave", wave_outline(), WAVE_FACE_CENTRE, (WAVE_FACE_W, WAVE_FACE_H)),
              speedo_needle("PlayerSpeedoNeedleWave", 0.058, RED, BLACK),

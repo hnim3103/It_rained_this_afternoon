@@ -178,7 +178,7 @@ def dream():
 def cub():
     """The reference's dial (zoomed, 2026-11-22): a plain cream face, no ticks or numbers. The odometer window is a
     quad in the model (the cockpit brief)."""
-    CREAM = "FAF0D8"
+    CREAM = "E9DFC4"   # the reference's dial (palette 49)
     arc_band("bg", 0.0, 2.1, 0, 2 * math.pi, 0.0, CREAM, seg=64)
 
 
