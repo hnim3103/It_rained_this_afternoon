@@ -222,7 +222,6 @@ class Model:
 
 REAR_Z, FRONT_Z = -0.62, 0.66
 SEAT_TOP = 0.885   # every bike seats the shared riders at this height
-MINT = 2
 PLASTIC_RED = 14
 
 
@@ -230,7 +229,8 @@ def chassis(m, wheel_r=0.28, floorboard=False, tunnel_colour=TYRE):
     """What the four bikes share: wheels, fork, handlebar and mirrors, engine and exhaust, rear suspension, the
     tail light and number plate, and where the rider's feet rest (pegs, or a scooter floorboard)."""
     for z in (REAR_Z, FRONT_Z):
-        m.add(cylinder_x((0, wheel_r, z), wheel_r, 0.11, 16, chamfer=0.04), TYRE)
+        # 0.10 wide: the rims (0.104) stand proud of the tyre's sides, or the chrome spokes vanish inside it
+        m.add(cylinder_x((0, wheel_r, z), wheel_r, 0.10, 16, chamfer=0.04), TYRE)
         m.add(cylinder_x((0, wheel_r, z), wheel_r * 0.6, 0.106, 8), DARK)
     for x in (-0.075, 0.075):
         m.add(loft([((x, wheel_r, FRONT_Z), 0.03, 0.03), ((x, 0.85, 0.40), 0.026, 0.026)], 5), METAL)
@@ -256,12 +256,13 @@ def chassis(m, wheel_r=0.28, floorboard=False, tunnel_colour=TYRE):
     m.add(loft([((0.09, 0.28, -0.36), 0.03, 0.04), ((0.09, wheel_r, REAR_Z), 0.025, 0.03)], 4), DARK, mirror_x=True)
     m.add(loft([((0.11, wheel_r + 0.02, REAR_Z), 0.025, 0.025), ((0.12, 0.66, -0.72), 0.03, 0.03)], 5), DARK,
           mirror_x=True)
-    # Tail: dark housing, red lens, amber indicators, mudguard with the number plate.
-    m.add(box((-0.11, 0.63, -1.005), (0.11, 0.73, -0.94), 0.015), GLASS)
-    m.add(box((-0.08, 0.65, -1.015), (0.08, 0.71, -1.0)), RED)
-    m.add(box((0.12, 0.64, -0.99), (0.18, 0.68, -0.95)), YELLOW, mirror_x=True)
+    # Tail: as the reference's, a big red lens in a silver rim under the seat's end (0.69-0.81 m), small amber
+    # indicators, the mudguard with the number plate up at 0.52-0.62 m
+    m.add(box((-0.13, 0.68, -1.005), (0.13, 0.80, -0.94), 0.015), METAL)
+    m.add(box((-0.11, 0.70, -1.015), (0.11, 0.78, -1.0)), RED)
+    m.add(box((0.14, 0.71, -0.99), (0.19, 0.75, -0.95)), YELLOW, mirror_x=True)
     m.add(profile([(-0.90, 0.36), (-0.97, 0.36), (-0.99, 0.62), (-0.92, 0.62)], lambda z, y: 0.07), DARK)
-    m.add(box((-0.10, 0.39, -1.0), (0.10, 0.53, -0.985)), WHITE)
+    m.add(box((-0.10, 0.52, -1.0), (0.10, 0.62, -0.985)), WHITE)
     m.add(profile(arc_zy((REAR_Z, wheel_r), wheel_r + 0.03, wheel_r + 0.055, 95, 165, 4), lambda z, y: 0.06),
           DARK)   # rear hugger
 
@@ -349,7 +350,6 @@ def dream():
     m.add(box((0.15, 0.62, -0.99), (0.17, 0.82, -0.95)), METAL, mirror_x=True)
     m.add(loft([((0.165, 0.84, -0.80), 0.012, 0.012), ((0.165, 0.86, -0.55), 0.012, 0.012),
                 ((0.13, 0.80, -0.48), 0.012, 0.012)], 4), METAL, mirror_x=True)               # grab rail
-    m.add(box((-0.07, 0.62, -0.985), (0.07, 0.66, -0.94)), METAL)                             # square tail lamp rim
     return m.build()
 
 
@@ -389,7 +389,7 @@ def wave():
     for (y0, y1), colour in (((0.54, 0.61), WHITE), ((0.625, 0.655), TYRE)):         # the sticker stripes
         stripe = [(-0.22, y0), (-0.9, y0 + 0.12), (-0.9, y1 + 0.12), (-0.22, y1)]
         m.add(profile(stripe, lambda z, y: rear_taper(0.18, 0.08)(z, y) + 0.008), colour)
-    m.add(box((-0.06, 0.70, -1.035), (0.06, 0.75, -1.0)), RED)                         # tail lamp in the tip
+    m.add(box((-0.10, 0.70, -1.035), (0.10, 0.78, -1.0)), RED)                         # tail lamp in the tip
     seat(m)
     m.add(loft([((0.15, 0.82, -0.86), 0.012, 0.012), ((0.16, 0.84, -0.62), 0.012, 0.012),
                 ((0.14, 0.80, -0.52), 0.012, 0.012)], 4), TYRE, mirror_x=True)               # black grab rail
@@ -398,36 +398,31 @@ def wave():
 
 
 def vision():
-    """Honda Vision: a step-through scooter in two tones (pastel body, white lower panels). A big smooth front apron
-    with a white V down its face and amber signals at its top corners; a rounded handlebar cover with a wide
-    headlight; a flat floorboard with white skirts; small silver cast wheels and a front disc; the engine and
+    """Honda Vision: a step-through scooter, all red like the reference view's (reference_hud.jpg, 2026-11-22). A big
+    smooth front apron with amber signals at its top corners; a rounded handlebar cover with a wide
+    headlight; a flat floorboard; small silver cast wheels and a front disc; the engine and
     belt case hidden under a high rounded rear body; a stepped seat and a silver grab rail."""
     m = Model("TrafficVision")
     wheel_r = 0.25
     chassis(m, wheel_r, floorboard=True)
     cast_rims(m, wheel_r, METAL, 6)
     front_disc(m, wheel_r)
-    front_fender(m, MINT, wheel_r, 15, 135, 0.07)
+    front_fender(m, PLASTIC_RED, wheel_r, 15, 135, 0.07)
     apron = [(0.18, 0.32), (0.40, 0.36), (0.53, 0.56), (0.55, 0.80), (0.46, 0.99), (0.28, 0.98), (0.23, 0.70),
              (0.19, 0.42)]
-    m.add(profile(apron, lambda z, y: max(0.11, 0.26 - 0.34 * (z - 0.18)), 0.06), MINT)
-    m.add(profile([(0.40, 0.40), (0.545, 0.60), (0.56, 0.80), (0.48, 0.96), (0.47, 0.80), (0.45, 0.60)],
-                  lambda z, y: 0.045 + 0.05 * max(0.0, y - 0.6)), WHITE)            # the white V down the face
+    m.add(profile(apron, lambda z, y: max(0.11, 0.26 - 0.34 * (z - 0.18)), 0.06), PLASTIC_RED)
     m.add(box((0.15, 0.86, 0.40), (0.20, 0.90, 0.46), 0.01), ORANGE, mirror_x=True)   # signals in the apron
     # handlebar cover: rounded, the wide headlight in its front, dark at the back
     m.add(loft([((0, 1.06, 0.24), 0.12, 0.06), ((0, 1.07, 0.32), 0.18, 0.075), ((0, 1.07, 0.44), 0.17, 0.07),
-                ((0, 1.05, 0.54), 0.11, 0.05), ((0, 1.04, 0.58), 0.0, 0.0)], 10, ref=(1, 0, 0)), MINT)
+                ((0, 1.05, 0.54), 0.11, 0.05), ((0, 1.04, 0.58), 0.0, 0.0)], 10, ref=(1, 0, 0)), PLASTIC_RED)
     m.add(loft([((0, 1.035, 0.50), 0.10, 0.025), ((0, 1.035, 0.565), 0.05, 0.02)], 8, ref=(1, 0, 0)), CREAM)
     m.add(loft([((0, 1.05, 0.22), 0.11, 0.05), ((0, 1.06, 0.26), 0.15, 0.06)], 8, ref=(1, 0, 0)), DARK)
     # floorboard skirts and the rear body over the engine
-    m.add(profile([(-0.18, 0.22), (0.24, 0.24), (0.26, 0.34), (-0.18, 0.34)], lambda z, y: 0.185, 0.015), WHITE)
+    m.add(profile([(-0.18, 0.22), (0.24, 0.24), (0.26, 0.34), (-0.18, 0.34)], lambda z, y: 0.185, 0.015), PLASTIC_RED)
     body = [(-0.14, 0.34), (-0.40, 0.32), (-0.62, 0.40), (-0.88, 0.52), (-1.02, 0.66), (-1.0, 0.76), (-0.88, 0.80),
             (-0.20, 0.79), (-0.15, 0.62)]
-    m.add(profile(body, rear_taper(0.21, 0.11), 0.06), MINT)
-    lower = [(-0.16, 0.36), (-0.40, 0.34), (-0.62, 0.42), (-0.86, 0.53), (-0.86, 0.58), (-0.60, 0.50), (-0.40, 0.46),
-             (-0.17, 0.50)]
-    m.add(profile(lower, lambda z, y: rear_taper(0.21, 0.11)(z, y) + 0.006), WHITE)   # the white lower panel
-    m.add(box((-0.07, 0.68, -1.035), (0.07, 0.74, -1.0)), RED)                        # tail lamp
+    m.add(profile(body, rear_taper(0.21, 0.11), 0.06), PLASTIC_RED)
+    m.add(box((-0.10, 0.70, -1.035), (0.10, 0.78, -1.0)), RED)                        # tail lamp
     m.add(box((-0.17, 0.18, -0.62), (-0.10, 0.36, -0.06), 0.02), DARK)                # belt case on the left
     seat(m)
     m.add(loft([((0.16, 0.83, -0.92), 0.013, 0.013), ((0.17, 0.85, -0.66), 0.013, 0.013),
@@ -484,18 +479,19 @@ def cub():
 
 # ---------------------------------------------------------------- the rider
 
-SHOULDER, ELBOW, WRIST = (0.20, 1.36, -0.25), (0.27, 1.17, -0.03), (0.30, 1.08, 0.28)
+# the reference riders sit short (measured on reference_hud.jpg, 2026-11-22): shoulders 1.33 m, helmet top 1.61 m
+SHOULDER, ELBOW, WRIST = (0.20, 1.23, -0.25), (0.27, 1.12, -0.03), (0.30, 1.08, 0.28)
 HIP, KNEE, ANKLE = (0.10, 0.93, -0.36), (0.165, 0.87, 0.09), (0.15, 0.43, 0.14)
-HEAD = (0.0, 1.56, -0.12)
+HEAD = (0.0, 1.43, -0.12)
 
 
 def add_legs_head_hands(m, helmet):
-    m.add(loft([(HIP, 0.09, 0.085), (KNEE, 0.065, 0.065), (ANKLE, 0.048, 0.048)], 6), DARK, mirror_x=True)
+    m.add(loft([(HIP, 0.09, 0.085), (KNEE, 0.065, 0.065), (ANKLE, 0.048, 0.048)], 6), NAVY, mirror_x=True)   # jeans
     m.add(rotate(box((0.11, 0.35, 0.06), (0.19, 0.42, 0.27), 0.015), (0.15, 0.38, 0.16), "Y", 6), BROWN,
           mirror_x=True)
     m.add(rotate(box((0.27, 1.04, 0.29), (0.34, 1.11, 0.39), 0.015), (0.3, 1.07, 0.34), "Y", -8), SKIN,
           mirror_x=True)
-    m.add(loft([((0, 1.41, -0.22), 0.055, 0.05), ((0, 1.50, -0.16), 0.05, 0.045)], 6), SKIN)       # neck
+    m.add(loft([((0, 1.28, -0.22), 0.055, 0.05), ((0, 1.37, -0.16), 0.05, 0.045)], 6), SKIN)       # neck
     m.add(ellipsoid(HEAD, (0.105, 0.12, 0.115), 8, 5), SKIN)
     if helmet is not None:
         add_helmet(m, helmet)
@@ -515,8 +511,8 @@ def add_helmet(m, colour):
 def rider(helmet=WHITE, shirt=RED):   # the reference view: white helmet, red jacket
     m = Model("TrafficRider")
     # Torso leaning forward, wider at the chest, flat front to back.
-    m.add(loft([((0, 0.87, -0.42), 0.16, 0.12), ((0, 1.04, -0.38), 0.15, 0.115), ((0, 1.26, -0.31), 0.20, 0.13),
-                ((0, 1.38, -0.27), 0.20, 0.12), ((0, 1.45, -0.24), 0.11, 0.075)], 8, ref=(1, 0, 0),
+    m.add(loft([((0, 0.87, -0.42), 0.16, 0.12), ((0, 1.00, -0.38), 0.15, 0.115), ((0, 1.14, -0.31), 0.20, 0.13),
+                ((0, 1.25, -0.27), 0.20, 0.12), ((0, 1.32, -0.24), 0.11, 0.075)], 8, ref=(1, 0, 0),
                phase=math.pi / 8), shirt)
     m.add(loft([(SHOULDER, 0.07, 0.07), (ELBOW, 0.056, 0.056), (WRIST, 0.045, 0.045)], 6), shirt, mirror_x=True)
     add_legs_head_hands(m, helmet)
@@ -529,14 +525,15 @@ def raincoat_rider(name, colour, helmet):
     """A fitted, hooded raincoat jacket as the reference's riders wear: roomier than the shirt, its hem flared over
     the seat, the hood down at the back of the neck, sleeves to the wrists with a darker cuff."""
     m = Model(name)
-    m.add(loft([((0, 0.84, -0.46), 0.20, 0.16), ((0, 0.92, -0.42), 0.185, 0.14), ((0, 1.05, -0.38), 0.17, 0.13),
-                ((0, 1.26, -0.31), 0.215, 0.145), ((0, 1.38, -0.27), 0.215, 0.135), ((0, 1.44, -0.245), 0.15, 0.10),
-                ((0, 1.47, -0.235), 0.075, 0.06)], 10, ref=(1, 0, 0), phase=math.pi / 10), colour)
-    m.add(ellipsoid((0, 1.44, -0.34), (0.13, 0.07, 0.075), 10, 5), colour)                  # the hood, down
+    m.add(loft([((0, 0.84, -0.46), 0.20, 0.16), ((0, 0.92, -0.42), 0.185, 0.14), ((0, 1.00, -0.38), 0.17, 0.13),
+                ((0, 1.14, -0.31), 0.215, 0.145), ((0, 1.25, -0.27), 0.215, 0.135), ((0, 1.31, -0.245), 0.15, 0.10),
+                ((0, 1.34, -0.235), 0.075, 0.06)], 10, ref=(1, 0, 0), phase=math.pi / 10), colour)
+    m.add(ellipsoid((0, 1.31, -0.34), (0.13, 0.07, 0.075), 10, 5), colour)                  # the hood, down
     m.add(loft([(SHOULDER, 0.08, 0.08), (ELBOW, 0.064, 0.064), (WRIST, 0.054, 0.054)], 8), colour, mirror_x=True)
     cuff = [Vector(WRIST) + (Vector(WRIST) - Vector(ELBOW)).normalized() * d for d in (-0.035, 0.0)]
     m.add(loft([(tuple(cuff[0]), 0.056, 0.056), (tuple(cuff[1]), 0.056, 0.056)], 8), NAVY, mirror_x=True)
     add_legs_head_hands(m, helmet)
+    m.add(ellipsoid((0, HEAD[1] - 0.035, HEAD[2] + 0.05), (0.095, 0.05, 0.07), 8, 4), WHITE)   # a cloth face mask
     return m.build()
 
 
