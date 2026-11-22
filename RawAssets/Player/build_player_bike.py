@@ -599,10 +599,14 @@ CUB_HEAD_R = 0.082                                # the dome round the bezel (th
 CUB_ROWS = [(0, 366, 463, 478, 506), (12, 369, 462, 477, 506), (22, 372, 462, 474.5, 506), (32, 379, 455, 471, 502),
             (42, 387, 447, 466, 495), (52, 401, 436, 460, 481), (62, 409, 432, 456.5, 472), (72, 412.5, 433, 455, 470.5),
             (92, 415, 435, 454.5, 469), (112, 415, 437, 454.5, 467.5), (132, 415, 438.5, 455, 464)]
-# the dome's outline, measured every 4 px on the reference's left side (its right side is lost against the traffic)
-CUB_TOP_ROWS = [(0, 365), (4, 366), (8, 367), (12, 368), (16, 368.5), (20, 370), (24, 372), (28, 374), (32, 377),
-                (36, 380), (40, 383), (44, 388), (48, 399), (52, 404), (56, 407), (60, 409), (72, 412.5), (92, 415),
+# the dome's navy outline, measured every 4 px on the reference's left side (its right side is lost in the traffic)
+CUB_TOP_ROWS = [(0, 371), (4, 372), (8, 372), (12, 373), (16, 373), (20, 375), (24, 376), (28, 378), (32, 381),
+                (36, 384), (40, 388), (44, 393), (48, 399), (52, 404), (56, 407), (60, 409), (72, 412.5), (92, 415),
                 (132, 415)]
+# above it, the small headlight's silver rim peeks over the dome: a 4-5 px band, out to 44 px from the centre line
+CUB_RIM_ROWS = [(0, 367.5), (4, 368), (8, 368.5), (12, 369.5), (16, 370.5), (20, 372), (24, 373.5), (28, 375.5),
+                (32, 378.5), (36, 382), (40, 386), (44, 390.5), (52, 404)]
+CUB_RIM_END = 0.068                               # |x| where the rim sinks behind the dome (44 px out)
 CUB_TOP_FLAT = (0.07, 0.09)                       # |x| over which the top turns from the dial's tilt to flat
 CUB_REAR_SLOPE = (55.0, 77.0, (0.015, 0.03, 0.08, 0.09))   # deg: the rear band, steeper where it sweeps into the V
 CUB_HEAD_FRONT, CUB_HEAD_UNDER = (0.760, 0.960), (0.640, 0.900)
@@ -635,7 +639,7 @@ def _rows_at(dx, rows=CUB_ROWS):
             return [u + (v - u) * k for u, v in zip(a, b)]
 
 
-def cub_cover_section(x):
+def cub_cover_section(x, top_rows=CUB_TOP_ROWS):
     """Seven points: 0 bottom, 1 rear/lower crease, 2 top/rear crease, 3 top's middle, 4 top edge, 5 front, 6 under."""
     ax = abs(x)
     flat = max(0.0, min(1.0, (ax - CUB_TOP_FLAT[0]) / (CUB_TOP_FLAT[1] - CUB_TOP_FLAT[0])))
@@ -648,7 +652,7 @@ def cub_cover_section(x):
     for _ in range(4):   # a point's column depends on its depth, which depends on the column's rows
         top, ab, bc, bot = _rows_at(dx)
         p2 = _meet(ab, *plane)
-        p4 = _meet(_rows_at(dx4, CUB_TOP_ROWS)[0], *plane)
+        p4 = _meet(_rows_at(dx4, top_rows)[0], *plane)
         dx, dx4 = column(p2), column(p4)
     a, b, c, d = CUB_REAR_SLOPE[2]
     ramp = lambda u: u * u * (3 - 2 * u)
@@ -681,6 +685,10 @@ def bike_front_cub():
     xs = [0.0, 0.007, 0.014, 0.021, 0.028, 0.035, 0.042, 0.049, 0.056, 0.062, 0.068, 0.073, 0.078, 0.084, 0.09, 0.098,
           0.108, 0.12, 0.15, CUB_ARM_END]
     b.loft([cub_cover_section(x) for x in [-x for x in reversed(xs[1:])] + xs], CUB_BODY)
+    # the headlight's silver rim over the dome's top edge (cub_cover_section's top edge, on the rim's rows)
+    rim = [(cub_cover_section(x, CUB_RIM_ROWS)[4], 0.0028 * min(1.0, (CUB_RIM_END - abs(x)) / 0.012 + 0.15))
+           for x in [CUB_RIM_END * k / 12 for k in range(-12, 13)]]
+    b.tube([(p, r, r) for p, r in rim], CUB_RING, octagon(), hint=Z)
     # the neck: a smaller block tucked in under the cover, down to the leg shield
     b.loft([neck_ring(0.93, 0.07, 0.65, 0.05), neck_ring(0.84, 0.075, 0.65, 0.05),
             neck_ring(0.70, 0.08, 0.66, 0.05)], CUB_BODY)
@@ -715,7 +723,8 @@ def bike_front_cub():
 def bike_apron_cub():
     """The leg shield, floor and mudguard: they stay put while the bars turn (Apron in the cockpit prefab)."""
     b = Builder()
-    front_body(b, CUB_SHIELD, CUB_BODY, 0.2, fork_colour=CUB_BODY, drop=0.1)
+    # its top comes up under the cover: the reference shows its edge 490 px down beside the neck, rising toward it
+    front_body(b, CUB_SHIELD, CUB_BODY, 0.2, fork_colour=CUB_BODY, drop=-0.041)
     return b.to_object("PlayerBikeApronCub")
 
 
