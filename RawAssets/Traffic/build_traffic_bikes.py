@@ -43,12 +43,12 @@ def to_blender(p):
 
 # ---------------------------------------------------------------- primitives (temporary bmeshes, Unity coordinates)
 
-def bevel(bm, width, min_angle=35.0):
-    """Rounds the hard edges (faces meeting at more than min_angle degrees) with two segments: the reference's
-    smooth low-poly look."""
+def bevel(bm, width, min_angle=35.0, segments=2):
+    """Rounds the hard edges (faces meeting at more than min_angle degrees) with two segments (more for the cars'
+    rounder bodies): the reference's smooth low-poly look."""
     edges = [e for e in bm.edges if len(e.link_faces) == 2 and math.degrees(e.calc_face_angle(0)) > min_angle]
     if edges:
-        bmesh.ops.bevel(bm, geom=edges, offset=width, offset_type="OFFSET", segments=2, profile=0.5,
+        bmesh.ops.bevel(bm, geom=edges, offset=width, offset_type="OFFSET", segments=segments, profile=0.5,
                         affect="EDGES", clamp_overlap=True)
     return bm
 
@@ -92,21 +92,6 @@ def slab_y(poly_xz, y0, y1, bevel_w=0.0):
         bm.faces.new((bottom[i], bottom[j], top[j], top[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bevel(bm, bevel_w) if bevel_w else bm
-
-
-def slab_z(poly_xy, z0, z1):
-    """A flat plate: an (X, Y) outline extruded from z0 to z1 (lamps on a nose or a tail)."""
-    bm = bmesh.new()
-    back = [bm.verts.new((x, y, z0)) for x, y in poly_xy]
-    front = [bm.verts.new((x, y, z1)) for x, y in poly_xy]
-    bm.faces.new(front)
-    bm.faces.new(list(reversed(back)))
-    n = len(poly_xy)
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((back[i], back[j], front[j], front[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return bm
 
 
 def loft(rings, sides, ref=(1, 0, 0), phase=0.0, caps=True):

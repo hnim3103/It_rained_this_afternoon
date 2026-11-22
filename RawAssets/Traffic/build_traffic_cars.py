@@ -16,6 +16,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(__file__))
 import build_traffic_bikes as kit   # noqa: E402  (the shared primitives and Model)
@@ -27,15 +28,33 @@ CLEAR, BUMPER = 4, 25   # the bus's light blue-grey glass, grey bumpers
 # the reference taxi's own colours (sampled from reference_hud.jpg): hood blue, pink, yellow, green, brick-red nose,
 # the cars' dark blue-grey glass; and the grille, plate and headlights
 TAXI_BLUE, TAXI_PINK, TAXI_YELLOW, TAXI_GREEN, TAXI_NOSE, CAR_GLASS = 44, 45, 46, 47, 60, 61
-GRILLE, PLATE, HEADLIGHT, ORANGE = 17, 19, 18, 13
+GRILLE, PLATE, HEADLIGHT, ORANGE = 17, 19, 0, 13   # the headlights cream like the reference's
 
 
-def cut_z(bm, zs):
-    """Slices a shell across Z, so a painter can give each panel along the body its own colour."""
-    for z in zs:
-        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z),
-                               plane_no=(0, 0, 1))
+def cut(bm, values, axis):
+    """Slices a shell across one axis (0 X, 1 Y, 2 Z), so a painter can give each panel its own colour."""
+    no = Vector([1.0 if i == axis else 0.0 for i in range(3)])
+    for v in values:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=no * v, plane_no=no)
     return bm
+
+
+def headlights(m, shell, zf):
+    """Cream lamps swept round the nose corners as on the reference: a teardrop of rings, each laid on the rounded
+    body where a ray toward the corner meets it, thin at the grille and widest where it wraps onto the side."""
+    tree = BVHTree.FromBMesh(shell)
+    for s in (-1, 1):
+        rays = [(Vector((s * 0.34, 0.77, zf + 1.0)), Vector((0, 0, -1)))]
+        for k in range(7):
+            a = math.radians(80 * k / 6)
+            d = Vector((s * math.sin(a), 0, math.cos(a)))
+            rays.append((Vector((s * 0.42, 0.77 + 0.05 * k / 6, zf - 0.30)) + d * 2, -d))
+        rings = []
+        for i, (origin, d) in enumerate(rays):
+            hit, normal, _, _ = tree.ray_cast(origin, d)
+            t = i / (len(rays) - 1)
+            rings.append((tuple(hit + normal * 0.015), 0.05 + 0.06 * t ** 0.6, 0.03))
+        m.add(kit.loft(rings, 8, ref=(0, 1, 0)), HEADLIGHT)
 
 
 def wheels(m, xs, zs, radius, width):
@@ -58,15 +77,20 @@ def car(name, body, taxi=False, fascia=None, panels=None):
     nose = fascia if fascia is not None else body
 
     def paint(c, n):
-        if n.z > 0.8 and c.z > zf - 0.3:     # the upright nose; its sloping top belongs to the hood
+        # the nose: its upright face, and round the corners below the lamps (its sloping top belongs to the hood)
+        if c.z > zf - 0.32 and n.y < 0.55 and (n.z > 0.8 or c.y < 0.74):
             return nose(c, n) if callable(nose) else nose
         return panels(c, n) if panels else body
-    shell = profile(lower, lambda z, y: hw - 0.3 * max(0.0, y - 0.85), 0.06)
-    m.add(cut_z(shell, PANEL_CUTS) if panels else shell, paint)
+    # narrower at the very front, then rounded like the reference: soft hood edges, nose corners and bumper
+    shell = profile(lower, lambda z, y: hw - 0.3 * max(0.0, y - 0.85) - 0.1 * max(0.0, z - (zf - 0.25)) / 0.25)
+    kit.bevel(shell, 0.12, segments=3)
+    headlights(m, shell, zf)
+    m.add(cut(cut(shell, PANEL_CUTS + (zf - 0.32,), 2), (0.74,), 1), paint)
 
     def cabin_w(z, y):                       # the cabin leans in toward the roof
         return 0.70 - 0.28 * max(0.0, y - 1.0)
-    m.add(profile([(zf - 0.88, 1.0), (zr + 0.15, 1.0), (zr + 0.45, 1.53), (zf - 1.55, 1.55)], cabin_w, 0.06), body)
+    cabin = profile([(zf - 0.88, 1.0), (zr + 0.15, 1.0), (zr + 0.45, 1.53), (zf - 1.55, 1.55)], cabin_w)
+    m.add(kit.bevel(cabin, 0.10, segments=3), body)                          # a rounded roof
     # glass, a few mm proud of the cabin: windscreen between thick pillars, side windows, rear window
     ws = [(zf - 1.0, 1.11), (zf - 0.94, 1.09), (zf - 1.41, 1.49), (zf - 1.47, 1.50)]
     m.add(profile(ws, lambda z, y: cabin_w(z, y) - 0.12, 0.0), CAR_GLASS)
@@ -83,12 +107,9 @@ def car(name, body, taxi=False, fascia=None, panels=None):
 
     # the nose: dark grille between the headlights, plate, dark intake under it (the rainbow taxi's), bumper lip
     m.add(box((-0.30, 0.70, zf - 0.04), (0.30, 0.83, zf + 0.03), 0.02), GRILLE)
-    m.add(box((-0.40, 0.42, zf - 0.02), (0.40, 0.53, zf + 0.04), 0.02), GRILLE)
+    m.add(box((-0.52, 0.42, zf - 0.04), (0.52, 0.54, zf + 0.04), 0.02), GRILLE)
     m.add(box((-0.20, 0.55, zf), (0.20, 0.65, zf + 0.045)), PLATE)
     m.add(box((0.46, 0.45, zf), (0.56, 0.50, zf + 0.045)), ORANGE)              # a reflector by the intake
-    for s in (-1, 1):                                                            # headlights: teardrops up the corners
-        pts = [(s * 0.34, 0.72), (s * 0.72, 0.76), (s * 0.74, 0.92), (s * 0.62, 0.95), (s * 0.44, 0.82)]
-        m.add(kit.slab_z(pts, zf - 0.07, zf + 0.035), HEADLIGHT)
     # the back: tail lights high on the corners, plate, bumper
     for s in (-1, 1):
         m.add(box((s * 0.48, 0.74, zr - 0.04), (s * 0.72, 0.92, zr + 0.05), 0.02), RED)
