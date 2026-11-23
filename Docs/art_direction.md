@@ -104,7 +104,7 @@ images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the V
 | 51 | Needle and odometer ink | `232323` | 57 | Rider skin | `D4AD8C` |
 | 52 | Switch housing grey | `8C959D` | 58 | Rider raincoat blue | `3D78B8` |
 | 53 | Rubber and switch black | `1F2123` | 59 | Leg shield cream | `D8CDB0` |
-| 62 | Vision body blue | `416693` | 63 | Vision key grey | `747A7E` |
+| 62 | Vision body blue (brightened for the light) | `446A99` | 63 | Vision key grey | `747A7E` |
 | 64 | Dream body navy | `3D4960` | 65 | Dream switch housing grey | `606E7C` |
 | 66 | Cub cockpit navy | `324F6D` | 67 | Cub switch housing grey | `97A1AA` |
 

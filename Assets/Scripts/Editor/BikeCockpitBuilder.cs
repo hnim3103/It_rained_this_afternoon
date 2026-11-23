@@ -29,7 +29,7 @@ namespace ItRained.EditorTools {
             ("Dream", "", "Dream", new Vector3(0f, 1.0404f, 0.5996f), NeedleAxis, 180f, false),
             ("Cub", "Cub", "Cub", new Vector3(0f, 1.0303f, 0.5939f), CubNeedleAxis, 120f, true),
             ("Wave", "Wave", "", new Vector3(0f, 1.0356f, 0.6054f), NeedleAxis, 180f, false),
-            ("Vision", "Vision", "Cub", new Vector3(0f, 1.0239f, 0.5993f), VisionNeedleAxis, 180f, false),
+            ("Vision", "Vision", "Vision", new Vector3(0f, 1.0239f, 0.5993f), VisionNeedleAxis, 180f, false),
         };
 
         [MenuItem("It Rained/Art/Build Bike Cockpits")]

@@ -367,8 +367,9 @@ def mirror_frame(s, style=""):
     rot = Matrix.Rotation(math.radians(20 * s), 3, "Y") @ Matrix.Rotation(math.radians(8), 3, "X")
     c = MIRROR_STYLES[style]["centre"]
     centre = Vector((s * c.x, c.y, c.z))
-    if style == "Cub":
+    if style in ("Cub", "Vision"):
         rot = (-Z).rotation_difference((Vector((0, EYE_HEIGHT, 0)) - centre).normalized()).to_matrix()
+    if style == "Cub":
         # out at the frame's edge the wide lens stretches it sideways: narrower and taller, so it reads round
         rot = rot @ Matrix.Diagonal((0.94, 1.15, 1.0))
     return rot, centre
@@ -471,20 +472,6 @@ def cub_outline(grow=0.0, n=32):
     return [Vector((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
 
 
-
-
-def _ray(row):
-    """(dz, dy) of the reference camera's ray through `row` (it depends on the row alone)."""
-    e = math.radians(REF_PITCH) + math.atan((row - REF_H / 2) * math.tan(math.radians(REF_FOV / 2)) / (REF_H / 2))
-    return math.cos(e), -math.sin(e)
-
-
-def _meet(row, p, d):
-    """Where the ray through `row` meets the line p + s d, as (z, y)."""
-    rz, ry = _ray(row)
-    det = -rz * d[1] + d[0] * ry
-    t = (-p[0] * d[1] + d[0] * (p[1] - EYE_HEIGHT)) / det
-    return t * rz, EYE_HEIGHT + t * ry
 
 
 def bike_apron_cub():
@@ -680,8 +667,23 @@ def solve_cover(corners, faces, held, prior=0.6, spread=0.3, iters=300, flat=0.0
     return {n: Vector(p[k[n]]) for n in names}
 
 
-def cover_faces(b, points, faces):
-    """The solved faces, both halves (centre corners, dx 0, are shared), each wound toward the rider."""
+def face_plane(points, f):
+    """The plane (a point, its normal toward the rider) through a solved face's corners, turned exactly as its tone says."""
+    q = np.array([tuple(points[n]) for n in f.corners])
+    c = Vector(q.mean(0))
+    n = Vector(np.linalg.svd(q - q.mean(0))[2][2])
+    n = n if n.dot(Vector((0, EYE_HEIGHT, 0)) - c) > 0 else -n
+    if f.ny is not None and not (f.at_most and n.y <= f.ny):
+        side = Vector((0.0 if f.across else n.x, 0, n.z)).normalized() * math.sqrt(1 - f.ny * f.ny)
+        n = Vector((side.x, f.ny, side.z))
+    return c, n
+
+
+def cover_faces(b, points, faces, corners=None):
+    """The solved faces, both halves (centre corners, dx 0, are shared), each wound toward the rider. corners (the
+    faces' pixels): each face on its own plane instead, through its solved corners and turned exactly as its tone says,
+    its outline lifted onto it from the reference: no fold where a cover's tones leave its faces at odds (a big
+    over-constrained cover), at most a step of a few mm between faces, unseen from the eye (their outlines meet)."""
     eye = Vector((0, EYE_HEIGHT, 0))
     verts = {}
 
@@ -694,8 +696,14 @@ def cover_faces(b, points, faces):
 
     made = []
     for f in faces:
+        if corners:
+            c, n = face_plane(points, f)
+            lifted = [on_plane(REF_W / 2 + corners[k][0], corners[k][1], c, n) for k in f.corners]
         for s in (1, -1):
-            ring = [vert(n, s) for n in f.corners]
+            if corners:
+                ring = [b.bm.verts.new(Vector((s * p.x, p.y, p.z))) for p in lifted]
+            else:
+                ring = [vert(k, s) for k in f.corners]
             face = b.bm.faces.new(ring if s > 0 else list(reversed(ring)))
             b.paint([face], f.colour)
             centre = face.calc_center_median()
@@ -1102,8 +1110,9 @@ def bike_front_dream():
 # the Cub's camera): ONE wide handlebar cover in the body blue that runs out to the grips, flat-shaded with sharp
 # creases. A hood arches over a shield-shaped instrument panel (a silver rim round a dark face with a round 0-140 km/h
 # gauge and an LCD, SpeedoDialVision.png); under the panel a chin with a grey key square, edged by dark creases that sweep
-# down from the switches to the bottom centre; black switches set into the cover's ends; the Cub's round black mirrors on
-# thin black stalks from black mounts on the arms. Positions measured on the reference.
+# down from the switches to the bottom centre; black switches set into the cover's ends; the Wave reference's black
+# teardrop mirrors (the designer's pick for the Vision) on thin black stalks from black mounts on the arms; the leg
+# shield's lit top either side of the neck. Positions measured on the reference.
 VISION_TILT = 60.0                                # deg the panel looks up: a circle on it fits the reference's gauge
                                                   # ring within 0.3 px, and its numerals lie on one circle round it
 VISION_N = Vector((0, math.sin(math.radians(VISION_TILT)), -math.cos(math.radians(VISION_TILT))))
@@ -1123,72 +1132,6 @@ VISION_NEEDLE_TIP = (484, 426)                    # the reference needle's tip (
 # and the sweep covers 0-120. The dial's face (build_speedo_dial.py) is laid out from the same measurements.
 VISION_SWEEP = 210.0 * 120 / 140
 VISION_REST = 10 * VISION_SWEEP / 120
-VISION_KEY = ((503, 459), (522, 472))             # the grey key square under the panel
-# The cover's columns, measured on the reference's tone profiles (both sides): px from the centre line -> the rows
-# where its bands meet, top down: the silhouette; the ends of the lit top band, of the dark crease under it, of the
-# hood's back and of its inner wall (down to the panel's rim, or to the arm's face); the panel's bottom (N: no panel);
-# the ends of the upper face, of the bright facet on the arm, of the chin, of the band over the black crease, of the
-# dark band above that crease, of the crease itself (it sweeps from the switches down to the bottom centre), of the
-# light band under it, of the dark lower band; and the bottom (the darkest band, undercut, above it). Below row 501 the
-# HUD's message hides the middle. Then each band's slope, deg below the horizontal toward the rider, solved from its
-# tone under the preview's light (linear tone = swatch x (0.19 + 0.70 cos slope)); hidden bands take their neighbours'.
-N = None
-VISION_ROWS = [
-    (0, (338, 341, 343.5, 346.5, 361, 458, 478.5, 478.6, 478.7, 478.8, 499.5, 505, 505.1, 505.2, 505.3),
-     (0, 78, 61, 87, 49, 17, 54, 60, 80, 94, 67, 88, 90)),
-    (10, (338, 342, 343.5, 347.5, 362.4, 457.8, 477.5, 477.6, 477.7, 477.8, 498.5, 505, 505.1, 505.2, 505.3),
-     (0, 85, 61, 87, 47, 17, 54, 60, 80, 93, 67, 88, 90)),
-    (20, (339, 343, 344.5, 349.5, 363.7, 457.5, 476, 476.1, 476.2, 476.3, 495.5, 505, 505.1, 505.2, 505.3),
-     (7, 84, 60, 88, 47, 17, 54, 60, 81, 92, 67, 88, 90)),
-    (30, (341, 345, 346.5, 351.5, 365.9, 455.6, 472.5, 472.6, 472.7, 472.8, 492.5, 505, 505.1, 505.2, 505.3),
-     (0, 83, 61, 87, 46, 17, 54, 60, 81, 92, 67, 88, 90)),
-    (40, (343, 348, 349.5, 355.5, 368.9, 447.5, 459.5, 459.6, 459.7, 465.5, 486.5, 488.5, 488.6, 499.5, 505),
-     (0, 82, 60, 87, 41, 17, 54, 60, 81, 89, 67, 88, 90)),
-    (50, (348, 352, 353.5, 359.5, 372.6, 435.2, 444.5, 444.6, 444.7, 459.5, 471.5, 477.5, 477.6, 499.5, 505),
-     (17, 83, 60, 88, 43, 17, 54, 60, 80, 89, 67, 89, 90)),
-    (60, (352, 357, 358.5, 364.5, 377.7, 415, 436.5, 436.6, 436.7, 452.5, 458.5, 461.5, 461.6, 488.5, 490.5),
-     (23, 83, 60, 84, 50, 17, 54, 58, 80, 89, 67, 89, 89)),
-    (64, (354, 359, 360.5, 367.5, 380.8, 406, 430.5, 430.6, 430.7, 450.5, 453.5, 458.5, 458.6, 480.5, 487),
-     (25, 83, 58, 84, 44, 17, 54, 57, 80, 89, 67, 89, 95)),
-    (68, (356, 361, 362.5, 370.5, 386, 396.7, 414.5, 420.5, 435.5, 447.5, 449.5, 459.5, 459.6, 467.5, 485.5),
-     (20, 83, 58, 80, 44, 17, 54, 58, 83, 89, 67, 89, 95)),
-    (72, (358, 363, 364.5, 375.5, 387.5, N, 408, 420.5, 430.5, 446, 446.5, 455.5, 455.6, 468.5, 483.5),
-     (11, 82, 58, 75, 43, 24, 54, 57, 83, 89, 67, 84, 95)),
-    (76, (362, 365.5, 367.5, 374.5, 387.5, N, 400.5, 419.5, 434.5, 441.5, 441.6, 452.5, 452.6, 466.5, 481.5),
-     (31, 75, 55, 59, 44, 26, 54, 58, 83, 89, 67, 80, 95)),
-    (80, (366.5, 368, 371.5, 371.6, 371.7, N, 393.5, 418.5, 428.5, 437.5, 438.5, 450.5, 450.6, 466.5, 480.5),
-     (24, 73, 55, 59, 51, 27, 53, 56, 83, 89, 67, 79, 96)),
-    (90, (375.5, 379, 380.5, 380.6, 380.7, N, 393.5, 417.5, 429.5, 430.5, 431.5, 440.5, 440.6, 466.5, 480.5),
-     (39, 77, 55, 59, 50, 26, 52, 56, 83, 89, 67, 80, 94)),
-    (100, (383, 386.5, 388.5, 388.6, 388.7, N, 389.5, 415.5, 425.5, 425.6, 425.7, 434.5, 440.5, 465.5, 479.5),
-     (40, 76, 55, 59, 50, 27, 51, 56, 83, 88, 67, 80, 95)),
-    (110, (384, 391.5, 393.5, 393.6, 393.7, N, 393.8, 414.5, 419.5, 419.6, 419.7, 427.5, 440.5, 466.5, 479.5),
-     (25, 81, 55, 59, 50, 29, 50, 56, 83, 89, 65, 80, 94)),
-    (120, (387, 394.5, 396.5, 396.6, 396.7, N, 396.8, 414.5, 415.5, 415.6, 415.7, 418.5, 449.5, 471.5, 483.5),
-     (22, 79, 55, 59, 50, 29, 50, 56, 83, 86, 55, 79, 92)),
-    (130, (389.5, 397.5, 399.5, 399.6, 399.7, N, 399.8, 413.5, 413.6, 413.7, 413.8, 415.5, 437.5, 470.5, 488.5),
-     (15, 78, 55, 59, 50, 28, 50, 56, 83, 67, 54, 80, 81)),
-    (140, (392.5, 400.5, 402.5, 402.6, 402.7, N, 402.8, 425.5, 425.6, 425.7, 425.8, 425.9, 441.5, 470.5, 489.5),
-     (20, 81, 55, 59, 50, 30, 50, 56, 83, 67, 54, 80, 87)),
-    (150, (396.7, 403.5, 405.5, 405.6, 405.7, N, 405.8, 427, 427.1, 427.2, 427.3, 427.4, 445.5, 470.5, 489),
-     (20, 81, 55, 59, 50, 23, 50, 56, 83, 67, 54, 79, 94)),
-    (160, (400.8, 406.5, 408.5, 408.6, 408.7, N, 408.8, 428.7, 428.8, 428.9, 429, 429.1, 448.5, 470.5, 490.5),
-     (32, 80, 55, 59, 50, 29, 50, 56, 83, 67, 59, 79, 90)),
-    (170, (405, 409.5, 412.5, 412.6, 412.7, N, 412.8, 430.2, 430.3, 430.4, 430.5, 430.6, 452.5, 467.5, 479.5),
-     (36, 72, 55, 59, 50, 35, 50, 56, 83, 67, 58, 80, 83)),
-    (178, (410, 412.5, 415.5, 415.6, 415.7, N, 415.8, 431.5, 431.6, 431.7, 431.8, 431.9, 452, 467, 479),
-     (51, 82, 55, 59, 50, 35, 50, 56, 83, 67, 67, 80, 83)),
-]
-VISION_ARM_Z = 0.57                               # the arms' silhouette at the ends, where they meet the grips
-VISION_END = 178                                  # px: the cover ends at the grips
-VISION_MOUNT = (155, 381, 401, 0.012)             # the black mirror mount: px from the centre line, top and bottom rows;
-                                                  # radius (m)
-# The mirror stalk's centre line on the reference (px from the centre line, row): up from the mount, bending out to the
-# mirror's rim low on its inner side
-VISION_STALK = [(158, 378), (159.5, 372), (163.5, 366), (173, 360), (184.5, 354), (195, 348), (207, 342), (218.5, 336),
-                (229, 330), (236, 326)]
-
-
 def vision_panel(px, py):
     """(along X, along VISION_UP) on the panel of the reference pixel (px, py), from the gauge's centre."""
     p = on_plane(px, py, VISION_C, VISION_N) - VISION_C
@@ -1211,115 +1154,170 @@ def vision_face():
     return [p - mid for p in pts], VISION_C + VISION_N * 0.0005 + X * mid.x + VISION_UP * mid.y, hi - lo
 
 
-def vision_rows(dx):
-    """The column's band rows and slopes at dx px, interpolated between the measured columns (no panel: p is None)."""
-    ax = min(abs(dx), VISION_END)
-    for (d0, r0, s0), (d1, r1, s1) in zip(VISION_ROWS, VISION_ROWS[1:]):
-        if ax <= d1:
-            k = (ax - d0) / (d1 - d0)
-            mix = lambda a, b: None if a is None or b is None else a + (b - a) * k
-            return [mix(a, b) for a, b in zip(r0, r1)], [mix(a, b) for a, b in zip(s0, s1)]
+# The cover, measured pixel by pixel on the reference (2026-11-23; corners on the right half, (px from the centre line,
+# row), both sides read, their tones averaged: the reference is lit from the right, so its faces turned right show
+# brighter on the right, up to 22 levels). A hood of three bands arches over the panel: a lit top, a darker back and
+# its dark inner wall down to the rim; each band is four facets of one tone. Out on each arm: the lit top band, the big
+# lit face T under it, down from T's lower edge the medium face M beside the panel, the dark crease C sweeping from the
+# apex under T down to the neck, a light strip V from the apex and the faces F1, F2 either side of it, the darker faces
+# Lw1, Lw2 under them, the dark band LD and the face UA round the P button. Under the panel the lit chin, the neck's
+# front U under it. Two planes meet in a straight line: a curved crease is two straight runs, two facets of one tone.
+VISION_BODY_HEX = "446A99"                        # swatch 62: the reference's blue, brightened so the lit top band fits
+VISION_COVER_Z = 0.60                             # m: the depth the free corners are pulled toward
+VISION_CORNERS = {
+    "s0": (0, 337.5), "s1": (30, 341.9), "s2": (54, 353.2), "s3": (63, 357.9), "s4": (72, 362.6), "s5": (90, 378.4),
+    "s6": (120, 386.0), "s7": (150, 396.7), "s8": (178, 410.0),
+    "b0": (0, 341.6), "b1": (30, 345.4), "b2": (54, 355.9), "b3": (63, 360.2), "b4": (72, 364.8), "b5": (90, 380.6),
+    "b6": (104, 392.3), "b7": (178, 415.5),
+    "h0": (0, 346.5), "h1": (30, 351.6), "h2": (54, 361.6), "h3": (63, 367.3), "h4": (72, 374.0), "tip": (77.5, 384.5),
+    "r0": (0, 361.0), "r1": (30, 365.9), "r2": (54, 374.2), "r3": (63, 380.0), "r4": (69, 389.0), "rM": (58.5, 418.0),
+    "tA": (80.5, 393.8), "tL": (67.5, 419.3), "tD": (178, 435.0), "P1": (120, 416.5), "X": (127, 414.8),
+    "P2": (132, 413.5), "kM": (93, 429.5), "k3": (63.5, 450.5), "cA": (45, 443.0), "cM": (38, 465.5),
+    "cB": (18, 476.4), "cC": (0, 478.5), "c0": (0, 458.0), "c1": (24, 457.3),
+    "v1": (113.5, 440.0), "vR": (127.5, 437.5), "vB": (116, 455.0), "fC": (96, 437.5), "m1": (84, 446.6),
+    "m4": (67, 466.5), "lB": (109, 465.3), "lE": (176, 452.0), "lF": (176, 467.0), "lG": (121, 471.5),
+    "uG": (123, 485.0), "uF": (176, 489.0), "lH": (110, 480.0), "lI": (88, 480.0), "lJ": (66, 484.5),
+    "n1": (36, 489.0), "n3": (0, 499.5), "nS": (55, 503.0), "nb1": (50, 540.0), "nb0": (0, 540.0),
+}
+VISION_RIM = ("r0", "r1", "r2", "r3", "r4", "rM", "cA", "c0", "c1")   # on the panel's plane, under the silver rim
 
 
-def _slope(deg):
-    return -math.cos(math.radians(deg)), -math.sin(math.radians(deg))   # (dz, dy) down the band, toward the rider
+def _vision_faces():
+    tone = lambda corners, hex_rgb, **k: tone_face(corners, VISION_BODY, hex_rgb, VISION_BODY_HEX, **k)
+    cols = ("0", "1", "2", "3", "4")
+    faces = [tone(("s0", "s1", "b1", "b0"), "466389"), tone(("b0", "b1", "h1", "h0"), "2E4B6C"),
+             tone(("h0", "h1", "r1", "r0"), "1C314A")]
+    for a, c in zip(cols[1:], cols[2:]):
+        faces += [tone(("s" + a, "s" + c, "b" + c, "b" + a), "466389"),
+                  tone(("b" + a, "b" + c, "h" + c, "h" + a), "2E4B6C")]
+        if c != "4":
+            faces.append(tone(("h" + a, "h" + c, "r" + c, "r" + a), "1C314A"))
+    return faces + [
+        tone(("s4", "s5", "b5", "b4"), "466389"),
+        tone(("h3", "h4", "tip", "r4", "r3"), "1C314A"),                                      # the wall's end
+        tone(("b5", "s5", "s6", "s7", "s8", "b7", "b6"), "3E5E86"),                           # the arm's lit top band
+        tone(("h4", "b4", "b5", "b6", "tA", "tip"), "325279"),                                # the hood's shoulder
+        tone(("tip", "tA", "tL", "rM", "r4"), "36567C"),                                      # beside the panel
+        tone(("tA", "b6", "b7", "tD", "P2", "X", "P1", "tL"), "3E5B83", weight=6),           # T
+        tone(("tL", "P1", "kM", "k3", "cM", "cA", "rM"), "325178", weight=3),                 # M
+        tone(("P1", "X", "v1", "fC"), "2E476B"),                                              # F1
+        tone(("X", "P2", "vR", "vB", "v1"), "345378"),                                        # V
+        tone(("P2", "tD", "lE", "vR"), "335075", weight=3),                                   # F2
+        tone(("P1", "fC", "m1", "kM"), "1B2E47"),                                             # the crease C
+        tone(("kM", "m1", "m4", "k3"), "1B2E47"),
+        tone(("k3", "m4", "lJ", "nS", "nb1", "nb0", "n3", "n1"), "1B2E47"),                   # it falls down the neck
+        tone(("fC", "v1", "vB", "lB", "m4", "m1"), "233A56", weight=3),                       # Lw1
+        tone(("vR", "lE", "lF", "lG", "lB", "vB"), "243A57", weight=3),                       # Lw2
+        tone(("m4", "lB", "lG", "uG", "lH", "lI", "lJ"), "17283F"),                           # LD
+        tone(("lG", "lF", "uF", "uG"), "243854"),                                             # UA, round the P button
+        tone(("cB", "cM", "k3", "n1"), "223856"),                                             # the neck's front U
+        tone(("cC", "cB", "n1", "n3"), "223856", across=True),
+        tone(("c0", "c1", "cB", "cC"), "37547B", across=True, weight=3),                      # the chin
+        tone(("c1", "cA", "cM", "cB"), "37547B", weight=3),
+        Face(("s8", "b7", "tD", "lE", "lF", "uF"), VISION_BODY),                              # the arm's end, hidden
+    ]
 
 
-def vision_column(dx):
-    """The cover's visible points along column dx, top down, as (z, y): the silhouette, the band ends and the bottom
-    (the panel's top and bottom rows twice over on an arm, which has no panel). A column over the panel is anchored on
-    it (VISION_RECESS under it) at the panel's top and bottom rows; an arm's at its silhouette, its depth eased from the
-    last panel column's (so the bands run on round the panel's side) to VISION_ARM_Z at the ends."""
-    rows, slopes = vision_rows(dx)
-    sil, a, b, c, e, p, *low = rows
-    if p is not None:
-        plane_c = VISION_C - VISION_N * VISION_RECESS
-        top, bottom = (on_plane(REF_W / 2 + dx, r, plane_c, VISION_N) for r in (e, p))
-        up = [(top.z, top.y)]
-        for row, deg in zip((c, b, a, sil), slopes[3::-1]):
-            up.append(_meet(row, up[-1], _slope(deg)))
-        pts = list(reversed(up)) + [(bottom.z, bottom.y)]
-    else:
-        side = VISION_ROWS[8][0]   # the last column over the panel
-        z_edge = vision_column(side)[0][0]
-        t = max(0.0, min(1.0, (abs(dx) - side) / (VISION_END - side)))
-        z = z_edge + (VISION_ARM_Z - z_edge) * t * t * (3 - 2 * t)
-        rz, ry = _ray(sil)
-        pts = [(z, EYE_HEIGHT + ry / rz * z)]
-        for row, deg in zip((a, b, c, e), slopes[:4]):
-            pts.append(_meet(row, pts[-1], _slope(deg)))
-        pts.append(pts[-1])
-    for row, deg in zip(low, slopes[4:]):
-        pts.append(_meet(row, pts[-1], _slope(deg)))
-    return pts
+VISION_FACES = _vision_faces()
+# The leg shield under the cover, measured beside the neck on the reference's left (the cable crosses the right one;
+# the HUD's message hides the rest): a lit rounded top (its outline an arc, rows 483.5-510, out to 127 px) over a dark
+# front that falls past the frame's bottom, its outer edge 127-128.5 px out. Its depth is free in the picture: held
+# behind the neck at the centre.
+VISION_APRON_Z = 0.66
+VISION_APRON_CORNERS = {"p0": (0, 492.0), "p1": (66, 485.5), "p2": (84, 483.5), "p3": (100, 486.0), "p4": (114, 492.5),
+                        "p5": (123, 501.0), "p6": (127, 510.0), "q0": (0, 497.0), "q2": (84, 495.5), "q3": (106, 499.5),
+                        "e6": (128.5, 800.0), "e0": (0, 800.0)}
+VISION_APRON_FACES = [
+    tone_face(("p0", "p1", "p2", "p3", "p4", "p5", "p6", "q3", "q2", "q0"), VISION_BODY, "365477", VISION_BODY_HEX, across=True),
+    tone_face(("q0", "q2", "q3", "p6", "e6", "e0"), VISION_BODY, "1F3550", VISION_BODY_HEX, across=True),
+]
+# The black switch pods set into the arms' ends, measured on the reference (|px|, row; the left ones on the left side):
+# (outline, colour) each, the first the pod, the rest flat marks on it: its lit top edge or rocker, its light symbols
+# (the lamp switch's two lamps, the horn, the P of the idling stop)
+VISION_PODS = {
+    1: [[(((148.5, 413.5), (169.5, 419.0), (167.5, 444.0), (147.0, 435.5)), DARK),                 # the starter
+         (((151.5, 416.5), (166.5, 420.5), (166.0, 431.0), (151.0, 428.0)), CUB_BLACK),
+         (((151.0, 428.0), (166.0, 431.0), (165.5, 440.5), (150.5, 433.0)), BLACK)],
+        [(((136.5, 474.0), (158.5, 476.5), (161.0, 486.5), (135.0, 485.5)), CUB_BLACK),            # the P button
+         (((136.5, 474.0), (158.5, 476.5), (158.8, 478.5), (136.3, 476.5)), DARK)]
+        + [(q, CUB_RING) for q in [((145.5, 479.5), (146.7, 479.5), (146.7, 486.0), (145.5, 486.0)),
+                                   ((146.7, 479.5), (148.5, 479.5), (148.5, 480.6), (146.7, 480.6)),
+                                   ((148.0, 480.6), (149.0, 480.6), (149.0, 482.6), (148.0, 482.6)),
+                                   ((146.7, 482.4), (148.5, 482.4), (148.5, 483.4), (146.7, 483.4))]
+                                  + stroke_ring(((149.5, 482.5), (152.5, 482.5), (152.5, 486.0), (149.5, 486.0)),
+                                                ((150.5, 483.5), (151.5, 483.5), (151.5, 485.0), (150.5, 485.0)))]],
+    -1: [[(((147.0, 413.0), (167.0, 418.0), (166.5, 444.0), (146.0, 435.0)), DARK),               # the lamp switch
+          (((150.0, 416.0), (165.0, 420.0), (164.5, 440.0), (149.5, 432.5)), CUB_BLACK)]
+         + [(q, CUB_RING) for row in (0.0, 8.0) for q in
+            stroke_ring(((154.0, 418.5 + row), (158.5, 419.2 + row), (158.5, 424.2 + row), (154.0, 423.5 + row)),
+                        ((155.3, 419.8 + row), (157.2, 420.2 + row), (157.2, 422.9 + row), (155.3, 422.5 + row)))
+            + [((159.3, 419.5 + row), (162.0, 420.0 + row), (162.0, 424.5 + row), (159.3, 424.0 + row))]],
+         [(((130.5, 446.5), (162.0, 451.0), (163.5, 464.0), (130.0, 466.0)), CUB_BLACK),          # the horn
+          (((130.5, 446.5), (162.0, 451.0), (162.3, 453.0), (130.4, 449.0)), DARK),
+          (((141.0, 457.5), (149.0, 457.5), (149.0, 460.0), (141.0, 460.0)), CUB_RING),
+          (((149.0, 456.0), (154.0, 455.5), (154.0, 462.0), (149.0, 461.5)), CUB_RING)],
+         [(((144.5, 474.0), (159.0, 478.5), (160.0, 487.5), (145.0, 484.0)), CUB_BLACK),          # the turn signals
+          (((144.5, 474.0), (159.0, 478.5), (159.2, 480.5), (144.6, 476.0)), DARK)]],
+}
+# The mirrors: the Wave reference's (designer, 2026-11-23: the Vision has them too), traced on it (same camera; |px|
+# from the centre line, row): a black-rimmed teardrop, its round end out, its tip in and low where the stalk meets it
+VISION_MIRROR = [(260, 269), (290, 270.5), (330, 272), (344, 277), (354, 289), (356, 298), (352, 311), (344, 323),
+                 (332, 335), (316, 343), (294, 348), (266, 351), (248, 349), (234, 343), (222, 333), (219, 321),
+                 (221, 309), (228, 295), (240, 281), (250, 273)]
+VISION_MIRROR_RIM = 4.5                           # px: its black rim round the glass
+VISION_POD_PROUD, VISION_POD_BACK = 0.003, 0.02   # m a pod stands in front of the cover, and how far back it reaches
+VISION_KEY = ((-9.5, 459.0), (9.5, 459.0), (9.5, 472.0), (-9.5, 472.0))   # the grey key square on the chin
+VISION_MOUNT = (154.5, 385.0, 400.5, 0.0125)      # the black mirror mount: |px|, its top and base rows; radius (m)
+# The mirror stalk's centre line on the reference (px from the centre line, row): up from the mount, bending out to the
+# mirror's tip (VISION_MIRROR's, low on its inner side)
+VISION_STALK = [(158, 378), (159.5, 372), (163.5, 366), (173, 360), (184.5, 354), (195, 348), (207, 342), (218.5, 336),
+                (222, 335)]
+# The right switch's black cable (centre line, |px|, row), 6 px thick, from under the arm into the neck
+VISION_CABLE = [(172, 488), (160, 490.5), (150, 492), (138, 492.5), (126, 492.5), (114, 491), (102, 490), (90, 489),
+                (78, 490), (66, 491.5), (56, 493.5)]
 
 
-def vision_x(dx, p):
-    """x of the point (z, y) that the reference shows dx px from the centre line."""
-    f = (REF_H / 2) / math.tan(math.radians(REF_FOV / 2))
-    pitch = math.radians(REF_PITCH)
-    return dx * (p[0] * math.cos(pitch) - (p[1] - EYE_HEIGHT) * math.sin(pitch)) / f
+def vision_cover():
+    """The cover's corners, solved: those under the rim on the panel's plane, VISION_RECESS under it."""
+    plane_c = VISION_C - VISION_N * VISION_RECESS
+    held = {n: on_plane(REF_W / 2 + VISION_CORNERS[n][0], VISION_CORNERS[n][1], plane_c, VISION_N).z for n in VISION_RIM}
+    return solve_cover(VISION_CORNERS, VISION_FACES, held, prior=VISION_COVER_Z, spread=0.05)
 
 
-def vision_section(dx):
-    """The cover's section along column dx as 3D points: the visible ones, then two hidden ones closing it from the
-    front (under the bottom, and down from the silhouette so nothing rises over the outline)."""
-    pts = vision_column(dx)
-    bottom, sil = pts[-1], pts[0]
-    pts += [(bottom[0] + 0.09, bottom[1] + 0.005), (sil[0] + 0.05, sil[1] - 0.04)]
-    return [Vector((vision_x(dx, p), p[1], p[0])) for p in pts]
+def cover_at(points, corners, faces, dx, row):
+    """The point of a solved cover that the reference shows at (|dx|, row), and its face's normal (toward the rider);
+    None off the cover."""
+    for f in faces:
+        poly = [corners[n] for n in f.corners]
+        inside = False
+        for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+            if (y0 > row) != (y1 > row) and dx < x0 + (row - y0) * (x1 - x0) / (y1 - y0):
+                inside = not inside
+        if inside:
+            c, n = face_plane(points, f)
+            return on_plane(REF_W / 2 + dx, row, c, n), n
+    return None
 
 
-def vision_surface(dx, row):
-    """The point on the cover that the reference shows at (dx, row), and the cover's normal there (toward the rider)."""
-    pts = vision_column(dx)
-    rz, ry = _ray(row)
-    for p, q in zip(pts, pts[1:]):
-        # where the ray crosses the segment p-q (in z, y): the side of each end against the ray
-        sp, sq = p[1] - EYE_HEIGHT - ry / rz * p[0], q[1] - EYE_HEIGHT - ry / rz * q[0]
-        if sp >= 0 >= sq and sp != sq:
-            t = sp / (sp - sq)
-            z, y = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
-            d = Vector((0, q[1] - p[1], q[0] - p[0])).normalized()   # down the band, as (x, y, z)
-            return Vector((vision_x(dx, (z, y)), y, z)), Vector((0, -d.z, d.y)) * (1 if d.z < 0 else -1)
-    raise ValueError(f"row {row} is not on the cover at {dx} px")
+def vision_pod(b, s, parts, points):
+    """A pod (parts[0]) square on to the eye, in front of the cover wherever it shows it, reaching back along the view
+    rays (its sides never show), and its flat marks."""
+    eye = Vector((0, EYE_HEIGHT, 0))
+    outline = parts[0][0]
+    mid = (sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline))
+    p, _ = cover_at(points, VISION_CORNERS, VISION_FACES, *mid)
+    n = (eye - p).normalized()
+    under = [cover_at(points, VISION_CORNERS, VISION_FACES, *q) for q in outline]
+    at = p + n * (max([(q[0] - p).dot(n) for q in under if q] + [0.0]) + VISION_POD_PROUD)
+    dream_plate(b, s, outline, at, n, parts[0][1], VISION_POD_BACK, away=True)
+    for quad, colour in parts[1:]:
+        dream_plate(b, s, quad, at + n * 0.0004, n, colour, 0)
 
 
-def vision_patch(b, rect, colour, depth=0.003):
-    """A box set into the cover over the reference's rectangle ((x0, y0), (x1, y1)) px, its face square on to the eye
-    as the reference draws the switches. Returns its face's centre and normal."""
-    (x0, y0), (x1, y1) = rect
-    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-    p, _ = vision_surface(mx - REF_W / 2, my)
-    n = (Vector((0, EYE_HEIGHT, 0)) - p).normalized()
-    # the face stands `depth` in front of the cover wherever the rectangle shows it (its bottom may hang under the edge)
-    covered = [vision_surface(px - REF_W / 2, py)[0] for px in (x0, mx, x1) for py in (y0, my, y1)
-               if vision_rows(px - REF_W / 2)[0][-1] > py]
-    front = p + n * (max((q - p).dot(n) for q in covered) + depth)
-    w = on_plane(x1, my, front, n) - on_plane(x0, my, front, n)
-    h = on_plane(mx, y0, front, n) - on_plane(mx, y1, front, n)
-    side = w.normalized()
-    back = p - n * 0.004
-    # wound by hand, unbevelled: the normals' recalculation turns some of these boxes inside out
-    centre = (front + back) / 2
-    faces = b.box(centre, (w.length, h.length, (front - back).length), colour, axes=(side, n.cross(side), n))
-    b.face_out(faces, faces[0], centre)
-    return front, n
-
-
-def vision_mark(b, face, px, py, size):
-    """A light symbol on a switch's face (vision_patch's), at the reference's pixel (px, py)."""
-    centre, n = face
-    side = Y.cross(n).normalized() * -1
-    at = on_plane(px, py, centre, n) + n * 0.0006
-    faces = b.box(at, (*size, 0.0012), CUB_GREY, axes=(side, n.cross(side), n))
-    b.face_out(faces, faces[0], at)
-
-
-def vision_mount(s):
+def vision_mount(points, s):
     """The black mirror mount on the arm's top: (base, top) of its axis, the base sunk into the cover."""
     dx, top_row, base_row, _ = VISION_MOUNT
-    base, _ = vision_surface(dx, base_row)
+    base, _ = cover_at(points, VISION_CORNERS, VISION_FACES, dx, base_row)
     lo, hi = base.y, base.y + 0.2   # the top: straight above the base, on the ray through its row
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -1329,39 +1327,39 @@ def vision_mount(s):
 
 def bike_front_vision():
     b = Builder()
-    xs = [dx for dx, *_ in VISION_ROWS]
-    b.loft([vision_section(-dx) for dx in reversed(xs[1:])] + [vision_section(dx) for dx in xs], VISION_BODY)
+    points = vision_cover()
+    cover_faces(b, points, VISION_FACES, VISION_CORNERS)
     # the panel's silver rim: a flat raised band round the dark face
     ring = lambda grow, out: [VISION_C + VISION_N * out + X * p.x + VISION_UP * p.y for p in vision_shield(grow)]
     b.loft([ring(-VISION_RIM_W, -0.002), ring(-VISION_RIM_W, 0.0025), ring(0.0, 0.0025), ring(0.0, -VISION_RECESS - 0.002)],
            CUB_RING, caps=(False, False))
     # the grey key square on the chin
-    vision_patch(b, VISION_KEY, VISION_KEY_GREY)
+    key, _ = cover_at(points, VISION_CORNERS, VISION_FACES, 0.0, 465.5)
+    key_n = (Vector((0, EYE_HEIGHT, 0)) - key).normalized()
+    dream_plate(b, 1, VISION_KEY, key + key_n * 0.0015, key_n, VISION_KEY_GREY, 0.004, away=True)
     for s in (1, -1):
-        # black switches set into the ends: left the lamp switch (two light symbols), the horn button and the turn
-        # signal tab; right the starter and the idling-stop button
-        if s < 0:
-            lamp = vision_patch(b, ((341, 413), (366, 444)), CUB_BLACK)
-            vision_mark(b, lamp, 354, 421, (0.009, 0.005))
-            vision_mark(b, lamp, 354, 434, (0.009, 0.005))
-            vision_mark(b, vision_patch(b, ((347, 444), (384, 468)), CUB_BLACK), 364, 456, (0.016, 0.006))   # the horn
-            vision_patch(b, ((351, 474), (369, 489)), CUB_BLACK)
-        else:
-            vision_patch(b, ((659, 414), (684, 444)), CUB_BLACK)
-            vision_mark(b, vision_patch(b, ((647, 474), (674, 490)), CUB_BLACK), 662, 482, (0.008, 0.007))   # the P
-        # the mirror mount, and the thin stalk up from it, bending out to the Cub's mirror (its depth eased from the
-        # mount's to the mirror's)
-        base, top = vision_mount(s)
+        for parts in VISION_PODS[s]:
+            vision_pod(b, s, parts, points)
+        # the mirror mount, and the thin stalk up from it, bending out to the mirror's tip (its depth eased from the
+        # mount's to just behind the mirror's rim there)
+        base, top = vision_mount(points, s)
         b.cylinder((base + top) / 2, Y, VISION_MOUNT[3], VISION_MOUNT[3] * 0.92, (top - base).length, 12, CUB_BLACK)
-        head_z = mirror_frame(s, "Cub")[1].z + 0.02
+        rot, centre = mirror_frame(s, "Vision")
+        head_z = on_plane(REF_W / 2 + s * VISION_STALK[-1][0], VISION_STALK[-1][1], centre, rot @ -Z).z + 0.006
         stalk = [top - Y * 0.004] + [at_depth(REF_W / 2 + s * px, py, top.z + (head_z - top.z) * k / (len(VISION_STALK) - 1))
                                      for k, (px, py) in enumerate(VISION_STALK)]
         b.tube([(p, 0.0062, 0.0062) for p in stalk], CUB_BLACK, ngon(8), hint=Z)
-    # the right switch's black cable, looping down and in under the cover
-    cable = [at_depth(px, py, 0.6) for px, py in ((700, 487), (655, 493), (600, 490), (560, 492))]
-    b.tube([(p, 0.0045, 0.0045) for p in cable], CUB_BLACK, octagon(), hint=Y)
-    front_body(b, VISION_BODY, VISION_BODY, 0.25, fork_colour=DARK)
+    # the right switch's black cable, from under the arm into the neck, behind the cover's bottom edge
+    z0, z1 = points["uF"].z + 0.01, points["nS"].z + 0.01
+    cable = [at_depth(REF_W / 2 + px, py, z0 + (z1 - z0) * i / (len(VISION_CABLE) - 1)) for i, (px, py) in enumerate(VISION_CABLE)]
+    pixel = lambda p: (at_depth(project(p)[0] + 1, project(p)[1], p.z) - p).length
+    b.tube([(p, 3.0 * pixel(p), 3.0 * pixel(p)) for p in cable], CUB_BLACK, octagon(), hint=Y)
+    apron = solve_cover(VISION_APRON_CORNERS, VISION_APRON_FACES, {"p0": VISION_APRON_Z, "q0": VISION_APRON_Z},
+                        prior=VISION_APRON_Z, spread=0.05)
+    cover_faces(b, apron, VISION_APRON_FACES, VISION_APRON_CORNERS)
+    front_body(b, VISION_BODY, VISION_BODY, 0.25, fork_colour=DARK, shield=False)
     return b.to_object("PlayerBikeFrontVision")
+
 
 
 # ---------------------------------------------------------------- mirrors
@@ -1377,23 +1375,40 @@ MIRROR_STYLES = {
             "glass": (CUB_GLASS_D, CUB_GLASS_D), "opening": CUB_GLASS_D / 2, "drop": 0.05},
     "Dream": {"centre": at_depth(REF_W / 2 + 282, 311, 0.60), "size": (0.16, 0.11), "radius": 0.03,
               "glass": (0.145, 0.094), "opening": 0.022, "drop": 0.03},
+    "Vision": {"centre": at_depth(REF_W / 2 + 287, 310, 0.60), "outline": VISION_MIRROR, "rim": VISION_MIRROR_RIM},
 }
+
+
+def mirror_outline(s, style, grow=0.0):
+    """A traced mirror's outline (MIRROR_STYLES[style]["outline"], reference px) on its head's plane, in the head's own
+    frame (x, y; it faces -Z), counter-clockwise, moved out by grow px."""
+    rot, centre = mirror_frame(s, style)
+    n = rot @ -Z
+    inv = rot.inverted()
+    px = (at_depth(REF_W / 2 + 1, REF_H / 2, centre.z) - at_depth(REF_W / 2, REF_H / 2, centre.z)).length   # m per px
+    pts = [inv @ (on_plane(REF_W / 2 + s * dx, row, centre, n) - centre) for dx, row in MIRROR_STYLES[style]["outline"]]
+    pts = [Vector((p.x, p.y)) for p in pts]
+    if sum(a.x * b.y - b.x * a.y for a, b in zip(pts, pts[1:] + pts[:1])) < 0:
+        pts.reverse()
+    return offset(pts, grow * px)
 
 
 def mirror_head(s, style):
     """Housing with an open front for the glass, built facing -Z then turned toward the rider."""
     b = Builder()
     st = MIRROR_STYLES[style]
-    gw, gh = st["glass"]
-    w, h = st["size"]
-    steps = 6 if style == "Cub" else 4
-    opening = rounded_rect(0, 0, 0.0, gw, gh, st["opening"], steps=steps)
+    if "outline" in st:     # traced: its black rim st["rim"] px wide
+        opening = [Vector((p.x, p.y, 0.0)) for p in mirror_outline(s, style, -st["rim"])]
+        lip = [Vector((p.x, p.y, -0.004)) for p in mirror_outline(s, style)]
+    else:
+        steps = 6 if style == "Cub" else 4
+        opening = rounded_rect(0, 0, 0.0, *st["glass"], st["opening"], steps=steps)
+        lip = rounded_rect(0, 0, -0.004, *st["size"], st["radius"], steps=steps)
     recess = [p + Vector((0, 0, 0.004)) for p in opening]
-    lip = rounded_rect(0, 0, -0.004, w, h, st["radius"], steps=steps)
     if style == "Cub":      # a shallow 16-sided cylinder with an inset glass (the cockpit brief)
         circle = lambda r, z: [Vector((r * math.cos(2 * math.pi * i / 16), r * math.sin(2 * math.pi * i / 16), z))
                                for i in range(16)]
-        opening, lip = circle(gw / 2, 0.0), circle(w / 2, -0.004)
+        opening, lip = circle(st["glass"][0] / 2, 0.0), circle(st["size"][0] / 2, -0.004)
         recess = [p + Vector((0, 0, 0.004)) for p in opening]
 
     def scaled(k, dz, drop=0.0):
@@ -1401,7 +1416,7 @@ def mirror_head(s, style):
     rings = [recess, [p + Vector((0, 0, -0.004)) for p in opening], lip, scaled(1.03, 0.02),
              scaled(0.85, 0.048, 0.006), scaled(0.45, 0.064, 0.012)]
     n = len(lip)
-    black = CUB_BLACK if style in ("Cub", "Dream") else BLACK
+    black = CUB_BLACK if style in ("Cub", "Dream", "Vision") else BLACK
     sides, caps, _ = b.loft(rings, black)
     b.paint(sides[:n] + caps[:1], GLASS)       # recess wall and back, hidden behind the glass
     b.paint(sides[n:2 * n], DARK if style == "" else black)   # the front lip (the Cub's and the Dream's: a black rim)
@@ -1412,11 +1427,19 @@ def mirror_head(s, style):
 
 def mirror_glass(s, style=""):
     """The glass, UVs 0..1 across its bounding rectangle (the render texture). The Cub's is a disc."""
-    gw, gh = MIRROR_STYLES[style]["glass"]
     rot, centre = mirror_frame(s, style)
-    if style in ("", "Dream"):
+    if "outline" in MIRROR_STYLES[style]:
+        local = [(p.x, p.y) for p in mirror_outline(s, style, -MIRROR_STYLES[style]["rim"])]
+        lo = (min(x for x, _ in local), min(y for _, y in local))
+        hi = (max(x for x, _ in local), max(y for _, y in local))
+        local = [(x - (lo[0] + hi[0]) / 2, y - (lo[1] + hi[1]) / 2) for x, y in local]
+        centre = centre + rot @ Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 0))
+        gw, gh = hi[0] - lo[0], hi[1] - lo[1]
+    elif style in ("", "Dream"):
+        gw, gh = MIRROR_STYLES[style]["glass"]
         local = [(-gw / 2, -gh / 2), (gw / 2, -gh / 2), (gw / 2, gh / 2), (-gw / 2, gh / 2)]
     else:
+        gw, gh = MIRROR_STYLES[style]["glass"]
         k = 16 if style == "Cub" else 20
         local = [(gw / 2 * math.cos(2 * math.pi * i / k), gh / 2 * math.sin(2 * math.pi * i / k)) for i in range(k)]
     bm = bmesh.new()
@@ -1575,7 +1598,7 @@ BIKES = {
     "": {"pivot": DREAM_C + DREAM_N * 0.0015, "sweep": 180.0, "dial": DIAL_PATH, "mirror": "Dream"},
     "Cub": {"pivot": CUB_DIAL_CENTRE, "sweep": CUB_SWEEP, "dial": CUB_DIAL_PATH, "mirror": "Cub", "axis": CUB_N},
     "Wave": {"pivot": WAVE_DIAL_CENTRE, "sweep": WAVE_SWEEP, "dial": WAVE_DIAL_PATH, "mirror": ""},
-    "Vision": {"pivot": VISION_C + VISION_N * 0.0015, "sweep": VISION_SWEEP, "dial": VISION_DIAL_PATH, "mirror": "Cub",
+    "Vision": {"pivot": VISION_C + VISION_N * 0.0015, "sweep": VISION_SWEEP, "dial": VISION_DIAL_PATH, "mirror": "Vision",
                "axis": VISION_N},
 }
 
@@ -1785,9 +1808,8 @@ def fit_report():
 # Landmarks measured on Docs/references/reference_vision.png (1024 x 572 px, the same camera), zoomed (2026-11-23).
 REF_VISION = {
     "horizon y": 200, "dial centre y": 419.25, "ring outer r": 48.5, "ring top y": 378.5,
-    "panel top y": 361, "panel half width at y 392": 69, "panel bottom y": 458, "cowl top y": 338,
-    "arm top y at dx 140": 392.5, "arm bottom y at dx 100": 479.5,
-    "mount dx": 155, "mount top y": 381, "mount bottom y": 401, "mirror dx": 280, "mirror y": 309, "mirror r": 52,
+    "panel top y": 361, "panel half width at y 392": 69, "panel bottom y": 458,
+    "mount dx": 154.5, "mount top y": 385, "mount bottom y": 400.5,   # the mirrors: the Wave reference's, traced
     "needle length": 28.7,
 }
 VISION_RING_R = 0.0785                            # m: the dial's silver ring (build_speedo_dial.py), fitted on the reference
@@ -1800,16 +1822,9 @@ def fit_report_vision():
     rim = [project(VISION_C + X * p.x + VISION_UP * p.y) for p in vision_shield()]
     m["panel top y"], m["panel bottom y"] = min(y for x, y in rim), max(y for x, y in rim)
     m["panel half width at y 392"] = max(abs(x - REF_W / 2) for x, y in rim if abs(y - 392) < 3)
-    m["cowl top y"] = project(vision_section(0)[0])[1]
-    m["arm top y at dx 140"] = project(vision_section(140)[0])[1]
-    m["arm bottom y at dx 100"] = project(vision_section(100)[14])[1]
-    base, top = vision_mount(1)
+    base, top = vision_mount(vision_cover(), 1)   # the cover's corners are the reference's pixels themselves
     m["mount dx"] = project(top)[0] - REF_W / 2
     m["mount top y"], m["mount bottom y"] = project(top)[1], project(base + Y * 0.006)[1]
-    rot, mc = mirror_frame(1, "Cub")
-    half = MIRROR_STYLES["Cub"]["size"][1] / 2
-    m["mirror dx"], m["mirror y"] = project(mc)[0] - REF_W / 2, project(mc)[1]
-    m["mirror r"] = (project(mc - rot @ Vector((0, half, 0)))[1] - project(mc + rot @ Vector((0, half, 0)))[1]) / 2
     zero = math.radians(-105.0)   # the reference's needle rests on 0
     tip = VISION_C + (VISION_UP * math.cos(zero) + X * math.sin(zero)) * vision_panel(*VISION_NEEDLE_TIP).length
     m["needle length"] = math.dist(project(VISION_C), project(tip))
@@ -1854,7 +1869,7 @@ def main():
         built.append(obj)
         lines.append(f"{obj.name} corners (BL, BR, TR, TL as the rider sees them): "
                      f"{[tuple(round(c, 4) for c in p) for p in corners]} normal {tuple(round(c, 4) for c in normal)}")
-        built += [mirror_glass(s, "Cub")[0], mirror_glass(s, "Dream")[0]]
+        built += [mirror_glass(s, "Cub")[0], mirror_glass(s, "Dream")[0], mirror_glass(s, "Vision")[0]]
     for coat_name, coat in COATS.items():
         for side, side_name in ((1, "Right"), (-1, "Left")):
             built.append(hand_piece(f"Hand{side_name}{coat_name}", side, coat))
