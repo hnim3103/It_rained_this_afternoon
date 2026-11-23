@@ -13,7 +13,8 @@ namespace ItRained.EditorTools {
         private const string Models = "Assets/Art/Models/Player";
         private const string DreamDial = "Assets/Art/Materials/SpeedoDial.mat";
 
-        // DIAL_N from build_player_bike.py's printout: the dial's axis; the Cub's face looks up at the rider (CUB_N).
+        // DIAL_N from build_player_bike.py's printout: the dial's axis; the Cub's and the Vision's faces look up at the
+        // rider (CUB_N, VISION_N).
         private static readonly Vector3 NeedleAxis = new Vector3(0f, 0.9659f, -0.2588f);
         private static readonly Vector3 CubNeedleAxis = new Vector3(0f, 0.866f, -0.5f);
 
@@ -27,7 +28,7 @@ namespace ItRained.EditorTools {
             ("Dream", "", "", new Vector3(0f, 1.0337f, 0.5981f), NeedleAxis, 200f, false),
             ("Cub", "Cub", "Cub", new Vector3(0f, 1.0301f, 0.5942f), CubNeedleAxis, 120f, true),
             ("Wave", "Wave", "", new Vector3(0f, 1.0356f, 0.6054f), NeedleAxis, 180f, false),
-            ("Vision", "Vision", "Vision", new Vector3(0f, 1.0471f, 0.6269f), NeedleAxis, 240f, false),
+            ("Vision", "Vision", "Cub", new Vector3(0f, 1.0239f, 0.5993f), CubNeedleAxis, 180f, false),
         };
 
         [MenuItem("It Rained/Art/Build Bike Cockpits")]

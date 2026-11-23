@@ -31,7 +31,7 @@ MonoBehaviour:
   - Id: Vision
     Name: Honda Vision
     Cockpit: {fileID: 150142938581909377, guid: 34f9633ca65f070b2b91cd98a7ff8fb9, type: 3}
-    CockpitBody: 2
+    CockpitBody: 62
     StandInBody: 2
   _colours:
   - Name: "M\xE0u g\u1ED1c"

@@ -127,7 +127,7 @@ namespace ItRained.EditorTools {
                 ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 8, 15),
                 ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 48, 28),
                 ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 14, 14),
-                ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 2, 2),
+                ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 62, 2),
             };
             foreach (var bike in bikes) {
                 bool present = false;

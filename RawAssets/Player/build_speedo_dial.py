@@ -1,6 +1,6 @@
 """Render the instrument cluster's face texture (Assets/Art/Textures/SpeedoDial.png, 512 x 366), or with `-- --cub`
 the Cub's (SpeedoDialCub.png, 512 x 512), `-- --wave` the Wave's (SpeedoDialWave.png, 512 x 296) or
-`-- --vision` the Vision's (SpeedoDialVision.png, 512 x 410).
+`-- --vision` the Vision's (SpeedoDialVision.png, 512 x 382).
 
 Run headless:
   blender --background --factory-startup --python RawAssets/Player/build_speedo_dial.py [-- --cub|--wave|--vision]
@@ -16,9 +16,12 @@ The Cub's face is the designer's reference dial (Docs/references/reference_hud.j
 round the pivot in its middle, a small black odometer under it, over a 4 x 4 square. 0..120 km/h over 120 deg about
 the middle (CUB_SWEEP in build_player_bike.py, CockpitCub's Cockpit._speedoSweep).
 The Wave's is a black fan over a 4 x 2.31 rectangle: a sweeping 0..120 km/h scale over 180 deg, the odometer inside
-the arc, the fuel gauge and the lamps low in the corners (WAVE_PIVOT_UV, WAVE_SWEEP). The Vision's is a round dial
-over a 4 x 3.2 rectangle: 0..120 km/h over 240 deg round a pivot above the middle, a small LCD window (odometer and
-fuel bars) between the scale's ends (VISION_PIVOT_UV, VISION_SWEEP).
+the arc, the fuel gauge and the lamps low in the corners (WAVE_PIVOT_UV, WAVE_SWEEP). The Vision's is the designer's
+reference panel (Docs/references/reference_vision.png) over a 4 x 2.99 rectangle, the shield-shaped face's bounding box:
+a dark panel, the turn arrows over a light line along the top, the engine and fuel lamps at the sides, a round gauge
+in a silver ring reading 0..140 km/h over 210 deg (70 at the top, the needle's sweep VISION_SWEEP covers 0..120), a
+lighter disc with the logo in its middle and the LCD over the ring's bottom. Every position is a reference pixel
+mapped onto the panel (vision_panel() in build_player_bike.py, the gauge's centre at PIVOT).
 """
 import math
 import os
@@ -33,9 +36,9 @@ FONTS = ["C:/Windows/Fonts/ARIALNB.TTF",                       # Arial Narrow Bo
          "/usr/share/fonts/urw-base35/NimbusSansNarrow-Bold.otf",  # its metric twin on Linux
          "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), "")         # else Blender's default font
-PIVOT = {"": (0.0, -0.55), "cub": (0.0, 0.0), "wave": (0.0, -0.45), "vision": (0.0, 0.15)}[BIKE]   # the needle's pivot
-SWEEP = {"": 200.0, "cub": 120.0, "wave": 180.0, "vision": 240.0}[BIKE]   # degrees from 0 to 120 km/h
-SIZE = {"": (512, 366), "cub": (512, 512), "wave": (512, 296), "vision": (512, 410)}[BIKE]
+PIVOT = {"": (0.0, -0.55), "cub": (0.0, 0.0), "wave": (0.0, -0.45), "vision": (0.0, -0.4765)}[BIKE]   # the needle's pivot
+SWEEP = {"": 200.0, "cub": 120.0, "wave": 180.0, "vision": 180.0}[BIKE]   # degrees from 0 to 120 km/h
+SIZE = {"": (512, 366), "cub": (512, 512), "wave": (512, 296), "vision": (512, 382)}[BIKE]
 
 
 def lin(hex_rgb):
@@ -218,27 +221,36 @@ def wave():
 
 
 def vision():
-    """The Vision's round dial: a white scale over 240 deg, the LCD window low between its ends."""
-    rect("bg", 0, 0, 4.2, 3.4, 0.0, BG)
-    arc_band("scale", 1.22, 1.25, angle(0), angle(120), 0.02, WHITE, seg=128)
-    for v in range(0, 121, 5):
-        if v % 20 == 0:
-            tick(angle(v), 1.25, 1.43, 0.06, WHITE)
-        else:
-            tick(angle(v), 1.25, 1.36 if v % 10 == 0 else 1.32, 0.03, GREY)
-    for v in range(0, 121, 20):
-        x, y, _ = polar(0.98, angle(v), 0)
-        text(str(v), x, y, 0.24, WHITE)
-    text("km/h", PIVOT[0], PIVOT[1] + 0.55, 0.13, GREY)
-    # the LCD: a grey-green window with the odometer digits and the fuel bars
-    lx, ly = 0.0, -1.0
-    rect("lcd_frame", lx, ly, 1.36, 0.50, 0.02, "5A5C60")
-    rect("lcd", lx, ly, 1.30, 0.44, 0.025, "9DAE98")
-    for i, d in enumerate("04286"):
-        text(d, lx - 0.42 + i * 0.15, ly + 0.06, 0.2, "1C2420")
-    for i in range(6):
-        rect(f"fuel_{i}", lx + 0.40 + i * 0.075, ly - 0.03 + i * 0.012, 0.05, 0.12 + i * 0.024, 0.03,
-             "1C2420" if i < 4 else "7F8E7A")
+    """The reference's panel (zoomed, 2026-11-23); colours sampled on it."""
+    PANEL, DISC, SILVER, LIGHT, ICON = "3F484D", "555E64", "B4BCC0", "9AA3A7", "9DA8AC"
+    va = lambda v: math.radians(1.5 * (v - 70))   # the gauge's angle of v km/h, clockwise from the top
+    rect("bg", 0, 0, 4.2, 3.2, 0.0, PANEL)
+    rect("strip_edge", 0, 0.443, 3.9, 0.10, 0.005, "232E31")   # the light line along the top, dark either side
+    rect("strip", 0, 0.443, 3.9, 0.035, 0.006, LIGHT)
+    for sx in (-1, 1):   # the turn arrows on the top strip, the engine and fuel lamps at the sides
+        cx, cy = sx * 1.1715, 0.7144
+        mesh(f"arrow_{sx}", [(cx + sx * 0.125, cy, 0.03), (cx, cy + 0.11, 0.03), (cx, cy - 0.11, 0.03)], [(0, 1, 2)], ICON)
+        rect(f"arrow_tail_{sx}", cx - sx * 0.06, cy, 0.13, 0.09, 0.03, ICON)
+    arc_band("engine", 0.075, 0.115, 0, 2 * math.pi, 0.03, ICON, seg=24, centre=(-1.4966, 0.162))
+    rect("fuel", 1.4966, 0.162, 0.13, 0.20, 0.03, ICON)
+    rect("fuel_glass", 1.4966, 0.21, 0.07, 0.06, 0.035, PANEL)
+    # the gauge: its silver ring over the line, the dark face, the lighter middle disc, the ticks and the numerals
+    arc_band("face", 0.0, 1.2432, 0, 2 * math.pi, 0.01, PANEL, seg=96)
+    arc_band("ring", 1.2432, 1.4143, 0, 2 * math.pi, 0.01, SILVER, seg=96)
+    arc_band("disc", 0.0, 0.6666, 0, 2 * math.pi, 0.02, DISC, seg=64)
+    for v in range(0, 141, 10):
+        tick(va(v), 0.70, 0.79 if v % 20 == 0 else 0.76, 0.045 if v % 20 == 0 else 0.03, WHITE if v % 20 == 0 else GREY)
+    for v in range(0, 141, 20):
+        x, y, _ = polar(0.982, va(v), 0)
+        text(str(v), x, y, 0.2, WHITE)
+    text("VISION", 0.015, -0.06, 0.12, "D9DDE0").scale.x = 1.6
+    # the LCD over the ring's bottom: a dark frame, the light window (a lone 0 at its right), a strip of marks under it
+    rect("lcd_frame", 0.0028, -1.104, 1.48, 0.462, 0.04, "353D40")
+    rect("lcd", 0.0133, -1.062, 1.168, 0.258, 0.045, "9CB5AE")
+    rect("lcd_strip", 0.0133, -1.255, 1.168, 0.075, 0.045, "92ABA3")
+    text("0", 0.50, -1.065, 0.2, "4A5552", z=0.05)
+    for i, (x, wid) in enumerate(((-0.49, 0.08), (-0.36, 0.12), (-0.20, 0.10))):
+        rect(f"lcd_mark_{i}", x, -1.255, wid, 0.035, 0.05, "3A4542")
 
 
 {"": dream, "cub": cub, "wave": wave, "vision": vision}[BIKE]()

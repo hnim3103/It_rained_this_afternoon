@@ -79,9 +79,9 @@ namespace ItRained.Tests {
         }
 
         // The frame every bike shares (designer, 2026-11-13): the look may differ, what the rider sees may not. The Cub
-        // is left out: its round mirrors and smaller dial follow the reference image (designer, 2026-11-22).
+        // is left out: its round mirrors and smaller dial follow the reference image (designer, 2026-11-22); so is the
+        // Vision, whose reference shows the same round mirrors (2026-11-23).
         [TestCase("CockpitWave")]
-        [TestCase("CockpitVision")]
         public void EveryBike_HasTheDreamsMirrors_SamePlaceSameGlass(string cockpit) {
             foreach (string glass in new[] { "MirrorGlassL", "MirrorGlassR" }) {
                 List<Vector3> dream = WorldTriangles(Part("CockpitDream", glass));

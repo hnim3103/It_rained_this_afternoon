@@ -92,8 +92,9 @@ magenta so a wrong UV shows at once. Point filter, no mipmaps, uncompressed, sRG
 | 46 | Taxi yellow | `E8C524` | | | |
 | 47 | Taxi green | `52C47F` | | | |
 
-The player's cockpit (swatches 48–59; 32–47 are kept for the streets): colours sampled from the reference image
-`Docs/references/reference_hud.jpg` (designer, 2026-11-22).
+The player's cockpit (swatches 48–59 and 62–63; 32–47 are kept for the streets): colours sampled from the reference
+images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the Vision, `reference_vision.png`
+(2026-11-23).
 
 | # | Role | Hex | # | Role | Hex |
 |---|---|---|---|---|---|
@@ -103,6 +104,7 @@ The player's cockpit (swatches 48–59; 32–47 are kept for the streets): colou
 | 51 | Needle and odometer ink | `232323` | 57 | Rider skin | `D4AD8C` |
 | 52 | Switch housing grey | `8C959D` | 58 | Rider raincoat blue | `3D78B8` |
 | 53 | Rubber and switch black | `1F2123` | 59 | Leg shield cream | `D8CDB0` |
+| 62 | Vision body blue | `416693` | 63 | Vision key grey | `747A7E` |
 
 The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, frames and street of the reference look.
 
