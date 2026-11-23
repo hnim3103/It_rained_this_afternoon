@@ -3,10 +3,10 @@
     python3 RawAssets/Player/compare_reference.py REF RENDER dx0 dx1 row0 row1 [sheet.png]
 
 REF is a Docs/references image (1024 x 572), RENDER the build script's `--view ref` preview of the same bike (rendered
-at the reference's size and camera). dx0..dx1 are px from the centre line, row0..row1 rows. For each side it prints
-the edges (log-luminance steps) down every 4th column and along every 4th row, each reference edge with how far the
-render's nearest edge lies from it, edges only the render has, and the mean tone error; the sheet shows reference and
-render zoomed x5, left then right."""
+at the reference's size and camera; where it is transparent, the reference shows through). dx0..dx1 are px from the
+centre line, row0..row1 rows. For each side it prints the edges (log-luminance steps) down every 4th column and along
+every 4th row, each reference edge with how far the render's nearest edge lies from it, edges only the render has, and
+the mean tone error; the sheet shows reference and render zoomed x5, left then right."""
 import sys
 import numpy as np
 from PIL import Image
@@ -17,12 +17,15 @@ dx0, dx1, r0, r1 = map(int, sys.argv[3:7])
 out = sys.argv[7] if len(sys.argv) > 7 else None
 
 
-def load(p):
-    rgb = np.asarray(Image.open(p).convert("RGB"), dtype=float)
+def load(im):
+    rgb = np.asarray(im.convert("RGB"), dtype=float)
     return rgb, np.log(ndi.median_filter(rgb @ np.array([0.3, 0.59, 0.11]), size=3) + 6.0)
 
 
-(A, La), (B, Lb) = load(ref_p), load(ren_p)
+ref_im = Image.open(ref_p).convert("RGBA")
+ren_im = ref_im.copy()
+ren_im.alpha_composite(Image.open(ren_p).convert("RGBA"))   # where the render is transparent, the reference shows
+(A, La), (B, Lb) = load(ref_im), load(ren_im)
 
 
 def peaks(v, mn=0.08):
