@@ -13,7 +13,8 @@ render-texture material in Unity.
 Pivots: everything at the bike origin except PlayerThrottle and HandRight*, whose origin is THROTTLE_PIVOT (on the
 bar axis, centre of the right grip); they rotate about the bike's local X axis.
 Optional preview renders: pass `-- --preview <dir>` after the script path (add `--quick` for the bare Dream only,
-`--cub`, `--wave` or `--vision` for that bike only). The printout gives each cockpit's needle pivot (copy it into
+`--cub`, `--wave` or `--vision` for that bike only; `--view ref` renders the reference camera at the reference's
+size, to check pixel by pixel with RawAssets/Player/compare_reference.py). The printout gives each cockpit's needle pivot (copy it into
 Assets/Scripts/Editor/BikeCockpitBuilder.cs) and the share of the fast view it hides (CockpitViewTests'
 EveryBike_HidesAsMuchOfTheRoadAsTheDream: within 0.03 of the Dream's).
 """
@@ -958,41 +959,107 @@ def dream_face():
     return [p - mid for p in pts], DREAM_C + X * mid.x + DREAM_UP * mid.y, hi - lo
 
 
-# The switch housings, both sides alike (|px| from the centre line, rows): the front's inner and outer edges, the inner
-# side's back edge, the top and bottom rows. Their fronts lean back to look up at the rider (the tones: front 404B55,
-# side 242B33 under the preview's light, swatch 576572; the top hardly shows), the fronts before the arms' ends.
-DREAM_HOUSING_TILT = 30.0
-DREAM_HOUSING = (140, 182, 132, 416, 488)
-# Black switches on their fronts, ((x0, row0), (x1, row1)) |px|: on the left the lamp switch (two light symbols), the
-# wide turn-signal knob and the horn button; on the right the starter block and the P button. Then the symbols.
-DREAM_SWITCHES = {-1: (((159, 425), (178, 447)), ((147, 450), (174, 467)), ((152, 471), (167, 485))),
-                  1: (((142, 445), (174, 470)), ((145, 471), (168, 482)))}
-DREAM_MARKS = {-1: ((168.5, 431), (168.5, 441)), 1: ((156.5, 476.5),)}
+# The switch housings, measured on the reference pixel by pixel (|px| from the centre line, row; 2026-11-23). Rolled
+# with the bar (the top edge falls 0.13 row per px outward), the top edge on the arm's front face (the arm hides the
+# housing's top). The front is two faces, creased from (139, 439.5) to (181, 446): above, light and turned up (414B55:
+# n.y 0.36), below, darker and upright (2A323C: n.y 0). On swatch 606E7C the inner side shows 303B44 under the crease.
+# Per side (the reference's right housing sits 1-2 px further out): the upper face's corners, top inner, top outer,
+# crease outer, crease inner; then the lower face's, crease inner, crease outer, its outer edge, the cut bottom
+# corner, bottom inner. The inner side's back edge: px 131.5 on row 466.
+DREAM_HOUSING = {
+    -1: (((140.8, 417.4), (182.2, 422.6), (181.2, 446.2), (139.2, 439.6)),
+         ((139.2, 439.6), (181.2, 446.2), (177.8, 467.0), (172.5, 487.0), (135.5, 481.5))),
+    1: (((141.5, 417.5), (182.2, 422.6), (181.5, 446.3), (140.8, 439.6)),
+        ((140.8, 439.6), (181.5, 446.3), (177.6, 468.0), (172.5, 487.0), (137.5, 482.3))),
+}
+DREAM_HOUSING_BACK = (131.5, 466)
+DREAM_HOUSING_NY = (0.36, 0.0)
+# What sits on the fronts, measured pixel by pixel (|px| from the centre line, row): the black switch blocks (DARK reads
+# 1F2425 upright), each on its face (0 upper, 1 lower), standing out a little (thin: the eye looks down on them, so a
+# thick one shows its lit top as a stripe). The left lamp block runs over the crease, so it folds with the housing: its
+# lower part reads darker (30 against 47), as in the reference. Left: the lamp block, the turn-signal knob with its tab
+# down the middle, the horn button. Right: the starter block, the P button.
+DREAM_SWITCH_H = 0.0015
+DREAM_SWITCHES = {
+    -1: [(((157.0, 425.0), (175.5, 428.0), (174.6, 445.2), (156.2, 442.3)), 0),
+         (((156.2, 442.3), (174.6, 445.2), (174.5, 447.0), (173.0, 449.0), (156.0, 446.0)), 1),
+         (((143.0, 451.2), (171.5, 457.3), (171.0, 465.8), (161.0, 465.6), (160.8, 468.8), (152.4, 468.8),
+           (152.4, 463.0), (143.0, 463.0)), 1),
+         (((148.0, 469.7), (161.8, 472.0), (161.6, 484.2), (151.5, 483.0), (148.0, 479.8)), 1)],
+    1: [(((143.4, 448.0), (173.6, 452.4), (171.8, 470.8), (143.4, 465.3)), 1),
+        (((143.1, 471.4), (167.0, 475.7), (167.0, 485.3), (143.1, 481.4)), 1)],
+}
+
+
+def stroke_ring(outer, inner):
+    """A ring of four quads between two quads of corners (a symbol's stroke)."""
+    return [(outer[i], outer[(i + 1) % 4], inner[(i + 1) % 4], inner[i]) for i in range(4)]
+
+
+# The flat marks on them, as thin as paint (front faces only, just proud of the blocks): the lamp symbols (a lamp, a
+# ring), the knobs and lit top edges, the P. Colours read as the reference's: the symbols 8B-91 grey on the upper face
+# (CUB_RING), the lit edges 323739 upright (VISION_KEY_GREY), the knobs 41-4D (CUB_GREY, METAL), the P as light as
+# the upright face allows (OFF_WHITE).
+DREAM_MARK_H = DREAM_SWITCH_H + 0.0003
+DREAM_MARKS = {
+    -1: [(q, CUB_RING, 0) for q in [((166.0, 429.5), (169.8, 429.9), (169.8, 434.9), (166.0, 434.2)),
+                                    ((164.25, 437.85), (169.6, 438.1), (169.6, 442.9), (164.25, 442.5))]
+         + stroke_ring(((161.1, 429.0), (166.0, 429.4), (166.0, 434.0), (161.1, 432.8)),
+                 ((162.5, 430.0), (165.0, 430.2), (165.0, 432.8), (162.5, 431.8)))
+         + stroke_ring(((160.0, 437.0), (164.6, 437.2), (164.6, 442.0), (160.0, 441.0)),
+                 ((161.0, 438.0), (163.4, 438.0), (163.4, 441.0), (161.0, 440.0)))]
+        + [(((153.2, 455.7), (162.4, 456.9), (162.4, 460.0), (153.2, 458.4)), CUB_GREY, 1),
+           (((150.5, 471.9), (161.8, 474.0), (161.8, 476.2), (150.5, 474.0)), VISION_KEY_GREY, 1)],
+    1: [(((143.5, 445.6), (173.5, 450.0), (173.5, 452.5), (143.5, 448.0)), METAL, 1),
+        (((155.0, 451.0), (162.5, 452.0), (162.5, 454.6), (155.0, 453.6)), METAL, 1),
+        (((143.1, 471.4), (167.0, 475.7), (167.0, 477.7), (143.1, 473.4)), VISION_KEY_GREY, 1)]
+       + [(q, OFF_WHITE, 1) for q in [((152.0, 476.0), (153.0, 476.0), (153.0, 481.6), (152.0, 481.6)),
+                                      ((153.0, 476.0), (154.6, 476.0), (154.6, 477.0), (153.0, 477.0)),
+                                      ((154.0, 477.0), (155.0, 477.0), (155.0, 478.9), (154.0, 478.9)),
+                                      ((153.0, 478.9), (155.0, 478.9), (155.0, 479.9), (153.0, 479.9))]
+          + stroke_ring(((155.0, 479.0), (158.0, 479.0), (158.0, 482.0), (155.0, 482.0)),
+                  ((156.0, 480.0), (157.0, 480.0), (157.0, 481.0), (156.0, 481.0)))],
+}
+# The right housing's black cable, from under it into the neck (its centre line, |px| and row)
+DREAM_CABLE = [(158, 488.5), (152, 491.5), (145, 494.5), (130, 496), (115, 495.2), (100, 495.8), (88, 497),
+               (78, 498.5), (68, 500), (55, 501.5)]
 DREAM_MOUNT = (155, 381, 406, 0.012)              # the black mirror mounts on the arms' tops: |px|, top and base rows; radius
 # The black stalk's centre line, up from the mount, bending out toward the mirror (reference_dream.png's; its round
 # mirror is replaced by the second Dream reference's rectangular one, MIRROR_STYLES["Dream"])
 DREAM_STALK = [(156, 376), (158, 370), (161, 364), (166, 359), (173, 355), (182, 350), (212, 337)]
 
 
-def dream_housing(s, front_z):
-    """Centre, axes and size of the switch housing on side s: its front leans back DREAM_HOUSING_TILT, on the
-    reference's edges, the front's middle at depth front_z."""
-    t = math.radians(DREAM_HOUSING_TILT)
-    ay, az = Vector((0, math.cos(t), math.sin(t))), Vector((0, -math.sin(t), math.cos(t)))
-    inner, outer, back, top, bottom = DREAM_HOUSING
-    mx, my = REF_W / 2 + (inner + outer) / 2, (top + bottom) / 2
+def dream_plate(b, s, quad, at, n, colour, back):
+    """A plate over the reference outline (|px|, row corners, clockwise as seen) on the plane through `at` with normal n
+    (toward the rider), reaching `back` m behind it (0: the front face alone, a flat mark), on side s (worked on the
+    right, mirrored for the left). Returns its front corners."""
+    m = lambda p: Vector((s * p.x, p.y, p.z))
+    front = [on_plane(REF_W / 2 + px, py, at, n) for px, py in quad]
+    k = len(front)
+    vf = [b.bm.verts.new(m(p)) for p in front]
+    faces = [b.bm.faces.new(vf)]
+    if back > 0:
+        rear = [p - n * back for p in front]
+        vr = [b.bm.verts.new(m(p)) for p in rear]
+        faces.append(b.bm.faces.new(list(reversed(vr))))
+        faces += [b.bm.faces.new((vf[i], vr[i], vr[(i + 1) % k], vf[(i + 1) % k])) for i in range(k)]
+    b.paint(faces, colour)
+    b.face_out(faces, faces[0], m(sum(front, Vector()) / k - n * 0.01))
+    return front
 
-    def fit(k):      # the box whose front passes through depth k on the ray through the front's middle
-        f = at_depth(mx, my, k)
-        w = (on_plane(REF_W / 2 + outer, my, f, -az) - on_plane(REF_W / 2 + inner, my, f, -az)).length
-        h = (on_plane(mx, top, f, -az) - on_plane(mx, bottom, f, -az)).length
-        edge, lo, hi = f - X * (w / 2), 0.0, 0.2   # the depth that puts the inner side's back edge on its pixel
-        for _ in range(40):
-            mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if project(edge + az * mid)[0] > REF_W / 2 + back else (lo, mid)
-        return f + az * (lo / 2), (w, h, lo)
-    c, size = fit(front_z)
-    return Vector((s * c.x, c.y, c.z)), (X, ay, az), size
+
+def plane_through(p, q, ny):
+    """The plane through the line pq turned so that its normal (toward the rider) has the y `ny`: (p, normal)."""
+    u = (q - p).normalized()
+    up = (Y - u * u.dot(Y)).normalized()
+    across = u.cross(up)
+    if across.dot(Vector((0, EYE_HEIGHT, 0)) - p) < 0:
+        across = -across
+    lo, hi = -math.pi / 2, math.pi / 2
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if (across * math.cos(mid) + up * math.sin(mid)).y < ny else (lo, mid)
+    return p, (across * math.cos(lo) + up * math.sin(lo)).normalized()
 
 
 def bike_front_dream():
@@ -1006,22 +1073,36 @@ def bike_front_dream():
     arm = [points[n] for n in ("sideA", "endA", "endB", "sideB")]      # the arm's top, for the mirror mounts
     arm_n = (arm[2] - arm[0]).cross(arm[1] - arm[3]).normalized()
     arm_c = sum(arm, Vector()) / 4
+    face = [points[n] for n in ("sideB", "endB", "endC", "sideC")]     # the arm's front, where the housings come out
+    arm_front = (sum(face, Vector()) / 4, (face[2] - face[0]).cross(face[1] - face[3]).normalized())
     for s in (1, -1):
-        centre, axes, size = dream_housing(s, points["endC"].z - 0.03)   # its top edge just before the arm's front
-        box = b.box(centre, size, DREAM_SWITCH, axes=axes)        # sharp: a bevel's lit top edge isn't on the reference
-        b.face_out(box, box[0], centre)                            # unbevelled boxes may come out inside out
-        n = -axes[2]                                                 # the front, toward the rider
-        front = centre + n * (size[2] / 2)
-        for (x0, y0), (x1, y1) in DREAM_SWITCHES[s]:
-            px = lambda dx: REF_W / 2 + s * dx
-            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-            w = (on_plane(px(x1), my, front, n) - on_plane(px(x0), my, front, n)).length
-            h = (on_plane(px(mx), y0, front, n) - on_plane(px(mx), y1, front, n)).length
-            b.box(on_plane(px(mx), my, front, n), (w, h, 0.006), GLASS, axes=axes, bevel=0.0015)   # 202527 lit
-        for mx, my in DREAM_MARKS[s]:
-            at = on_plane(REF_W / 2 + s * mx, my, front + n * 0.0036, n)
-            mark = b.box(at, (0.007, 0.0035, 0.0012), CUB_GREY, axes=axes)
-            b.face_out(mark, mark[0], at)
+        # the housing: its top edge on the arm's front, the upper face turned up from it, the lower face down from the
+        # crease, upright; how deep it goes from where the reference shows its inner side's back edge
+        upper, lower = DREAM_HOUSING[s]
+        lift = lambda c, plane: on_plane(REF_W / 2 + c[0], c[1], *plane)
+        faces = [plane_through(lift(upper[0], arm_front), lift(upper[1], arm_front), DREAM_HOUSING_NY[0])]
+        faces.append(plane_through(lift(upper[3], faces[0]), lift(upper[2], faces[0]), DREAM_HOUSING_NY[1]))
+        bx, by = DREAM_HOUSING_BACK
+        k = (by - lower[0][1]) / (lower[4][1] - lower[0][1])
+        edge = lift((lower[0][0] + (lower[4][0] - lower[0][0]) * k, by), faces[1])
+        lo, hi = 0.0, 0.1
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if project(edge - faces[1][1] * mid)[0] > REF_W / 2 + bx else (lo, mid)
+        for outline, (at, n) in zip((upper, lower), faces):
+            dream_plate(b, s, outline, at, n, DREAM_SWITCH, lo)
+        for outline, i in DREAM_SWITCHES[s]:
+            at, n = faces[i]
+            dream_plate(b, s, outline, at + n * DREAM_SWITCH_H, n, DARK, DREAM_SWITCH_H + 0.001)
+        for outline, colour, i in DREAM_MARKS[s]:
+            at, n = faces[i]
+            dream_plate(b, s, outline, at + n * DREAM_MARK_H, n, colour, 0)
+        front = [lift(c, faces[1]) for c in lower]
+        if s > 0:                   # the cable, from the housing's bottom down into the neck
+            z0, z1 = front[4].z, points["chin"].z
+            cable = [at_depth(REF_W / 2 + px, py, z0 + (z1 - z0) * i / (len(DREAM_CABLE) - 1))
+                     for i, (px, py) in enumerate(DREAM_CABLE)]
+            b.tube([(p, 0.0026, 0.0026) for p in cable], CUB_BLACK, octagon(), hint=Y)
         # the mirror mount on the arm's top, and the stalk up from it, its depth eased from the mount's to the joint's
         dx, top_row, base_row, r = DREAM_MOUNT
         base = on_plane(REF_W / 2 + dx, base_row, arm_c, arm_n)
@@ -1655,7 +1736,8 @@ def preview(objects, out_dir, bikes, only=None):
     ahead = (0, EYE_HEIGHT, 1)
     down = (0, EYE_HEIGHT - math.tan(math.radians(EYE_PITCH)), 1)
     ref_down = (0, EYE_HEIGHT - math.tan(math.radians(REF_PITCH)), 1)
-    views = {"game60": (eye, down, 60, 16 / 9), "game70": (eye, down, 70, 16 / 9), "ref70": (eye, ref_down, 70, 16 / 9), "fp70": (eye, ahead, 70, 16 / 9), "fp82": (eye, ahead, 82, 16 / 9), "fp90": (eye, ahead, 90, 16 / 9),
+    views = {"game60": (eye, down, 60, 16 / 9), "game70": (eye, down, 70, 16 / 9), "ref70": (eye, ref_down, 70, 16 / 9),
+             "ref": (eye, ref_down, REF_FOV, REF_W / REF_H), "fp70": (eye, ahead, 70, 16 / 9), "fp82": (eye, ahead, 82, 16 / 9), "fp90": (eye, ahead, 90, 16 / 9),
              "fp90wide": (eye, ahead, 90, 21 / 9), "ext": ((-1.0, 1.55, 1.45), (0, 1.0, 0.5), 40, 16 / 9),
              "ext2": ((0.9, 1.5, -0.4), (0.1, 1.0, 0.55), 45, 16 / 9)}
     configs = [("Bare", bike) for bike in bikes]
@@ -1671,7 +1753,8 @@ def preview(objects, out_dir, bikes, only=None):
                 continue
             road_obj.hide_render = not view.startswith("fp")
             scene.render.film_transparent = view.startswith("ref")   # the alpha masks the cockpit for the compare
-            scene.render.resolution_x = round(720 * aspect)
+            h = REF_H if view == "ref" else 720           # "ref": pixel for pixel on the reference images
+            scene.render.resolution_x, scene.render.resolution_y = round(h * aspect), h
             look(eye, target, fov)
             scene.render.filepath = os.path.join(out_dir, f"{view}_{coat}{style}.png")
             bpy.ops.render.render(write_still=True)

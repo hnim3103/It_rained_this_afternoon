@@ -105,7 +105,7 @@ images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the V
 | 52 | Switch housing grey | `8C959D` | 58 | Rider raincoat blue | `3D78B8` |
 | 53 | Rubber and switch black | `1F2123` | 59 | Leg shield cream | `D8CDB0` |
 | 62 | Vision body blue | `416693` | 63 | Vision key grey | `747A7E` |
-| 64 | Dream body navy | `3D4960` | 65 | Dream switch housing grey | `576572` |
+| 64 | Dream body navy | `3D4960` | 65 | Dream switch housing grey | `606E7C` |
 
 The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, frames and street of the reference look.
 
