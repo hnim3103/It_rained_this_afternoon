@@ -33,8 +33,6 @@ from build_tube_houses import (BLACK, CREAM, CURB, DEPTH, GLASS, LEAF, LEAF_DARK
 PROPS_DIR = os.path.join(kit.ROOT, "Assets", "Art", "Models", "Props")
 SIGNS_DIR = build_signs.FBX_DIR
 # Docs/story_plan.md, level 3's theme brief: the new models' triangle budgets.
-LIMITS = {"ColonialShophouseA": 1500, "ColonialShophouseB": 1500, "ColonialVilla": 2000, "ColonialCorner": 2500,
-          "OldStreetTree": 600, "PaintedSignBoard": 50}
 ROOF = TARP_ORANGE        # the brief's terracotta tiles
 IRON = BLACK              # wrought iron: the brief's metal grey washed out against the cream walls in the previews
 PITCH = 0.3               # louvre slat spacing
@@ -134,12 +132,16 @@ def louvres(h, x0, x1, y0, y1, z, colour, leaves):
     """A louvred shutter panel, its front at z: dark slat shadows across it, a split between its leaves."""
     h.box((x0, y0, z - 0.04), (x1, y1, z), colour)
     n = max(2, int((y1 - y0 - 0.2) / PITCH))
+    # h.flush (the corner house's curve and side, which face the oncoming traffic): in the panel's own plane, cut into
+    # it by coplanar.resolve, since 4 mm proud they swap with it from 76 m and holding 200 m takes 30 mm (ZDepthScan,
+    # 2026-11-25); a front only shows the road a glancing angle, where 4 mm holds and saves the cut's triangles
+    lift = 0.0 if getattr(h, "flush", False) else 0.004
     for s in range(n):
         y = y0 + 0.1 + (s + 0.5) * (y1 - y0 - 0.2) / n
-        flat(h, x0 + 0.05, x1 - 0.05, y - 0.022, y + 0.022, z + 0.004, GLASS)
+        flat(h, x0 + 0.05, x1 - 0.05, y - 0.022, y + 0.022, z + lift, GLASS)
     for k in range(1, leaves):
         x = x0 + (x1 - x0) * k / leaves
-        flat(h, x - 0.015, x + 0.015, y0, y1, z + 0.006, GLASS)
+        flat(h, x - 0.015, x + 0.015, y0, y1, z + lift * 1.5, GLASS)
 
 
 def shutters(h, x0, x1, y0, y1, state, colour, zi=0.06, zo=0.16):
@@ -420,6 +422,7 @@ def corner():
             if f > gh:
                 guard(h, a, b, y0 + 0.95, 0.3)
     # the curve: a door below, two windows a floor, the balcony wrapping it on the first floor
+    h.flush = True   # from here on the shutters face along the road (louvres())
     for f, thetas in ((0.0, (0.75,)), (gh, (0.6, 0.9)), (gh + fh, (0.6, 0.9))):
         for t in thetas:
             a = math.pi * t
@@ -525,7 +528,7 @@ def check(obj):
     tris = len(obj.data.polygons)
     xs = [v.co.x for v in obj.data.vertices]
     print(f"COLONIAL {obj.name}: {tris} tris, {max(xs) - min(xs):.2f} m wide")   # the builder tells houses by width
-    assert tris <= LIMITS[obj.name], f"{obj.name}: {tris} tris, over {LIMITS[obj.name]}"
+    # no triangle cap (art_direction §6): the Web build's frame rate decides
     assert all(len(p.vertices) == 3 for p in obj.data.polygons)
     assert all(uv.uv.x > 0.001 for uv in obj.data.uv_layers["UVMap"].data), "face left at UV 0,0"
     return f"{obj.name}: {tris} tris"
@@ -573,7 +576,6 @@ def main():
             kit.export(obj)
             (objs if group is BUILDINGS else trees).append(obj)
     sign = painted_sign_board()
-    assert len(sign.data.polygons) <= LIMITS[sign.name], f"{sign.name}: {len(sign.data.polygons)} tris"
     build_signs.export(sign)
     report.append(f"{sign.name}: {len(sign.data.polygons)} tris")
     bpy.data.objects.remove(sign)

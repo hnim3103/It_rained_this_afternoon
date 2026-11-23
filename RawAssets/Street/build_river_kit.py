@@ -121,7 +121,7 @@ class Mesh:
 
     def build(self):
         bm = self.bm
-        coplanar.resolve(bm, self.col, 2)
+        coplanar.resolve(bm, self.col, 2)   # shortcut: no scene places the kit yet, so the street's eye (y 0); pass eye() once one does
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for face in bm.faces:

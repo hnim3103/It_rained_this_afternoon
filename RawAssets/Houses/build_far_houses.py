@@ -408,7 +408,9 @@ class Far:
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0005)
         bm.normal_update()
-        coplanar.resolve(bm, self.col, 2, unseen=lambda f: f.normal.y > 0.99)   # backs: into the house
+        # far houses stand only in the menu (MenuSceneBuilder): scaled 2.9 on y 0, fronts to its fixed camera 1.28 m up
+        # and 149 m off (z 108.97 to -40), so in their own frame the camera is 0.44 m up and 51 m in front
+        coplanar.resolve(bm, self.col, 2, (1.28 / 2.9, 1.28 / 2.9), coplanar.backs(gap=149.0 / 2.9))
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for face in bm.faces:

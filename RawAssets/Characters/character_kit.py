@@ -159,7 +159,7 @@ class Model:
 
     def build(self):
         bm = self.bm
-        coplanar.resolve(bm, self.col, 1)
+        coplanar.resolve(bm, self.col, 1, None)   # parts posed at run time: any face can turn up or down
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for v in bm.verts:

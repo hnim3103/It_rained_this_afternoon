@@ -117,7 +117,7 @@ class Model:
 
     def build(self):
         bm = self.bm
-        coplanar.resolve(bm, self.col, 1)
+        coplanar.resolve(bm, self.col, 1, (1.55, 1.55))   # only the room shot's fixed camera sees it (Level01Story _cutCamera y)
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for v in bm.verts:

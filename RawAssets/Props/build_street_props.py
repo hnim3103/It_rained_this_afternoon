@@ -332,7 +332,7 @@ class Piece:
         lay = bm.faces.layers.int[COL]
         unpainted = [f for f in bm.faces if f[lay] == 0]
         assert not unpainted, f"{self.name}: {len(unpainted)} faces without a colour"
-        coplanar.resolve(bm, lay, 1)
+        coplanar.resolve(bm, lay, 1, coplanar.eye(0.15))   # every piece stands on the sidewalk
         bmesh.ops.transform(bm, matrix=TO_BLENDER, verts=bm.verts)
         bmesh.ops.reverse_faces(bm, faces=bm.faces)   # to_blender() mirrors: keep normals outward
         uv_layer = bm.loops.layers.uv.new("UVMap")

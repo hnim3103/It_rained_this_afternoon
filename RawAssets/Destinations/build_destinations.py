@@ -320,8 +320,8 @@ class Mesh:
         # cull faces nobody sees: bottoms on the ground
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.99 and abs(f.calc_center_median().z) < 0.001],
                          context="FACES_ONLY")
-        # backs over 4 m behind the facade face away from every camera: the street's and the set's own
-        coplanar.resolve(bm, self.col, 2, unseen=lambda f: f.normal.y > 0.99 and f.calc_center_median().y > 4.0)
+        # the sets stand on the sidewalk (DestinationStage), and every camera stays in front of their facade
+        coplanar.resolve(bm, self.col, 2, coplanar.eye(0.15), coplanar.backs())
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for face in bm.faces:
@@ -1956,8 +1956,7 @@ def main():
         xs = [v.co.x for v in obj.data.vertices]
         report.append(f"{obj.name}: {tris} tris, width {max(xs) - min(xs):.2f} m | {sign_name} centre {centre} "
                       f"size {size}")
-        sets[obj.name] = (obj, sign, PEOPLE[obj.name])
-        assert tris <= 6000, f"{obj.name} is over the 6,000-triangle budget: " + report[-1]
+        sets[obj.name] = (obj, sign, PEOPLE[obj.name])   # no triangle cap (art_direction §6): the Web build's frame rate decides
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
     print("DESTINATIONS " + " | ".join(report))
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

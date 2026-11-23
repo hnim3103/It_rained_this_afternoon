@@ -153,6 +153,7 @@ class Model:
         self.bm = bmesh.new()
         self.col = self.bm.faces.layers.int.new("swatch")
         self.plain_uv = False
+        self.eye = None   # the boss's parts are posed at run time: any face can turn up or down
 
     def add(self, part, colour):
         vmap = {v: self.bm.verts.new(v.co.copy()) for v in part.verts}
@@ -162,7 +163,7 @@ class Model:
 
     def build(self):
         bm = self.bm
-        coplanar.resolve(bm, self.col, 1)
+        coplanar.resolve(bm, self.col, 1, self.eye)
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         if self.plain_uv:   # the sign: UVs 0..1 across its face, u increasing to the viewer's right (Unity -X)
@@ -397,6 +398,7 @@ SIGN_SIZE = (3.2, 0.6)
 
 def entrance():
     m = Model("OfficeEntrance")
+    m.eye = coplanar.eye(0.15)   # a destination set: it stands on the sidewalk
     # Stone-clad portal pressed onto the facade (depth behind the origin <= 0.3 m).
     m.add(box((-2.45, 0.0, -0.3), (-2.05, 3.4, 0.06), 0.02), CONCRETE)
     m.add(box((2.05, 0.0, -0.3), (2.45, 3.4, 0.06), 0.02), CONCRETE)

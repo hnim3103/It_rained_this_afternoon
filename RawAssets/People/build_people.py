@@ -195,7 +195,7 @@ class Model:
 
     def build(self):
         bm = self.bm
-        coplanar.resolve(bm, self.col, 1)
+        coplanar.resolve(bm, self.col, 1, coplanar.eye(0.15))   # they stand or sit on the sidewalk
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="EAR_CLIP")
         for v in bm.verts:
             v.co = to_blender(v.co * self.scale)

@@ -460,7 +460,7 @@ of it is built. v2's new models are listed in level 3's theme brief (§2) and in
 
 New models only; the street kit, traffic, people, boss and office entrance already exist. Characters are built like the
 boss: **separate body parts with pivots at the joints** so the game can pose them from code, ≤ 2,500 triangles each.
-A destination set is placed at the curb at the level's end; ≤ 6,000 triangles.
+A destination set is placed at the curb at the level's end; no fixed triangle cap (art_direction §6, 2026-11-22).
 
 | # | Destination set | Characters | Level-only props |
 |---|---|---|---|
