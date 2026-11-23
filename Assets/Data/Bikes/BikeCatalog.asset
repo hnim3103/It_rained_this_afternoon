@@ -26,7 +26,7 @@ MonoBehaviour:
   - Id: Wave
     Name: Honda Wave
     Cockpit: {fileID: 150142938581909377, guid: fcafddb6e173144c9bc14916e4956d80, type: 3}
-    CockpitBody: 14
+    CockpitBody: 68
     StandInBody: 14
   - Id: Vision
     Name: Honda Vision

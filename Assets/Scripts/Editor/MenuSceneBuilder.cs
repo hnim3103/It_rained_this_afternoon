@@ -126,7 +126,7 @@ namespace ItRained.EditorTools {
             (string id, string name, string prefab, int cockpit, int standIn)[] bikes = {
                 ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 8, 15),
                 ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 48, 28),
-                ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 14, 14),
+                ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 68, 14),
                 ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 62, 2),
             };
             foreach (var bike in bikes) {

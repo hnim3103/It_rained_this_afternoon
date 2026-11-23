@@ -48,8 +48,7 @@ CUB_YELLOW, CUB_LAMP_ORANGE, CUB_STALK, RIDER_SKIN, RIDER_COAT, CUB_SHIELD = 54,
 CUB_COCKPIT = 66                                 # the reference's navy, brightened for the light (CUB_BODY_HEX)
 CUB_HOUSING_GREY = 67                            # the switch housings: their lit faces as the reference's (8A939B at n.y 0.9)
 CUB_BODY = CUB_COCKPIT                           # the player can repaint it (BikeCatalog's CockpitBody)
-MINT, PLASTIC_RED = 2, 14
-WAVE_BODY = PLASTIC_RED                          # a red Wave Alpha; sign red stays for the starter tab and lamps
+WAVE_BODY = 68                                   # the reference's blue Wave (the player can repaint it)
 VISION_BODY, VISION_KEY_GREY = 62, 63            # the reference's blue Vision (the player can repaint it)
 
 EYE_HEIGHT = 1.37                                # the eye above the cockpit's origin (CockpitMount under the camera);
@@ -301,27 +300,6 @@ def round_corners(corners, radius):
     return pts
 
 
-def top_plane_y(z, rim=DIAL_RIM):
-    """Height of a cover's top at depth z in the middle, where a dial lies flush in it (designer, 2026-11-15: every
-    dial lies like the Cub's, in the top of the cover, never on a raised pod): the plane through rim - 9 mm, leaning
-    back with the face. The face floats 5 mm over it inside its bezel."""
-    p = rim - DIAL_N * 0.009
-    return p.y + (z - p.z) * DIAL_UP.y / DIAL_UP.z
-
-
-def flush_dial(b, outline, rim, plate=None, bezel=(METAL, 0.0045, 0.006, 4), plate_grow=0.012):
-    """A dial window flush in the cover's top (see top_plane_y): an optional plate (the surround) just over the top
-    and a bezel tube round the window. outline(grow) gives the window's (along X, along DIAL_UP) points."""
-    top = rim - DIAL_N * 0.009
-    if plate is not None:
-        ring = [top - DIAL_N * 0.002 + X * u + DIAL_UP * v for u, v in outline(plate_grow)]
-        b.loft([ring, [p + DIAL_N * 0.006 for p in ring]], plate)
-    colour, w_n, w_plane, sides = bezel
-    path = [top + DIAL_N * w_n + X * u + DIAL_UP * v for u, v in outline(w_plane * 0.5)]
-    b.tube([(p, w_n, w_plane) for p in path + path[:2]], colour, ngon(sides, math.pi / sides), hint=DIAL_N,
-           caps=(False, False))
-
-
 def speedo_face(name="PlayerSpeedoFace", pts=None, centre=FACE_CENTRE, size=(FACE_W, FACE_H), n=None, up=None):
     """The cluster's face alone: the window's outline with UVs 0..1 across its bounding rectangle, for the texture."""
     n, up = n or DIAL_N, up or DIAL_UP
@@ -343,14 +321,14 @@ def speedo_face(name="PlayerSpeedoFace", pts=None, centre=FACE_CENTRE, size=(FAC
 
 
 def speedo_needle(name="PlayerSpeedoNeedle", length=0.052, colour=RED, cap_colour=BLACK, n=None, up=None,
-                  base_w=0.0032, hub=0.006, diamond=False, turn=0.0):
+                  base_w=0.0032, hub=0.006, diamond=False, turn=0.0, tail=0.008):
     """Needle and hub cap built around the dial centre (the FBX origin), pointing along `up` turned `turn` deg to the
-    left (as the rider sees it) at rest."""
+    left (as the rider sees it) at rest; `tail` m of it behind the hub."""
     b = Builder()
     n, up = n or DIAL_N, up or DIAL_UP
     t = math.radians(turn)
     up, side = up * math.cos(t) - X * math.sin(t), X * math.cos(t) + up * math.sin(t)
-    base, tip = -up * 0.008, up * length
+    base, tip = -up * tail, up * length
     z0, z1 = n * 0.0012, n * 0.0028
     ring = [base - side * base_w, tip - side * 0.0009, tip + side * 0.0009, base + side * base_w]
     if diamond:     # a thin tapered diamond: a short tail, widest by the hub, a sharp tip
@@ -472,8 +450,6 @@ def cub_outline(grow=0.0, n=32):
     return [Vector((r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))) for i in range(n)]
 
 
-
-
 def bike_apron_cub():
     """The leg shield, floor and mudguard: they stay put while the bars turn (Apron in the cockpit prefab)."""
     b = Builder()
@@ -486,73 +462,6 @@ def bike_apron_cub():
     cover_faces(b, points, CUB_SHIELD_FACES + [Face(("c0", "t1", "t1f", "c0f"), CUB_SHIELD),
                                               Face(("t1", "t2", "t2f", "t1f"), CUB_SHIELD)])
     return b.to_object("PlayerBikeApronCub")
-
-
-def dial_pivot(centre, size, pivot_uv):
-    """The needle's pivot: pivot_uv on the texture (x -2..2, the same scale in y) mapped onto the face."""
-    return centre + X * (pivot_uv[0] * size[0] / 4) + DIAL_UP * (pivot_uv[1] * size[0] / 4)
-
-
-# The Wave (Wave Alpha / RSX) from the seat: an angular plastic handlebar cover in the body colour, its nose a V in
-# plan with the turn signals in the front corners and the headlight in the front face; a fan-shaped speedometer with
-# a sweeping 180 deg scale in a smoked surround, lying flush in the top like the Cub's; sticker stripes along the
-# top; black stalks and switch gear; the black inner leg shield.
-WAVE_HALF = 0.21
-WAVE_FACE_W, WAVE_FACE_H = 0.19, 0.11             # the shape of SpeedoDialWave.png (512 x 296)
-WAVE_FACE_NEAR = 0.068                            # half width of the edge near the rider
-WAVE_FACE_CENTRE = DIAL_RIM - DIAL_N * 0.004
-WAVE_PIVOT_UV = (0.0, -0.45)                      # keep equal to build_speedo_dial.py's Wave pivot
-WAVE_SWEEP = 180.0
-WAVE_DIAL_CENTRE = dial_pivot(WAVE_FACE_CENTRE, (WAVE_FACE_W, WAVE_FACE_H), WAVE_PIVOT_UV)
-
-
-def wave_outline(grow=0.0, radius=0.012):
-    """A fan: narrow at the rider's edge, widest across the middle, the far edge an arc."""
-    w, near, h = WAVE_FACE_W / 2 + grow, WAVE_FACE_NEAR + grow, WAVE_FACE_H / 2 + grow
-    return round_corners([Vector((-near, -h)), Vector((near, -h)), Vector((w, 0.0)), Vector((w * 0.82, h * 0.72)),
-                          Vector((w * 0.42, h)), Vector((-w * 0.42, h)), Vector((-w * 0.82, h * 0.72)),
-                          Vector((-w, 0.0))], radius)
-
-
-def wave_ring(x):
-    """The Wave's cover at x: flat top round the dial, a sharp nose that sweeps back toward the ends (a V in plan)."""
-    s = max(0.0, (abs(x) - 0.12) / (WAVE_HALF - 0.12))
-    pts = [(0.475, 0.918), (0.45, 0.972), (0.50, top_plane_y(0.50)), (0.735, top_plane_y(0.735)), (0.80, 1.035),
-           (0.84, 0.965), (0.815, 0.90), (0.64, 0.882)]
-    ring = []
-    for z, y in pts:
-        if z > 0.6:
-            z -= 0.13 * s * (z - 0.6) / 0.24
-        elif z < BAR_Z:
-            z -= 0.03 * s * s
-        y = 0.90 + (y - 0.90) * (1 - 0.3 * s * s)
-        ring.append(Vector((x, y, z)))
-    return ring
-
-
-def bike_front_wave():
-    b = Builder()
-    xs = [-WAVE_HALF, -0.165, -0.12, 0.0, 0.12, 0.165, WAVE_HALF]
-    sides, caps, _ = b.loft([wave_ring(x) for x in xs], WAVE_BODY)
-    b.bm.normal_update()
-    for f in sides + caps:
-        c, n = f.calc_center_median(), f.normal if f.normal.y > 0 else -f.normal
-        if c.z < 0.49 or c.y < 0.905:                         # the rider's side and the underside: black plastic
-            b.paint([f], BLACK)
-        elif abs(c.x) < 0.1 and c.z > 0.79 and 0.91 < c.y < 1.0:
-            b.paint([f], OFF_WHITE)                           # the headlight across the nose
-        elif 0.12 < abs(c.x) < 0.165 and f.normal.y ** 2 > 0.5:
-            b.paint([f], OFF_WHITE)                           # sticker stripes along the top
-    flush_dial(b, lambda g: wave_outline(grow=g), DIAL_RIM, plate=GLASS, plate_grow=0.02,
-               bezel=(BLACK, 0.004, 0.006, 4))
-    for s in (1, -1):                                         # turn signals set into the front corners
-        corner = wave_ring(s * 0.19)
-        tip = max(corner, key=lambda p: p.z)
-        b.box(tip + Vector((-s * 0.004, 0.01, -0.012)), (0.045, 0.026, 0.03), ORANGE,
-              axes=(Vector((1, 0, -s * 1.3)), Y, Vector((s * 1.3, 0, 1))), bevel=0.004)
-        bar_controls(b, s, BLACK)
-    front_body(b, BLACK, WAVE_BODY, 0.19, fork_colour=DARK)
-    return b.to_object("PlayerBikeFrontWave")
 
 
 def ref_ray(px, py):
@@ -574,6 +483,18 @@ def on_plane(px, py, c, n):
     eye = Vector((0, EYE_HEIGHT, 0))
     d = ref_ray(px, py)
     return eye + d * ((c - eye).dot(n) / d.dot(n))
+
+
+def project(p, eye_h=None, pitch=None, fov=REF_FOV):
+    """Unity bike-local point -> reference pixel (x, y) through the rider camera looking down `pitch` deg."""
+    eye_h = EYE_HEIGHT if eye_h is None else eye_h
+    pitch = math.radians(REF_PITCH if pitch is None else pitch)
+    r = Vector(p) - Vector((0, eye_h, 0))
+    fwd = Vector((0, -math.sin(pitch), math.cos(pitch)))
+    up = Vector((0, math.cos(pitch), math.sin(pitch)))
+    f = (REF_H / 2) / math.tan(math.radians(fov / 2))
+    d = r.dot(fwd)
+    return REF_W / 2 + f * r.x / d, REF_H / 2 - f * r.dot(up) / d
 
 
 def offset(pts, d):
@@ -1299,25 +1220,29 @@ def cover_at(points, corners, faces, dx, row):
     return None
 
 
-def vision_pod(b, s, parts, points):
-    """A pod (parts[0]) square on to the eye, in front of the cover wherever it shows it, reaching back along the view
-    rays (its sides never show), and its flat marks."""
+def cover_pod(b, s, parts, points, corners, faces):
+    """A pod (parts[0]) square on to the eye, in front of a solved cover wherever it shows it, reaching back along the
+    view rays (its sides never show), and its flat marks. One hanging under the cover is anchored on the cover straight
+    above its middle."""
     eye = Vector((0, EYE_HEIGHT, 0))
     outline = parts[0][0]
-    mid = (sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline))
-    p, _ = cover_at(points, VISION_CORNERS, VISION_FACES, *mid)
+    mid = [sum(p[0] for p in outline) / len(outline), sum(p[1] for p in outline) / len(outline)]
+    while cover_at(points, corners, faces, *mid) is None:
+        mid[1] -= 1.0
+    p, _ = cover_at(points, corners, faces, *mid)
     n = (eye - p).normalized()
-    under = [cover_at(points, VISION_CORNERS, VISION_FACES, *q) for q in outline]
+    under = [cover_at(points, corners, faces, *q) for q in outline]
     at = p + n * (max([(q[0] - p).dot(n) for q in under if q] + [0.0]) + VISION_POD_PROUD)
     dream_plate(b, s, outline, at, n, parts[0][1], VISION_POD_BACK, away=True)
     for quad, colour in parts[1:]:
         dream_plate(b, s, quad, at + n * 0.0004, n, colour, 0)
 
 
-def vision_mount(points, s):
-    """The black mirror mount on the arm's top: (base, top) of its axis, the base sunk into the cover."""
-    dx, top_row, base_row, _ = VISION_MOUNT
-    base, _ = cover_at(points, VISION_CORNERS, VISION_FACES, dx, base_row)
+def cover_mount(points, s, corners, faces, mount):
+    """A black mirror mount on an arm's top (mount: |px|, its top and base rows, radius): (base, top) of its axis, the
+    base sunk into the cover."""
+    dx, top_row, base_row, _ = mount
+    base, _ = cover_at(points, corners, faces, dx, base_row)
     lo, hi = base.y, base.y + 0.2   # the top: straight above the base, on the ray through its row
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -1339,10 +1264,10 @@ def bike_front_vision():
     dream_plate(b, 1, VISION_KEY, key + key_n * 0.0015, key_n, VISION_KEY_GREY, 0.004, away=True)
     for s in (1, -1):
         for parts in VISION_PODS[s]:
-            vision_pod(b, s, parts, points)
+            cover_pod(b, s, parts, points, VISION_CORNERS, VISION_FACES)
         # the mirror mount, and the thin stalk up from it, bending out to the mirror's tip (its depth eased from the
         # mount's to just behind the mirror's rim there)
-        base, top = vision_mount(points, s)
+        base, top = cover_mount(points, s, VISION_CORNERS, VISION_FACES, VISION_MOUNT)
         b.cylinder((base + top) / 2, Y, VISION_MOUNT[3], VISION_MOUNT[3] * 0.92, (top - base).length, 12, CUB_BLACK)
         rot, centre = mirror_frame(s, "Vision")
         head_z = on_plane(REF_W / 2 + s * VISION_STALK[-1][0], VISION_STALK[-1][1], centre, rot @ -Z).z + 0.006
@@ -1360,6 +1285,241 @@ def bike_front_vision():
     front_body(b, VISION_BODY, VISION_BODY, 0.25, fork_colour=DARK, shield=False)
     return b.to_object("PlayerBikeFrontVision")
 
+
+# The Wave from the seat, rebuilt after the designer's reference (Docs/references/reference_wave.png, 2026-11-23; the
+# Vision's camera): ONE handlebar cover in the body blue, flat-shaded with sharp creases. A hood arches over a bow-tie
+# instrument panel (a lighter grey bezel; a round 0-140 km/h gauge in a blue ring in the middle, its scale red from 90
+# up; a silver chevron on each wing round its lamps: SpeedoDialWave.png), its lit lip turning down into the arms' top
+# strips; a chin band under the panel; under the arms the dark front falling down the neck; black switch housings under
+# the arms' ends; the teardrop mirrors (the Vision's, traced on this image) on black stalks from black mounts; the leg
+# shield's lit top either side of the neck. Positions measured on the reference.
+WAVE_TILT = 69.1                                  # deg the panel looks up: a circle on it fits the gauge's blue ring
+                                                  # within 0.4 px (rows 382-442; its bottom hides under the chin band)
+WAVE_N = Vector((0, math.sin(math.radians(WAVE_TILT)), -math.cos(math.radians(WAVE_TILT))))
+WAVE_UP = X.cross(WAVE_N).normalized()            # "up" in the panel: away from the rider
+WAVE_C = on_plane(REF_W / 2, 415.9, Vector((0, 0, 0.60)), Z)   # the gauge's centre and the needle's pivot
+WAVE_RECESS = 0.003                               # the cover round the panel sits this far below it
+WAVE_RIM_INSET = 0.0018                           # and tucks this far under its edge
+# The panel's outline, measured on the reference (its non-cover pixels, both sides averaged): (px from the centre line,
+# row) on the right half, from the top centre round the wing's apex back to the bottom centre
+WAVE_PANEL = [(0, 373), (10, 374), (20, 375), (30, 377), (40, 379), (50, 381.5), (55, 383.5), (60, 385.5), (65, 388),
+              (70, 390), (75, 392.5), (80, 395), (85, 399.5), (87.5, 402), (85, 405.5), (80, 410), (70, 420), (60, 430.5),
+              (55, 433.5), (50, 438), (45, 442), (35, 444.5), (30, 447.5), (20, 451), (10, 453), (0, 454.5)]
+WAVE_NEEDLE_TIP = (475, 427)                      # the reference needle's tip (at 0 km/h)
+WAVE_NEEDLE_TAIL = 0.019                          # m: its counterweight behind the hub, out to (525, 415)
+# The gauge reads 0-140 km/h at WAVE_SCALE deg per km/h, 70 at the top (its ticks 10-120 and its numerals; the 0 and 140
+# ticks the reference draws 3 and 1 deg in); the dial's face (build_speedo_dial.py) is laid out from the same
+# measurements. The reference draws the hub 1.4 px under the ring's centre and the needle from it to (475, 427), on the
+# 0 tick: the pivot sits under the hub's middle (its cylinder's centre, 3 mm up the axis), 1 mm over the face; the
+# needle rests on the reference's tip and sweeps to the 120 tick. Cockpit sweeps SpeedoMaxKmh (120) symmetrically
+# about the needle's rest, so it is built pointing half the sweep on from 0 (WAVE_REST deg left of the top).
+WAVE_SCALE = 1.59
+WAVE_HUB = 0.0084                                 # m: the hub's radius, 10.5 px across
+WAVE_PIVOT = on_plane(REF_W / 2, 417.3, WAVE_C + WAVE_N * 0.0045, WAVE_N) - WAVE_N * 0.003
+
+
+def _wave_angle(p):
+    """Degrees clockwise from the gauge's top, seen from the pivot, of a point over the panel."""
+    v = p - WAVE_PIVOT
+    return math.degrees(math.atan2(v.dot(X), v.dot(WAVE_UP)))
+
+
+_tip = on_plane(*WAVE_NEEDLE_TIP, WAVE_PIVOT + WAVE_N * 0.002, WAVE_N) - WAVE_PIVOT - WAVE_N * 0.002
+WAVE_NEEDLE_LEN = _tip.length
+_tick120 = math.radians(WAVE_SCALE * 50)          # the 120 tick, 0.9 dial units (0.0657 m) out from the gauge's centre
+WAVE_SWEEP = _wave_angle(WAVE_C + (WAVE_UP * math.cos(_tick120) + X * math.sin(_tick120)) * 0.0657) \
+    - _wave_angle(WAVE_PIVOT + _tip)
+WAVE_REST = -(_wave_angle(WAVE_PIVOT + _tip) + WAVE_SWEEP / 2)
+
+
+def wave_panel(px, py):
+    """(along X, along WAVE_UP) on the panel of the reference pixel (px, py), from the gauge's centre."""
+    p = on_plane(px, py, WAVE_C, WAVE_N) - WAVE_C
+    return Vector((p.dot(X), p.dot(WAVE_UP)))
+
+
+def wave_outline(grow=0.0):
+    """The panel's outline moved out by grow (m), counter-clockwise in panel coordinates."""
+    right = [wave_panel(REF_W / 2 + dx, row) for dx, row in reversed(WAVE_PANEL)]   # bottom centre up to the top
+    return offset(right + [Vector((-p.x, p.y)) for p in reversed(right[1:-1])], grow)
+
+
+def wave_rim():
+    """The cover's edge round the panel (the outline WAVE_RIM_INSET inside it), as reference pixels (dx, row) in
+    WAVE_PANEL's order."""
+    pts = [project(WAVE_C + X * p.x + WAVE_UP * p.y) for p in reversed(wave_outline(-WAVE_RIM_INSET)[:len(WAVE_PANEL)])]
+    return [(x - REF_W / 2, y) for x, y in pts]
+
+
+def wave_face():
+    """The panel, for speedo_face: its outline about its bounding rectangle's centre (the texture's centre), that centre
+    (just over the panel's plane) and its size."""
+    pts = wave_outline()
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts)))
+    mid = (lo + hi) / 2
+    return [p - mid for p in pts], WAVE_C + WAVE_N * 0.0005 + X * mid.x + WAVE_UP * mid.y, hi - lo
+
+
+# The cover, measured pixel by pixel on the reference (2026-11-23; corners on the right half, (px from the centre line,
+# row); both sides read, their tones within 2 levels: lit evenly). The hood: its lit lip (s down to the dark line d),
+# the band under it (down to i) and its dark inner wall down to the panel, each six facets of one tone; the lip turns
+# down into the arm's top strip T. Under them on the arm the big face A (it runs down the block at the arm's end), M
+# under it beside the panel, the dark strip S and the block's underside K, the small N under its corner; round the
+# panel's bottom the chin band C; under the arm and the chin the dark front F, falling down the neck, edged by G.
+WAVE_BODY_HEX = "435F89"                          # swatch 68: the reference's blue, brightened so the lit lip fits
+WAVE_COVER_Z = 0.60                               # m: the depth the free corners are pulled toward
+_WAVE_RIM = wave_rim()
+WAVE_WALL = {"w0": 0, "w1": 2, "w2": 4, "w3": 6, "w4": 9, "w5": 11, "wA": 13}   # the wall's foot: WAVE_PANEL's points
+WAVE_CHIN = tuple(f"p{i}" for i in range(14, len(WAVE_PANEL)))                   # the chin band's top: the panel's bottom
+# The lit bevel under the panel (2026-11-23): from the panel's bottom (WAVE_CHIN) down to these rows, 5 px deep at the
+# middle, 9 out at the tip (|px|, row, at WAVE_CHIN's px)
+WAVE_CHIN_FACE = ("wA", "cT", "cM", "cK", "cF", "cb1", "cb2", "cb0")              # C, down from the panel's tip
+WAVE_LIP = {f"l{i}": (WAVE_PANEL[i][0], row) for i, row in zip(range(14, len(WAVE_PANEL)), (
+    414.5, 419.5, 429.0, 438.5, 442.5, 445.8, 449.3, 452.7, 454.2, 456.6, 458.5, 459.7))}
+WAVE_CORNERS = {
+    "s0": (0, 347.5), "s1": (20, 348.8), "s2": (40, 353.0), "s3": (55, 358.5), "s4": (70, 364.5), "s5": (80, 369.0),
+    "s6": (90, 377.0),
+    "d0": (0, 352.8), "d1": (20, 356.0), "d2": (40, 360.3), "d3": (55, 366.0), "d4": (70, 372.0), "d5": (80, 377.0),
+    "d6": (90, 384.5),
+    "i0": (0, 356.8), "i1": (20, 360.8), "i2": (40, 364.8), "i3": (55, 371.0), "i4": (70, 378.0), "i5": (80, 384.0),
+    "i6": (87, 389.0),
+    "t1": (97, 383.0), "t2": (145, 396.5), "t3": (181, 410.5), "u1": (100, 395.5), "u2": (145, 406.5), "u3": (181, 416.0),
+    "aE": (181, 446.0), "kA": (139.5, 436.5), "sA": (138.5, 420.0), "mA": (136, 419.5), "cM": (95, 415.5),
+    "cT": (95.5, 410.5), "mS": (126, 443.5), "cK": (86, 430.0), "cF": (77, 449.5), "sB": (120.5, 461.0),
+    "kE": (181, 471.5), "kN": (125.5, 466.5), "n1": (142, 468.0), "n2": (141, 478.5), "n3": (137.5, 481.0),
+    "n4": (126, 471.0),
+    "cb1": (63, 459.0), "cb2": (39, 473.5), "cb0": (0, 481.5), "f0": (0, 800.0), "f1": (45, 800.0), "f2": (51, 501.0),
+    "f3": (55, 493.0), "f4": (57, 487.0), "gL": (60, 480.0), "g1": (76, 469.0), "g2": (116, 460.0), "g3": (113, 474.0),
+    "g4": (99, 475.5), "g5": (83, 479.5), "g6": (73, 486.0), "gB": (61, 493.0),
+    **{n: _WAVE_RIM[i] for n, i in WAVE_WALL.items()}, **{n: _WAVE_RIM[int(n[1:])] for n in WAVE_CHIN}, **WAVE_LIP,
+}
+
+
+def _wave_faces():
+    tone = lambda corners, hex_rgb, **k: tone_face(corners, WAVE_BODY, hex_rgb, WAVE_BODY_HEX, **k)
+    cols = "0123456"
+    faces = []
+    for a, c in zip(cols, cols[1:]):
+        foot = "wA" if c == "6" else "w" + c
+        faces += [tone(("s" + a, "s" + c, "d" + c, "d" + a), "364A64" if c == "6" else "425877"),   # the lit lip
+                  tone(("d" + a, "d" + c, "i" + c, "i" + a), "394C6D"),                            # the band
+                  tone(("i" + a, "i" + c, foot, "w" + a), "20304A")]                               # the wall
+    return faces + [
+        tone(("s6", "t1", "u1", "d6"), "354864"),                                                   # the lip's turn
+        tone(("t1", "t2", "u2", "u1"), "3D567A"), tone(("t2", "t3", "u3", "u2"), "3D567A"),         # T
+        tone(("d6", "u1", "u2", "u3", "aE", "kA", "sA", "mA", "cM", "cT", "wA", "i6"), "354C6F", weight=6),   # A
+        tone(("cM", "mA", "mS", "cF", "cK"), "32486B", weight=3),                                   # M
+        tone(("mA", "sA", "kA", "sB", "mS"), "2C3F62"),                                             # S
+        tone(("sB", "kA", "aE", "kE", "kN"), "233450", weight=3),                                   # K
+        tone(("kN", "n1", "n2", "n3", "n4"), "22314E"),                                             # N
+        tone(WAVE_CHIN_FACE + tuple(reversed(WAVE_LIP)), "2E4162", weight=3),                       # C
+        tone(("wA", "l14", "p14"), "394C6B"),                                                       # the lit bevel
+    ] + [
+        tone((f"p{i + 1}", f"p{i}", f"l{i}", f"l{i + 1}"), "394C6B") for i in range(14, len(WAVE_PANEL) - 1)
+    ] + [
+        tone(("cF", "mS", "sB", "g2", "g1", "gL", "f4", "f3", "f2", "f1", "f0", "cb0", "cb2", "cb1"), "1E2E49",
+             weight=3),                                                                             # F
+        tone(("gL", "g1", "g2", "sB", "kN", "n4", "g3", "g4", "g5", "g6", "gB"), "1B263F"),         # G
+    ]
+
+
+WAVE_FACES = _wave_faces()
+# The leg shield under the cover, measured on the reference's left (the cable crosses the right one): a lit top band
+# (its outer edge rounding from 480 to 513 out to 128 px) over a dark front, its side 132-134 px out down past the frame.
+# Its inner edge runs under the neck (F); its depth is free in the picture: held behind the neck.
+WAVE_APRON_Z = 0.66
+WAVE_APRON_CORNERS = {"p1": (60, 478.0), "p2": (85, 480.5), "p3": (93, 487.5), "p4": (105, 491.0), "p5": (119, 498.5),
+                      "p6": (124, 503.5), "p7": (128, 513.0), "q1": (60, 484.0), "q2": (80, 484.5), "q3": (90, 490.0),
+                      "q4": (100, 495.0), "q5": (110, 501.0), "q6": (118, 507.0), "q7": (124, 515.0),
+                      "e7": (132.5, 525.0), "e8": (134, 800.0), "e0": (40, 800.0), "f2": (48, 501.0), "f3": (52, 493.0),
+                      "f4": (54, 487.0)}
+WAVE_APRON_FACES = [
+    tone_face(("p1", "p2", "p3", "p4", "p5", "p6", "p7", "q7", "q6", "q5", "q4", "q3", "q2", "q1"), WAVE_BODY, "2D4368",
+              WAVE_BODY_HEX),
+    tone_face(("q1", "q2", "q3", "q4", "q5", "q6", "q7", "p7", "e7", "e8", "e0", "f2", "f3", "f4"), WAVE_BODY, "171F31",
+              WAVE_BODY_HEX),
+]
+WAVE_LAMP_GREY = 69                                # the lamp switch: lighter than the other housings
+WAVE_SWITCH = 17                                  # the housings' black: square to the eye it shows as the reference's
+# The black switch housings under the arms' ends, measured on the reference (|px|, row; the left ones on the left
+# side): (outline, colour) each, the first the housing, the rest flat marks on it (lit edges and rockers, the lamp
+# switch's two lamp icons, the F and o of the right one)
+WAVE_PODS = {
+    1: [[(((143, 473.0), (150, 470.0), (169, 474.0), (169, 481.0), (166, 487.0), (148, 484.0)), WAVE_SWITCH),
+         (((147, 472.5), (150, 470.0), (169, 474.0), (169, 475.5)), DARK),
+         (((151.5, 475.0), (153.0, 475.0), (153.0, 481.0), (151.5, 481.0)), DARK),
+         (((153.0, 475.0), (155.0, 475.0), (155.0, 476.5), (153.0, 476.5)), DARK),
+         (((153.0, 477.5), (154.5, 477.5), (154.5, 478.7), (153.0, 478.7)), DARK)]
+        + [(q, DARK) for q in stroke_ring(((155.5, 477.0), (158.5, 477.0), (158.5, 481.0), (155.5, 481.0)),
+                                          ((156.5, 478.0), (157.5, 478.0), (157.5, 480.0), (156.5, 480.0)))]],
+    -1: [[(((156, 421.5), (174, 424.0), (172.5, 445.0), (155, 444.0)), WAVE_LAMP_GREY)]            # the lamp switch
+         + [(q, CUB_GREY) for row in (0.0, 8.0) for q in
+            stroke_ring(((160.0, 425.0 + row), (164.5, 425.5 + row), (164.5, 430.0 + row), (160.0, 429.5 + row)),
+                        ((161.2, 426.2 + row), (163.3, 426.5 + row), (163.3, 428.9 + row), (161.2, 428.6 + row)))
+            + [((165.3, 425.5 + row), (168.0, 426.0 + row), (168.0, 430.0 + row), (165.3, 429.5 + row))]],
+         [(((138, 446.5), (146, 444.5), (171, 453.5), (168, 465.0), (138, 464.5)), WAVE_SWITCH),    # the horn
+          (((153, 454.0), (162, 454.5), (162, 456.5), (153, 456.0)), DARK)],
+         [(((147, 471.0), (168, 472.5), (165, 484.5), (148, 481.5)), WAVE_SWITCH),                 # the turn signals
+          (((150, 474.0), (165, 474.5), (165, 476.5), (150, 476.0)), DARK)]],
+}
+WAVE_SCREW = ((55.0, 375.5), (60.0, 375.5), (61.0, 377.5), (60.0, 380.0), (55.0, 380.0), (54.0, 377.5))   # on the wall
+WAVE_MOUNT = (154.5, 383.0, 405.0, 0.0178)        # the black mirror mount: |px| of its base (its top shows at 156.4),
+                                                  # its top and base rows; radius (m)
+# The mirror stalk's centre line on the reference (|px|, row, its radius in m): up from the mount, bending out to the
+# mirror, thickening into the housing's foot at its tip
+WAVE_STALK = [(160, 380, 0.0062), (160.5, 376, 0.0062), (162, 372, 0.0062), (164.5, 368, 0.0062), (169, 364, 0.0062),
+              (176, 360, 0.0062), (183, 356, 0.0062), (190, 352, 0.0062), (197, 348.5, 0.0065), (206, 344.5, 0.008),
+              (214, 341, 0.010), (222, 337.5, 0.012)]
+# The right switch's black cable (centre line, |px|, row), 6.5 px thick, from under the housing into the neck
+WAVE_CABLE = [(166, 487.5), (158, 489.5), (150, 491.2), (140, 491.8), (130, 492.8), (120, 493.8), (110, 494.7),
+              (100, 495.5), (90, 496.8), (80, 498.8), (70, 500.8), (58, 501.5)]
+
+
+def wave_cover():
+    """The cover's corners, solved: those round the panel on its plane, WAVE_RECESS under it. Solved with the chin face
+    (C) running up to the panel, then the bevel's foot set on C's plane: left to the solver, the bevel's bright tone
+    would pull C and the arms out of place."""
+    plane_c = WAVE_C - WAVE_N * WAVE_RECESS
+    held = {n: on_plane(REF_W / 2 + WAVE_CORNERS[n][0], WAVE_CORNERS[n][1], plane_c, WAVE_N).z
+            for n in tuple(WAVE_WALL) + WAVE_CHIN}
+    chin = tone_face(WAVE_CHIN_FACE + tuple(reversed(WAVE_CHIN)), WAVE_BODY, "2E4162", WAVE_BODY_HEX, weight=3)
+    faces = [f for f in WAVE_FACES if not set(f.corners) & set(WAVE_LIP)] + [chin]
+    points = solve_cover({n: c for n, c in WAVE_CORNERS.items() if n not in WAVE_LIP}, faces, held,
+                         prior=WAVE_COVER_Z, spread=0.05)
+    c, n = face_plane(points, chin)
+    return points | {k: on_plane(REF_W / 2 + dx, row, c, n) for k, (dx, row) in WAVE_LIP.items()}
+
+
+def bike_front_wave():
+    b = Builder()
+    points = wave_cover()
+    cover_faces(b, points, WAVE_FACES, WAVE_CORNERS)
+    screw, screw_n = cover_at(points, WAVE_CORNERS, WAVE_FACES, 57.5, 377.5)
+    for s in (1, -1):
+        dream_plate(b, s, WAVE_SCREW, screw + screw_n * 0.0005, screw_n, CUB_BLACK, 0)   # the hood's two screws
+        for parts in WAVE_PODS[s]:
+            cover_pod(b, s, parts, points, WAVE_CORNERS, WAVE_FACES)
+        # the mirror mount, and the stalk up from it, out to the mirror's tip (its depth eased from the mount's to just
+        # behind the mirror there)
+        base, top = cover_mount(points, s, WAVE_CORNERS, WAVE_FACES, WAVE_MOUNT)
+        b.cylinder((base + top) / 2, Y, WAVE_MOUNT[3], WAVE_MOUNT[3] * 0.92, (top - base).length, 12, DARK)
+        rot, centre = mirror_frame(s, "Vision")
+        head_z = on_plane(REF_W / 2 + s * WAVE_STALK[-1][0], WAVE_STALK[-1][1], centre, rot @ -Z).z + 0.006
+        k = len(WAVE_STALK) - 1
+        stalk = [(top - Y * 0.004, WAVE_STALK[0][2])] + [
+            (at_depth(REF_W / 2 + s * px, py, top.z + (head_z - top.z) * i / k), r) for i, (px, py, r) in enumerate(WAVE_STALK)]
+        b.tube([(p, r, r) for p, r in stalk], WAVE_SWITCH, ngon(8), hint=Z)
+    # the right switch's black cable, from under its housing into the neck, behind the neck's edge
+    z0, z1 = points["kE"].z + 0.01, points["f2"].z + 0.005
+    cable = [at_depth(REF_W / 2 + px, py, z0 + (z1 - z0) * i / (len(WAVE_CABLE) - 1)) for i, (px, py) in enumerate(WAVE_CABLE)]
+    pixel = lambda p: (at_depth(project(p)[0] + 1, project(p)[1], p.z) - p).length
+    b.tube([(p, 3.2 * pixel(p), 3.2 * pixel(p)) for p in cable], WAVE_SWITCH, octagon(), hint=Y)
+    apron = solve_cover(WAVE_APRON_CORNERS, WAVE_APRON_FACES, {"p1": WAVE_APRON_Z, "q1": WAVE_APRON_Z},
+                        prior=WAVE_APRON_Z, spread=0.05)
+    cover_faces(b, apron, WAVE_APRON_FACES, WAVE_APRON_CORNERS)
+    front_body(b, WAVE_BODY, WAVE_BODY, 0.25, fork_colour=DARK, shield=False)
+    return b.to_object("PlayerBikeFrontWave")
 
 
 # ---------------------------------------------------------------- mirrors
@@ -1597,7 +1757,8 @@ def tri_count(obj):
 BIKES = {
     "": {"pivot": DREAM_C + DREAM_N * 0.0015, "sweep": 180.0, "dial": DIAL_PATH, "mirror": "Dream"},
     "Cub": {"pivot": CUB_DIAL_CENTRE, "sweep": CUB_SWEEP, "dial": CUB_DIAL_PATH, "mirror": "Cub", "axis": CUB_N},
-    "Wave": {"pivot": WAVE_DIAL_CENTRE, "sweep": WAVE_SWEEP, "dial": WAVE_DIAL_PATH, "mirror": ""},
+    "Wave": {"pivot": WAVE_PIVOT, "sweep": WAVE_SWEEP, "dial": WAVE_DIAL_PATH, "mirror": "Vision",
+             "axis": WAVE_N},
     "Vision": {"pivot": VISION_C + VISION_N * 0.0015, "sweep": VISION_SWEEP, "dial": VISION_DIAL_PATH, "mirror": "Vision",
                "axis": VISION_N},
 }
@@ -1741,7 +1902,7 @@ def preview(objects, out_dir, bikes, only=None):
              "fp90wide": (eye, ahead, 90, 21 / 9), "ext": ((-1.0, 1.55, 1.45), (0, 1.0, 0.5), 40, 16 / 9),
              "ext2": ((0.9, 1.5, -0.4), (0.1, 1.0, 0.55), 45, 16 / 9)}
     configs = [("Bare", bike) for bike in bikes]
-    if bikes in ([""], ["Cub"], ["Vision"]):
+    if bikes in ([""], ["Cub"], ["Wave"], ["Vision"]):
         configs.append(("RaincoatBlue", bikes[0]))
     if bikes == list(BIKES):
         configs[1:1] = [("RaincoatBlue", ""), ("RaincoatYellow", "")]
@@ -1769,18 +1930,6 @@ REF = {
     "mirror dx": 279, "mirror y": 312, "mirror r": 52,
     "hand dx": 225, "hand y": 453, "needle length": 26,
 }
-
-
-def project(p, eye_h=None, pitch=None, fov=REF_FOV):
-    """Unity bike-local point -> reference pixel (x, y) through the rider camera looking down `pitch` deg."""
-    eye_h = EYE_HEIGHT if eye_h is None else eye_h
-    pitch = math.radians(REF_PITCH if pitch is None else pitch)
-    r = Vector(p) - Vector((0, eye_h, 0))
-    fwd = Vector((0, -math.sin(pitch), math.cos(pitch)))
-    up = Vector((0, math.cos(pitch), math.sin(pitch)))
-    f = (REF_H / 2) / math.tan(math.radians(fov / 2))
-    d = r.dot(fwd)
-    return REF_W / 2 + f * r.x / d, REF_H / 2 - f * r.dot(up) / d
 
 
 def fit_report():
@@ -1822,13 +1971,42 @@ def fit_report_vision():
     rim = [project(VISION_C + X * p.x + VISION_UP * p.y) for p in vision_shield()]
     m["panel top y"], m["panel bottom y"] = min(y for x, y in rim), max(y for x, y in rim)
     m["panel half width at y 392"] = max(abs(x - REF_W / 2) for x, y in rim if abs(y - 392) < 3)
-    base, top = vision_mount(vision_cover(), 1)   # the cover's corners are the reference's pixels themselves
+    base, top = cover_mount(vision_cover(), 1, VISION_CORNERS, VISION_FACES, VISION_MOUNT)   # corners: the reference's
     m["mount dx"] = project(top)[0] - REF_W / 2
     m["mount top y"], m["mount bottom y"] = project(top)[1], project(base + Y * 0.006)[1]
     zero = math.radians(-105.0)   # the reference's needle rests on 0
     tip = VISION_C + (VISION_UP * math.cos(zero) + X * math.sin(zero)) * vision_panel(*VISION_NEEDLE_TIP).length
     m["needle length"] = math.dist(project(VISION_C), project(tip))
     print_fit(m, REF_VISION)
+
+
+# Landmarks measured on Docs/references/reference_wave.png (1024 x 572 px, the same camera), zoomed (2026-11-23).
+REF_WAVE = {
+    "horizon y": 200, "dial centre y": 415.9, "ring outer r": 48, "ring top y": 381,
+    "panel top y": 373, "panel half width at y 402": 87.5, "panel bottom y": 454.5,
+    "mount dx": 156.4, "mount top y": 383, "mount bottom y": 405, "mount half width": 9.75,
+    "hub y": 417.3, "needle tip x": -37, "needle tip y": 427,
+}
+WAVE_RING_R = 0.0772                              # m: the dial's blue ring (build_speedo_dial.py), fitted on the reference
+
+
+def fit_report_wave():
+    m = {"horizon y": project((0, EYE_HEIGHT, 1e5))[1], "dial centre y": project(WAVE_C)[1]}
+    m["ring outer r"] = (project(WAVE_C + X * WAVE_RING_R)[0] - project(WAVE_C - X * WAVE_RING_R)[0]) / 2
+    m["ring top y"] = project(WAVE_C + WAVE_UP * WAVE_RING_R)[1]
+    rim = [project(WAVE_C + X * p.x + WAVE_UP * p.y) for p in wave_outline()]
+    m["panel top y"], m["panel bottom y"] = min(y for x, y in rim), max(y for x, y in rim)
+    m["panel half width at y 402"] = max(x - REF_W / 2 for x, y in rim)
+    base, top = cover_mount(wave_cover(), 1, WAVE_CORNERS, WAVE_FACES, WAVE_MOUNT)
+    m["mount dx"] = project(top)[0] - REF_W / 2
+    m["mount top y"], m["mount bottom y"] = project(top)[1], project(base + Y * 0.006)[1]
+    m["mount half width"] = (project(top + X * WAVE_MOUNT[3])[0] - project(top - X * WAVE_MOUNT[3])[0]) / 2
+    m["hub y"] = project(WAVE_PIVOT + WAVE_N * 0.003)[1]
+    zero = math.radians(WAVE_REST + WAVE_SWEEP / 2)   # left of the top, at 0 km/h
+    m["needle tip x"], m["needle tip y"] = project(WAVE_PIVOT + WAVE_N * 0.002
+                                                   + (WAVE_UP * math.cos(zero) - X * math.sin(zero)) * WAVE_NEEDLE_LEN)
+    m["needle tip x"] -= REF_W / 2
+    print_fit(m, REF_WAVE)
 
 
 def print_fit(m, refs):
@@ -1844,7 +2022,7 @@ def print_fit(m, refs):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if "--fit" in argv:
-        fit_report_vision() if "vision" in argv else fit_report()
+        fit_report_vision() if "vision" in argv else fit_report_wave() if "wave" in argv else fit_report()
         return
     preview_dir = argv[argv.index("--preview") + 1] if "--preview" in argv else None
     os.makedirs(FBX_DIR, exist_ok=True)
@@ -1856,8 +2034,9 @@ def main():
              speedo_face("PlayerSpeedoFaceCub", cub_outline(), CUB_FACE_CENTRE, (CUB_FACE_W, CUB_FACE_H), CUB_N, CUB_UP),
              speedo_needle("PlayerSpeedoNeedleCub", 0.041, CUB_INK, CUB_INK, CUB_N, CUB_UP, base_w=0.006, hub=0.0085, diamond=True),
              bike_front_wave(),
-             speedo_face("PlayerSpeedoFaceWave", wave_outline(), WAVE_FACE_CENTRE, (WAVE_FACE_W, WAVE_FACE_H)),
-             speedo_needle("PlayerSpeedoNeedleWave", 0.058, RED, BLACK),
+             speedo_face("PlayerSpeedoFaceWave", *wave_face(), WAVE_N, WAVE_UP),
+             speedo_needle("PlayerSpeedoNeedleWave", WAVE_NEEDLE_LEN, RED, RED, WAVE_N, WAVE_UP,
+                           base_w=0.0045, hub=WAVE_HUB, turn=WAVE_REST, tail=WAVE_NEEDLE_TAIL),
              bike_front_vision(),
              speedo_face("PlayerSpeedoFaceVision", *vision_face(), VISION_N, VISION_UP),
              speedo_needle("PlayerSpeedoNeedleVision", vision_panel(*VISION_NEEDLE_TIP).length, RED, CUB_BLACK, VISION_N,

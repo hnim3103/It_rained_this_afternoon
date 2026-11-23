@@ -1,5 +1,5 @@
 """Render the instrument cluster's face texture (Assets/Art/Textures/SpeedoDial.png, 512 x 366), or with `-- --cub`
-the Cub's (SpeedoDialCub.png, 512 x 512), `-- --wave` the Wave's (SpeedoDialWave.png, 512 x 296) or
+the Cub's (SpeedoDialCub.png, 512 x 512), `-- --wave` the Wave's (SpeedoDialWave.png, 512 x 290) or
 `-- --vision` the Vision's (SpeedoDialVision.png, 512 x 382).
 
 Run headless:
@@ -15,9 +15,12 @@ sweep equal to DIAL_PIVOT_UV in build_player_bike.py and CockpitDream's Cockpit.
 The Cub's face is the designer's reference dial (Docs/references/reference_hud.jpg): round and cream, black ticks
 round the pivot in its middle, a small black odometer under it, over a 4 x 4 square. 0..120 km/h over 120 deg about
 the middle (CUB_SWEEP in build_player_bike.py, CockpitCub's Cockpit._speedoSweep).
-The Wave's is a black fan over a 4 x 2.31 rectangle: a sweeping 0..120 km/h scale over 180 deg, the odometer inside
-the arc, the fuel gauge and the lamps low in the corners (WAVE_PIVOT_UV, WAVE_SWEEP). The Vision's is the designer's
-reference panel (Docs/references/reference_vision.png) over a 4 x 2.99 rectangle, the shield-shaped face's bounding box:
+The Wave's is the designer's reference panel (Docs/references/reference_wave.png) over a 4 x 2.27 rectangle, the
+bow-tie panel's bounding box: a grey bezel, a silver chevron round a dark field on each wing, a round gauge in a blue
+ring reading 0..140 km/h at 1.59 deg per km/h (70 at the top, its 0 and 140 ticks 3 and 1 deg in as the reference
+draws them; the needle's sweep WAVE_SWEEP covers 0..120), its band red
+from 90, the logo in a dark strip under it; positions mapped like the Vision's (wave_panel()).
+The Vision's is the designer's reference panel (Docs/references/reference_vision.png) over a 4 x 2.99 rectangle, the shield-shaped face's bounding box:
 a dark panel, the turn arrows over a light line along the top, the engine and fuel lamps at the sides, a round gauge
 in a silver ring reading 0..140 km/h over 210 deg (70 at the top, the needle's sweep VISION_SWEEP covers 0..120), a
 lighter disc with the logo in its middle and the LCD over the ring's bottom. Every position is a reference pixel
@@ -36,9 +39,9 @@ FONTS = ["C:/Windows/Fonts/ARIALNB.TTF",                       # Arial Narrow Bo
          "/usr/share/fonts/urw-base35/NimbusSansNarrow-Bold.otf",  # its metric twin on Linux
          "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), "")         # else Blender's default font
-PIVOT = {"": (0.0, -0.409), "cub": (0.0, 0.0), "wave": (0.0, -0.45), "vision": (0.0, -0.4765)}[BIKE]   # the needle's pivot
-SWEEP = {"": 180.0, "cub": 120.0, "wave": 180.0, "vision": 180.0}[BIKE]   # degrees from 0 to 120 km/h
-SIZE = {"": (512, 463), "cub": (512, 512), "wave": (512, 296), "vision": (512, 382)}[BIKE]
+PIVOT = {"": (0.0, -0.409), "cub": (0.0, 0.0), "wave": (0.0, -0.1763), "vision": (0.0, -0.4765)}[BIKE]   # the needle's pivot
+SWEEP = {"": 180.0, "cub": 120.0, "wave": 181.2, "vision": 180.0}[BIKE]   # degrees from 0 to 120 km/h
+SIZE = {"": (512, 463), "cub": (512, 512), "wave": (512, 290), "vision": (512, 382)}[BIKE]
 
 
 def lin(hex_rgb):
@@ -179,39 +182,77 @@ def cub():
     arc_band("bg", 0.0, 2.1, 0, 2 * math.pi, 0.0, CREAM, seg=64)
 
 
+def stroke(name, pts, width, z, color):
+    """A polyline drawn width wide, its corners mitred."""
+    def normal(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dy)
+        return -dy / n, dx / n
+    verts = []
+    for i, p in enumerate(pts):
+        ns = [normal(pts[i - 1], p)] if i else []
+        ns += [normal(p, pts[i + 1])] if i + 1 < len(pts) else []
+        nx, ny = sum(n[0] for n in ns), sum(n[1] for n in ns)
+        k = width / 2 / max(0.5, (nx * ns[0][0] + ny * ns[0][1]) / math.hypot(nx, ny)) / math.hypot(nx, ny)
+        verts += [(p[0] + nx * k, p[1] + ny * k, z), (p[0] - nx * k, p[1] - ny * k, z)]
+    return mesh(name, verts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(pts) - 1)], color)
+
+
 def wave():
-    """The Wave's fan: the sweeping scale, the odometer inside the arc, the fuel gauge and the lamps low down."""
-    ORANGE = "F29E5C"
-    rect("bg", 0, 0, 4.2, 2.6, 0.0, BG)
-    arc_band("scale", 1.30, 1.33, angle(0), angle(120), 0.02, GREY, seg=128)
-    arc_band("red", 1.33, 1.42, angle(100), angle(120), 0.02, RED, seg=32)
-    for v in range(0, 121, 5):
-        if v % 20 == 0:
-            tick(angle(v), 1.33, 1.56, 0.06, WHITE)
-        else:
-            tick(angle(v), 1.33, 1.47 if v % 10 == 0 else 1.42, 0.03, WHITE)
-    for v in range(0, 121, 20):
-        x, y, _ = polar(1.08, angle(v), 0)
-        text(str(v), x, y, 0.24, WHITE)
-    text("km/h", PIVOT[0], PIVOT[1] + 0.78, 0.13, ORANGE)
-    ox, oy = PIVOT[0], PIVOT[1] + 0.45
-    rect("odo_bg", ox, oy, 0.62, 0.17, 0.02, "08090A")
-    for i, d in enumerate("12057"):
-        text(d, ox - 0.24 + i * 0.12, oy, 0.14, WHITE)
-    # fuel gauge in the lower right, the lamps (N, the turn arrows) in the lower left
-    FUEL = (1.0, -1.0)
-    fuel_a = [math.radians(-60 + 120 * i / 4) for i in range(5)]
-    arc_band("fuel", 0.30, 0.32, fuel_a[0], fuel_a[-1], 0.02, GREY, seg=24, centre=FUEL)
-    for i, a in enumerate(fuel_a):
-        tick(a, 0.32, 0.40, 0.03, RED if i == 0 else WHITE, FUEL)
-    tick(math.radians(25), 0.0, 0.30, 0.03, ORANGE, FUEL)
-    text("E", FUEL[0] - 0.33, FUEL[1] + 0.05, 0.11, WHITE)
-    text("F", FUEL[0] + 0.33, FUEL[1] + 0.05, 0.11, WHITE)
-    arc_band("n_lamp", 0.0, 0.08, 0, 2 * math.pi, 0.03, "3FC08A", seg=16, centre=(-0.9, -0.95))
+    """The reference's panel (Docs/references/reference_wave.png, zoomed, 2026-11-23); colours sampled on it, every
+    position a reference pixel mapped onto the panel (wave_panel() in build_player_bike.py, the gauge's centre at PIVOT):
+    a lighter grey bezel; on each wing a dark field inside a silver chevron (the turn arrows, the high-beam lamp); the
+    gauge: a light blue ring, the scale band blue to 90 and red on to 140 with white ticks every 10, the numerals every
+    20 inside, a thin inner ring, km/h, the odometer and the fuel lamp; under it a dark strip with the logo."""
+    BEZEL, PANEL, SILVER, GREEN, LAMP = "3F4648", "2E383A", "9AA0A3", "2DB870", "2F4E87"
+    HUB = (PIVOT[0], PIVOT[1] - 0.044)   # the reference draws the hub, the numerals and the inner ring round this
+    va = lambda v: math.radians({0: -108.3, 140: 110.0}.get(v, 1.59 * (v - 70)))   # v km/h's tick, clockwise from the top
+    rect("bg", 0, 0, 4.2, 2.4, 0.0, BEZEL)
+    rect("logo_strip", 0, -0.85, 1.222, 0.294, 0.004, PANEL)
+    upper = [(0.97, 0.889), (1.181, 0.817), (1.383, 0.698), (1.581, 0.578), (1.772, 0.439), (1.914, 0.245)]
+    lower = [(1.789, 0.114), (1.626, -0.07), (1.47, -0.234), (1.32, -0.38), (1.151, -0.535)]
+    chevron = upper + lower
+    arc = [polar(1.02, math.radians(107.3 - 65.0 * i / 8), 0)[:2] for i in range(9)]   # under the ring, back up
     for sx in (-1, 1):
-        cx = -0.9 + sx * 0.3
-        mesh(f"arrow_{sx}", [(cx + sx * 0.12, -0.95, 0.03), (cx - sx * 0.02, -0.86, 0.03),
-                             (cx - sx * 0.02, -1.04, 0.03)], [(0, 1, 2)], "3FC08A")
+        field = [(sx * x, y) for x, y in chevron + arc]
+        poly(f"wing_{sx}", field if sx > 0 else list(reversed(field)), 0.005, PANEL)
+        stroke(f"chevron_{sx}", [(sx * x, y) for x, y in chevron], 0.062, 0.006, SILVER)
+    # the turn arrows (two on the left) in a dark green line, the high-beam lamp on the right: a blue block, then a D
+    # in a grey-blue line round a dark middle
+    for sx, (cx, cy) in ((1, (1.165, 0.547)), (-1, (-1.152, 0.531)), (-1, (-1.359, 0.114))):
+        for g, z, colour in ((0.025, 0.025, "0B3F24"), (0.0, 0.03, GREEN)):
+            mesh(f"arrow_{cx}_{g}", [(cx + sx * (0.095 + 2 * g), cy, z), (cx - sx * (0.005 + g), cy + 0.108 + 2 * g, z),
+                                     (cx - sx * (0.005 + g), cy - 0.108 - 2 * g, z)], [(0, 1, 2)], colour)
+            rect(f"arrow_tail_{cx}_{g}", cx - sx * 0.05, cy, 0.09 + 2 * g, 0.10 + 2 * g, z, colour)
+    rect("lamp", 1.297, 0.114, 0.091, 0.172, 0.03, LAMP)
+    for r, z, colour in ((0.086, 0.03, "5E7384"), (0.061, 0.035, "102B49")):
+        rect(f"lamp_d_{r}", 1.3705 + (0.086 - r) / 2, 0.114, 0.057 - (0.086 - r), 2 * r, z, colour)
+        arc_band(f"lamp_round_{r}", 0.0, r, 0, math.pi, z, colour, seg=12, centre=(1.399, 0.114))
+    # the gauge
+    arc_band("face", 0.0, 0.9584, 0, 2 * math.pi, 0.008, PANEL, seg=96)
+    arc_band("ring", 0.9994, 1.057, 0, 2 * math.pi, 0.01, "6291AD", seg=96)
+    arc_band("ring_gap", 0.9584, 0.9994, 0, 2 * math.pi, 0.01, "0F3F62", seg=96)
+    end = math.radians(1.6)   # the band reaches half a tick past the end ticks
+    arc_band("band_blue", 0.8557, 0.9584, va(0) - end, va(90), 0.01, "3C6AAA", seg=64)
+    arc_band("band_red", 0.8557, 0.9584, va(90), va(140) + end, 0.01, "AD3D40", seg=40)
+    arc_band("band_edge", 0.8393, 0.8557, va(0) - end, va(140) + end, 0.011, "1B2E47", seg=96)
+    for v in range(0, 141, 10):
+        tick(va(v), 0.8557, 0.9584, 0.03, "F4D0D3" if v >= 90 else "DDEFFF")
+    for v in range(0, 141, 20):
+        x, y, _ = polar(0.7297, math.radians(1.59 * (v - 70)), 0, HUB)
+        text(str(v), x, y, 0.2, "EDEDED").scale.x = 1.2
+    arc_band("inner_blue", 0.572, 0.596, math.radians(-146), math.radians(18), 0.012, "4B6481", seg=48, centre=HUB)
+    arc_band("inner_red", 0.572, 0.596, math.radians(18), math.radians(146), 0.012, "714D56", seg=40, centre=HUB)
+    rect("strip_line", 0, -0.783, 1.33, 0.03, 0.013, "4A4046")   # the faint line over the logo strip
+    text("km/h", 0.023, 0.245, 0.105, "C9CDD0").scale.x = 1.7
+    for i, d in enumerate("00081"):
+        text(d, -0.279 + i * 0.108, 0.029, 0.18, "A8ABAE")
+    rect("odo_last", 0.274, 0.029, 0.086, 0.141, 0.03, "B9C2BE")
+    rect("fuel", 0.274, -0.648, 0.08, 0.10, 0.03, "86666C")
+    logo = text("WAVE", -0.041, -0.929, 0.15, "F2F2F2")
+    logo.data.shear = 0.3
+    logo.scale.x = 3.1
+    rect("bezel_bottom", 0, -1.2, 4.2, 0.406, 0.015, BEZEL)   # under the logo strip the gauge is cut off
 
 
 def vision():

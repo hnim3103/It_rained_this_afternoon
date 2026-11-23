@@ -79,7 +79,7 @@ namespace ItRained.Tests {
         }
 
         // Each bike's mirrors follow its own reference now (designer, 2026-11-23), not the Dream's.
-        [TestCase("CockpitWave", Ignore = "the old Wave (0.177) awaits its rebuild from its reference; the Dream hides 0.147")]
+        [TestCase("CockpitWave")]
         [TestCase("CockpitVision")]
         public void EveryBike_HidesAsMuchOfTheRoadAsTheDream(string cockpit) {
             float dream = HiddenShare("CockpitDream");

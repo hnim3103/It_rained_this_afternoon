@@ -107,6 +107,7 @@ images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the V
 | 62 | Vision body blue (brightened for the light) | `446A99` | 63 | Vision key grey | `747A7E` |
 | 64 | Dream body navy | `3D4960` | 65 | Dream switch housing grey | `606E7C` |
 | 66 | Cub cockpit navy | `324F6D` | 67 | Cub switch housing grey | `97A1AA` |
+| 68 | Wave body blue (brightened for the light) | `435F89` | 69 | Wave lamp switch grey | `3B3C40` |
 
 The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, frames and street of the reference look.
 
