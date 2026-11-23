@@ -67,11 +67,11 @@ namespace ItRained.EditorTools {
         // Houses E–H carry no board of their own: their sign hangs on brackets (build_tube_houses.py). (sign, mount, scale)
         private static readonly Dictionary<string, (string Sign, Vector3 Mount, float Scale)> HouseSigns =
             new Dictionary<string, (string, Vector3, float)> {
-                { "Ours/Houses/TubeHouseE", ("Ours/Street/Signs/SignPhoHaNoi", new Vector3(0f, 3.10f, 0.18f), 1f) },
+                { "Ours/Houses/TubeHouseE", ("Ours/Street/Signs/SignPhoHaNoi", new Vector3(0f, 3.10f, 0.18f), 0.995f) },   // 4 m board, 4 m house: ends 1 cm in, off its side planes
                 { "Ours/Houses/TubeHouseF", ("Ours/Street/Signs/SignNhaThuoc", new Vector3(0f, 3.19f, 0.18f), 1f) },
                 { "Ours/Houses/TubeHouseG", ("Ours/Street/Signs/SignTapHoa", new Vector3(0f, 3.00f, 0.18f), 0.85f) },
                 { "Ours/Houses/TubeHouseH", ("Ours/Street/Signs/SignTiemVang", new Vector3(0f, 3.05f, 0.18f), 1f) },
-                { "Ours/Houses/EateryFrontA", ("Ours/Street/Signs/SignComTam", new Vector3(0f, 2.90f, 0.18f), 1f) },   // build_eatery_street.py
+                { "Ours/Houses/EateryFrontA", ("Ours/Street/Signs/SignComTam", new Vector3(0f, 2.90f, 0.18f), 0.995f) },   // build_eatery_street.py; as E
                 // Over the painted boards and sign bands of the level streets' houses (RawAssets/Houses/build_*_street.py,
                 // build_office_blocks.py): the board's back on their face, its bottom on their bottom edge.
                 { "Ours/Houses/OfficeBlockA", ("Ours/Street/Signs/SignNhaThuocAnTam", new Vector3(0f, 3.52f, 0.34f), 0.9f) },
