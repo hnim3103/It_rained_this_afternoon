@@ -16,7 +16,7 @@ MonoBehaviour:
   - Id: Dream
     Name: Honda Dream
     Cockpit: {fileID: 150142938581909377, guid: 78f14e260630ae44e9bd73400c965e4f, type: 3}
-    CockpitBody: 8
+    CockpitBody: 64
     StandInBody: 15
   - Id: Cub
     Name: Honda Cub
