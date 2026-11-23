@@ -36,9 +36,9 @@ FONTS = ["C:/Windows/Fonts/ARIALNB.TTF",                       # Arial Narrow Bo
          "/usr/share/fonts/urw-base35/NimbusSansNarrow-Bold.otf",  # its metric twin on Linux
          "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), "")         # else Blender's default font
-PIVOT = {"": (0.0, -0.55), "cub": (0.0, 0.0), "wave": (0.0, -0.45), "vision": (0.0, -0.4765)}[BIKE]   # the needle's pivot
-SWEEP = {"": 200.0, "cub": 120.0, "wave": 180.0, "vision": 180.0}[BIKE]   # degrees from 0 to 120 km/h
-SIZE = {"": (512, 366), "cub": (512, 512), "wave": (512, 296), "vision": (512, 382)}[BIKE]
+PIVOT = {"": (0.0, -0.409), "cub": (0.0, 0.0), "wave": (0.0, -0.45), "vision": (0.0, -0.4765)}[BIKE]   # the needle's pivot
+SWEEP = {"": 180.0, "cub": 120.0, "wave": 180.0, "vision": 180.0}[BIKE]   # degrees from 0 to 120 km/h
+SIZE = {"": (512, 463), "cub": (512, 512), "wave": (512, 296), "vision": (512, 382)}[BIKE]
 
 
 def lin(hex_rgb):
@@ -118,64 +118,58 @@ WHITE, GREY, BG, RED = "F2F2EE", "B4B6B8", "141518", "C8281E"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
+def poly(name, pts, z, color):
+    return mesh(name, [(x, y, z) for x, y in pts], [tuple(range(len(pts)))], color)
+
+
 def dream():
-    GREEN = "3FC08A"
-
-    rect("bg", 0, 0, 4.2, 3.1, 0.0, BG)
-
-    # speedometer: a thin arc with bar ticks outside it and the numbers inside
-    arc_band("scale", 0.90, 0.92, angle(0), angle(120), 0.02, GREY, seg=128)
-    for v in range(0, 121, 5):
-        if v % 20 == 0:
-            tick(angle(v), 0.92, 1.10, 0.05, WHITE)
-        elif v % 10 == 0:
-            tick(angle(v), 0.92, 1.06, 0.032, GREEN)
-        else:
-            tick(angle(v), 0.92, 1.02, 0.022, GREEN)
+    """The reference's cluster (Docs/references/reference_dream.png, zoomed, 2026-11-23), colours sampled on it, every
+    position a reference pixel mapped onto the dial's plane (dream_face() in build_player_bike.py): the black hood; a
+    grey window in a chrome rim, 0..120 km/h over its top half round PIVOT (the reference's ten numerals are muddled:
+    here 0..120 every 20), the odometer over the pivot; under it a strip with the turn arrows, the logo, the neutral and
+    high-beam lamps and the fuel gauge."""
+    HOOD, CHROME, FACE, STRIP, INK = "15191A", "AEB3B6", "4A5053", "404548", "1C2021"
+    TICK_RED = "D2584E"
+    rect("bg", 0, 0, 4.2, 3.8, 0.0, HOOD)
+    window = [(0.0, 1.215), (1.722, 0.985), (1.924, 0.885), (1.634, -0.693), (1.583, -0.753)]
+    window = window + [(-x, y) for x, y in reversed(window)]
+    rim = [(x * 1.04, y + (0.06 if y > 0 else -0.05)) for x, y in window]
+    poly("rim", rim, 0.005, CHROME)
+    poly("window", window, 0.01, FACE)
+    # the speed scale: white ticks inside the numerals, red from 100 up
+    for v in range(0, 121, 10):
+        major = v % 20 == 0
+        tick(angle(v), 0.92 if major else 0.98, 1.12, 0.045 if major else 0.03, TICK_RED if v >= 100 else WHITE)
     for v in range(0, 121, 20):
-        x, y, _ = polar(0.69, angle(v), 0)
-        text(str(v), x, y, 0.19, WHITE)
-    text("km/h", PIVOT[0], PIVOT[1] + 0.36, 0.11, GREEN)
-
-    # odometer under the pivot: dark window, five cells, white digits
-    ox, oy = PIVOT[0], PIVOT[1] - 0.42
-    rect("odo_frame", ox, oy, 0.50, 0.14, 0.02, "5A5C60")
-    rect("odo_bg", ox, oy, 0.48, 0.12, 0.025, "08090A")
-    for i, d in enumerate("01234"):
-        cx = ox - 0.192 + i * 0.096
-        rect(f"odo_cell_{i}", cx, oy, 0.084, 0.11, 0.03, "202226")
-        text(d, cx, oy, 0.11, WHITE)
-
-    # gear positions on the left: N beside a small arc, 1 to 4 round it
-    GEAR = (-1.55, 0.12)
-    arc_band("gear_arc", 0.20, 0.215, math.radians(10), math.radians(170), 0.02, GREY, seg=32, centre=GEAR)
-    for i, a in enumerate((20, 65, 115, 160)):
-        gx, gy, _ = polar(0.36, math.radians(a), 0, GEAR)
-        text(str(i + 1), gx, gy, 0.15, WHITE)
-    text("N", GEAR[0] - 0.13, GEAR[1], 0.15, GREEN)
-
-    # fuel gauge on the right: E to F, with its own needle painted at three quarters
-    FUEL = (1.38, -0.05)
-    fuel_a = [math.radians(-50 + 90 * i / 4) for i in range(5)]
-    arc_band("fuel_scale", 0.50, 0.515, fuel_a[0], fuel_a[-1], 0.02, GREY, seg=32, centre=FUEL)
-    for i, a in enumerate(fuel_a):
-        tick(a, 0.515, 0.62 if i in (0, 4) else 0.58, 0.035 if i in (0, 4) else 0.024, RED if i == 0 else WHITE, FUEL)
-    ex, ey, _ = polar(0.36, fuel_a[0], 0, FUEL)
-    fx, fy, _ = polar(0.36, fuel_a[-1], 0, FUEL)
-    text("E", ex, ey, 0.13, WHITE)
-    text("F", fx, fy, 0.13, WHITE)
-    text("FUEL", FUEL[0] - 0.02, FUEL[1] - 0.14, 0.09, GREEN)
-    tick(math.radians(18), 0.0, 0.47, 0.03, RED, FUEL)
-    arc_band("fuel_hub", 0.0, 0.05, 0, 2 * math.pi, 0.035, "303236", seg=16, centre=FUEL)
-
-    # indicator lamps in a strip along the top: turn arrows and the high beam
-    rect("lamp_strip", 0, 0.86, 3.0, 0.02, 0.02, "5A5C60")
-    for sx in (-1, 1):
-        cx = sx * 0.85
-        mesh(f"arrow_{sx}", [(cx + sx * 0.13, 1.13, 0.03), (cx - sx * 0.02, 1.23, 0.03), (cx - sx * 0.02, 1.03, 0.03)],
-             [(0, 1, 2)], GREEN)
-        rect(f"arrow_tail_{sx}", cx - sx * 0.08, 1.13, 0.12, 0.08, 0.03, GREEN)
-    arc_band("beam", 0.0, 0.085, 0, 2 * math.pi, 0.03, "3A6FB0", seg=24, centre=(0.0, 1.13))
+        x, y, _ = polar(1.29, angle(v), 0)
+        text(str(v), x, y, 0.40, WHITE)
+    text("km/h", 0.886, -0.653, 0.13, WHITE)
+    # the odometer over the pivot: five white digits on black, a light last cell
+    rect("odo", 0.096, -0.035, 0.80, 0.24, 0.02, "0B0D0C")
+    for i, d in enumerate("00412"):
+        text(d, -0.24 + i * 0.13, -0.035, 0.18, WHITE)
+    rect("odo_last", 0.45, -0.035, 0.11, 0.22, 0.025, "C8B8A0")
+    arc_band("hub", 0.0, 0.17, 0, 2 * math.pi, 0.02, "34393B", seg=24)
+    # the lamp strip under the window
+    rect("strip_line", 0, -0.80, 3.2, 0.05, 0.012, INK)
+    poly("strip", [(-1.572, -0.851), (1.572, -0.851), (1.482, -1.30), (1.38, -1.41), (-1.38, -1.41), (-1.482, -1.30)],
+         0.013, STRIP)
+    for sx, cx in ((-1, -1.185), (1, -0.857)):   # the green turn arrows, left then right
+        mesh(f"arrow_{sx}", [(cx + sx * 0.12, -1.099, 0.03), (cx - sx * 0.01, -1.0, 0.03), (cx - sx * 0.01, -1.198, 0.03)],
+             [(0, 1, 2)], "35A853")
+        rect(f"arrow_tail_{sx}", cx - sx * 0.07, -1.099, 0.12, 0.08, 0.03, "35A853")
+    logo = text("DREAM", -0.029, -0.966, 0.20, WHITE)
+    logo.data.shear = 0.3
+    logo.scale.x = 2.5
+    arc_band("neutral", 0.0, 0.10, 0, 2 * math.pi, 0.03, "C9413A", seg=20, centre=(0.857, -1.099))
+    arc_band("beam", 0.0, 0.10, 0, 2 * math.pi, 0.03, "3D63B8", seg=20, centre=(1.212, -1.118))
+    # the fuel gauge: a flat arc of white ticks through its three measured points, red ends, its white needle up
+    FUEL = (-0.028, -1.94)   # the arc's centre: chord 0.675 wide, 0.088 deep
+    for i in range(11):
+        a = math.radians(-29 + 58 * i / 10)
+        end = i in (0, 10)
+        tick(a, 0.60 if end else 0.63, 0.69, 0.06 if end else 0.025, TICK_RED if end else WHITE, FUEL)
+    rect("fuel_needle", -0.028, -1.36, 0.045, 0.19, 0.03, WHITE)
 
 
 def cub():

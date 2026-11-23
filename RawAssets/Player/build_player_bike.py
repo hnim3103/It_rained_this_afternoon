@@ -24,6 +24,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -39,6 +40,7 @@ VISION_DIAL_PATH = os.path.join(ROOT, "Assets", "Art", "Textures", "SpeedoDialVi
 CREAM, BLUE_GREY, GLASS, METAL, RED, YELLOW, BLUE, TEAL, ORANGE = 0, 4, 6, 7, 8, 9, 10, 12, 13
 DARK, OFF_WHITE, BLACK, NAVY, COAT_BLUE, COAT_YELLOW, SKIN = 16, 18, 23, 28, 29, 30, 31
 BODY = RED
+DREAM_BODY, DREAM_SWITCH = 64, 65                # the reference's navy Dream and its grey switch housings
 # The Cub cockpit's own colours, sampled from the reference image (Docs/art_direction.md §4, swatches 48-59)
 CUB_NAVY, CUB_DIAL, CUB_RING, CUB_INK, CUB_GREY, CUB_BLACK = 48, 49, 50, 51, 52, 53
 CUB_YELLOW, CUB_LAMP_ORANGE, CUB_STALK, RIDER_SKIN, RIDER_COAT, CUB_SHIELD = 54, 55, 56, 57, 58, 59
@@ -51,6 +53,8 @@ EYE_HEIGHT = 1.37                                # the eye above the cockpit's o
                                                  # 1.37 and a 12 deg downward look frame the reference image
 EYE_PITCH = 15.0                                 # degrees the rider's camera looks down (CameraTuning._pitch)
 REF_W, REF_H, REF_FOV, REF_PITCH = 1024, 572, 70.0, 12.0   # the reference images' camera (Docs/references/)
+PREVIEW_AMBIENT, PREVIEW_SUN = 0.19, 0.70 * math.pi   # the preview's light, as the references are lit; a Blender
+                                                      # sun of strength pi lights a white face at 1
 BAR_Y, BAR_Z = 1.00, 0.55
 GRIP_IN, GRIP_OUT = 0.235, 0.345                 # grip span along |x|
 THROTTLE_PIVOT = Vector(((GRIP_IN + GRIP_OUT) / 2, BAR_Y, BAR_Z))
@@ -355,35 +359,6 @@ def speedo_needle(name="PlayerSpeedoNeedle", length=0.052, colour=RED, cap_colou
 
 # ---------------------------------------------------------------- the bike fronts
 
-def cowl(b, rings_fn, xs, top_colour, low_colour, lens_test=None):
-    sides, caps, _ = b.loft([rings_fn(x) for x in xs], low_colour)
-    b.bm.normal_update()
-    for f in sides + caps:
-        c = f.calc_center_median()
-        n = f.normal if f.normal.y > 0 else -f.normal   # winding is fixed later; judge by the up-facing side
-        if (n.y > 0.5 and c.y > 0.95) or c.z < 0.49:        # the top, and the side the rider sees at a wide FOV
-            b.paint([f], top_colour)
-        if lens_test and lens_test(f, c):
-            b.paint([f], METAL if c.y > 0.965 else OFF_WHITE)   # chrome rim over the headlight lens
-
-
-def dream_ring(x):
-    """Dream handlebar cowl: squarish, its top the plane the dial lies flush in, headlight in the front face. Full
-    height across the dial, falling away over the last 8.5 cm to the switch housings."""
-    s = max(0.0, (abs(x) - 0.12) / 0.085)
-    pts = [(0.47, 0.915), (0.445, 0.965), (0.46, 0.995), (0.50, top_plane_y(0.50)), (0.715, top_plane_y(0.715)),
-           (0.765, 1.045), (0.805, 1.005), (0.818, 0.955), (0.80, 0.90), (0.62, 0.885)]
-    ring = []
-    for z, y in pts:
-        if z > BAR_Z:
-            z = BAR_Z + (z - BAR_Z) * (1 - 0.42 * s ** 3)
-        else:
-            z -= 0.03 * s * s
-        y = 0.90 + (y - 0.90) * (1 - 0.22 * s ** 3)
-        ring.append(Vector((x, y, z)))
-    return ring
-
-
 def mirror_frame(s, style=""):
     """Rotation and centre of a mirror head: turned 20 deg in toward the rider and tilted 8 deg up."""
     rot = Matrix.Rotation(math.radians(20 * s), 3, "Y") @ Matrix.Rotation(math.radians(8), 3, "X")
@@ -483,23 +458,6 @@ def front_body(b, shield_colour, fender_colour, shield_width, fork_colour=METAL,
     for s in (1, -1):
         b.tube([((s * 0.08, 0.90, 0.70), 0.016, 0.016), ((s * 0.08, 0.28, 0.86), 0.014, 0.014)], fork_colour,
                ngon(6), hint=Z)
-
-
-def bike_front_dream():
-    b = Builder()
-    # the handlebar cover is dark plastic all round the cluster, as from the seat of a real one; the body colour
-    # shows on the leg shield below it
-    cowl(b, dream_ring, [-0.205, -0.18, -0.15, -0.12, 0.0, 0.12, 0.15, 0.18, 0.205], DARK, DARK,
-         lens_test=lambda f, c: abs(c.x) < 0.12 and c.z > 0.79 and 0.91 < c.y < 1.0)
-    # the cluster lies flush in the top, like the Cub's (designer, 2026-11-15): a black surround and a thin chrome rim
-    flush_dial(b, lambda g: face_outline(grow=g), DIAL_RIM, plate=BLACK, bezel=(METAL, 0.0045, 0.006, 4))
-    # Honda-style wing badge on the nose
-    b.box((0, 1.027, 0.787), (0.05, 0.006, 0.022), METAL,
-          axes=(X, Vector((0, 0.74, 0.67)), Vector((0, -0.67, 0.74))), bevel=0.002)
-    for s in (1, -1):
-        bar_controls(b, s, METAL)
-    front_body(b, BODY, BODY, 0.19)
-    return b.to_object("PlayerBikeFront")
 
 
 # The Cub from the seat, shaped as the designer's reference image (Docs/references/reference_hud.jpg, 2026-11-22): a
@@ -824,6 +782,264 @@ def offset(pts, d):
     return out
 
 
+# ---------------------------------------------------------------- flat faces lifted off a reference image
+# The references are flat shaded: every face of a cover shows as ONE flat tone between straight edges. A cover is
+# measured as corners (reference px, on the right half: dx from the centre line, row) and faces (their corners, the
+# tone they show); each corner then sits on its camera ray at the depth that makes every face flat and turned to the
+# light as its tone says, under the preview's light (0.19 ambient + 0.70 straight down: tone = swatch x (0.19 + 0.70
+# n.y)), with a few depths held (on the dial, where the cover meets the bar). One flat face per tone: no needless folds,
+# few triangles. The left half is the right one mirrored.
+
+def lin_rgb(hex_rgb):
+    c = [int(hex_rgb[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+
+
+def light_ny(tone, swatch):
+    """n.y of a face that shows sRGB `tone` when painted `swatch`, under the preview's light."""
+    lum = lambda h: sum(w * v for w, v in zip((0.2126, 0.7152, 0.0722), lin_rgb(h)))
+    return (lum(tone) / lum(swatch) - PREVIEW_AMBIENT) / (PREVIEW_SUN / math.pi)
+
+
+class Face:
+    """A flat face of a cover: its corners (names, counter-clockwise as the rider sees them), its swatch and the n.y its
+    tone gives (None: any, a black or hidden face; with at_most, any n.y up to it: a face darker than its swatch under
+    the ambient alone turns away from the light). across: one plane over the centre line (its normal has no x)."""
+
+    def __init__(self, corners, colour, ny=None, at_most=False, across=False):
+        self.corners, self.colour, self.ny, self.at_most, self.across = corners, colour, ny, at_most, across
+
+
+def solve_cover(corners, faces, held, prior=0.6, spread=0.3, iters=300):
+    """Depth (z) of every corner on its reference ray: each face flat (to 0.3 mm) and turned as its n.y says, the held
+    corners at their depths, the rest pulled toward `prior`, within about `spread` (the depth the faces leave free:
+    unpulled, corners can fly metres off and still look right from the eye). Levenberg-Marquardt.
+    Returns {name: Vector} in bike space. `prior` may be a {name: depth} for some corners (the rest: DREAM_ARM_Z)."""
+    names = list(corners)
+    base = np.array([prior.get(n, DREAM_ARM_Z) if isinstance(prior, dict) else prior for n in names])
+    k = {n: i for i, n in enumerate(names)}
+    rays = np.array([tuple(ref_ray(REF_W / 2 + dx, row)) for dx, row in corners.values()])
+    eye = np.array((0.0, EYE_HEIGHT, 0.0))
+    index = [np.array([k[n] for n in f.corners]) for f in faces]
+
+    def residuals(z):
+        p = eye + rays * (z / rays[:, 2])[:, None]
+        r = []
+        for f, ix in zip(faces, index):
+            q = p[ix]
+            c = q.mean(0)
+            n = np.linalg.svd(q - c)[2][2]
+            n = n if n @ (eye - c) > 0 else -n
+            r.extend(((q - c) @ n) / 0.0003)
+            if f.ny is not None:
+                r.append((max(0.0, n[1] - f.ny) if f.at_most else n[1] - f.ny) / 0.01)
+            if f.across:
+                r.append(n[0] / 0.01)
+        r.extend((z[k[n]] - v) / 0.0005 for n, v in held.items())
+        r.extend((z - base) / spread)
+        return np.array(r)
+
+    z = np.array([held.get(n, v) for n, v in zip(names, base)])
+    lam, r = 1e-3, residuals(z)
+    for _ in range(iters):
+        jac = np.empty((len(r), len(z)))
+        for i in range(len(z)):
+            dz = np.zeros(len(z))
+            dz[i] = 1e-6
+            jac[:, i] = (residuals(z + dz) - r) / 1e-6
+        a, g = jac.T @ jac, jac.T @ r
+        step = np.linalg.solve(a + lam * np.diag(np.diag(a) + 1e-9), -g)
+        r_new = residuals(z + step)
+        if r_new @ r_new < r @ r:
+            z, r, lam = z + step, r_new, lam / 3
+            if np.abs(step).max() < 1e-9:
+                break
+        else:
+            lam *= 4
+    p = eye + rays * (z / rays[:, 2])[:, None]
+    return {n: Vector(p[k[n]]) for n in names}
+
+
+def cover_faces(b, points, faces):
+    """The solved faces, both halves (centre corners, dx 0, are shared), each wound toward the rider."""
+    eye = Vector((0, EYE_HEIGHT, 0))
+    verts = {}
+
+    def vert(name, s):
+        p = points[name]
+        key = (name, 1 if abs(p.x) < 1e-6 else s)
+        if key not in verts:
+            verts[key] = b.bm.verts.new(Vector((s * p.x, p.y, p.z)))
+        return verts[key]
+
+    made = []
+    for f in faces:
+        for s in (1, -1):
+            ring = [vert(n, s) for n in f.corners]
+            face = b.bm.faces.new(ring if s > 0 else list(reversed(ring)))
+            b.paint([face], f.colour)
+            centre = face.calc_center_median()
+            b.face_out([face], face, centre + (centre - eye).normalized() * 0.01)   # away from the rider's side
+            made.append(face)
+    return made
+
+
+def tone_face(corners, colour, tone, swatch, across=False):
+    """A Face whose n.y comes from the tone it shows; one darker than the ambient alone turns away from the light."""
+    ny = light_ny(tone, swatch)
+    return Face(corners, colour, max(ny, 0.0), at_most=ny <= 0.0, across=across)
+
+
+def plane_xy(p, c, n, up):
+    """(along X, along up) of the point where the reference ray through pixel p meets the plane (c, n)."""
+    q = on_plane(REF_W / 2 + p[0], p[1], c, n) - c
+    return Vector((q.dot(X), q.dot(up)))
+
+
+# The Dream from the seat, as the designer's reference image (Docs/references/reference_dream.png, 2026-11-23, the Cub's
+# camera): a dark navy cover of flat faces. A square head holds the cluster in a black hood (the chrome-rimmed window,
+# 0..120 km/h over its top half, over a strip of lamps, the logo and the fuel gauge: SpeedoDial.png); its top a
+# shallow V with a steep lip over the hood. Arms of four straight bands (the lit top, the front, two faces under) run
+# out to grey switch housings; under the head a narrower neck falls to the floor.
+DREAM_BODY_HEX = "3D4960"                          # the reference's navy: its faces' tones under the preview's light
+DREAM_N, DREAM_UP = DIAL_N, DIAL_UP                # the dial's numerals lie on one circle round the pivot at a 75.6 deg tilt
+DREAM_C = on_plane(REF_W / 2, 410, Vector((0, 0, 0.60)), Z)   # the needle's pivot, in the middle of the window
+DREAM_NEEDLE_TIP = (-36.5, 409)                    # the reference needle's tip, at 0 km/h (it lies across to the left)
+DREAM_ARM_Z = 0.58                                 # the arms' top edge where they meet the grips
+# Corners on the right half, (px from the centre line, row): where the measured edges meet. The arm's five edges are
+# straight from the head to the grips (rows = a + b dx, measured every 6 px, both sides within 0.2 px): its silhouette
+# 378.65 + 0.2361 (dx - 70), top | front 391.4 + 0.2176 (dx - 76), front | under 429.6 + 0.118 (dx - 70), under |
+# under 450.5 + 0.0825 (dx - 70), bottom 463.5 + 0.0615 (dx - 82). The head: its top 351 + 0.1 dx (a shallow V), the
+# top's near edge 359 + 0.1 dx, the hood's 364 + 0.09 dx, its sides at dx 59.5, its outer side 70.6 - 0.029 (row - 390),
+# its top corner cut from (57, 358.2) at 1.69 rows per px. The arms end under the housings, out of sight.
+DREAM_CORNERS = {
+    "top0": (0, 351.0), "top1": (55, 356.5), "k1_0": (0, 359.0), "cor": (61.09, 365.11),
+    "k2_0": (0, 364.0), "k2_1": (55, 368.95), "rec1": (59.5, 375.0), "rec2": (59.5, 438.0), "rec3": (56.0, 445.5),
+    "rec0": (0, 447.5),
+    "sideA": (68.95, 378.40), "sideB": (70.59, 390.22), "sideC": (69.45, 429.54), "sideD": (68.85, 450.40),
+    "sideE": (66.5, 457.5), "chin": (61.5, 471.0), "chin0": (0, 472.5),
+    "endA": (180, 404.62), "endB": (180, 414.03), "endC": (180, 442.58), "endD": (180, 459.57), "endE": (180, 469.53),
+    "ns1": (80.6, 463.41), "ns2": (77.0, 487.5), "n2": (57.9, 484.0), "neck1": (54.0, 498.0), "nb1": (48.0, 572.0),
+    "nb0": (0, 572.0),
+}
+DREAM_HOOD = ("k2_0", "k2_1", "rec1", "rec2", "rec3", "rec0")   # the black hood's outline: the dial's face fills it
+DREAM_FACES = [
+    tone_face(("top0", "top1", "cor", "k1_0"), DREAM_BODY, "384555", DREAM_BODY_HEX),                  # the head's top
+    tone_face(("k1_0", "cor", "rec1", "k2_1", "k2_0"), DREAM_BODY, "2C343A", DREAM_BODY_HEX),          # the lip
+    tone_face(("cor", "sideA", "sideB", "rec1"), DREAM_BODY, "2A303A", DREAM_BODY_HEX),                # its cut corner
+    # the head's side, one tone in three flat faces (the light falls straight down: same n.y, same tone)
+    tone_face(("rec1", "sideB", "rec2"), DREAM_BODY, "232A36", DREAM_BODY_HEX),
+    tone_face(("sideB", "sideC", "rec2"), DREAM_BODY, "232A36", DREAM_BODY_HEX),
+    tone_face(("rec2", "sideC", "sideD", "sideE", "chin", "rec3"), DREAM_BODY, "232A36", DREAM_BODY_HEX),
+    tone_face(("rec0", "rec3", "chin", "chin0"), DREAM_BODY, "181E2A", DREAM_BODY_HEX, across=True),   # under the hood
+    tone_face(("chin0", "chin", "n2", "neck1", "nb1", "nb0"), DREAM_BODY, "151924", DREAM_BODY_HEX, across=True),
+    tone_face(("chin", "sideE", "ns1", "ns2", "n2"), DREAM_BODY, "161A25", DREAM_BODY_HEX),            # the neck's side
+    tone_face(("sideA", "endA", "endB", "sideB"), DREAM_BODY, "333D4E", DREAM_BODY_HEX),               # the arm's top
+    tone_face(("sideB", "endB", "endC", "sideC"), DREAM_BODY, "262D3D", DREAM_BODY_HEX),               # its front
+    tone_face(("sideC", "endC", "endD", "sideD"), DREAM_BODY, "19212B", DREAM_BODY_HEX),               # under
+    tone_face(("sideD", "endD", "endE", "ns1", "sideE"), DREAM_BODY, "141722", DREAM_BODY_HEX),        # under, lowest
+    Face(("endA", "endE", "endD", "endC", "endB"), DREAM_BODY),                                        # its end, hidden
+]
+DREAM_HELD = {**{n: on_plane(REF_W / 2 + DREAM_CORNERS[n][0], DREAM_CORNERS[n][1], DREAM_C, DREAM_N).z
+                 for n in ("k2_0", "k2_1", "rec0")}, "endA": DREAM_ARM_Z}   # the hood's top edge and bottom on the
+# dial's plane; its sides free: a face through three corners of that plane would lie in it (the lip, the head's side)
+
+
+def dream_face():
+    """The hood's outline on the dial's plane, for speedo_face: its outline about its bounding rectangle's centre (the
+    texture's centre), that centre and its size."""
+    right = [plane_xy(DREAM_CORNERS[n], DREAM_C, DREAM_N, DREAM_UP) for n in DREAM_HOOD]
+    pts = right + [Vector((-p.x, p.y)) for p in reversed(right[1:-1])]
+    if (pts[1] - pts[0]).cross(pts[2] - pts[1]) < 0:
+        pts.reverse()
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts)))
+    mid = (lo + hi) / 2
+    return [p - mid for p in pts], DREAM_C + X * mid.x + DREAM_UP * mid.y, hi - lo
+
+
+# The switch housings, both sides alike (|px| from the centre line, rows): the front's inner and outer edges, the inner
+# side's back edge, the top and bottom rows. Their fronts lean back to look up at the rider (the tones: front 404B55,
+# side 242B33 under the preview's light, swatch 576572; the top hardly shows), the fronts before the arms' ends.
+DREAM_HOUSING_TILT = 30.0
+DREAM_HOUSING = (140, 182, 132, 416, 488)
+# Black switches on their fronts, ((x0, row0), (x1, row1)) |px|: on the left the lamp switch (two light symbols), the
+# wide turn-signal knob and the horn button; on the right the starter block and the P button. Then the symbols.
+DREAM_SWITCHES = {-1: (((159, 425), (178, 447)), ((147, 450), (174, 467)), ((152, 471), (167, 485))),
+                  1: (((142, 445), (174, 470)), ((145, 471), (168, 482)))}
+DREAM_MARKS = {-1: ((168.5, 431), (168.5, 441)), 1: ((156.5, 476.5),)}
+DREAM_MOUNT = (155, 381, 406, 0.012)              # the black mirror mounts on the arms' tops: |px|, top and base rows; radius
+# The black stalk's centre line, up from the mount, bending out toward the mirror (reference_dream.png's; its round
+# mirror is replaced by the second Dream reference's rectangular one, MIRROR_STYLES["Dream"])
+DREAM_STALK = [(156, 376), (158, 370), (161, 364), (166, 359), (173, 355), (182, 350), (212, 337)]
+
+
+def dream_housing(s, front_z):
+    """Centre, axes and size of the switch housing on side s: its front leans back DREAM_HOUSING_TILT, on the
+    reference's edges, the front's middle at depth front_z."""
+    t = math.radians(DREAM_HOUSING_TILT)
+    ay, az = Vector((0, math.cos(t), math.sin(t))), Vector((0, -math.sin(t), math.cos(t)))
+    inner, outer, back, top, bottom = DREAM_HOUSING
+    mx, my = REF_W / 2 + (inner + outer) / 2, (top + bottom) / 2
+
+    def fit(k):      # the box whose front passes through depth k on the ray through the front's middle
+        f = at_depth(mx, my, k)
+        w = (on_plane(REF_W / 2 + outer, my, f, -az) - on_plane(REF_W / 2 + inner, my, f, -az)).length
+        h = (on_plane(mx, top, f, -az) - on_plane(mx, bottom, f, -az)).length
+        edge, lo, hi = f - X * (w / 2), 0.0, 0.2   # the depth that puts the inner side's back edge on its pixel
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if project(edge + az * mid)[0] > REF_W / 2 + back else (lo, mid)
+        return f + az * (lo / 2), (w, h, lo)
+    c, size = fit(front_z)
+    return Vector((s * c.x, c.y, c.z)), (X, ay, az), size
+
+
+def bike_front_dream():
+    b = Builder()
+    # the head's corners pulled toward the dial's plane, the rest toward the arms' depth: the faces alone leave depth
+    # free enough to throw corners metres off (every face still right from the eye, nonsense from anywhere else)
+    head = {n: on_plane(REF_W / 2 + DREAM_CORNERS[n][0], DREAM_CORNERS[n][1], DREAM_C, DREAM_N).z
+            for n in ("top0", "top1", "k1_0", "cor", "k2_0", "k2_1", "rec1", "rec2", "rec3", "rec0")}
+    points = solve_cover(DREAM_CORNERS, DREAM_FACES, DREAM_HELD, prior=head, spread=0.03)
+    cover_faces(b, points, DREAM_FACES)
+    arm = [points[n] for n in ("sideA", "endA", "endB", "sideB")]      # the arm's top, for the mirror mounts
+    arm_n = (arm[2] - arm[0]).cross(arm[1] - arm[3]).normalized()
+    arm_c = sum(arm, Vector()) / 4
+    for s in (1, -1):
+        centre, axes, size = dream_housing(s, points["endC"].z - 0.03)   # its top edge just before the arm's front
+        box = b.box(centre, size, DREAM_SWITCH, axes=axes)        # sharp: a bevel's lit top edge isn't on the reference
+        b.face_out(box, box[0], centre)                            # unbevelled boxes may come out inside out
+        n = -axes[2]                                                 # the front, toward the rider
+        front = centre + n * (size[2] / 2)
+        for (x0, y0), (x1, y1) in DREAM_SWITCHES[s]:
+            px = lambda dx: REF_W / 2 + s * dx
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            w = (on_plane(px(x1), my, front, n) - on_plane(px(x0), my, front, n)).length
+            h = (on_plane(px(mx), y0, front, n) - on_plane(px(mx), y1, front, n)).length
+            b.box(on_plane(px(mx), my, front, n), (w, h, 0.006), GLASS, axes=axes, bevel=0.0015)   # 202527 lit
+        for mx, my in DREAM_MARKS[s]:
+            at = on_plane(REF_W / 2 + s * mx, my, front + n * 0.0036, n)
+            mark = b.box(at, (0.007, 0.0035, 0.0012), CUB_GREY, axes=axes)
+            b.face_out(mark, mark[0], at)
+        # the mirror mount on the arm's top, and the stalk up from it, its depth eased from the mount's to the joint's
+        dx, top_row, base_row, r = DREAM_MOUNT
+        base = on_plane(REF_W / 2 + dx, base_row, arm_c, arm_n)
+        lo, hi = base.y, base.y + 0.2
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if project(Vector((base.x, mid, base.z)))[1] > top_row else (lo, mid)
+        base, top = Vector((s * base.x, base.y - 0.006, base.z)), Vector((s * base.x, lo, base.z))
+        b.cylinder((base + top) / 2, Y, r, r * 0.92, (top - base).length, 12, DARK)   # its upright side: 1F2325 lit
+        joint = mirror_mount(s, "Dream")
+        last = len(DREAM_STALK) - 1      # its last pixel at the joint's depth, behind the mirror's inner edge
+        stalk = [top - Y * 0.004] + [at_depth(REF_W / 2 + s * px, py, top.z + (joint.z - top.z) * k / last)
+                                     for k, (px, py) in enumerate(DREAM_STALK)] + [joint]
+        b.tube([(p, 0.0045, 0.0045) for p in stalk], DARK, ngon(8), hint=Z)
+    front_body(b, DREAM_BODY, DREAM_BODY, 0.19, fork_colour=DARK)
+    return b.to_object("PlayerBikeFront")
+
+
 # The Vision from the seat, shaped as the designer's reference image (Docs/references/reference_vision.png, 2026-11-23,
 # the Cub's camera): ONE wide handlebar cover in the body blue that runs out to the grips, flat-shaded with sharp
 # creases. A hood arches over a shield-shaped instrument panel (a silver rim round a dark face with a round 0-140 km/h
@@ -1092,15 +1308,17 @@ def bike_front_vision():
 
 # ---------------------------------------------------------------- mirrors
 
-# The frame every cockpit shares, so no bike sees more or less (designer, 2026-11-13): the mirrors' centre
-# (MIRROR_CENTRE) and glass area (the Dream's GLASS_SIZE). The Cub's 20-sided disc of that area:
+# Each bike's mirrors as its reference draws them (designer, 2026-11-23; no longer one frame for all, 2026-11-13).
 CUB_GLASS_D = 0.12                                # the reference's mirror, its rim included, ~10% of the frame wide
-# Dream/Wave: a rounded oblong head; Cub (and Vision): a big round one. drop: the stalk's joint under the centre.
+# Wave: a rounded oblong head; Cub (and Vision): a big round one; the Dream: the second Dream reference's black rounded
+# rectangle, ~127 x 80 px centred at (+-282, 311) on the reference camera. drop: the stalk's joint under the centre.
 MIRROR_STYLES = {
     "": {"centre": MIRROR_CENTRE, "size": (0.23, 0.13), "radius": 0.045, "glass": GLASS_SIZE, "opening": 0.03,
          "drop": 0.035},
     "Cub": {"centre": Vector((0.42, 1.205, 0.60)), "size": (CUB_GLASS_D + 0.016,) * 2, "radius": (CUB_GLASS_D + 0.016) / 2,
             "glass": (CUB_GLASS_D, CUB_GLASS_D), "opening": CUB_GLASS_D / 2, "drop": 0.05},
+    "Dream": {"centre": at_depth(REF_W / 2 + 282, 311, 0.60), "size": (0.16, 0.11), "radius": 0.03,
+              "glass": (0.145, 0.094), "opening": 0.022, "drop": 0.03},
 }
 
 
@@ -1110,7 +1328,7 @@ def mirror_head(s, style):
     st = MIRROR_STYLES[style]
     gw, gh = st["glass"]
     w, h = st["size"]
-    steps = 4 if style == "" else 6
+    steps = 6 if style == "Cub" else 4
     opening = rounded_rect(0, 0, 0.0, gw, gh, st["opening"], steps=steps)
     recess = [p + Vector((0, 0, 0.004)) for p in opening]
     lip = rounded_rect(0, 0, -0.004, w, h, st["radius"], steps=steps)
@@ -1125,9 +1343,10 @@ def mirror_head(s, style):
     rings = [recess, [p + Vector((0, 0, -0.004)) for p in opening], lip, scaled(1.03, 0.02),
              scaled(0.85, 0.048, 0.006), scaled(0.45, 0.064, 0.012)]
     n = len(lip)
-    sides, caps, _ = b.loft(rings, CUB_BLACK if style == "Cub" else BLACK)
+    black = CUB_BLACK if style in ("Cub", "Dream") else BLACK
+    sides, caps, _ = b.loft(rings, black)
     b.paint(sides[:n] + caps[:1], GLASS)       # recess wall and back, hidden behind the glass
-    b.paint(sides[n:2 * n], CUB_BLACK if style == "Cub" else DARK)   # the front lip (the Cub's: a black rim)
+    b.paint(sides[n:2 * n], DARK if style == "" else black)   # the front lip (the Cub's and the Dream's: a black rim)
     rot, centre = mirror_frame(s, style)
     b.transform(Matrix.Translation(centre) @ rot.to_4x4())
     return b.to_object(f"PlayerMirror{style}{'R' if s > 0 else 'L'}")
@@ -1137,7 +1356,7 @@ def mirror_glass(s, style=""):
     """The glass, UVs 0..1 across its bounding rectangle (the render texture). The Cub's is a disc."""
     gw, gh = MIRROR_STYLES[style]["glass"]
     rot, centre = mirror_frame(s, style)
-    if style == "":
+    if style in ("", "Dream"):
         local = [(-gw / 2, -gh / 2), (gw / 2, -gh / 2), (gw / 2, gh / 2), (-gw / 2, gh / 2)]
     else:
         k = 16 if style == "Cub" else 20
@@ -1295,7 +1514,7 @@ def tri_count(obj):
 
 # Each cockpit's own pieces, by the suffix of their names: the dial's pivot, sweep and texture, and its mirror style.
 BIKES = {
-    "": {"pivot": DIAL_CENTRE, "sweep": 200.0, "dial": DIAL_PATH, "mirror": ""},
+    "": {"pivot": DREAM_C + DREAM_N * 0.0015, "sweep": 180.0, "dial": DIAL_PATH, "mirror": "Dream"},
     "Cub": {"pivot": CUB_DIAL_CENTRE, "sweep": CUB_SWEEP, "dial": CUB_DIAL_PATH, "mirror": "Cub", "axis": CUB_N},
     "Wave": {"pivot": WAVE_DIAL_CENTRE, "sweep": WAVE_SWEEP, "dial": WAVE_DIAL_PATH, "mirror": ""},
     "Vision": {"pivot": VISION_C + VISION_N * 0.0015, "sweep": VISION_SWEEP, "dial": VISION_DIAL_PATH, "mirror": "Cub",
@@ -1349,8 +1568,6 @@ def hidden_share(objects, bike, fov=82.0, columns=48, rows=27):
                 hits += 1
     return hits / (columns * rows)
 
-
-PREVIEW_AMBIENT, PREVIEW_SUN = 0.19, 0.70 * math.pi   # a Blender sun of strength pi lights a white face at 1
 
 
 def preview(objects, out_dir, bikes, only=None):
@@ -1442,7 +1659,7 @@ def preview(objects, out_dir, bikes, only=None):
              "fp90wide": (eye, ahead, 90, 21 / 9), "ext": ((-1.0, 1.55, 1.45), (0, 1.0, 0.5), 40, 16 / 9),
              "ext2": ((0.9, 1.5, -0.4), (0.1, 1.0, 0.55), 45, 16 / 9)}
     configs = [("Bare", bike) for bike in bikes]
-    if bikes in (["Cub"], ["Vision"]):
+    if bikes in ([""], ["Cub"], ["Vision"]):
         configs.append(("RaincoatBlue", bikes[0]))
     if bikes == list(BIKES):
         configs[1:1] = [("RaincoatBlue", ""), ("RaincoatYellow", "")]
@@ -1577,7 +1794,10 @@ def main():
     preview_dir = argv[argv.index("--preview") + 1] if "--preview" in argv else None
     os.makedirs(FBX_DIR, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    built = [bike_front_dream(), bike_front_cub(), bike_apron_cub(), speedo_face(), speedo_needle(), throttle(), grip_left(),
+    built = [bike_front_dream(), bike_front_cub(), bike_apron_cub(), throttle(), grip_left(),
+             speedo_face("PlayerSpeedoFace", *dream_face(), DREAM_N, DREAM_UP),
+             speedo_needle("PlayerSpeedoNeedle", plane_xy(DREAM_NEEDLE_TIP, DREAM_C, DREAM_N, DREAM_UP).length, ORANGE,
+                           BLACK, DREAM_N, DREAM_UP, base_w=0.0022, hub=0.0075),
              speedo_face("PlayerSpeedoFaceCub", cub_outline(), CUB_FACE_CENTRE, (CUB_FACE_W, CUB_FACE_H), CUB_N, CUB_UP),
              speedo_needle("PlayerSpeedoNeedleCub", 0.041, CUB_INK, CUB_INK, CUB_N, CUB_UP, base_w=0.006, hub=0.0085, diamond=True),
              bike_front_wave(),
@@ -1594,7 +1814,7 @@ def main():
         built.append(obj)
         lines.append(f"{obj.name} corners (BL, BR, TR, TL as the rider sees them): "
                      f"{[tuple(round(c, 4) for c in p) for p in corners]} normal {tuple(round(c, 4) for c in normal)}")
-        built.append(mirror_glass(s, "Cub")[0])
+        built += [mirror_glass(s, "Cub")[0], mirror_glass(s, "Dream")[0]]
     for coat_name, coat in COATS.items():
         for side, side_name in ((1, "Right"), (-1, "Left")):
             built.append(hand_piece(f"Hand{side_name}{coat_name}", side, coat))

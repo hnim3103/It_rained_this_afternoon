@@ -25,7 +25,7 @@ namespace ItRained.EditorTools {
         // Name, the suffix of its models, the suffix of its mirrors, from the printout its needle pivot, axis and sweep,
         // and whether its bars turn (it then has a still Apron: PlayerBikeApron<models>).
         private static readonly (string name, string models, string mirrors, Vector3 pivot, Vector3 axis, float sweep, bool turns)[] Bikes = {
-            ("Dream", "", "", new Vector3(0f, 1.0337f, 0.5981f), NeedleAxis, 200f, false),
+            ("Dream", "", "Dream", new Vector3(0f, 1.0404f, 0.5996f), NeedleAxis, 180f, false),
             ("Cub", "Cub", "Cub", new Vector3(0f, 1.0301f, 0.5942f), CubNeedleAxis, 120f, true),
             ("Wave", "Wave", "", new Vector3(0f, 1.0356f, 0.6054f), NeedleAxis, 180f, false),
             ("Vision", "Vision", "Cub", new Vector3(0f, 1.0239f, 0.5993f), CubNeedleAxis, 180f, false),
