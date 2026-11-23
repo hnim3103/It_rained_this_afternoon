@@ -139,8 +139,9 @@ namespace ItRained.Core {
                         Paint(found.gameObject, bike.CockpitBody, colour);
                     }
                 }
-                Paint(_director.StandInLook, bike.StandInBody, colour);
             }
+            // one bike from the seat and in the arrival scenes: the colour picked, or else the cockpit's own
+            Paint(_director.StandInLook, bike.StandInBody, colour >= 0 ? colour : bike.CockpitBody);
         }
 
         private static Transform Deep(Transform root, string name) {

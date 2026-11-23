@@ -124,10 +124,10 @@ namespace ItRained.EditorTools {
             // Adds each bike the catalog lacks, so a catalog seeded before the Wave and the Vision gets them too.
             // Body swatches: the cockpit's (build_player_bike.py) and the traffic look's (build_traffic_bikes.py).
             (string id, string name, string prefab, int cockpit, int standIn)[] bikes = {
-                ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 8, 15),
-                ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 48, 28),
+                ("Dream", "Honda Dream", "Assets/Prefabs/Player/CockpitDream.prefab", 64, 15),
+                ("Cub", "Honda Cub", "Assets/Prefabs/Player/CockpitCub.prefab", 66, 48),
                 ("Wave", "Honda Wave", "Assets/Prefabs/Player/CockpitWave.prefab", 68, 14),
-                ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 62, 2),
+                ("Vision", "Honda Vision", "Assets/Prefabs/Player/CockpitVision.prefab", 62, 14),
             };
             foreach (var bike in bikes) {
                 bool present = false;

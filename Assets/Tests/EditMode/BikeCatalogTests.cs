@@ -27,5 +27,20 @@ namespace ItRained.Tests {
                 Object.DestroyImmediate(painted);
             }
         }
+
+        // The arrival scenes show the player's bike as the traffic motorbike's look of the same name, in the cockpit's colour.
+        [Test]
+        public void EveryArrivalBike_IsPaintedInItsBodySwatch_SoItTakesTheCockpitsColour() {
+            var catalog = AssetDatabase.LoadAssetAtPath<BikeCatalog>("Assets/Data/Bikes/BikeCatalog.asset");
+            var motorbike = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Traffic/Motorbike.prefab");
+            foreach (BikeCatalog.Entry bike in catalog.Bikes) {
+                Transform look = motorbike.transform.Find($"Looks/{bike.Id}");
+                Assert.That(look, Is.Not.Null, $"{bike.Id}: the motorbike has no look of that name");
+                Mesh body = look.GetComponent<MeshFilter>().sharedMesh;
+                Mesh painted = BodyPaint.Repainted(body, bike.StandInBody, bike.StandInBody == 0 ? 1 : 0);
+                Assert.That(painted, Is.Not.SameAs(body), $"{bike.Id}: no face of its arrival bike is on swatch {bike.StandInBody}");
+                Object.DestroyImmediate(painted);
+            }
+        }
     }
 }
