@@ -232,15 +232,6 @@ def shell(sections, thickness):
     return bm
 
 
-def arc_zy(centre_zy, r_in, r_out, a0, a1, steps):
-    """Points of a curved strip (fenders) around centre, angles in degrees from +Z toward +Y."""
-    zc, yc = centre_zy
-    angles = [math.radians(a0 + (a1 - a0) * i / steps) for i in range(steps + 1)]
-    outer = [(zc + r_out * math.cos(a), yc + r_out * math.sin(a)) for a in angles]
-    inner = [(zc + r_in * math.cos(a), yc + r_in * math.sin(a)) for a in reversed(angles)]
-    return outer + inner
-
-
 # ---------------------------------------------------------------- mesh assembly
 
 class Model:
@@ -298,128 +289,154 @@ PLASTIC_RED = 14
 BAR_Y = 0.975   # the grips, under the lowered riders' hands (the reference scooter's 0.95 m, its Cub's 1.0 m)
 
 
-def mirrors(m, x=0.35, y=1.15, z=0.31, base=(0.20, BAR_Y + 0.015, 0.34)):
-    """Round mirrors on thin chrome stalks at shoulder height, as the reference's rear views show them (1.15 m,
-    0.35 m out): a black back, the pale glass toward the rider."""
-    for s in (1, -1):
-        m.add(loft([((s * base[0], base[1], base[2]), 0.007, 0.007), ((s * x, y - 0.035, z + 0.005), 0.007, 0.007)], 4),
-              METAL)
-        m.add(loft([((s * x, y, z + 0.014), 0.048, 0.048), ((s * x, y, z - 0.004), 0.048, 0.048)], 12, ref=(1, 0, 0)),
-              TYRE)
-        m.add(loft([((s * x, y, z - 0.004), 0.042, 0.042), ((s * x, y, z - 0.009), 0.042, 0.042)], 12, ref=(1, 0, 0)),
-              WHITE)
-
-
-def tail(m, lens_y=0.77, guard=DARK):
-    """The reference's tail seen from behind (0.70-0.84 m): one wide rounded red lens under a pale grab-rail arc,
-    the white plate on a black mudguard below it (0.52-0.66 m); no indicators, as the reference shows none."""
-    m.add(loft([((0, lens_y, -0.99), 0.115, 0.068), ((0, lens_y, -1.02), 0.105, 0.06)], 12, ref=(1, 0, 0)), RED)
-    arc = [(-0.14, lens_y - 0.01, -0.955), (-0.115, lens_y + 0.075, -0.98), (0.0, lens_y + 0.105, -0.995),
-           (0.115, lens_y + 0.075, -0.98), (0.14, lens_y - 0.01, -0.955)]
-    m.add(loft([(p, 0.014, 0.014) for p in arc], 5, ref=(0, 0, 1)), METAL)
-    m.add(profile([(-0.90, 0.36), (-0.97, 0.36), (-0.995, 0.67), (-0.93, 0.67)], lambda z, y: 0.07), guard)
-    m.add(box((-0.09, 0.52, -1.0), (0.09, 0.66, -0.985)), WHITE)
-
-
-def chassis(m, wheel_r=0.28, floorboard=False, tunnel_colour=TYRE):
-    """What the Dream and Wave share: wheels, fork, handlebar and mirrors, engine and exhaust, rear suspension, the
-    tail and number plate, and where the rider's feet rest (pegs, or a scooter floorboard)."""
-    for z in (REAR_Z, FRONT_Z):
-        # 0.10 wide: the rims (0.104) stand proud of the tyre's sides, or the chrome spokes vanish inside it
-        m.add(cylinder_x((0, wheel_r, z), wheel_r, 0.10, 16, chamfer=0.04), TYRE)
-        m.add(cylinder_x((0, wheel_r, z), wheel_r * 0.6, 0.106, 8), DARK)
-    for x in (-0.075, 0.075):
-        m.add(loft([((x, wheel_r, FRONT_Z), 0.03, 0.03), ((x, 0.78, 0.42), 0.026, 0.026)], 5), METAL)
-    m.add(loft([((-0.30, BAR_Y, 0.34), 0.016, 0.016), ((0.30, BAR_Y, 0.34), 0.016, 0.016)], 6, ref=(0, 1, 0)), METAL)
-    m.add(loft([((0.24, BAR_Y, 0.34), 0.022, 0.022), ((0.36, BAR_Y, 0.34), 0.022, 0.022)], 6, ref=(0, 1, 0)),
-          TYRE, mirror_x=True)
-    mirrors(m)
-    if floorboard:
-        m.add(box((-0.18, 0.22, -0.16), (0.18, 0.26, 0.26)), DARK)
-    else:   # footpegs under the riders' feet and the underbone tunnel between the legs
-        m.add(loft([((0.10, 0.23, 0.15), 0.022, 0.022), ((0.25, 0.23, 0.15), 0.028, 0.028)], 4, ref=(0, 1, 0)),
-              TYRE, mirror_x=True)
-        m.add(profile([(0.22, 0.30), (0.22, 0.50), (-0.16, 0.52), (-0.16, 0.30)], lambda z, y: 0.075, 0.015),
-              tunnel_colour)
-    # Engine with a metal side cover, exhaust and muffler on the right, swingarm and shocks.
-    m.add(box((-0.13, 0.15, -0.44), (0.13, 0.42, -0.04), 0.03), DARK)
-    m.add(cylinder_x((-0.155, 0.27, -0.24), 0.11, 0.05, 7), METAL)
-    m.add(loft([((0.06, 0.16, -0.06), 0.025, 0.025),
-                ((0.18, 0.25, -0.42), 0.035, 0.035), ((0.19, 0.28, -0.50), 0.065, 0.06),
-                ((0.20, 0.34, -0.86), 0.06, 0.055), ((0.20, 0.35, -0.92), 0.035, 0.03)], 6), METAL)
-    m.add(loft([((0.09, 0.28, -0.36), 0.03, 0.04), ((0.09, wheel_r, REAR_Z), 0.025, 0.03)], 4), DARK, mirror_x=True)
-    m.add(loft([((0.11, wheel_r + 0.02, REAR_Z), 0.025, 0.025), ((0.12, 0.63, -0.72), 0.03, 0.03)], 5), DARK,
-          mirror_x=True)
-    tail(m)
-    m.add(profile(arc_zy((REAR_Z, wheel_r), wheel_r + 0.03, wheel_r + 0.055, 95, 165, 4), lambda z, y: 0.06),
-          DARK)   # rear hugger
-
-
-def seat(m, flat=False, colour=TYRE):
-    t = SEAT_TOP
-    pts = ([(-0.13, t - 0.105), (-0.18, t - 0.01), (-0.88, t), (-0.93, t - 0.085)] if flat else
-           [(-0.13, t - 0.105), (-0.19, t - 0.025), (-0.30, t), (-0.58, t - 0.01), (-0.70, t + 0.015),
-            (-0.86, t), (-0.91, t - 0.085)])
-    m.add(profile(pts, lambda z, y: 0.155 - 0.04 * max(0.0, (-z - 0.6) / 0.3), 0.045), colour)
-
-
-def front_fender(m, colour, wheel_r, a0, a1, half_w=0.065):
-    m.add(profile(arc_zy((FRONT_Z, wheel_r), wheel_r + 0.025, wheel_r + 0.06, a0, a1, 6), lambda z, y: half_w, 0.012),
-          colour)
-
-
 def rear_taper(width, tail):
     return lambda z, y: width - (width - tail) * max(0.0, (-z - 0.5) / 0.48)
 
 
-def spoked_rims(m, wheel_r=0.28):
-    """Chrome rims over the chassis' dark hub disc, eight spokes and a chrome hub (as on the Cub)."""
-    for z in (REAR_Z, FRONT_Z):
-        m.add(cylinder_x((0, wheel_r, z), wheel_r - 0.08, 0.104, 12), METAL)
-        for a in (0, 45, 90, 135):
-            r = wheel_r - 0.115
-            m.add(rotate(box((-0.054, wheel_r - 0.004, z - r), (0.054, wheel_r + 0.004, z + r)), (0, wheel_r, z), "X",
-                         a), METAL)
-        m.add(cylinder_x((0, wheel_r, z), 0.05, 0.11, 8), METAL)
+# The Dream as the designer's sheet draws it (side, front, rear and 3/4 views with its cockpit, 2026-11-23), one bike
+# with the Dream cockpit: side outlines traced on the sheet's side view at 190 px/m (the real Dream's 17-inch wheels,
+# 1.23 m wheelbase), placed so its grips sit in the shared riders' hands; widths read off its front and rear views
+# (drawn at 179 px/m). (z, y) in metres, counter-clockwise seen from +X.
+DREAM_REAR_Z, DREAM_FRONT_Z, DREAM_R = -0.434, 0.793, 0.263
+DREAM_COWL = [(0.335, 0.995), (0.38, 1.01), (0.53, 1.01), (0.535, 0.915), (0.34, 0.915)]
+DREAM_COWL_TOP = [(0.36, 1.0), (0.53, 1.0), (0.525, 1.016), (0.43, 1.035), (0.37, 1.03)]
+DREAM_NECK = [(0.39, 0.852), (0.50, 0.864), (0.535, 0.884), (0.535, 0.925), (0.34, 0.925), (0.36, 0.88)]
+DREAM_SIGNAL_SIDE = [(0.445, 0.975), (0.47, 0.975), (0.49, 0.95), (0.47, 0.925), (0.445, 0.925), (0.465, 0.95)]
+# the brown spine between the cream leg-shield halves: narrow above the fender, wider and hanging lower beside the wheel
+DREAM_SPINE = [(0.39, 0.86), (0.51, 0.895), (0.545, 0.855), (0.612, 0.66), (0.618, 0.60), (0.45, 0.60), (0.40, 0.70)]
+DREAM_SPINE_LOW = [(0.45, 0.62), (0.618, 0.62), (0.555, 0.50), (0.532, 0.40), (0.506, 0.30), (0.465, 0.20),
+                   (0.45, 0.175), (0.41, 0.20), (0.46, 0.40), (0.47, 0.55)]
+# the cream leg-shield halves, in two flat faces meeting at the sheet's crease: the upper one narrowing to its top
+DREAM_SHIELD = [(0.397, 0.829), (0.502, 0.861), (0.579, 0.64), (0.381, 0.64), (0.397, 0.702), (0.401, 0.746)]
+DREAM_SHIELD_LOW = [(0.579, 0.64), (0.50, 0.50), (0.488, 0.40), (0.462, 0.30), (0.42, 0.20), (0.405, 0.158),
+                    (0.32, 0.155), (0.30, 0.195), (0.27, 0.21), (0.27, 0.33), (0.25, 0.515), (0.30, 0.548),
+                    (0.353, 0.583), (0.381, 0.64)]
+DREAM_FRAME = [(0.133, 0.443), (0.199, 0.478), (0.26, 0.52), (0.28, 0.33), (0.142, 0.35)]   # cream, under the legs
+DREAM_EMBLEM = [(0.335, 0.48), (0.37, 0.475), (0.40, 0.43), (0.395, 0.41), (0.32, 0.405), (0.315, 0.44)]
+DREAM_FENDER = [(0.60, 0.645), (0.70, 0.64), (0.80, 0.625), (0.89, 0.603), (0.93, 0.588), (0.955, 0.56), (0.945, 0.548),
+                (0.90, 0.55), (0.84, 0.552), (0.78, 0.545), (0.71, 0.532), (0.66, 0.52), (0.62, 0.50), (0.60, 0.52)]
+# the body under the seat (its top along the seat's underside), its rear arched over the wheel; the chain case below
+DREAM_BODY = [(-0.755, 0.705), (-0.62, 0.70), (-0.53, 0.675), (-0.30, 0.64), (0.06, 0.64), (0.074, 0.61), (0.045, 0.556),
+              (0.046, 0.50), (0.10, 0.463), (0.15, 0.465),
+              (0.15, 0.40), (-0.19, 0.40), (-0.226, 0.438), (-0.319, 0.51), (-0.434, 0.535), (-0.549, 0.51),
+              (-0.642, 0.438), (-0.68, 0.52), (-0.70, 0.60), (-0.725, 0.60)]
+DREAM_LOWER = [(0.15, 0.42), (0.15, 0.347), (0.03, 0.332), (0.0, 0.275), (-0.44, 0.245), (-0.44, 0.29), (-0.15, 0.31),
+               (-0.19, 0.42)]
+DREAM_GUARD = [(-0.60, 0.50), (-0.70, 0.60), (-0.712, 0.47), (-0.75, 0.385), (-0.79, 0.335), (-0.69, 0.37),
+               (-0.642, 0.438)]   # the rear mudguard's tail, narrower than the body
+DREAM_STRIPES = ([(-0.63, 0.632), (-0.38, 0.632), (-0.38, 0.605), (-0.61, 0.605)],
+                 [(-0.30, 0.622), (-0.01, 0.622), (-0.01, 0.598), (-0.30, 0.598)])
+DREAM_SIGNAL = [(-0.765, 0.70), (-0.72, 0.68), (-0.675, 0.643), (-0.642, 0.625), (-0.645, 0.603), (-0.737, 0.603)]
+DREAM_SEAT = [(-0.633, 0.718), (-0.605, 0.776), (-0.50, 0.772), (-0.27, 0.765), (-0.16, 0.742), (0.07, 0.742),
+              (0.095, 0.73), (0.117, 0.674), (0.085, 0.632), (-0.30, 0.632), (-0.53, 0.67), (-0.58, 0.682)]
+
+
+def rounded_rect(w, h, r, steps=3):
+    """(x, y) outline of a w x h rectangle round (0, 0) with corners of radius r."""
+    pts = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (r - w / 2, h / 2 - r, 90), (r - w / 2, r - h / 2, 180),
+                       (w / 2 - r, r - h / 2, 270)):
+        for i in range(steps + 1):
+            a = math.radians(a0 + 90 * i / steps)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def dream_wheel(m, z, hub_r, hub):
+    """The sheet's wire wheel: a hollow tyre, a thin chrome rim, sixteen crossing grey spokes to a drum hub."""
+    r = DREAM_R
+    m.add(revolve((0, r, z), [(-0.045, r - 0.055), (-0.045, r - 0.02), (-0.03, r - 0.005), (0, r), (0.03, r - 0.005),
+                              (0.045, r - 0.02), (0.045, r - 0.055)], 20), TYRE)
+    m.add(revolve((0, r, z), [(-0.025, r - 0.07), (-0.025, r - 0.05), (0.025, r - 0.05), (0.025, r - 0.07)], 20), METAL)
+    for k in range(16):   # laced tangentially, alternate spokes from either side of the hub
+        side, a = (1 if k % 2 else -1), math.radians(22.5 * k)
+        b = a + side * math.radians(50)
+        hub_end = (side * 0.03, r + 0.05 * math.sin(a), z + 0.05 * math.cos(a))
+        rim_end = (side * 0.012, r + (r - 0.065) * math.sin(b), z + (r - 0.065) * math.cos(b))
+        m.add(loft([(hub_end, 0.003, 0.003), (rim_end, 0.003, 0.003)], 3), 63)
+    m.add(cylinder_x((0, r, z), hub_r, 0.11, 12, chamfer=0.01), hub)
 
 
 def dream():
-    """Honda Dream II: a boxy brown underbone. Tall square leg shield with a chrome strip, a square headlight with a
-    chrome rim in a brown cowl under a black top, square amber signals on its sides; chrome spoked rims, a deep
-    brown front fender and fork covers; the long flat seat over a straight-topped rear body with black side covers
-    and a chrome badge, rising behind the seat into the tail block that holds the reference's lens."""
+    """Honda Dream after the designer's sheet: one bike with the Dream cockpit. A body-colour cowl with the square
+    headlight and amber signals, the cockpit's black rounded-rect mirrors; cream leg-shield halves round a body-colour
+    spine, a silver front rack on a body-colour fender; a dark seat on the body-colour rear body with a red stripe,
+    amber-and-red tail lamp, white plate and a silver grab rail; silver engine, muffler on the right, shocks and wire
+    wheels."""
     m = Model("TrafficDream")
-    chassis(m, tunnel_colour=BROWN)
-    spoked_rims(m)
-    front_fender(m, BROWN, 0.28, -5, 150, 0.075)
-    for x in (-0.075, 0.075):     # brown covers over the top of the fork
-        m.add(loft([((x, 0.56, 0.48), 0.034, 0.03), ((x, 0.78, 0.42), 0.036, 0.032)], 6), BROWN)
-    shield = [(0.16, 0.30), (0.42, 0.38), (0.46, 0.58), (0.46, 0.82), (0.42, 0.885), (0.26, 0.885), (0.24, 0.66),
-              (0.15, 0.44)]
-    m.add(profile(shield, lambda z, y: 0.23, 0.05), BROWN)
-    m.add(box((-0.235, 0.76, 0.455), (0.235, 0.78, 0.468)), METAL)             # chrome strip across the shield
-    m.add(box((-0.06, 0.63, 0.458), (0.06, 0.67, 0.468)), METAL)               # the badge
-    m.add(box((-0.20, 0.30, 0.43), (0.20, 0.36, 0.47), 0.01), DARK)            # the shield's lower lip
-    # the cowl: brown below, a black top where the speedometer sits, the square headlight in a chrome frame
-    cowl = [(0.26, 0.895), (0.50, 0.895), (0.53, 0.955), (0.51, 1.015), (0.30, 1.015), (0.24, 0.965)]
-    m.add(profile(cowl, lambda z, y: 0.15, 0.035), BROWN)
-    m.add(profile([(0.28, 1.01), (0.50, 1.01), (0.49, 1.04), (0.31, 1.045)], lambda z, y: 0.13, 0.01), TYRE)
-    m.add(box((-0.10, 0.91, 0.525), (0.10, 1.0, 0.545), 0.008), METAL)
-    m.add(box((-0.085, 0.92, 0.54), (0.085, 0.99, 0.552)), CREAM)
-    m.add(box((0.15, 0.935, 0.44), (0.20, 0.985, 0.50), 0.008), METAL, mirror_x=True)
-    m.add(box((0.16, 0.945, 0.495), (0.20, 0.975, 0.51)), YELLOW, mirror_x=True)
-    rear = [(-0.10, 0.50), (-0.30, 0.44), (-0.42, 0.46), (-0.80, 0.55), (-0.97, 0.60), (-0.995, 0.85), (-0.93, 0.85),
-            (-0.90, 0.70), (-0.20, 0.69), (-0.12, 0.62)]
-    m.add(profile(rear, rear_taper(0.18, 0.13), 0.035), BROWN)
-    side = [(-0.24, 0.50), (-0.50, 0.53), (-0.50, 0.665), (-0.24, 0.665)]
-    m.add(profile(side, lambda z, y: rear_taper(0.18, 0.13)(z, y) + 0.008), DARK)   # black side covers
-    m.add(profile([(-0.30, 0.58), (-0.44, 0.585), (-0.44, 0.605), (-0.30, 0.60)],
-                  lambda z, y: rear_taper(0.18, 0.13)(z, y) + 0.014), METAL)          # chrome badge on them
-    m.add(profile([(-0.52, 0.575), (-0.90, 0.63), (-0.90, 0.645), (-0.52, 0.59)],
-                  lambda z, y: rear_taper(0.18, 0.13)(z, y) + 0.004), CREAM)          # pin stripe
-    seat(m, flat=True)
-    m.add(loft([((0.165, 0.74, -0.86), 0.012, 0.012), ((0.165, 0.76, -0.55), 0.012, 0.012),
-                ((0.13, 0.70, -0.48), 0.012, 0.012)], 4), METAL, mirror_x=True)               # grab rail
+    body = BROWN
+    chamfer = lambda bm, w: bevel(bm, w, segments=1)
+    dream_wheel(m, DREAM_REAR_Z, 0.08, 63)
+    dream_wheel(m, DREAM_FRONT_Z, 0.06, METAL)
+    m.add(loft([((0.075, DREAM_R, DREAM_FRONT_Z), 0.02, 0.02), ((0.075, 0.50, 0.68), 0.022, 0.022)], 6), METAL,
+          mirror_x=True)                                                                  # fork
+    m.add(loft([((0.075, 0.47, 0.66), 0.03, 0.03), ((0.075, 0.70, 0.60), 0.03, 0.03)], 6), body, mirror_x=True)
+    m.add(box((0.095, 0.48, 0.62), (0.107, 0.535, 0.655)), ORANGE, mirror_x=True)          # the fork covers' reflectors
+    m.add(chamfer(profile(DREAM_FENDER, lambda z, y: 0.11), 0.01), body)
+    for x in (-0.045, -0.015, 0.015, 0.045):   # the front rack: its grille upright, rails out over the fender
+        m.add(box((x - 0.005, 0.645, 0.61), (x + 0.005, 0.725, 0.62)), METAL)
+    for y in (0.645, 0.72):
+        m.add(box((-0.05, y - 0.006, 0.61), (0.05, y + 0.006, 0.62)), METAL)
+    for x in (-0.045, 0.045):
+        m.add(box((x - 0.006, 0.636, 0.62), (x + 0.006, 0.648, 0.812)), METAL)
+    m.add(box((-0.05, 0.636, 0.80), (0.05, 0.648, 0.812)), METAL)
+    m.add(loft([((0, 0.562, 0.642), 0.006, 0.006), ((0, 0.634, 0.787), 0.006, 0.006)], 4), METAL)
+
+    shield_w = lambda z, y: 0.22 - 0.19 * max(0.0, y - 0.64) - 0.04 * max(0.0, 0.64 - y)   # flat on each face
+    m.add(chamfer(profile(DREAM_SHIELD, shield_w, inner=lambda z, y: 0.05), 0.012), CREAM, mirror_x=True)
+    m.add(chamfer(profile(DREAM_SHIELD_LOW, shield_w, inner=lambda z, y: 0.05), 0.012), CREAM, mirror_x=True)
+    m.add(profile(DREAM_FRAME, lambda z, y: 0.10), CREAM)
+    m.add(profile(DREAM_EMBLEM, lambda z, y: shield_w(z, y) + 0.003, inner=lambda z, y: shield_w(z, y) - 0.01), 63,
+          mirror_x=True)
+    m.add(profile(DREAM_SPINE, lambda z, y: 0.05), body)
+    m.add(profile(DREAM_SPINE_LOW, lambda z, y: 0.105), body)
+    m.add(plate([(-0.045, 0.85, 0.551), (0.045, 0.85, 0.551), (0.045, 0.775, 0.579), (-0.045, 0.775, 0.579)], 0.004),
+          METAL)                                                                          # the spine's grey cover
+
+    m.add(chamfer(profile(DREAM_COWL, lambda z, y: 0.245), 0.012), body)
+    m.add(chamfer(profile(DREAM_COWL_TOP, lambda z, y: 0.11), 0.01), body)
+    m.add(profile(DREAM_NECK, lambda z, y: 0.09), body)
+    m.add(box((-0.08, 0.90, 0.52), (0.08, 1.005, 0.558), 0.006), WHITE)                  # the square headlight
+    m.add(box((0.125, 0.935, 0.53), (0.22, 0.99, 0.54)), ORANGE, mirror_x=True)           # signals, front
+    m.add(profile(DREAM_SIGNAL_SIDE, lambda z, y: 0.249, inner=lambda z, y: 0.24), ORANGE, mirror_x=True)
+    head = rounded_rect(0.13, 0.09, 0.025)
+    for s in (1, -1):   # grips, and the cockpit's black rounded-rect mirrors (white glass toward the rider)
+        m.add(loft([((s * 0.245, BAR_Y, 0.33), 0.021, 0.021), ((s * 0.36, BAR_Y, 0.33), 0.021, 0.021)], 6,
+                   ref=(0, 1, 0)), TYRE)
+        m.add(loft([((s * 0.205, 1.0, 0.385), 0.008, 0.008), ((s * 0.215, 1.045, 0.385), 0.008, 0.008),
+                    ((s * 0.30, 1.10, 0.37), 0.008, 0.008)], 4), TYRE)
+        for scale, y0, y1, colour in ((1.0, -0.012, 0.012, TYRE), (0.86, 0.012, 0.015, WHITE)):   # back, glass
+            plane = rotate(slab_y([(s * 0.35 + x * scale, y * scale) for x, y in head], y0, y1), (0, 0, 0), "X", -90)
+            m.add(rotate(translate(plane, (0, 1.135, 0.37)), (0, 1.135, 0.37), "X", -20), colour)   # its top leans back
+
+    body_w = lambda z, y: 0.14 + 0.02 * z   # narrowing to the tail, flat
+    m.add(chamfer(profile(DREAM_BODY, body_w), 0.015), body)
+    m.add(chamfer(profile(DREAM_LOWER, lambda z, y: 0.09), 0.01), body)
+    m.add(chamfer(profile(DREAM_GUARD, lambda z, y: 0.07), 0.008), body)
+    m.add(profile([(-0.50, 0.29), (-0.47, 0.345), (-0.40, 0.355), (-0.23, 0.345), (-0.20, 0.29)], lambda z, y: 0.095),
+          63)                                                                             # the rear brake and swingarm
+    for stripe in DREAM_STRIPES:
+        m.add(profile(stripe, lambda z, y: body_w(z, y) + 0.003, inner=lambda z, y: body_w(z, y) - 0.01), 34,
+              mirror_x=True)
+    m.add(profile([(-0.765, 0.705), (-0.745, 0.705), (-0.715, 0.615), (-0.735, 0.615)], lambda z, y: 0.07), RED)
+    m.add(profile(DREAM_SIGNAL, lambda z, y: body_w(z, y) + 0.004, inner=lambda z, y: 0.07), ORANGE, mirror_x=True)
+    m.add(profile([(-0.695, 0.59), (-0.708, 0.59), (-0.748, 0.46), (-0.735, 0.46)], lambda z, y: 0.105), TYRE)
+    m.add(profile([(-0.708, 0.582), (-0.712, 0.582), (-0.752, 0.468), (-0.748, 0.468)], lambda z, y: 0.10), WHITE)
+    seat_w = lambda z, y: 0.145 + 0.04 * z
+    m.add(chamfer(profile(DREAM_SEAT, seat_w), 0.025), 17)
+    m.add(loft([(p, 0.012, 0.012) for p in ((0.14, 0.64, -0.38), (0.14, 0.68, -0.60), (0.135, 0.75, -0.685),
+                                            (0.07, 0.765, -0.70), (-0.07, 0.765, -0.70), (-0.135, 0.75, -0.685),
+                                            (-0.14, 0.68, -0.60), (-0.14, 0.64, -0.38))], 6), METAL)   # grab rail
+    m.add(loft([((0.115, 0.30, -0.41), 0.022, 0.022), ((0.115, 0.55, -0.385), 0.022, 0.022)], 6), METAL,
+          mirror_x=True)                                                                  # shocks, black tops
+    m.add(loft([((0.115, 0.55, -0.385), 0.017, 0.017), ((0.115, 0.645, -0.375), 0.017, 0.017)], 6), TYRE,
+          mirror_x=True)
+    m.add(box((-0.11, 0.14, -0.06), (0.11, 0.35, 0.25), 0.03), METAL)                      # engine
+    m.add(loft([((0.06, 0.20, 0.24), 0.018, 0.018), ((0.12, 0.18, 0.12), 0.02, 0.02), ((0.145, 0.20, 0.0), 0.022, 0.022),
+                ((0.15, 0.25, -0.34), 0.025, 0.025), ((0.15, 0.272, -0.60), 0.027, 0.027),
+                ((0.15, 0.276, -0.65), 0.018, 0.018)], 8), 50)                           # muffler, right
+    m.add(loft([((0.10, 0.255, 0.10), 0.016, 0.016), ((0.245, 0.26, 0.10), 0.016, 0.016)], 6, ref=(0, 1, 0)), TYRE,
+          mirror_x=True)                                                                  # footpegs
     return m.build()
 
 
