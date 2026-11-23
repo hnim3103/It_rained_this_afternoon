@@ -63,12 +63,13 @@ def box(lo, hi, bevel_w=0.0):
     return bevel(bm, bevel_w) if bevel_w else bm
 
 
-def profile(poly_zy, halfw, bevel_w=0.0):
+def profile(poly_zy, halfw, bevel_w=0.0, inner=None):
     """A side profile (Z, Y points, counter-clockwise seen from +X) extruded across X; halfw(z, y) gives the
-    half-width at each point, so shapes can taper."""
+    half-width at each point, so shapes can taper. With inner(z, y), it runs from x = inner to halfw instead: a side
+    panel."""
     bm = bmesh.new()
     right = [bm.verts.new((halfw(z, y), y, z)) for z, y in poly_zy]
-    left = [bm.verts.new((-halfw(z, y), y, z)) for z, y in poly_zy]
+    left = [bm.verts.new((-halfw(z, y) if inner is None else inner(z, y), y, z)) for z, y in poly_zy]
     n = len(poly_zy)
     bm.faces.new(right)
     bm.faces.new(list(reversed(left)))
@@ -393,10 +394,10 @@ def cast_rims(m, wheel_r, colour, spokes):
         m.add(cylinder_x((0, wheel_r, z), 0.045, 0.11, 8), colour)
 
 
-def front_disc(m, wheel_r):
+def front_disc(m, wheel_r, z=FRONT_Z):
     """A front disc brake and its caliper on the left, as on the Wave and the Vision."""
-    m.add(cylinder_x((-0.062, wheel_r, FRONT_Z), wheel_r * 0.55, 0.008, 10), METAL)
-    m.add(box((-0.085, wheel_r + 0.04, FRONT_Z - 0.16), (-0.05, wheel_r + 0.14, FRONT_Z - 0.09), 0.01), DARK)
+    m.add(cylinder_x((-0.062, wheel_r, z), wheel_r * 0.55, 0.008, 10), METAL)
+    m.add(box((-0.085, wheel_r + 0.04, z - 0.16), (-0.05, wheel_r + 0.14, z - 0.09), 0.01), DARK)
 
 
 def dream():
@@ -439,46 +440,137 @@ def dream():
     return m.build()
 
 
+# The Wave as the designer's sheet draws it (side, front, rear and 3/4 views with its cockpit, 2026-11-23), one bike
+# with the Wave cockpit (RawAssets/Player/build_player_bike.py): side outlines traced on the sheet's side view at
+# 175 px/m (wheel radius 0.28 m, the real Wave's 1.22 m wheelbase), placed so its grips sit in the shared riders'
+# hands; widths read off its front and rear views. (z, y) in metres, counter-clockwise seen from +X.
+WAVE_REAR_Z, WAVE_FRONT_Z = -0.422, 0.797
+WAVE_COVER = [(0.392, 0.972), (0.408, 1.0), (0.44, 1.03), (0.462, 1.04), (0.485, 1.035), (0.535, 1.003), (0.575, 0.963),
+              (0.598, 0.925), (0.601, 0.91), (0.603, 0.896), (0.585, 0.878), (0.415, 0.898), (0.398, 0.93)]
+# the headlight: a 12 mm sliver along the cover's nose, half proud of it
+WAVE_HEADLIGHT = [(0.547, 0.999), (0.58, 0.967), (0.604, 0.927), (0.607, 0.91), (0.608, 0.905), (0.596, 0.905),
+                  (0.595, 0.91), (0.592, 0.923), (0.57, 0.959), (0.539, 0.991)]
+WAVE_SIGNAL = [(0.508, 0.957), (0.549, 0.939), (0.556, 0.923), (0.541, 0.914), (0.528, 0.919), (0.506, 0.943)]
+WAVE_FRONT = [(0.418, 0.895), (0.56, 0.872), (0.622, 0.805), (0.671, 0.755), (0.702, 0.721), (0.731, 0.656),
+              (0.726, 0.651), (0.634, 0.649), (0.634, 0.462), (0.602, 0.501), (0.579, 0.485), (0.515, 0.365),
+              (0.48, 0.32), (0.45, 0.25), (0.405, 0.15), (0.391, 0.148), (0.315, 0.194), (0.302, 0.324), (0.292, 0.342),
+              (0.204, 0.429), (0.202, 0.454), (0.291, 0.514), (0.302, 0.531), (0.356, 0.566), (0.455, 0.654),
+              (0.519, 0.679), (0.534, 0.692), (0.518, 0.742), (0.459, 0.825), (0.446, 0.874)]
+WAVE_INNER = [(0.361, 0.899), (0.412, 0.899), (0.445, 0.874), (0.458, 0.825), (0.516, 0.742), (0.532, 0.692),
+              (0.455, 0.655), (0.356, 0.568), (0.302, 0.532), (0.291, 0.515), (0.229, 0.479), (0.199, 0.451),
+              (0.199, 0.505), (0.236, 0.508), (0.274, 0.532), (0.391, 0.634), (0.442, 0.695), (0.442, 0.712),
+              (0.411, 0.795)]
+WAVE_FENDER = [(0.635, 0.645), (0.70, 0.635), (0.775, 0.616), (0.865, 0.591), (0.959, 0.541), (0.991, 0.509),
+               (0.974, 0.502), (0.908, 0.542), (0.854, 0.558), (0.796, 0.564), (0.689, 0.544), (0.635, 0.515)]
+WAVE_BLADE = [(0.525, 0.43), (0.545, 0.40), (0.545, 0.25), (0.535, 0.19), (0.525, 0.185), (0.515, 0.25), (0.505, 0.36)]
+WAVE_BAND = [(-0.705, 0.801), (-0.625, 0.799), (-0.528, 0.735), (-0.484, 0.731), (-0.409, 0.709), (-0.379, 0.718),
+             (-0.336, 0.712), (-0.168, 0.666), (-0.099, 0.609), (0.011, 0.542), (0.036, 0.534), (0.081, 0.501),
+             (0.089, 0.481), (0.072, 0.469), (0.011, 0.465), (-0.068, 0.479), (-0.079, 0.491), (-0.125, 0.496),
+             (-0.166, 0.512), (-0.289, 0.519), (-0.444, 0.602), (-0.469, 0.606), (-0.609, 0.671), (-0.608, 0.679),
+             (-0.579, 0.694), (-0.579, 0.712), (-0.608, 0.741), (-0.709, 0.792)]
+WAVE_SEAT = [(-0.681, 0.852), (-0.634, 0.851), (-0.559, 0.819), (-0.529, 0.822), (-0.261, 0.794), (-0.141, 0.759),
+             (0.085, 0.754), (0.139, 0.694), (0.151, 0.659), (-0.011, 0.655), (-0.168, 0.668), (-0.336, 0.712),
+             (-0.409, 0.709), (-0.484, 0.731), (-0.528, 0.735), (-0.625, 0.799), (-0.685, 0.838)]
+WAVE_UNDER = [(-0.305, 0.701), (-0.224, 0.701), (-0.011, 0.654), (0.145, 0.654), (0.129, 0.631), (0.099, 0.545),
+              (0.134, 0.525), (0.199, 0.505), (0.202, 0.429), (0.291, 0.342), (0.305, 0.301), (0.309, 0.205),
+              (0.33, 0.17), (0.30, 0.15), (0.10, 0.145), (-0.07, 0.16), (-0.12, 0.20), (-0.125, 0.339),
+              (-0.142, 0.402), (-0.171, 0.455), (-0.222, 0.512), (-0.166, 0.511), (-0.079, 0.489), (0.011, 0.464),
+              (0.072, 0.468), (0.091, 0.489), (0.036, 0.535), (-0.099, 0.611), (-0.168, 0.668)]
+WAVE_HUGGER = [(-0.596, 0.691), (-0.609, 0.669), (-0.541, 0.641), (-0.541, 0.594), (-0.571, 0.584), (-0.725, 0.435),
+               (-0.806, 0.389), (-0.811, 0.396), (-0.802, 0.415), (-0.722, 0.489), (-0.739, 0.505), (-0.671, 0.609),
+               (-0.639, 0.624), (-0.622, 0.665), (-0.636, 0.685)]
+WAVE_LAMP = [(-0.708, 0.775), (-0.615, 0.734), (-0.588, 0.701), (-0.625, 0.684), (-0.642, 0.688), (-0.685, 0.729),
+             (-0.706, 0.759)]
+WAVE_LAMP_RED = [(-0.712, 0.777), (-0.71, 0.757), (-0.689, 0.726), (-0.646, 0.685), (-0.64, 0.691), (-0.682, 0.731),
+                 (-0.703, 0.76), (-0.704, 0.775)]   # its red middle, 4 mm proud of its rear
+# the cockpit's teardrop mirror (VISION_MIRROR in build_player_bike.py: reference px from the centre line, row), its
+# round end out and its tip in and low where the stalk meets it
+WAVE_MIRROR = [(260, 269), (290, 270.5), (330, 272), (344, 277), (354, 289), (356, 298), (352, 311), (344, 323),
+               (332, 335), (316, 343), (294, 348), (266, 351), (248, 349), (234, 343), (222, 333), (219, 321),
+               (221, 309), (228, 295), (240, 281), (250, 273)]
+
+
 def wave():
-    """Honda Wave (Alpha / RSX): a slim, sharp red underbone. An angular black handlebar cowl with a pointed nose,
-    the headlight in it and the signals in its front corners; a separate red front cowl under it; a narrow leg
-    shield; black cast wheels and a front disc; a short sporty fender; a rear body kicked up behind the seat into a
-    pointed tail holding the reference's lens, with white and black sticker stripes and a black grab rail."""
+    """Honda Wave after the designer's sheet: one bike with the Wave cockpit. A sharp body-colour front: the handlebar
+    cover with the white headlight and orange signals in its nose, the cockpit's dark dial on top; the cowl and leg
+    shield, black on the inside; a long pointed front fender. A black seat over a body-colour side panel kicked up to
+    the tail lamp; the black under-body, engine and rear hugger with the plate; silver five-spoke wheels, fork, shocks
+    and muffler; the cockpit's teardrop mirrors on black stalks."""
     m = Model("TrafficWave")
-    chassis(m)
-    cast_rims(m, 0.28, TYRE, 5)
-    front_disc(m, 0.28)
-    front_fender(m, PLASTIC_RED, 0.28, 25, 125, 0.06)
-    shield = [(0.17, 0.30), (0.40, 0.40), (0.50, 0.58), (0.49, 0.78), (0.40, 0.87), (0.27, 0.86), (0.22, 0.66),
-              (0.15, 0.44)]
-    shield_w = lambda z, y: max(0.11, 0.22 - 0.30 * (z - 0.17))
-    m.add(profile(shield, shield_w, 0.045), PLASTIC_RED)
-    # the front cowl: a pointed red mask over the top of the shield, a white stripe down each side
-    mask = [(0.36, 0.78), (0.53, 0.82), (0.56, 0.885), (0.44, 0.91), (0.30, 0.895)]
-    m.add(profile(mask, lambda z, y: 0.10 + 0.25 * max(0.0, 0.5 - z), 0.012), PLASTIC_RED)
-    m.add(profile([(0.25, 0.58), (0.47, 0.67), (0.48, 0.73), (0.24, 0.63)], lambda z, y: shield_w(z, y) + 0.006),
-          WHITE)                                                                          # sticker down the shield
-    # the handlebar cowl: angular, its nose a point, the headlight a trapezium in the nose
-    cowl = [(0.24, 0.915), (0.42, 0.905), (0.58, 0.945), (0.55, 0.995), (0.36, 1.04), (0.24, 0.995)]
-    m.add(profile(cowl, lambda z, y: max(0.04, 0.17 - 0.42 * max(0.0, z - 0.32)), 0.025), TYRE)
-    m.add(profile([(0.25, 0.975), (0.40, 1.015), (0.40, 1.03), (0.25, 0.99)], lambda z, y: 0.172), PLASTIC_RED)
-    lamp = rotate(box((-0.075, 0.94, 0.47), (0.075, 0.985, 0.54)), (0, 0.96, 0.5), "X", -18)
-    m.add(lamp, CREAM)
-    for s in (1, -1):
-        m.add(rotate(box((s * 0.105 - 0.02, 0.935, 0.43), (s * 0.105 + 0.02, 0.965, 0.48)), (s * 0.105, 0.95, 0.45),
-                     "Y", s * 40), ORANGE)
-    rear = [(-0.10, 0.50), (-0.25, 0.42), (-0.42, 0.44), (-0.56, 0.52), (-0.80, 0.60), (-0.98, 0.66), (-1.04, 0.79),
-            (-1.03, 0.87), (-0.92, 0.82), (-0.84, 0.70), (-0.20, 0.69), (-0.12, 0.62)]
-    m.add(profile(rear, rear_taper(0.18, 0.08), 0.04), PLASTIC_RED)
-    side = [(-0.20, 0.50), (-0.40, 0.46), (-0.40, 0.62), (-0.22, 0.66)]
-    m.add(profile(side, lambda z, y: rear_taper(0.18, 0.08)(z, y) + 0.006), TYRE)     # black side panel
-    for (y0, y1), colour in (((0.52, 0.58), WHITE), ((0.595, 0.62), TYRE)):          # the sticker stripes
-        stripe = [(-0.22, y0), (-0.9, y0 + 0.12), (-0.9, y1 + 0.12), (-0.22, y1)]
-        m.add(profile(stripe, lambda z, y: rear_taper(0.18, 0.08)(z, y) + 0.008), colour)
-    seat(m)
-    m.add(loft([((0.15, 0.75, -0.86), 0.012, 0.012), ((0.16, 0.77, -0.62), 0.012, 0.012),
-                ((0.14, 0.73, -0.52), 0.012, 0.012)], 4), TYRE, mirror_x=True)               # black grab rail
-    m.add(box((0.15, 0.32, -0.62), (0.215, 0.38, -0.30), 0.01), TYRE)                    # heat shield on the pipe
+    body = PLASTIC_RED
+    zs = (WAVE_REAR_Z, WAVE_FRONT_Z)
+    for z in zs:   # open wheels, as the sheet's: a hollow tyre, a thin rim, five spokes and a hub
+        m.add(revolve((0, 0.28, z), [(-0.05, 0.205), (-0.05, 0.245), (-0.036, 0.272), (0, 0.28), (0.036, 0.272),
+                                     (0.05, 0.245), (0.05, 0.205)], 20), TYRE)
+        m.add(revolve((0, 0.28, z), [(-0.03, 0.185), (-0.03, 0.207), (0.03, 0.207), (0.03, 0.185)], 20), METAL)
+        for k in range(5):
+            m.add(rotate(box((-0.022, 0.28 - 0.016, z + 0.05), (0.022, 0.28 + 0.016, z + 0.19)), (0, 0.28, z), "X",
+                         72 * k + 10), METAL)
+        m.add(cylinder_x((0, 0.28, z), 0.06, 0.11, 10), METAL)
+    for x in (-0.075, 0.075):   # fork legs up under the fender
+        m.add(loft([((x, 0.28, WAVE_FRONT_Z), 0.03, 0.03), ((x, 0.57, 0.615), 0.026, 0.026)], 6), METAL)
+
+    chamfer = lambda bm, w: bevel(bm, w, segments=1)   # the traced outlines' edges: one flat chamfer each
+
+    def shield_w(z, y):   # the front view: 0.39 m wide, narrowing to the cowl's top, the neck and the floor
+        if y >= 0.87:
+            return max(0.085, 0.152 - 2.3 * (y - 0.87))
+        if y >= 0.84:
+            return 0.17 - 0.6 * (y - 0.84)
+        if y >= 0.70:
+            return 0.197 - 0.19 * (y - 0.70)
+        return max(0.06, 0.197 - 1.2 * max(0.0, 0.32 - y))
+
+    def cover_w(z, y):    # 0.40 m wide over a narrow neck, its top rounding in, its nose narrower (the signals show)
+        w = 0.09 + 0.10 * min(1.0, max(0.0, (y - 0.90) / 0.025)) if y < 0.925 else \
+            max(0.09, 0.20 - 2.4 * max(0.0, y - 0.995)) - 0.01 * (y < 0.995)
+        return w * (1 - 0.3 * min(1.0, max(0.0, (z - 0.53) / 0.07)))
+
+    m.add(chamfer(profile(WAVE_FRONT, shield_w), 0.02), body)
+    m.add(chamfer(profile(WAVE_INNER, shield_w), 0.012), TYRE)                 # the shield's black inside
+    m.add(profile(WAVE_BLADE, lambda z, y: 0.05), TYRE)
+    m.add(chamfer(profile(WAVE_FENDER, lambda z, y: 0.10 - 0.05 * min(1.0, max(0.0, (z - 0.65) / 0.34))), 0.01), body)
+    m.add(chamfer(profile(WAVE_COVER, cover_w), 0.015), body)
+    m.add(profile(WAVE_HEADLIGHT, lambda z, y: 0.07 + 0.03 * (y - 0.905) / 0.09), WHITE)   # a trapezium from the front
+    for s in (1, -1):   # signals on the cover's front corners
+        m.add(translate(profile(WAVE_SIGNAL, lambda z, y: 0.035), (s * 0.165, 0, 0)), ORANGE)
+    m.add(plate([(-0.11, 1.006, 0.414), (0.11, 1.006, 0.414), (0.075, 1.036, 0.452), (-0.075, 1.036, 0.452)], 0.004),
+          TYRE)                                                                                   # the dial's bezel
+    m.add(plate([(-0.07, 1.012, 0.424), (0.07, 1.012, 0.424), (0.05, 1.031, 0.446), (-0.05, 1.031, 0.446)], 0.006),
+          METAL)                                                                                  # its glass
+    for s in (1, -1):   # grips from the cockpit's grey switch housings; the cockpit's teardrop mirrors on black stalks
+        m.add(loft([((s * 0.19, 0.945, 0.335), 0.021, 0.021), ((s * 0.355, 0.945, 0.335), 0.021, 0.021)], 6,
+                   ref=(0, 1, 0)), TYRE)
+        m.add(box((s * 0.19 - 0.025, 0.922, 0.31), (s * 0.19 + 0.025, 0.972, 0.40), 0.008), 69)
+        m.add(loft([((s * 0.20, 0.99, 0.44), 0.008, 0.008), ((s * 0.215, 1.035, 0.43), 0.008, 0.008),
+                    ((s * 0.295, 1.088, 0.41), 0.008, 0.008)], 4), TYRE)
+        head = [(s * (0.29 + (px - 219) * 0.13 / 137), 1.11 - (row - 310) * 0.075 / 82) for px, row in WAVE_MIRROR]
+        cx, cy = sum(x for x, _ in head) / len(head), sum(y for _, y in head) / len(head)
+        # built as a plate across y, turned to stand across z (its glass on the rider's side) and moved onto the stalk
+        m.add(translate(rotate(slab_y(head, -0.015, 0.015), (0, 0, 0), "X", -90), (0, 0, 0.41)), TYRE)
+        glass = [(cx + (x - cx) * 0.85, cy + (y - cy) * 0.8) for x, y in head]
+        m.add(translate(rotate(slab_y(glass, 0.015, 0.018), (0, 0, 0), "X", -90), (0, 0, 0.41)), WHITE)
+
+    band_w = lambda z, y: 0.185 - 0.065 * min(1.0, max(0.0, (-z - 0.50) / 0.12)) - 0.05 * max(0.0, -z - 0.62)
+    m.add(chamfer(profile(WAVE_UNDER, lambda z, y: 0.12), 0.02), TYRE)
+    core_w = lambda z, y: band_w(z, y) - 0.035   # the body-colour side panels round a black middle (the rear view)
+    m.add(chamfer(profile(WAVE_BAND, band_w, inner=core_w), 0.012), body, mirror_x=True)
+    m.add(profile(WAVE_BAND, core_w), TYRE)
+    m.add(chamfer(profile(WAVE_SEAT, lambda z, y: 0.14 - 0.05 * min(1.0, max(0.0, (-z - 0.5) / 0.18))), 0.03), 69)
+    m.add(profile(WAVE_LAMP, lambda z, y: band_w(z, y) + 0.004), ORANGE)                           # tail lamp
+    m.add(profile(WAVE_LAMP_RED, lambda z, y: 0.06), RED)
+    m.add(chamfer(profile(WAVE_HUGGER, lambda z, y: 0.07), 0.01), TYRE)
+    m.add(plate([(-0.10, 0.60, -0.687), (0.10, 0.60, -0.687), (0.10, 0.485, -0.752), (-0.10, 0.485, -0.752)], 0.006),
+          WHITE)                                                                                  # number plate
+    for x in (-0.10, 0.10):   # shocks, the spring wider; the swingarm
+        m.add(loft([((x, 0.33, -0.43), 0.018, 0.018), ((x, 0.60, -0.375), 0.018, 0.018)], 6), METAL)
+        m.add(loft([((x, 0.40, -0.415), 0.028, 0.028), ((x, 0.56, -0.383), 0.028, 0.028)], 6), METAL)
+        m.add(loft([((x * 0.85, 0.29, WAVE_REAR_Z), 0.02, 0.02), ((x * 0.85, 0.33, -0.12), 0.025, 0.025)], 5), METAL)
+    m.add(loft([((0.19, 0.32, -0.615), 0.03, 0.025), ((0.19, 0.32, -0.60), 0.048, 0.042),
+                ((0.19, 0.292, -0.48), 0.052, 0.05), ((0.185, 0.24, -0.25), 0.05, 0.05), ((0.175, 0.225, -0.15), 0.03, 0.025),
+                ((0.10, 0.19, 0.0), 0.02, 0.02), ((0.05, 0.24, 0.06), 0.02, 0.02)], 6), METAL)    # muffler, right
+    m.add(loft([((0.10, 0.305, 0.14), 0.02, 0.02), ((0.24, 0.305, 0.14), 0.024, 0.024)], 4, ref=(0, 1, 0)), TYRE,
+          mirror_x=True)                                                                          # footpegs
     return m.build()
 
 
