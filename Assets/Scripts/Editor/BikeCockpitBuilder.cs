@@ -14,9 +14,10 @@ namespace ItRained.EditorTools {
         private const string DreamDial = "Assets/Art/Materials/SpeedoDial.mat";
 
         // DIAL_N from build_player_bike.py's printout: the dial's axis; the Cub's and the Vision's faces look up at the
-        // rider (CUB_N, VISION_N).
+        // rider (CUB_N at 63 deg, VISION_N at 60 deg).
         private static readonly Vector3 NeedleAxis = new Vector3(0f, 0.9659f, -0.2588f);
-        private static readonly Vector3 CubNeedleAxis = new Vector3(0f, 0.866f, -0.5f);
+        private static readonly Vector3 CubNeedleAxis = new Vector3(0f, 0.891f, -0.454f);
+        private static readonly Vector3 VisionNeedleAxis = new Vector3(0f, 0.866f, -0.5f);
 
         // The Cub's steering head (the cockpit brief): the bars turn round an axis through it, its top leaning back 22 deg.
         private static readonly Vector3 SteeringHead = new Vector3(0f, 0.95f, 0.65f);
@@ -26,9 +27,9 @@ namespace ItRained.EditorTools {
         // and whether its bars turn (it then has a still Apron: PlayerBikeApron<models>).
         private static readonly (string name, string models, string mirrors, Vector3 pivot, Vector3 axis, float sweep, bool turns)[] Bikes = {
             ("Dream", "", "Dream", new Vector3(0f, 1.0404f, 0.5996f), NeedleAxis, 180f, false),
-            ("Cub", "Cub", "Cub", new Vector3(0f, 1.0301f, 0.5942f), CubNeedleAxis, 120f, true),
+            ("Cub", "Cub", "Cub", new Vector3(0f, 1.0303f, 0.5939f), CubNeedleAxis, 120f, true),
             ("Wave", "Wave", "", new Vector3(0f, 1.0356f, 0.6054f), NeedleAxis, 180f, false),
-            ("Vision", "Vision", "Cub", new Vector3(0f, 1.0239f, 0.5993f), CubNeedleAxis, 180f, false),
+            ("Vision", "Vision", "Cub", new Vector3(0f, 1.0239f, 0.5993f), VisionNeedleAxis, 180f, false),
         };
 
         [MenuItem("It Rained/Art/Build Bike Cockpits")]

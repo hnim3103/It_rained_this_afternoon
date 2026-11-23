@@ -92,13 +92,13 @@ magenta so a wrong UV shows at once. Point filter, no mipmaps, uncompressed, sRG
 | 46 | Taxi yellow | `E8C524` | | | |
 | 47 | Taxi green | `52C47F` | | | |
 
-The player's cockpit (swatches 48–59 and 62–63; 32–47 are kept for the streets): colours sampled from the reference
+The player's cockpit (swatches 48–59 and 62–67; 32–47 are kept for the streets): colours sampled from the reference
 images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the Vision, `reference_vision.png`
 (2026-11-23).
 
 | # | Role | Hex | # | Role | Hex |
 |---|---|---|---|---|---|
-| 48 | Cub body navy | `2A4866` | 54 | Horn button yellow | `C9A21A` |
+| 48 | Cub body navy (the traffic Cub) | `2A4866` | 54 | Horn button yellow | `C9A21A` |
 | 49 | Dial cream | `E9DFC4` | 55 | Lamp orange | `E0974F` |
 | 50 | Bezel silver | `B9BDC1` | 56 | Mirror stalk grey | `9AA1A7` |
 | 51 | Needle and odometer ink | `232323` | 57 | Rider skin | `D4AD8C` |
@@ -106,6 +106,7 @@ images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the V
 | 53 | Rubber and switch black | `1F2123` | 59 | Leg shield cream | `D8CDB0` |
 | 62 | Vision body blue | `416693` | 63 | Vision key grey | `747A7E` |
 | 64 | Dream body navy | `3D4960` | 65 | Dream switch housing grey | `606E7C` |
+| 66 | Cub cockpit navy | `324F6D` | 67 | Cub switch housing grey | `97A1AA` |
 
 The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, frames and street of the reference look.
 

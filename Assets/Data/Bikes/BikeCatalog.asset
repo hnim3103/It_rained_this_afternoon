@@ -21,7 +21,7 @@ MonoBehaviour:
   - Id: Cub
     Name: Honda Cub
     Cockpit: {fileID: 4247371594204175551, guid: 0e88711ecf2b08e4dae81fb072d6e5a5, type: 3}
-    CockpitBody: 48
+    CockpitBody: 66
     StandInBody: 28
   - Id: Wave
     Name: Honda Wave
