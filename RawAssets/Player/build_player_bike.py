@@ -1715,9 +1715,9 @@ def preview(objects, out_dir, bikes, only=None):
     for obj in objects.values():
         if obj.name.startswith("PlayerSpeedoNeedle"):
             bike = BIKES[obj.name[len("PlayerSpeedoNeedle"):]]
-            obj.rotation_mode = "AXIS_ANGLE"   # show a reading of about 40 km/h
-            sweep = bike["sweep"]
-            obj.rotation_axis_angle = (math.radians(sweep * 40 / 120 - sweep / 2), *to_blender(bike.get("axis", DIAL_N)))
+            # 0 km/h, as in the references; Blender's mirrored axes turn the other way from Unity's AngleAxis(-sweep/2)
+            obj.rotation_mode = "AXIS_ANGLE"
+            obj.rotation_axis_angle = (math.radians(bike["sweep"] / 2), *to_blender(bike.get("axis", DIAL_N)))
         elif obj.name.startswith("PlayerSpeedoFace"):
             obj.data.materials.clear()
             dial = bpy.data.materials.new("PreviewDial")
