@@ -1023,7 +1023,7 @@ def bike_front_dream():
         stalk = [top - Y * 0.004] + [at_depth(REF_W / 2 + s * px, py, top.z + (joint.z - top.z) * k / last)
                                      for k, (px, py) in enumerate(DREAM_STALK)] + [joint]
         b.tube([(p, 0.0045, 0.0045) for p in stalk], DARK, ngon(8), hint=Z)
-    front_body(b, DREAM_BODY, DREAM_BODY, 0.19, fork_colour=DARK)
+    front_body(b, CREAM, DREAM_BODY, 0.19, fork_colour=DARK)   # the cream leg shield of its traffic model's sheet
     return b.to_object("PlayerBikeFront")
 
 
