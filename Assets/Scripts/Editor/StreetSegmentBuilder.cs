@@ -64,14 +64,17 @@ namespace ItRained.EditorTools {
             "Ours/Houses/TubeHouseA", "Ours/Houses/TubeHouseB", "Ours/Houses/TubeHouseC", "Ours/Houses/TubeHouseD",
             "Ours/Houses/TubeHouseE", "Ours/Houses/TubeHouseF", "Ours/Houses/TubeHouseG", "Ours/Houses/TubeHouseH",
         };
+        // A 4 m board on a 4 m house, its ends 32 mm in from the house's side planes: two parallel faces hold their order
+        // while 2 z p / (near 2^24) stays under their gap, 31.2 mm for the rider's 0.15 m near plane 200 m down the road.
+        private const float FullWidthSign = 1f - 2f * 0.032f / 4f;
         // Houses E–H carry no board of their own: their sign hangs on brackets (build_tube_houses.py). (sign, mount, scale)
         private static readonly Dictionary<string, (string Sign, Vector3 Mount, float Scale)> HouseSigns =
             new Dictionary<string, (string, Vector3, float)> {
-                { "Ours/Houses/TubeHouseE", ("Ours/Street/Signs/SignPhoHaNoi", new Vector3(0f, 3.10f, 0.18f), 0.995f) },   // 4 m board, 4 m house: ends 1 cm in, off its side planes
+                { "Ours/Houses/TubeHouseE", ("Ours/Street/Signs/SignPhoHaNoi", new Vector3(0f, 3.10f, 0.18f), FullWidthSign) },
                 { "Ours/Houses/TubeHouseF", ("Ours/Street/Signs/SignNhaThuoc", new Vector3(0f, 3.19f, 0.18f), 1f) },
                 { "Ours/Houses/TubeHouseG", ("Ours/Street/Signs/SignTapHoa", new Vector3(0f, 3.00f, 0.18f), 0.85f) },
                 { "Ours/Houses/TubeHouseH", ("Ours/Street/Signs/SignTiemVang", new Vector3(0f, 3.05f, 0.18f), 1f) },
-                { "Ours/Houses/EateryFrontA", ("Ours/Street/Signs/SignComTam", new Vector3(0f, 2.90f, 0.18f), 0.995f) },   // build_eatery_street.py; as E
+                { "Ours/Houses/EateryFrontA", ("Ours/Street/Signs/SignComTam", new Vector3(0f, 2.90f, 0.18f), FullWidthSign) },   // build_eatery_street.py
                 // Over the painted boards and sign bands of the level streets' houses (RawAssets/Houses/build_*_street.py,
                 // build_office_blocks.py): the board's back on their face, its bottom on their bottom edge.
                 { "Ours/Houses/OfficeBlockA", ("Ours/Street/Signs/SignNhaThuocAnTam", new Vector3(0f, 3.52f, 0.34f), 0.9f) },
