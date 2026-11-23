@@ -43,13 +43,13 @@ MonoBehaviour:
     - 0
     - 1.5
     - 4
-    - 9
+    - 6
     _coatEmbarrassmentRates:
     - 3
     - 0.4
     - 0
     - 0
-    _speedFactor: 0.04
+    _speedFactor: 0.03
   _raincoat:
     _putOnTime: 4
     _takeOffTime: 2

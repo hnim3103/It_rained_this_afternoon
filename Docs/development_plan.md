@@ -176,7 +176,7 @@ asset, which makes tuning fast — runtime code never writes to them.
 
 | Asset (type) | Path | Holds (defaults) |
 |---|---|---|
-| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 9, +4 % per m/s (a worn raincoat blocks all of it); embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s, storm icon blinks at 2 Hz during a warning |
+| `GameTuning` | `Data/Tuning/GameTuning.asset` | **Bike:** acceleration 3, braking 8, coasting 1 m/s²; lane top speeds 7 / 11 / 16 m/s; slowing into a slower lane 6 m/s²; steering 60°/s up to 20°, straightening at 90°/s, lane width 3 m; road edges −0.35 / 2.35; stop speed 0.5 m/s; crash speed × 0.15, 1 s without control, 1 s immunity. **Status:** wetness per second 0 / 1.5 / 4 / 6, +3 % per m/s (2026-11-23: was 9 and 4 %, which soaked a rider who met an unwarned downpour at speed before they could get the coat on) (a worn raincoat blocks all of it); embarrassment under the coat 3 / 0.4 / 0 / 0. **Raincoat:** 4 s on, 2 s off. **Stars:** time share 20 %, stat share 50 %. **Session:** countdown 3 s, timer turns red under 15 s, storm icon blinks at 2 Hz during a warning |
 | `LevelConfig` × 7 | `Data/Levels/Level01–07.asset` | Number, title, intro line, distance, time limit, wet and embarrassment limits; **weather** (clear and rain spell lengths, warning time, false-alarm chance, drizzle : rain : downpour mix, intensity-change chance, cloud linger, fixed seed); **traffic** (density in vehicles/s, share from behind, ahead and behind speed ranges, cut-in interval and chance, motorbike : car : bus mix); lighting preset; tutorial on or off |
 | `TrafficTuning` | `Data/Traffic/TrafficTuning.asset` | Spawn 120 m ahead and 40 m behind; 8 m clear around a spawn; following gap 6 m; a random lane change 25 % every 2–4 s and densities 1.0 / 1.3 / 1.3 / 2.6 / 1.8 / 2.0 / 2.3 vehicles/s for levels 1–7 (2026-11-23: 15 % every 2–5 s and 0.8 / 1 / 1 / 2 / 1.4 / 1.5 / 1.8 left the mirrors little to do); horn within 8 m when closing faster than 3 m/s, at most every 4 s; curb riders (bare lane-0 motorbikes) pull over with chance 0.3 within 80 m when rain starts, braking and pulling away at 3 m/s², stand 0.2 lane toward the curb and stop 5–8 s; pool warm-up per vehicle type |
 | `VehicleType` × 3 | `Data/Traffic/Motorbike, Car, Bus.asset` | Prefab, length 2 / 4.5 / 10 m, width 0.3 / 0.6 / 0.8 lane, horn sound |
@@ -221,7 +221,7 @@ flowchart TD
     D --> K[Keep riding]
     P --> P1["It rains: dry, paid with about 6.5 s"]
     P --> P2["False alarm: time lost, then +3 embarrassment per second while coated"]
-    K --> K1["It rains: wet, up to 14.8 per second in a downpour at 16 m/s"]
+    K --> K1["It rains: wet, up to 8.9 per second in a downpour at 16 m/s"]
     K --> K2["False alarm: the bet paid off"]
     S["Rain stops while coated (no warning)"] --> T["Trap: +3 embarrassment per second until the coat is off"]
 ```
