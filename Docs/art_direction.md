@@ -151,6 +151,7 @@ night palette's lit windows) are on for Sunset, Dusk and Night. The presets live
 | Layers | Everything off the road on `Decoration`. The mirror camera renders it too (decided 2026-11-06: the street must show in the mirror), with shadows and post-processing off to keep the second pass cheap |
 | Folders | Sources `RawAssets/<Group>/*.blend` (Git LFS); exports `Assets/Art/Models/<Group>/`; prefabs `Assets/Prefabs/<Group>/`; bought or downloaded packs `Assets/ThirdParty/<Pack>/` until copied in |
 | Names | `PascalCase` noun, variant last: `TubeHouse4mTall`, `AwningTarpOrange`, `StoolPlastic` |
+| Faces | No two faces of different colours in one plane: they flicker (z-fighting). Every builder runs `RawAssets/coplanar.py` before triangulating, which cuts the doubled area out of the larger face (a 0.5 mm rim stays under the smaller one's edge). Details placed flush on another surface, or ending flush on a house's side, sit 1 cm off it instead when that saves the cut |
 
 ## 7. Asset list
 

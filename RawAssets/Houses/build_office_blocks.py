@@ -166,7 +166,8 @@ def far_office(name, width, floors, wall, tint):
     for n in range(floors):
         h.strip("x", -hw + 0.4, hw - 0.4, 0.06, gh + n * fh, 0.5, WHITE)
     for c in range(1, int(width / 2)):
-        h.strip("y", gh, top - 0.5, -hw + 0.4 + (width - 0.8) * c / int(width / 2), 0.06, 0.1, METAL)
+        # 1 cm behind the floor bands: crossing them in one plane, the two would fight for the pixels
+        h.strip("y", gh, top - 0.5, -hw + 0.4 + (width - 0.8) * c / int(width / 2), 0.05, 0.1, METAL)
     h.strip("x", -hw, hw, 0.08, top + 0.1, 0.5, WHITE)                           # parapet
     return h
 

@@ -19,6 +19,8 @@ import bmesh
 import bpy
 import numpy
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Houses")
@@ -154,6 +156,7 @@ class Mesh:
         hidden = [f for f in bm.faces if (f.normal.y > 0.99 and -0.05 <= f.calc_center_median().y <= 0.06)
                   or (f.normal.z < -0.99 and abs(f.calc_center_median().z) < 0.001)]
         bmesh.ops.delete(bm, geom=hidden, context="FACES_ONLY")
+        coplanar.resolve(bm, self.col, 2, unseen=lambda f: f.normal.y > 0.99)   # backs: into the house
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for face in bm.faces:

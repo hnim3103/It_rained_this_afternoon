@@ -21,6 +21,8 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Characters")
@@ -160,6 +162,7 @@ class Model:
 
     def build(self):
         bm = self.bm
+        coplanar.resolve(bm, self.col, 1)
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         if self.plain_uv:   # the sign: UVs 0..1 across its face, u increasing to the viewer's right (Unity -X)

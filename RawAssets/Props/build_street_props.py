@@ -20,6 +20,8 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Props")
@@ -330,6 +332,7 @@ class Piece:
         lay = bm.faces.layers.int[COL]
         unpainted = [f for f in bm.faces if f[lay] == 0]
         assert not unpainted, f"{self.name}: {len(unpainted)} faces without a colour"
+        coplanar.resolve(bm, lay, 1)
         bmesh.ops.transform(bm, matrix=TO_BLENDER, verts=bm.verts)
         bmesh.ops.reverse_faces(bm, faces=bm.faces)   # to_blender() mirrors: keep normals outward
         uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -352,7 +355,7 @@ def awning(name, tarp):
     the brace arms push it up, a little sag between them; hemmed valance at the front, three brace arms to the wall
     and no poles, as in the menu reference."""
     p = Piece(name, view=(1.1, 0.35, 1.6))
-    width, depth, back_y, front_y = 4.0, 1.9, 3.5, 2.3
+    width, depth, back_y, front_y = 3.99, 1.9, 3.5, 2.3   # 1 cm under 4: on a 4 m house its ends miss the side planes
 
     def surface(u, v, below=0.0):
         x = -width / 2 + width * u

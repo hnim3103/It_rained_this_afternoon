@@ -20,6 +20,8 @@ import bmesh
 import bpy
 import numpy
 from mathutils import Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Houses")
@@ -335,7 +337,10 @@ class Far:
                      (-hw * 0.25, top + height + pediment), (-hw * 0.25, top + height + pediment * 0.5),
                      (-hw * 0.45, top + height + pediment * 0.5), (-hw * 0.45, top + height)]
         prof += [(-hw, top + height)]
-        self.prism(prof, "z", -0.05, 0.16, self.wall, caps=(False, True), drop=(UP, DOWN))
+        # no pediment: ends left out, the side walls (raised to top + height by every caller) cover them in one plane;
+        # a pediment's steps face sideways too, so it keeps them (its house's sides are the wall colour: no fight)
+        ends = () if pediment else ((1, 0, 0), (-1, 0, 0))
+        self.prism(prof, "z", -0.05, 0.16, self.wall, caps=(False, True), drop=(UP, DOWN) + ends)
         self.cslab(-hw - 0.06, hw + 0.06, top + height, top + height + 0.1, -0.1, 0.24, self.trim, c=0.04)
         if pediment:
             self.box((-hw * 0.25 - 0.05, top + height + pediment, -0.1),
@@ -355,8 +360,9 @@ class Far:
         self.quad_z(xl, xr, 0.0, 0.12, 0.05, TILE)
         self.box((xl - 0.1, 0, 0.05), (xr + 0.1, 0.06, 0.35), CURB, "ft")
 
-    def shutter(self, x0, x1, y, h=0.32, closed=0.0, front=0.16):
+    def shutter(self, x0, x1, y, h=0.32, closed=0.0, front=0.17):
         """Roll-up shutter box over an opening, with the ribbed curtain let down by closed metres."""
+        # front 1 cm proud of the 0.16 pilaster faces: flush with them, the two would fight for the pixels
         self.cslab(x0 - 0.05, x1 + 0.05, y, y + h, -0.12, front, METAL, c=0.05)
         if closed:
             prof, yy, step = [], y, 0.28
@@ -402,6 +408,7 @@ class Far:
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0005)
         bm.normal_update()
+        coplanar.resolve(bm, self.col, 2, unseen=lambda f: f.normal.y > 0.99)   # backs: into the house
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for face in bm.faces:
@@ -708,8 +715,8 @@ def house_g():
     for k in range(5):                                                      # folding gate, half drawn across
         h.quad_z(xl + 0.05 + k * 0.3 - 0.018, xl + 0.05 + k * 0.3 + 0.018, 0.12, ot - 0.05, 0.03,
                  METAL if k % 2 else STAIN)
-    for y in (0.15, ot - 0.1):
-        h.box((xl, y - 0.03, -0.03), (xl + 1.3, y + 0.03, 0.03), METAL, "f")
+    for y in (0.15, ot - 0.1):                                              # rails 1 cm in front of the slats
+        h.box((xl, y - 0.03, -0.03), (xl + 1.3, y + 0.03, 0.04), METAL, "f")
     h.shutter(xl, xr, ot, h=0.26)
     h.sign_mount("SignTapHoa", ot + 0.3, 0.85)
     f = gh                                                                  # 1: light rail, pots behind it

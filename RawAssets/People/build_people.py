@@ -18,6 +18,8 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "People")
@@ -193,6 +195,7 @@ class Model:
 
     def build(self):
         bm = self.bm
+        coplanar.resolve(bm, self.col, 1)
         bmesh.ops.triangulate(bm, faces=bm.faces, quad_method="BEAUTY", ngon_method="EAR_CLIP")
         for v in bm.verts:
             v.co = to_blender(v.co * self.scale)

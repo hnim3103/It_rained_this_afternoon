@@ -19,6 +19,8 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Destinations")
@@ -318,6 +320,8 @@ class Mesh:
         # cull faces nobody sees: bottoms on the ground
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.99 and abs(f.calc_center_median().z) < 0.001],
                          context="FACES_ONLY")
+        # backs over 4 m behind the facade face away from every camera: the street's and the set's own
+        coplanar.resolve(bm, self.col, 2, unseen=lambda f: f.normal.y > 0.99 and f.calc_center_median().y > 4.0)
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="EAR_CLIP")
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for face in bm.faces:
@@ -713,12 +717,12 @@ def garden_cafe():
     hw = CAFE_W / 2
     zh = -4.5                                  # front of the old house
     # --- garden floor: brick paving, a stone path from the gate to the door
-    m.box((-hw, 0, zh), (hw, 0.06, -0.3), TILE)
+    m.box((-hw + 0.2, 0, zh), (hw - 0.2, 0.06, -0.3), TILE)   # between the side walls, not flush with their faces
     for k, (px, pz) in enumerate(((0.05, -0.75), (-0.15, -1.45), (0.12, -2.15), (-0.1, -2.85), (0.0, -3.9))):
         m.cylinder("y", 0.06, 0.09, px, pz, 0.3 if k < 4 else 0.42, 6, CURB)
     # --- front wall: plinth, plaster, a band of breeze blocks (gạch bông gió) open to the garden, coping
     for xa, xb in ((-hw, -1.5), (1.5, hw)):
-        m.box((xa, 0, -0.33), (xb, 0.18, 0.03), STAIN, 0.02)
+        m.box((max(xa, -hw + 0.005), 0, -0.33), (min(xb, hw - 0.005), 0.18, 0.03), STAIN, 0.02)   # ends off the side walls' plane
         m.box((xa, 0.18, -0.3), (xb, 0.48, 0.0), YELLOW)
         m.box((xa, 0.48, -0.3), (xb, 0.53, 0.0), CREAM)
         m.box((xa, 0.83, -0.3), (xb, 0.88, 0.0), CREAM)
@@ -731,7 +735,7 @@ def garden_cafe():
             cx = xa + (k + 0.5) * pitch
             for zz, nz in ((-0.14, 1), (-0.16, -1)):
                 m.quad([(cx, 0.56, zz), (cx + 0.13, 0.68, zz), (cx, 0.8, zz), (cx - 0.13, 0.68, zz)], CREAM, (0, 0, nz))
-        m.box((xa - 0.03, 0.88, -0.36), (xb + 0.03, 0.98, 0.06), CREAM, 0.03)
+        m.box((xa - 0.03, 0.88, -0.36), (xb + 0.03, 0.98, 0.05), CREAM, 0.03)   # 1 cm behind the gate pillar fronts
     # side walls back to the house, higher, with coping
     for s in (-1, 1):
         x0, x1 = (-hw, -hw + 0.2) if s < 0 else (hw - 0.2, hw)
@@ -742,7 +746,7 @@ def garden_cafe():
     # --- gate: pillars, pergola beams and slats, climbing bougainvillea, open wooden leaves, hanging sign
     for s in (-1, 1):
         c = s * 1.69
-        m.box((c - 0.19, 0, -0.42), (c + 0.19, 0.25, 0.08), STAIN, 0.02)
+        m.box((c - 0.2, 0, -0.42), (c + 0.2, 0.25, 0.08), STAIN, 0.02)   # sides off the wall ends at x = +-1.5
         m.box((c - 0.17, 0.25, -0.4), (c + 0.17, 2.55, 0.06), YELLOW, 0.03)
         m.box((c - 0.22, 2.0, -0.44), (c + 0.22, 2.1, 0.1), CREAM)                     # band
         m.box((c - 0.08, 1.55, 0.06), (c + 0.08, 1.85, 0.18), SIGN_YELLOW)              # wall lamp
@@ -798,7 +802,7 @@ def garden_cafe():
              CREAM, [SIGN_YELLOW, SIGN_YELLOW, SIGN_YELLOW], depth=0.08)
     for x0, x1 in ((-3.4, -2.0), (2.0, 3.4)):
         m.frame(x0, x1, 0.85, 2.6, zh - 0.02, WOOD, mullions=1, transom=2.15)
-        m.box((x0 - 0.1, 0.78, zh - 0.05), (x1 + 0.1, 0.85, zh + 0.18), TILE, 0.02)          # sill
+        m.box((x0 - 0.1, 0.78, zh - 0.05), (x1 + 0.1, 0.84, zh + 0.18), TILE, 0.02)          # sill, 1 cm under the opening
         m.louvres(x0 - 0.72, x0 - 0.02, 0.85, 2.6, zh, WOOD, BLACK, leaves=1)                 # shutters folded open
         m.louvres(x1 + 0.02, x1 + 0.72, 0.85, 2.6, zh, WOOD, BLACK, leaves=1)
         m.box((x0 - 0.1, 2.6, zh), (x1 + 0.1, 2.72, zh + 0.12), TILE)
