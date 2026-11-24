@@ -104,13 +104,14 @@ def a_frame():
         b = box((-W / 2, 0, -th / 2), (W / 2, Ls, th / 2), DARK, bevel_all=0.007)
         inset(b, face_facing(b, (0, 0, side)), 0.045, -0.006, DARK, YELLOW)
         zf = side * (th / 2 - 0.006)
-        b2 = new_bm()
-        for lo, hi, c in (((-0.2, 0.64, zf), (0.2, 0.76, zf + side * 0.004), RED2),
-                          ((-0.18, 0.46, zf), (0.12, 0.49, zf + side * 0.003), DARK),
-                          ((-0.18, 0.34, zf), (0.16, 0.37, zf + side * 0.003), DARK)):
-            z0, z1 = sorted((lo[2], hi[2]))
-            merge(b2, box((lo[0], lo[1], z0), (hi[0], hi[1], z1), c))
-        merge(b, b2)
+        # Header and text lines painted flat on the panel (one plane: coplanar.resolve cuts them in); raised 3-4 mm they
+        # needed 7.7 mm of depth to stay apart from the panel at the farthest a camera sees them.
+        for x0, y0, x1, y1, c in ((-0.2, 0.64, 0.2, 0.76, RED2), (-0.18, 0.46, 0.12, 0.49, DARK),
+                                  (-0.18, 0.34, 0.16, 0.37, DARK)):
+            q = new_bm()
+            vs = [q.verts.new((x, y, zf)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            q.faces.new(vs if side > 0 else vs[::-1])   # counter-clockwise seen from the side it faces
+            merge(b, paint(q, c))
         m = Matrix.Translation((0, 0, side * foot)) @ Matrix.Rotation(-side * theta, 4, "X")
         p.add(_moved(b, m))
     top_y = Ls * math.cos(theta)

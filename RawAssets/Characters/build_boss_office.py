@@ -131,6 +131,14 @@ def lerp(a, b, f):
     return tuple(x + (y - x) * f for x, y in zip(a, b))
 
 
+def open_to(bm, normal):
+    """bm without its faces turned toward normal: a box's back against a zero-thickness wall, 2 mm behind the wall's
+    outside face and seen through it from the street (it needed up to 30 mm of depth to stay behind it)."""
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.dot(Vector(normal)) > 0.99], context="FACES_ONLY")
+    return bm
+
+
 def quad(pts, normal):
     """One flat face (Unity points) turned to face `normal`: interior walls, floors and ceilings seen from inside."""
     bm = bmesh.new()
@@ -489,18 +497,18 @@ def lobby(m):
     m.add(rotate(box((-0.01, 3.02, zf - 0.058), (0.01, 3.1, zf - 0.053)), (0, 3.02, 0), "Z", 60), BLACK)  # ~ 2 pm
     # Framed company certificate on the right wall by the door, a calendar on the left.
     cx, cz = w - 0.002, -0.75
-    m.add(box((cx - 0.04, 1.45, cz - 0.32), (cx, 1.9, cz + 0.32)), GOLD)
-    m.add(box((cx - 0.045, 1.49, cz - 0.28), (cx - 0.04, 1.86, cz + 0.28)), CREAM)
-    m.add(box((cx - 0.05, 1.77, cz - 0.18), (cx - 0.045, 1.81, cz + 0.18)), BLUE)          # title line
+    m.add(open_to(box((cx - 0.04, 1.45, cz - 0.32), (cx, 1.9, cz + 0.32)), (1, 0, 0)), GOLD)
+    m.add(open_to(box((cx - 0.045, 1.49, cz - 0.28), (cx - 0.04, 1.86, cz + 0.28)), (1, 0, 0)), CREAM)
+    m.add(open_to(box((cx - 0.05, 1.77, cz - 0.18), (cx - 0.045, 1.81, cz + 0.18)), (1, 0, 0)), BLUE)   # title line
     for y in (1.62, 1.67, 1.72):
-        m.add(box((cx - 0.05, y, cz - 0.2), (cx - 0.045, y + 0.015, cz + 0.2)), BLUE_GREY)
+        m.add(open_to(box((cx - 0.05, y, cz - 0.2), (cx - 0.045, y + 0.015, cz + 0.2)), (1, 0, 0)), BLUE_GREY)
     m.add(loft([((cx - 0.045, 1.56, cz + 0.16), 0.045, 0.045), ((cx - 0.052, 1.56, cz + 0.16), 0.045, 0.045)], 8,
                ref=(0, 1, 0)), RED)                                                            # red seal
     lx = -w + 0.002
-    m.add(box((lx, 1.28, -1.02), (lx + 0.015, 2.05, -0.48)), BROWN)                      # tear-off calendar board
-    m.add(box((lx + 0.015, 1.35, -0.95), (lx + 0.035, 1.95, -0.55)), WHITE)
-    m.add(box((lx + 0.035, 1.8, -0.93), (lx + 0.04, 1.93, -0.57)), RED)
-    m.add(box((lx + 0.035, 1.45, -0.85), (lx + 0.04, 1.7, -0.65)), RED)                       # the big date
+    m.add(open_to(box((lx, 1.28, -1.02), (lx + 0.015, 2.05, -0.48)), (-1, 0, 0)), BROWN)  # tear-off calendar board
+    m.add(open_to(box((lx + 0.015, 1.35, -0.95), (lx + 0.035, 1.95, -0.55)), (-1, 0, 0)), WHITE)
+    m.add(open_to(box((lx + 0.035, 1.8, -0.93), (lx + 0.04, 1.93, -0.57)), (-1, 0, 0)), RED)
+    m.add(open_to(box((lx + 0.035, 1.45, -0.85), (lx + 0.04, 1.7, -0.65)), (-1, 0, 0)), RED)   # the big date
     # Umbrella stand by the left jamb with two umbrellas, and a yellow wet-floor sign on the tiles.
     ux, uz = -1.95, -0.65
     m.add(loft([((ux, 0, uz), 0.13, 0.13), ((ux, 0.5, uz), 0.14, 0.14)], 8, phase=math.pi / 8), METAL)

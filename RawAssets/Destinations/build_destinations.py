@@ -721,7 +721,7 @@ def garden_cafe():
     for k, (px, pz) in enumerate(((0.05, -0.75), (-0.15, -1.45), (0.12, -2.15), (-0.1, -2.85), (0.0, -3.9))):
         m.cylinder("y", 0.06, 0.09, px, pz, 0.3 if k < 4 else 0.42, 6, CURB)
     # --- front wall: plinth, plaster, a band of breeze blocks (gạch bông gió) open to the garden, coping
-    for xa, xb in ((-hw, -1.5), (1.5, hw)):
+    for xa, xb in ((-hw, -1.52), (1.52, hw)):   # inner ends in the gate pillars' sides (1.69 - 0.17): one plane, cut in
         m.box((max(xa, -hw + 0.005), 0, -0.33), (min(xb, hw - 0.005), 0.18, 0.03), STAIN, 0.02)   # ends off the side walls' plane
         m.box((xa, 0.18, -0.3), (xb, 0.48, 0.0), YELLOW)
         m.box((xa, 0.48, -0.3), (xb, 0.53, 0.0), CREAM)
@@ -735,7 +735,8 @@ def garden_cafe():
             cx = xa + (k + 0.5) * pitch
             for zz, nz in ((-0.14, 1), (-0.16, -1)):
                 m.quad([(cx, 0.56, zz), (cx + 0.13, 0.68, zz), (cx, 0.8, zz), (cx - 0.13, 0.68, zz)], CREAM, (0, 0, nz))
-        m.box((xa - 0.03, 0.88, -0.36), (xb + 0.03, 0.98, 0.05), CREAM, 0.03)   # 1 cm behind the gate pillar fronts
+        # coping: 1 cm behind the gate pillar fronts, 5 cm out of their sides (3 cm needs 30.5 mm of depth from 164 m)
+        m.box((min(xa - 0.03, 1.47), 0.88, -0.36), (max(xb + 0.03, -1.47), 0.98, 0.05), CREAM, 0.03)
     # side walls back to the house, higher, with coping
     for s in (-1, 1):
         x0, x1 = (-hw, -hw + 0.2) if s < 0 else (hw - 0.2, hw)
@@ -746,7 +747,7 @@ def garden_cafe():
     # --- gate: pillars, pergola beams and slats, climbing bougainvillea, open wooden leaves, hanging sign
     for s in (-1, 1):
         c = s * 1.69
-        m.box((c - 0.2, 0, -0.42), (c + 0.2, 0.25, 0.08), STAIN, 0.02)   # sides off the wall ends at x = +-1.5
+        m.box((c - 0.2, 0, -0.42), (c + 0.2, 0.25, 0.08), STAIN, 0.02)   # the plinth's ends inside it
         m.box((c - 0.17, 0.25, -0.4), (c + 0.17, 2.55, 0.06), YELLOW, 0.03)
         m.box((c - 0.22, 2.0, -0.44), (c + 0.22, 2.1, 0.1), CREAM)                     # band
         m.box((c - 0.08, 1.55, 0.06), (c + 0.08, 1.85, 0.18), SIGN_YELLOW)              # wall lamp
@@ -910,7 +911,7 @@ def plastic_stool(m, x, z, colour, y=0.0, h=0.3):
     """Low Vietnamese plastic stool: a splayed square skirt with a hand hole on each side and a lipped seat."""
     m.add(loft([((x, y, z), 0.25, 0.25), ((x, y + h - 0.03, z), 0.2, 0.2)], 4, phase=math.pi / 4, caps=False), colour)
     m.add(loft([((x, y + h - 0.03, z), 0.215, 0.215), ((x, y + h, z), 0.215, 0.215)], 4, phase=math.pi / 4), colour)
-    half = lambda yy: (0.25 - 0.05 * (yy - y) / (h - 0.03)) * math.cos(math.pi / 4) + 0.003
+    half = lambda yy: (0.25 - 0.05 * (yy - y) / (h - 0.03)) * math.cos(math.pi / 4)   # in the skirt's plane: cut in
     y0, y1 = y + 0.06, y + h - 0.1
     for k in range(4):
         r = Matrix.Rotation(k * math.pi / 2, 3, "Y")
@@ -934,8 +935,9 @@ def beer_crate(m, x, y, z, colour, caps=False):
     m.box((x - 0.215, y + 0.24, z - 0.155), (x + 0.215, y + 0.28, z + 0.155), colour)            # rim
     m.quad([(x - 0.08, y + 0.17, z + 0.152), (x + 0.08, y + 0.17, z + 0.152), (x + 0.08, y + 0.22, z + 0.152),
             (x - 0.08, y + 0.22, z + 0.152)], DARK, (0, 0, 1))                                   # hand hole
-    if caps:
-        m.box((x - 0.2, y + 0.24, z - 0.14), (x + 0.2, y + 0.275, z + 0.14), SIGN_GREEN)         # bottle shoulders
+    if caps:   # bottle shoulders inside the rim: in the rim's top plane (a box under it only z-fought through it)
+        m.quad([(x - 0.2, y + 0.28, z - 0.14), (x + 0.2, y + 0.28, z - 0.14), (x + 0.2, y + 0.28, z + 0.14),
+                (x - 0.2, y + 0.28, z + 0.14)], SIGN_GREEN, (0, 1, 0))
         flat_cap_grid(m, x - 0.2, x + 0.2, z - 0.14, z + 0.14, y + 0.33, 6, 4, SIGN_YELLOW, 0.035)
 
 
