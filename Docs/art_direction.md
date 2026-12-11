@@ -151,6 +151,7 @@ night palette's lit windows) are on for Sunset, Dusk and Night. The presets live
 | Layers | Everything off the road on `Decoration`. The mirror camera renders it too (decided 2026-11-06: the street must show in the mirror), with shadows and post-processing off to keep the second pass cheap |
 | Folders | Sources `RawAssets/<Group>/*.blend` (Git LFS); exports `Assets/Art/Models/<Group>/`; prefabs `Assets/Prefabs/<Group>/`; bought or downloaded packs `Assets/ThirdParty/<Pack>/` until copied in |
 | Names | `PascalCase` noun, variant last: `TubeHouse4mTall`, `AwningTarpOrange`, `StoolPlastic` |
+| Faces | No two faces of different colours in one plane: they flicker (z-fighting). Every builder runs `RawAssets/coplanar.py` before triangulating: it cuts the doubled area out of the larger face along the smaller one's edges and welds the seam (shared vertices, no T-junctions), skipping only faces no camera sees (its header lists the camera heights and the 0.5 m facade gap they come from). Two parallel faces a gap δ apart hold their order at depth z, the plane p from the eye, while δ ≥ 2 z p / (near · 2²⁴) (WebGL's 24-bit depth); with the rider's 0.15 m near plane that is 31.8 mm head-on 200 m down the road. A detail that would stand closer than its own case needs goes in the plane and is cut; one on another model (a sign ending at a house's side) keeps the computed gap (`StreetSegmentBuilder.FullWidthSign`) |
 
 ## 7. Asset list
 

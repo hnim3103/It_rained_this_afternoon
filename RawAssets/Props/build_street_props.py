@@ -20,6 +20,8 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coplanar   # noqa: E402  (RawAssets/coplanar.py: doubled faces cut out before triangulating)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FBX_DIR = os.path.join(ROOT, "Assets", "Art", "Models", "Props")
@@ -330,6 +332,7 @@ class Piece:
         lay = bm.faces.layers.int[COL]
         unpainted = [f for f in bm.faces if f[lay] == 0]
         assert not unpainted, f"{self.name}: {len(unpainted)} faces without a colour"
+        coplanar.resolve(bm, lay, 1, coplanar.eye(0.15))   # every piece stands on the sidewalk
         bmesh.ops.transform(bm, matrix=TO_BLENDER, verts=bm.verts)
         bmesh.ops.reverse_faces(bm, faces=bm.faces)   # to_blender() mirrors: keep normals outward
         uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -352,7 +355,9 @@ def awning(name, tarp):
     the brace arms push it up, a little sag between them; hemmed valance at the front, three brace arms to the wall
     and no poles, as in the menu reference."""
     p = Piece(name, view=(1.1, 0.35, 1.6))
-    width, depth, back_y, front_y = 4.0, 1.9, 3.5, 2.3
+    # 14 mm in from a 4 m house's sides: 24-bit depth needs 13.3 mm between its ends and the side planes at the
+    # farthest a camera sees them (art_direction.md, Faces)
+    width, depth, back_y, front_y = 4.0 - 2 * 0.014, 1.9, 3.5, 2.3
 
     def surface(u, v, below=0.0):
         x = -width / 2 + width * u
@@ -372,7 +377,11 @@ def awning(name, tarp):
         return Vector((top.x, top.y - 0.01 - drop * v, depth + 0.012 - back))
 
     p.add(sheet(lambda u, v: flap(u, v), lambda u, v: flap(u, v, 0.02), 16, 1, tarp))
-    p.add(tube([flap(i / 16, 1.0) - Vector((0, 0, 0.01)) for i in range(17)], 0.022, 5, OFF_WHITE))   # rolled hem
+    # Rolled hem, its caps 1.5 mm in from the flap's ends: depth needs 0.7 mm there, and the cap tilts with the lean
+    # (at most 0.09 over the width) by up to 0.5 mm across its 22 mm radius.
+    hem_in = 0.0015 / width
+    p.add(tube([flap(min(max(i / 16, hem_in), 1 - hem_in), 1.0) - Vector((0, 0, 0.01)) for i in range(17)], 0.022, 5,
+               OFF_WHITE))
     # Frame: wall batten, brace arms.
     p.add(box((-width / 2 - 0.05, back_y - 0.06, 0), (width / 2 + 0.05, back_y + 0.04, 0.06), DARK,
               bevel_axis=(1, 0, 0), bevel_off=0.015))

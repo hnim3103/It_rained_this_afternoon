@@ -5358,7 +5358,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.05
+  near clip plane: 0.15
   far clip plane: 300
   field of view: 60
   orthographic: 0
@@ -5399,3 +5399,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ItRained::ItRained.Cameras.FirstPersonCamera
   _tuning: {fileID: 11400000, guid: 9578d0ba0a79c164baf6dbe7f2a88ea6, type: 2}
+  _cockpitMount: {fileID: 0}
