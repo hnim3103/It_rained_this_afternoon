@@ -266,7 +266,7 @@ Hai cổng quyết định có đi tiếp hay không: sau prototype, người ch
 | 7 màn, 3 làn, 3 loại xe | Chế độ chơi vô tận, bảng xếp hạng |
 | Điều khiển bàn phím | Điều khiển cảm ứng cho mobile web |
 | Một đoạn phố dùng lại, đổi giờ trong ngày | Thêm thành phố khác (Hà Nội, Đà Nẵng) |
-| Lưu sao và màn đã mở | Trang phục, màu áo mưa, xe khác nhau |
+| Lưu sao và màn đã mở | Trang phục, màu áo mưa (chọn xe và màu xe đã làm, xem development_plan.md §0) |
 
 ### Rủi ro
 
@@ -279,8 +279,8 @@ Hai cổng quyết định có đi tiếp hay không: sau prototype, người ch
 
 ### Câu hỏi mở
 
-- [ ] Chốt tên game chính thức.
-- [ ] Bối cảnh cụ thể là Sài Gòn (đã chốt).
-- [ ] Độ ướt chỉ tăng, không khô dần khi trời tạnh (đã chốt).
-- [ ] Không cho dừng trú mưa dưới gầm cầu: map không có gầm cầu (đã chốt).
-- [ ] Phát hành trên trang riêng, không dùng itch.io hay Facebook Instant Games (đã chốt).
+- [x] Chốt tên game chính thức: It rained this afternoon (đã chốt).
+- [x] Bối cảnh cụ thể là Sài Gòn (đã chốt).
+- [x] Độ ướt chỉ tăng, không khô dần khi trời tạnh (đã chốt).
+- [x] Không cho dừng trú mưa dưới gầm cầu: map không có gầm cầu (đã chốt).
+- [x] Phát hành trên trang riêng, không dùng itch.io hay Facebook Instant Games (đã chốt).

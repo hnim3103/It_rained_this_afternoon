@@ -45,12 +45,17 @@ namespace ItRained.Tests {
             yield return new WaitForSeconds(1.5f);
             Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Intro), "fists held over from the menu start nothing");
 
-            // Let go, then grip for a second: one intro line at a time, like Enter, then the ride.
-            yield return WaitUntil(() => {
-                bool letGo = Mathf.Repeat(PlayModeSetUp.Clock, 1.6f) < 0.3f;
+            // Let go, then grip for a second: one intro line at a time, like Enter, then the ride. The grip is held on real
+            // time (CameraRideInput ticks on unscaled time), which a fast headless run outpaces tenfold on the frame clock,
+            // so this cycle and its timeout follow the real clock.
+            float start = Time.realtimeSinceStartup;
+            while (_game.Flow.State == SessionState.Intro) {
+                float now = Time.realtimeSinceStartup - start;
+                Assert.That(now, Is.LessThan(Timeout), "timed out waiting for the level to start");
+                bool letGo = Mathf.Repeat(now, 1.6f) < 0.3f;
                 TestHands.Both(_tracker.Frame, letGo ? TestHands.Open : TestHands.Fist, letGo ? TestHands.Open : TestHands.Fist);
-                return _game.Flow.State != SessionState.Intro;
-            }, "the level to start");
+                yield return null;
+            }
             Assert.That(_game.Flow.State, Is.EqualTo(SessionState.Countdown));
         }
 
