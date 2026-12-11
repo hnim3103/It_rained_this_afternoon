@@ -45,6 +45,7 @@ namespace ItRained.Core {
 
         [SerializeField, Tooltip("HUD bar label")] private string _wetLabel = "Ướt";
         [SerializeField, Tooltip("HUD bar label")] private string _embarrassmentLabel = "Quê";
+        [SerializeField, Tooltip("HUD top left during the ride; {0} = the level's number")] private string _levelNumber = "Màn {0}";
 
         public string Soaked => _soaked;
         public string Embarrassed => _embarrassed;
@@ -73,6 +74,7 @@ namespace ItRained.Core {
         public string BackToSpeedHintHands => _backToSpeedHintHands;
         public string WetLabel => _wetLabel;
         public string EmbarrassmentLabel => _embarrassmentLabel;
+        public string LevelNumber => _levelNumber;
 
         public string ForOutcome(RunOutcome outcome) {
             switch (outcome) {

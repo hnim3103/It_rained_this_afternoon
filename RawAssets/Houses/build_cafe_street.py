@@ -16,7 +16,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_tube_houses as kit                                    # noqa: E402
-from build_tube_houses import (BLACK, CREAM, DEPTH, GLASS, METAL, MINT, PINK, RED, ROOF_TILE, SIGN_GREEN,   # noqa: E402
+from build_tube_houses import (BLACK, CREAM, DEPTH, GLASS, METAL, PINK, RED, ROOF_TILE, SIGN_GREEN, TILE, YELLOW,   # noqa: E402
                                SIGN_YELLOW, STAIN, STOOL, WHITE, WOOD, House, Mesh)
 
 DUSK = 27               # "Dusk orange"
@@ -40,8 +40,8 @@ def cafe_front(h, gh, sign, counter=WOOD):
 
 
 def cafe_a():
-    """4 m, ground + 2, pink: a coffee shop, a rail balcony with a pot, a louvred window, a plain parapet."""
-    h = House("CafeHouseA", 4.0, PINK, CREAM, WOOD, BLACK)
+    """4 m, ground + 2, yellow: a coffee shop, a rail balcony with a pot, a louvred window, a plain parapet."""
+    h = House("CafeHouseA", 4.0, YELLOW, CREAM, WOOD, BLACK)
     gh, fh = 3.6, 3.2
     top = gh + 2 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)
@@ -59,8 +59,8 @@ def cafe_a():
 
 
 def cafe_b():
-    """5 m, ground + 2, cream with mint trim: a tea shop, two arched windows, a balcony, a tiled roof over the front."""
-    h = House("CafeHouseB", 5.0, CREAM, MINT, WOOD, BLACK)
+    """5 m, ground + 2, cream with beige trim: a tea shop, two arched windows, a balcony, a tiled roof over the front."""
+    h = House("CafeHouseB", 5.0, CREAM, TILE, WOOD, BLACK)
     gh, fh = 3.7, 3.2
     top = gh + 2 * fh
     h.box((-h.hw, gh, -DEPTH), (h.hw, top, -0.05), h.side)

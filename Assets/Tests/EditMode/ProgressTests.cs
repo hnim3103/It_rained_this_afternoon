@@ -94,6 +94,16 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void Muting_SilencesTheGame_AndUnmutingBringsTheVolumeBack() {
+            _progress.Volume = 0.6f;
+            Assert.That(_progress.Loudness, Is.EqualTo(0.6f));
+            _progress.Muted = true;
+            Assert.That(new Progress(_store).Loudness, Is.EqualTo(0f), "remembered for the next visit");
+            _progress.Muted = false;
+            Assert.That(_progress.Loudness, Is.EqualTo(0.6f));
+        }
+
+        [Test]
         public void LowQuality_DefaultsToOff_AndIsRemembered() {
             Assert.That(_progress.LowQuality, Is.False);
             _progress.LowQuality = true;

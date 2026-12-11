@@ -18,23 +18,25 @@ namespace ItRained.Tests {
         [Test]
         public void Defaults_MatchThePlan() {
             Assert.That(_camera.EyeHeight, Is.EqualTo(1.42f));   // seated upright on a scooter, level with the other riders (2026-11-06)
-            Assert.That(_camera.RestFov, Is.EqualTo(70f));   // wider since 2026-11-12: room round the mirrors
-            Assert.That(_camera.FastFov, Is.EqualTo(82f));
+            Assert.That(_camera.RestFov, Is.EqualTo(60f));   // the designer's cockpit brief (2026-11-22): 55-65 deg
+            Assert.That(_camera.FastFov, Is.EqualTo(70f));
+            Assert.That(_camera.Pitch, Is.EqualTo(15f));     // the dial in the lower middle third
+            Assert.That(_camera.HandlebarTurn, Is.EqualTo(12f));
             Assert.That(_camera.MaxRoll, Is.EqualTo(8f));
             Assert.That(_camera.Smoothing, Is.EqualTo(0.15f));
             Assert.That(_camera.ThrottleTwist, Is.EqualTo(25f));
         }
 
         [Test]
-        public void Fov_Is70AtRest_And82AtTheOuterLaneMax() {
-            Assert.That(CameraFeel.Fov(0f, MaxSpeed, _camera), Is.EqualTo(70f).Within(1e-4f));
-            Assert.That(CameraFeel.Fov(MaxSpeed, MaxSpeed, _camera), Is.EqualTo(82f).Within(1e-4f));
-            Assert.That(CameraFeel.Fov(20f, MaxSpeed, _camera), Is.EqualTo(82f).Within(1e-4f), "clamped above the max");
+        public void Fov_Is60AtRest_And70AtTheOuterLaneMax() {
+            Assert.That(CameraFeel.Fov(0f, MaxSpeed, _camera), Is.EqualTo(60f).Within(1e-4f));
+            Assert.That(CameraFeel.Fov(MaxSpeed, MaxSpeed, _camera), Is.EqualTo(70f).Within(1e-4f));
+            Assert.That(CameraFeel.Fov(20f, MaxSpeed, _camera), Is.EqualTo(70f).Within(1e-4f), "clamped above the max");
         }
 
         [Test]
         public void Fov_GrowsWithSpeed() {
-            Assert.That(CameraFeel.Fov(8f, MaxSpeed, _camera), Is.EqualTo(76f).Within(1e-4f));
+            Assert.That(CameraFeel.Fov(8f, MaxSpeed, _camera), Is.EqualTo(65f).Within(1e-4f));
         }
 
         // Heading + is outward (toward lane 2, the rider's left); a positive roll tilts the view left, into that turn.

@@ -21,6 +21,7 @@ comes only from shading (shine on the road, darker values, rain streaks).
   `Street/build_street_kit.py` (road, power pole, wire bundle), `Houses/build_tube_houses.py` (four tube houses),
   `Props/build_street_props.py` (awnings, stools, table, food cart, parked Dream, pots),
   `Traffic/build_traffic_bikes.py` (Dream, Wave, Vision, Cub, riders with and without the poncho),
+  `Traffic/build_traffic_cars.py` (rainbow and pink taxis, blue and white cars, bus),
   `Player/build_player_bike.py` (first-person Dream and Cub fronts, mirrors, speedometer, hands),
   `Sky/build_clouds.py` (six clouds). They author in Unity coordinates through `to_blender()` (measured: Unity =
   Blender (−x, z, −y)), export without materials and give every face the UV of one palette swatch.
@@ -41,6 +42,10 @@ comes only from shading (shine on the road, darker values, rain streaks).
 | What the player reads | The lane ahead and the curb (right), the sky colour, the mirrors, the hands and raincoat sleeves |
 
 ## 3. Visual system
+
+**The reference images win (designer, 2026-11-22).** `Docs/references/reference_hud.jpg` (the ride) and
+`Docs/references/reference_menu.jpg` (the menu street) are the style target. Where this section disagrees with them,
+follow the images; compare every new model or street side by side with them, zoomed in.
 
 - **Shape language.** Boxes and slabs with chamfer-free hard edges; a building is 4 m wide (or 3–6 m for variety),
   3 to 5 floors, with a strong horizontal rhythm: shop sign, awning, balconies, window hoods.
@@ -82,6 +87,38 @@ magenta so a wrong UV shows at once. Point filter, no mipmaps, uncompressed, sRG
 | 13 | Tarp orange | `E07A2F` | 29 | Raincoat blue | `2F80D1` |
 | 14 | Plastic stool red | `C8312A` | 30 | Raincoat yellow | `F5C518` |
 | 15 | Wood brown | `7A5233` | 31 | Skin | `C98E6B` |
+| 44 | Taxi hood blue | `40A0D6` | 60 | Taxi nose brick | `B0502F` |
+| 45 | Taxi pink | `E94288` | 61 | Car glass | `2F4A5B` |
+| 46 | Taxi yellow | `E8C524` | | | |
+| 47 | Taxi green | `52C47F` | | | |
+
+The player's cockpit (swatches 48–59 and 62–67; 32–47 are kept for the streets): colours sampled from the reference
+images `Docs/references/reference_hud.jpg` (designer, 2026-11-22) and, for the Vision, `reference_vision.png`
+(2026-11-23).
+
+| # | Role | Hex | # | Role | Hex |
+|---|---|---|---|---|---|
+| 48 | Cub body navy (the traffic Cub) | `2A4866` | 54 | Horn button yellow | `C9A21A` |
+| 49 | Dial cream | `E9DFC4` | 55 | Lamp orange | `E0974F` |
+| 50 | Bezel silver | `B9BDC1` | 56 | Mirror stalk grey | `9AA1A7` |
+| 51 | Needle and odometer ink | `232323` | 57 | Rider skin | `D4AD8C` |
+| 52 | Switch housing grey | `8C959D` | 58 | Rider raincoat blue | `3D78B8` |
+| 53 | Rubber and switch black | `1F2123` | 59 | Leg shield cream | `D8CDB0` |
+| 62 | Vision body blue (brightened for the light) | `446A99` | 63 | Vision key grey | `747A7E` |
+| 64 | Dream body navy | `3D4960` | 65 | Dream switch housing grey | `606E7C` |
+| 66 | Cub cockpit navy | `324F6D` | 67 | Cub switch housing grey | `97A1AA` |
+| 68 | Wave body blue (brightened for the light) | `435F89` | 69 | Wave lamp switch grey | `3B3C40` |
+
+The reference street's muted set (designer, 2026-11-22), rows 4–5: walls, frames and street of the reference look.
+
+| # | Role | Hex | # | Role | Hex |
+|---|---|---|---|---|---|
+| 32 | Wall sand | `D2BE98` | 38 | Frame dark | `3F3C3A` |
+| 33 | Wall ochre | `C99A45` | 39 | Sidewalk light grey | `C4BFB6` |
+| 34 | Wall brick | `9E4F3C` | 40 | Kerb dark grey | `85827B` |
+| 35 | Wall warm grey / concrete pole | `9E978C` | 41 | Tree trunk | `3A2B1F` |
+| 36 | Frame sage | `7C8F68` | 42 | Soil / shop shade | `3E2F25` |
+| 37 | Awning brown | `5E4330` | 43 | House glass grey navy | `465462` |
 
 The sky swatches set the camera background and fog colours; `WeatherLook` blends clear → overcast → storm with the
 darkness value it already computes. Vehicles reuse sign colours (red, blue, green, yellow) and the window dark.
@@ -108,10 +145,7 @@ night palette's lit windows) are on for Sunset, Dusk and Night. The presets live
 
 | | |
 |---|---|
-| Triangles | ≤ 150 k visible; one 50 m street segment ≤ 25 k; a house ≤ 600; a vehicle ≤ 400 (bus 800); hands and bike ≤ 3 k |
-| Draw calls | ≤ 150 SRP batches; the street shares one material (`Palette.mat`) |
-| Textures | `Palette.png` only for props; UI atlas ≤ 1024 × 1024; nothing else above 512 |
-| Rain | ≤ 3,000 particles (Low quality: half) |
+| Performance | No fixed triangle, draw-call or texture caps (designer, 2026-11-22: the look of the reference images comes first). Measure the frame rate in the Web build and optimise where it actually drops, toward the GDD's FPS target |
 | Scale and axes | 1 unit = 1 m, Y up; FBX exported at scale 1 with "apply transform", no embedded materials |
 | Pivots | Houses: bottom centre of the facade, facade facing +Z (rotate −90° on Y for the right-hand side of the street). Vehicles: centre of the footprint at road level. Props: base centre |
 | Layers | Everything off the road on `Decoration`. The mirror camera renders it too (decided 2026-11-06: the street must show in the mirror), with shadows and post-processing off to keep the second pass cheap |
@@ -132,8 +166,8 @@ recorded). Status: planned / greybox / final.
 | Street | Road, curb, median, grass, lane lines | 1 kit | made | ours | modelled |
 | Props | Tarp awnings ×2, plastic stools ×2, low table, food cart, parked Dream, pots ×2 | 9 | made | ours | modelled |
 | People | Sheltering pedestrian (one idle pose, two colourways) | 2 | made or CC0 | — | planned |
-| Traffic | Dream, Wave, Vision, Cub; rider plain, poncho blue, poncho yellow | 7 | made | ours | modelled, not in the traffic yet |
-| Traffic | Car, bus | 2 | bought: SimplePoly City | Asset Store EULA | planned |
+| Traffic | Dream, Wave, Vision, Cub; rider plain, poncho blue, poncho yellow | 7 | made | ours | in the traffic |
+| Traffic | Rainbow taxi, pink taxi, blue car, white car, bus | 5 | made | ours | in the traffic |
 | Player | Dream and Cub fronts, mirrors and glass, speedometer face and needle, throttle, hands bare / poncho blue / yellow | 1 kit | made | ours | modelled, not in the scene yet |
 | Sky | Clouds: puffs ×2, banks ×2, storm towers ×2 | 6 | made | ours | in the scene |
 | UI | Wet and embarrassment icons, star, raincoat bar | 4 | made (vector) | ours | planned |

@@ -13,17 +13,20 @@ Assets/Art/Models/Houses/<Name>.fbx for the houses and Assets/Art/Models/Props/<
 centre).
 """
 import os
+import random
 import sys
 
+import bmesh
 import bpy
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_tube_houses as kit                                    # noqa: E402
 from build_tube_houses import (BLACK, CREAM, CURB, DEPTH, GLASS, LEAF, LEAF_DARK, METAL, MINT, PINK, RED,   # noqa: E402
                                ROOF_TILE, SIGN_BLUE, STAIN, TILE, WHITE, WOOD, YELLOW, House, Mesh)
 
+KERB, TRUNK, SOIL = 40, 41, 42
 PROPS_DIR = os.path.join(kit.ROOT, "Assets", "Art", "Models", "Props")
-HOUSE_TRIS, FAR_TRIS, PROP_TRIS = 600, 120, 200      # Docs/art_direction.md §6: a house <= 600
 WALL = 1.7       # the front wall's height
 
 
@@ -111,13 +114,13 @@ def villa_a():
 
 
 def villa_b():
-    """5 m, mint, a flat roof with a water tank, a sliding steel gate."""
-    return villa("VillaB", 5.0, MINT, CREAM, 3.0, "flat", "sliding", (-0.4, 1.6), WHITE, -1.4)
+    """5 m, yellow, a flat roof with a water tank, a sliding steel gate."""
+    return villa("VillaB", 5.0, YELLOW, CREAM, 3.0, "flat", "sliding", (-0.4, 1.6), WHITE, -1.4)
 
 
 def villa_c():
-    """7 m, pink, a tiled roof, a wide folding gate, a hedge along the wall."""
-    h = villa("VillaC", 7.0, PINK, WHITE, 3.6, "tile", "folding", (-2.4, 0.2), CREAM, 2.2)
+    """7 m, cream, a tiled roof, a wide folding gate, a hedge along the wall."""
+    h = villa("VillaC", 7.0, CREAM, WHITE, 3.6, "tile", "folding", (-2.4, 0.2), CREAM, 2.2)
     h.box((0.5, WALL + 0.08, -0.6), (1.1, WALL + 0.55, -0.25), LEAF_DARK)                    # hedge behind the wall
     return h
 
@@ -140,18 +143,35 @@ def far_low_house(name, width, wall):
 
 
 def street_tree():
-    """A 5 m tamarind-like street tree: a slim trunk and three lobes of canopy, light enough to line a street."""
+    """The reference frame's street tree (measured on reference_hud.jpg, 10 m out, 2026-11-22): a dark trunk 0.27 m thick,
+    nearly straight up to 3.9 m where one branch forks off, under an irregular crown of big faceted lobes in two greens
+    from 4.3 m up, 4.4 m across, in a raised square planter 1.8 m wide with a light concrete rim. Pivot: the base, at the
+    sidewalk's level."""
+    from build_colonial_street import limb
     m = Mesh("StreetTree")
-    m.cylinder("y", 0.0, 3.0, 0.0, 0.0, 0.14, 6, WOOD)
-    m.box((-0.45, 0.0, -0.45), (0.45, 0.12, 0.45), CURB)                                      # its square of earth
-    for x, y, z, r, c in ((0.0, 4.0, 0.0, 1.4, LEAF), (-0.9, 3.5, 0.4, 1.0, LEAF_DARK), (0.8, 3.6, -0.5, 1.0, LEAF),
-                          (0.2, 4.8, -0.2, 0.9, LEAF_DARK)):
-        m.blob((x, y, z), r, (1.0, 0.75, 1.0), c)
+    m.soft_box((-0.9, 0.0, -0.9), (0.9, 0.2, 0.9), KERB, 0.025)                              # the planter's rim
+    m.box((-0.78, 0.0, -0.78), (0.78, 0.21, 0.78), SOIL)
+    bend, fork, top = (-0.06, 2.0, 0.02), (0.05, 3.9, 0.0), (0.15, 4.9, -0.05)                 # the trunk bows a little
+    limb(m, (0.0, 0.0, 0.0), bend, 0.14, 0.12, 7, TRUNK)
+    limb(m, bend, fork, 0.12, 0.1, 7, TRUNK)
+    limb(m, fork, top, 0.1, 0.07, 6, TRUNK)
+    limb(m, fork, (0.95, 4.75, -0.2), 0.07, 0.045, 6, TRUNK)                                   # the one side branch
+    limb(m, (0.08, 4.3, 0.0), (-0.75, 5.0, 0.35), 0.06, 0.04, 6, TRUNK)
+    rnd = random.Random(7)
+    for x, y, z, r, c in ((0.1, 6.0, 0.0, 1.3, LEAF), (-1.15, 5.4, 0.3, 1.0, LEAF_DARK), (1.25, 5.5, -0.4, 1.1, LEAF),
+                          (0.3, 5.2, 1.15, 0.95, LEAF_DARK), (-0.4, 5.3, -1.15, 0.95, LEAF), (1.0, 6.5, 0.7, 0.85, LEAF),
+                          (-0.85, 6.7, -0.3, 0.9, LEAF_DARK), (0.2, 7.3, -0.2, 0.85, LEAF)):
+        scale = Matrix.Diagonal((rnd.uniform(0.9, 1.15), rnd.uniform(0.9, 1.15), rnd.uniform(0.75, 0.9), 1.0))
+        res = bmesh.ops.create_icosphere(m.bm, subdivisions=1, radius=r,
+                                         matrix=Matrix.Translation(Vector(kit.to_blender((x, y, z)))) @ scale)
+        for v in res["verts"]:                                                                 # lumpy, not a ball
+            v.co += Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))) * r * 0.12
+        m._tag({f for v in res["verts"] for f in v.link_faces}, c)
     return m
 
 
 BUILDINGS = [villa_a, villa_b, villa_c,
-             lambda: far_low_house("FarLowHouseA", 6.0, CREAM), lambda: far_low_house("FarLowHouseB", 7.0, PINK)]
+             lambda: far_low_house("FarLowHouseA", 6.0, CREAM), lambda: far_low_house("FarLowHouseB", 7.0, YELLOW)]
 PROPS = [street_tree]
 
 
@@ -164,8 +184,6 @@ def main():
         for make in group:
             obj = make().build()
             tris = len(obj.data.polygons)
-            limit = PROP_TRIS if group is PROPS else FAR_TRIS if obj.name.startswith("Far") else HOUSE_TRIS
-            assert tris <= limit, f"{obj.name}: {tris} tris, over {limit}"
             assert all(uv.uv.x > 0.001 for uv in obj.data.uv_layers["UVMap"].data), "face left at UV 0,0"
             kit.export(obj)
             objs.append(obj)

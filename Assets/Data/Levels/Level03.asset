@@ -28,7 +28,7 @@ MonoBehaviour:
   _timeLimit: 90
   _wetLimit: 70
   _embarrassmentLimit: 25
-  _trafficDensity: 1
+  _trafficDensity: 1.3
   _weather:
     _clearTime:
       _min: 15

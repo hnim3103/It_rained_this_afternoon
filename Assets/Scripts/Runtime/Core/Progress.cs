@@ -12,6 +12,7 @@ namespace ItRained.Core {
         private const string BikeKey = "bike";
         private const string BikeColourKey = "bike.colour";
         private const string VolumeKey = "settings.volume";
+        private const string MutedKey = "settings.muted";
         private const string LowQualityKey = "settings.lowQuality";
         private const string CameraKey = "settings.camera";   // -1 not chosen yet, 0 keyboard, 1 camera
         private const string CameraGuideKey = "guide.camera";
@@ -50,6 +51,15 @@ namespace ItRained.Core {
             get => _readable ? Mathf.Clamp01(_store.GetFloat(VolumeKey, 1f)) : 1f;
             set => Write(() => _store.SetFloat(VolumeKey, Mathf.Clamp01(value)));
         }
+
+        /// <summary>The menu's speaker button: silent while true, Volume kept for when it is pressed again.</summary>
+        public bool Muted {
+            get => _readable && _store.GetInt(MutedKey, 0) == 1;
+            set => Write(() => _store.SetInt(MutedKey, value ? 1 : 0));
+        }
+
+        /// <summary>What the AudioListener plays at.</summary>
+        public float Loudness => Muted ? 0f : Volume;
 
         public bool LowQuality {
             get => _readable && _store.GetInt(LowQualityKey, 0) == 1;

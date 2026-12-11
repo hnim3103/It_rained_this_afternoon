@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: CameraTuning
   m_EditorClassIdentifier: ItRained::ItRained.Cameras.CameraTuning
   _eyeHeight: 1.42
-  _restFov: 70
-  _fastFov: 82
+  _restFov: 60
+  _fastFov: 70
   _maxRoll: 8
+  _pitch: 15
+  _handlebarTurn: 12
   _smoothing: 0.15
   _throttleTwist: 25
   _throttleTwistTime: 0.08

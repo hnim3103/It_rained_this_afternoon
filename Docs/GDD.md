@@ -241,7 +241,7 @@ Mũi tên chỉ hướng dữ liệu: PlayerStatus nhận cường độ mưa v�
 
 | Ràng buộc | Cách xử lý |
 | --- | --- |
-| Hiệu năng trình duyệt | URP, tắt shadow mềm, giới hạn 2.000–3.000 hạt mưa, object pool cho xe |
+| Hiệu năng trình duyệt | URP, object pool cho xe; không đặt giới hạn cứng (số tam giác, hạt mưa, shadow): đo FPS trên bản Web rồi tối ưu chỗ thật sự tụt (2026-11-22) |
 | Gương chiếu hậu tốn thêm một camera | RenderTexture 320×160, culling mask bỏ bớt layer trang trí |
 | Font tiếng Việt | Font asset TextMeshPro tạo riêng với dải Unicode có dấu (Be Vietnam Pro hoặc Roboto) |
 | Dung lượng tải | Mục tiêu dưới 30 MB; nén Brotli hoặc Gzip kèm Decompression Fallback |

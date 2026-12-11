@@ -33,6 +33,16 @@ namespace ItRained.EditorTools {
         private static readonly Color SkyClear = new Color32(0x8E, 0xC9, 0xEE, 0xFF);        // palette 24
         private static readonly Color NightNavy = new Color32(0x1E, 0x2A, 0x44, 0xFF);       // palette 28
         private static readonly Color RaincoatYellow = new Color32(0xF5, 0xC5, 0x18, 0xFF);  // palette 30
+        private static readonly Color RaincoatBlue = new Color32(0x2F, 0x80, 0xD1, 0xFF);    // palette 29
+        // The reference HUD (designer, 2026-11-22): navy panels, a blue wet bar, an orange-red embarrassment bar.
+        private static readonly Color PanelNavy = new Color32(0x1E, 0x2A, 0x44, 0xE6);       // palette 28 at 90 %
+        private static readonly Color BarBack = new Color32(0x16, 0x20, 0x36, 0xE6);
+        private static readonly Color WetFill = new Color32(0x3B, 0x8E, 0xDB, 0xFF);
+        private static readonly Color ShameFill = new Color32(0xE5, 0x64, 0x3A, 0xFF);
+        private static readonly Color CoatBlue = new Color32(0x6F, 0xB2, 0xEC, 0xFF);
+        private static readonly Color FaceOrange = new Color32(0xF2, 0x9A, 0x3A, 0xFF);
+        private const float HudScale = 0.8f;   // designer, 2026-11-22: the reference's sizes, a little smaller
+        private const int RoundBorder = 40;   // px of the rounded sprite's corners, kept when it is sliced
 
         [MenuItem("It Rained/UI/Build HUD")]
         public static void Build() {
@@ -53,8 +63,13 @@ namespace ItRained.EditorTools {
                 Icon("WeatherRain", p => Rain(p, 3, 0.18f)),
                 Icon("WeatherDownpour", p => Rain(p, 4, 0.26f)),
             };
-            Sprite storm = Icon("Storm", Bolt);
+            Sprite storm = Icon("Storm", Warning);
             Sprite coat = Icon("Raincoat", Poncho);
+            Sprite rounded = Icon("Rounded", p => Rounded(p, 0.32f), RoundBorder);
+            Sprite circle = Icon("Circle", p => Disc(p, 0.5f, 0.5f, 0.5f) ? Color.white : Color.clear);
+            Sprite drop = Icon("Drop", Drop);
+            Sprite face = Icon("Face", Face);
+            Sprite flag = Icon("Flag", Flag);
 
             var game = Object.FindAnyObjectByType<GameManager>();
             var gameSo = new SerializedObject(game);
@@ -68,28 +83,75 @@ namespace ItRained.EditorTools {
             Clear(hud.transform, bars.transform);
             GameObjectUtility.RemoveMonoBehavioursWithMissingScript(hud);   // the deleted DebugHud
 
-            // Bottom left: the meters (moved from the top), a red mark at each limit (a full bar is the limit), the coat icon.
-            Place((RectTransform)bars.transform, new Vector2(0f, 0f), new Vector2(32f, 32f), new Vector2(420f, 84f));
-            foreach (string meter in new[] { "Wet", "Embarrassment" }) {
-                RectTransform limit = Blocks.Box(bars.transform.Find($"{meter}/Back"), "Limit", SignRed, new Vector2(1f, 0f), Vector2.one);
-                limit.offsetMin = new Vector2(-2f, -6f);
-                limit.offsetMax = new Vector2(2f, 6f);
-            }
-            GameObject coatIcon = Image(bars.transform.Find("Embarrassment"), "CoatIcon", coat, new Vector2(0f, 1f), new Vector2(428f, 0f),
-                new Vector2(36f, 36f)).gameObject;
-            // Bottom centre, above the speedometer and between the mirrors (the 21:9 view brings them closest).
-            Place((RectTransform)hint.transform, new Vector2(0.5f, 0.4f), Vector2.zero, new Vector2(600f, 96f));
+            // The reference HUD (designer, 2026-11-22). Bottom left: two pill bars, an icon and the label inside, the share in
+            // percent at the end (no limit mark, designer); a navy tile with the raincoat when it is worn.
+            Place((RectTransform)bars.transform, new Vector2(0f, 0f), new Vector2(50f, 50f), new Vector2(470f, 166f));
+            Meter(bars.transform.Find("Wet"), 0f, drop, rounded, bold);
+            Meter(bars.transform.Find("Embarrassment"), -98f, face, rounded, bold);
+            var barsSo = new SerializedObject(bars);
+            barsSo.FindProperty("_wetColor").colorValue = WetFill;
+            barsSo.FindProperty("_embarrassmentColor").colorValue = ShameFill;
+            barsSo.ApplyModifiedPropertiesWithoutUndo();
+            UnityEngine.UI.Image coatTile = Image(bars.transform.Find("Embarrassment"), "CoatIcon", rounded, new Vector2(0f, 1f),
+                new Vector2(382f, 0f), new Vector2(68f, 68f));
+            Rounded(coatTile, PanelNavy);
+            Image(coatTile.transform, "Coat", coat, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 46f)).color = CoatBlue;
+            GameObject coatIcon = coatTile.gameObject;
 
-            // The ride's numbers: level and time top left, weather top right (clear of the PerfOverlay), metres bottom right.
+            // Bottom centre: a navy pill hugging the hint, its key in a yellow cap.
+            var hintRt = (RectTransform)hint.transform;
+            Place(hintRt, new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(450f, 90f));
+            Rounded(hint.GetComponent<UnityEngine.UI.Image>(), PanelNavy).sprite = rounded;
+            var hintRow = Ensure<UnityEngine.UI.HorizontalLayoutGroup>(hint.gameObject);
+            hintRow.padding = new RectOffset(30, 22, 16, 16);
+            hintRow.spacing = 14f;
+            hintRow.childAlignment = TextAnchor.MiddleCenter;
+            hintRow.childControlWidth = hintRow.childControlHeight = true;
+            hintRow.childForceExpandWidth = hintRow.childForceExpandHeight = false;
+            var hintFit = Ensure<UnityEngine.UI.ContentSizeFitter>(hint.gameObject);
+            hintFit.horizontalFit = hintFit.verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            var line = hint.transform.Find("Line").GetComponent<TMP_Text>();
+            line.font = bold;
+            line.fontSharedMaterial = bold.material;
+            line.fontSize = 32f;
+            line.color = Color.white;
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            UnityEngine.UI.Image cap = Image(hint.transform, "KeyCap", rounded, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(52f, 52f));
+            Rounded(cap, SignYellow).pixelsPerUnitMultiplier = 4f;   // a key cap's small corners, as in the reference
+            var capSize = cap.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            capSize.preferredWidth = capSize.preferredHeight = 52f;
+            TMP_Text key = Text(cap.transform, "Key", bold, 30f, NightNavy, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(52f, 52f), bold.material);
+            cap.gameObject.SetActive(false);
+            var hintSo = new SerializedObject(hint);
+            hintSo.FindProperty("_keyCap").objectReferenceValue = cap.gameObject;
+            hintSo.FindProperty("_key").objectReferenceValue = key;
+            hintSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Top left: "Màn 3" over the time in a navy tile; top right: the weather icon, the storm warning at its lower
+            // right; bottom right: the metres left and a flag.
             RectTransform ride = Blocks.Stretch(hud.transform, "Ride", Vector2.zero, Vector2.one);
-            TMP_Text title = Text(ride, "Title", bold, 34f, LaneWhite, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f),
-                new Vector2(32f, -24f), new Vector2(800f, 48f), outlined);
-            TMP_Text time = Text(ride, "Time", bold, 64f, Color.white, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f),
-                new Vector2(32f, -72f), new Vector2(320f, 80f), outlined);
-            UnityEngine.UI.Image weatherIcon = Image(ride, "Weather", weather[0], new Vector2(1f, 1f), new Vector2(-32f, -24f), new Vector2(80f, 80f));
-            UnityEngine.UI.Image stormIcon = Image(ride, "Storm", storm, new Vector2(1f, 1f), new Vector2(-124f, -24f), new Vector2(64f, 80f));
-            TMP_Text distance = Text(ride, "Distance", bold, 52f, Color.white, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f),
-                new Vector2(-32f, 32f), new Vector2(360f, 70f), outlined);
+            UnityEngine.UI.Image timeTile = Image(ride, "TimePanel", rounded, new Vector2(0f, 1f), new Vector2(50f, -46f), new Vector2(272f, 200f));
+            Rounded(timeTile, PanelNavy);
+            TMP_Text title = Text(timeTile.transform, "Title", bold, 38f, Color.white, TextAlignmentOptions.Center, new Vector2(0.5f, 1f),
+                new Vector2(0f, -22f), new Vector2(260f, 50f), bold.material);
+            TMP_Text time = Text(timeTile.transform, "Time", bold, 88f, Color.white, TextAlignmentOptions.Center, new Vector2(0.5f, 0f),
+                new Vector2(0f, 22f), new Vector2(260f, 110f), bold.material);
+            UnityEngine.UI.Image badge = Image(ride, "WeatherBadge", circle, new Vector2(1f, 1f), new Vector2(-50f, -24f), new Vector2(188f, 188f));
+            badge.enabled = false;   // designer, 2026-11-22: the icons alone, no disc behind them; it still places them
+            UnityEngine.UI.Image weatherIcon = Image(badge.transform, "Weather", weather[0], new Vector2(0.5f, 0.5f), new Vector2(0f, 4f),
+                new Vector2(128f, 128f));
+            UnityEngine.UI.Image stormIcon = Image(badge.transform, "Storm", storm, new Vector2(1f, 0f), new Vector2(4f, -6f),
+                new Vector2(72f, 72f));
+            UnityEngine.UI.Image distanceTile = Image(ride, "DistancePanel", rounded, new Vector2(1f, 0f), new Vector2(-50f, 46f),
+                new Vector2(308f, 98f));
+            Rounded(distanceTile, PanelNavy);
+            TMP_Text distance = Text(distanceTile.transform, "Distance", bold, 54f, Color.white, TextAlignmentOptions.Right,
+                new Vector2(1f, 0.5f), new Vector2(-92f, 0f), new Vector2(200f, 80f), bold.material);
+            Image(distanceTile.transform, "Flag", flag, new Vector2(1f, 0.5f), new Vector2(-26f, 0f), new Vector2(54f, 54f));
+            foreach (Transform piece in new[] { bars.transform, hint.transform, timeTile.transform, badge.transform, distanceTile.transform }) {
+                piece.localScale = Vector3.one * HudScale;   // each shrinks toward its own corner (pivot = anchor)
+            }
             TMP_Text countdown = Text(hud.transform, "Countdown", bold, 220f, Color.white, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(400f, 300f), outlined);
 
@@ -180,17 +242,61 @@ namespace ItRained.EditorTools {
             AssetDatabase.SaveAssets();
         }
 
+        // One status bar as in the reference: a navy pill, the fill inset in it, the icon and label over its left end, the
+        // percent at its right. Keeps StatusBars' own objects (Back/Fill, Label, Percent), so its wiring stays.
+        private static void Meter(Transform meter, float y, Sprite icon, Sprite rounded, TMP_FontAsset bold) {
+            Place((RectTransform)meter, new Vector2(0f, 1f), new Vector2(0f, y), new Vector2(366f, 68f));
+            var back = (RectTransform)meter.Find("Back");
+            back.anchorMin = Vector2.zero;
+            back.anchorMax = Vector2.one;
+            back.offsetMin = back.offsetMax = Vector2.zero;
+            back.SetAsFirstSibling();
+            Rounded(back.GetComponent<UnityEngine.UI.Image>(), BarBack).sprite = rounded;
+            var fill = (RectTransform)back.Find("Fill");
+            fill.offsetMin = new Vector2(5f, 5f);
+            fill.offsetMax = new Vector2(-5f, -5f);
+            Rounded(fill.GetComponent<UnityEngine.UI.Image>(), Color.white).sprite = rounded;
+            Image(meter, "Icon", icon, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(44f, 44f));
+            foreach ((string name, float x, TextAlignmentOptions align) in new[] {
+                         ("Label", 68f, TextAlignmentOptions.Left), ("Percent", -18f, TextAlignmentOptions.Right) }) {
+                var label = meter.Find(name).GetComponent<TMP_Text>();
+                label.font = bold;
+                label.fontSharedMaterial = bold.material;
+                label.fontSize = 32f;
+                label.color = Color.white;
+                label.alignment = align;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                Vector2 anchor = new Vector2(x > 0f ? 0f : 1f, 0.5f);
+                Place(label.rectTransform, anchor, new Vector2(x, 0f), new Vector2(150f, 60f));
+            }
+        }
+
+        /// <summary>A sliced rounded panel: its corners keep their size however big the panel is.</summary>
+        private static UnityEngine.UI.Image Rounded(UnityEngine.UI.Image image, Color color) {
+            image.type = UnityEngine.UI.Image.Type.Sliced;
+            image.preserveAspect = false;
+            image.pixelsPerUnitMultiplier = 2f;   // corners half the sprite's: 20 px on the 1920 × 1080 canvas
+            image.color = color;
+            return image;
+        }
+
+        private static T Ensure<T>(GameObject host) where T : Component => host.GetComponent<T>() ?? host.AddComponent<T>();
+
         private static void Clear(Transform hud, Transform bars) {
             for (int i = hud.childCount - 1; i >= 0; i--) {
                 if (Array.IndexOf(Owned, hud.GetChild(i).name) >= 0) {
                     Object.DestroyImmediate(hud.GetChild(i).gameObject);
                 }
             }
-            foreach (string path in new[] { "Wet/Back/Limit", "Embarrassment/Back/Limit", "Embarrassment/CoatIcon" }) {
+            foreach (string path in new[] { "Wet/Back/Limit", "Embarrassment/Back/Limit", "Embarrassment/CoatIcon", "Wet/Icon", "Embarrassment/Icon" }) {
                 Transform old = bars.Find(path);
                 if (old != null) {
                     Object.DestroyImmediate(old.gameObject);
                 }
+            }
+            Transform cap = Object.FindAnyObjectByType<HintBar>().transform.Find("KeyCap");
+            if (cap != null) {
+                Object.DestroyImmediate(cap.gameObject);
             }
         }
 
@@ -259,7 +365,7 @@ namespace ItRained.EditorTools {
         // ---- icons: flat shapes in palette colours, drawn into 128 px sprites under Assets/Art/UI ----------------------
 
         /// <summary>Draws a sprite from a colour per point of the unit square (4 × 4 supersampled), overwriting the PNG.</summary>
-        private static Sprite Icon(string name, Func<Vector2, Color> paint) {
+        internal static Sprite Icon(string name, Func<Vector2, Color> paint, int border = 0) {
             string path = $"{ArtFolder}/{name}.png";
             var texture = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false);
             for (int y = 0; y < IconSize; y++) {
@@ -280,6 +386,7 @@ namespace ItRained.EditorTools {
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
+            importer.spriteBorder = new Vector4(border, border, border, border);
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
@@ -305,10 +412,59 @@ namespace ItRained.EditorTools {
             for (int i = 0; i < drops; i++) {
                 float x = 0.3f + (i + 0.5f) * 0.45f / drops;
                 if (Segment(p, new Vector2(x, 0.35f), new Vector2(x - 0.06f, 0.35f - length)) < 0.035f) {
-                    return SkyClear;
+                    return RaincoatBlue;
                 }
             }
             return Color.clear;
+        }
+
+        private static Color Rounded(Vector2 p, float radius) {
+            Vector2 corner = new Vector2(Mathf.Clamp(p.x, radius, 1f - radius), Mathf.Clamp(p.y, radius, 1f - radius));
+            return (p - corner).sqrMagnitude < radius * radius ? Color.white : Color.clear;
+        }
+
+        // The reference's storm warning: a red triangle with a white rim and a white "!".
+        private static Color Warning(Vector2 p) {
+            Vector2[] outer = { new Vector2(0.5f, 0.95f), new Vector2(0.03f, 0.1f), new Vector2(0.97f, 0.1f) };
+            Vector2[] inner = { new Vector2(0.5f, 0.82f), new Vector2(0.14f, 0.17f), new Vector2(0.86f, 0.17f) };
+            if (!Blocks.Inside(outer, p)) {
+                return Color.clear;
+            }
+            if (!Blocks.Inside(inner, p)) {
+                return Color.white;
+            }
+            bool mark = Segment(p, new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.38f)) < 0.05f || Disc(p, 0.5f, 0.27f, 0.055f);
+            return mark ? Color.white : SignRed;
+        }
+
+        private static Color Drop(Vector2 p) {
+            Vector2[] tip = { new Vector2(0.5f, 0.92f), new Vector2(0.24f, 0.42f), new Vector2(0.76f, 0.42f) };
+            bool drop = Disc(p, 0.5f, 0.36f, 0.27f) || Blocks.Inside(tip, p);
+            return drop ? (Disc(p, 0.4f, 0.32f, 0.07f) ? Color.white : new Color32(0xCF, 0xE6, 0xFA, 0xFF)) : Color.clear;
+        }
+
+        // Embarrassed: an orange face, eyes shut tight, a wobbly mouth, red cheeks.
+        private static Color Face(Vector2 p) {
+            if (!Disc(p, 0.5f, 0.5f, 0.45f)) {
+                return Color.clear;
+            }
+            bool eyes = Segment(p, new Vector2(0.28f, 0.6f), new Vector2(0.4f, 0.55f)) < 0.035f
+                || Segment(p, new Vector2(0.72f, 0.6f), new Vector2(0.6f, 0.55f)) < 0.035f;
+            bool mouth = Segment(p, new Vector2(0.36f, 0.32f), new Vector2(0.5f, 0.36f)) < 0.03f
+                || Segment(p, new Vector2(0.5f, 0.36f), new Vector2(0.64f, 0.32f)) < 0.03f;
+            if (eyes || mouth) {
+                return NightNavy;
+            }
+            return Disc(p, 0.25f, 0.42f, 0.09f) || Disc(p, 0.75f, 0.42f, 0.09f) ? SignRed : FaceOrange;
+        }
+
+        private static Color Flag(Vector2 p) {
+            bool pole = p.x > 0.22f && p.x < 0.3f && p.y > 0.06f && p.y < 0.94f;
+            // a chequered flag waving a little
+            float wave = 0.04f * Mathf.Sin(p.x * 9f);
+            bool cloth = p.x >= 0.3f && p.x < 0.86f && p.y > 0.5f + wave && p.y < 0.92f + wave;
+            bool dark = cloth && ((int)((p.x - 0.3f) / 0.14f) + (int)((p.y - 0.5f - wave) / 0.14f)) % 2 == 1;
+            return pole || (cloth && !dark) ? Color.white : Color.clear;
         }
 
         private static Color Bolt(Vector2 p) {
@@ -319,14 +475,22 @@ namespace ItRained.EditorTools {
             return Blocks.Inside(bolt, p) ? SignYellow : Color.clear;
         }
 
+        // A hooded raincoat in white, tinted by its Image (the reference's light blue).
         private static Color Poncho(Vector2 p) {
-            Vector2[] body = { new Vector2(0.5f, 0.8f), new Vector2(0.12f, 0.12f), new Vector2(0.88f, 0.12f) };
-            return Disc(p, 0.5f, 0.74f, 0.15f) || Blocks.Inside(body, p) ? RaincoatYellow : Color.clear;
+            Vector2[] body = {   // shoulders, a sleeve down each side, the hem
+                new Vector2(0.32f, 0.64f), new Vector2(0.68f, 0.64f), new Vector2(0.95f, 0.34f), new Vector2(0.83f, 0.27f),
+                new Vector2(0.76f, 0.4f), new Vector2(0.8f, 0.05f), new Vector2(0.2f, 0.05f), new Vector2(0.24f, 0.4f),
+                new Vector2(0.17f, 0.27f), new Vector2(0.05f, 0.34f),
+            };
+            bool coat = Disc(p, 0.5f, 0.74f, 0.19f) || Blocks.Inside(body, p);
+            bool face = Disc(p, 0.5f, 0.73f, 0.1f);
+            bool seam = Mathf.Abs(p.x - 0.5f) < 0.018f && p.y < 0.6f && p.y > 0.05f;
+            return coat && !face && !seam ? Color.white : Color.clear;
         }
 
-        private static bool Disc(Vector2 p, float x, float y, float radius) => (p - new Vector2(x, y)).sqrMagnitude < radius * radius;
+        internal static bool Disc(Vector2 p, float x, float y, float radius) => (p - new Vector2(x, y)).sqrMagnitude < radius * radius;
 
-        private static float Segment(Vector2 p, Vector2 a, Vector2 b) {
+        internal static float Segment(Vector2 p, Vector2 a, Vector2 b) {
             Vector2 ab = b - a;
             float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
             return Vector2.Distance(p, a + ab * t);

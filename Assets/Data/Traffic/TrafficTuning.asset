@@ -25,8 +25,8 @@ MonoBehaviour:
   _stopGap: 2
   _cutInInterval:
     _min: 2
-    _max: 5
-  _cutInChance: 0.15
+    _max: 4
+  _cutInChance: 0.25
   _laneChangeRate: 1
   _bikeLean: 1.5
   _turnShare: 0.35

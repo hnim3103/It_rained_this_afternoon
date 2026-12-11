@@ -1,4 +1,5 @@
-"""Builds the Saigon sidewalk props (awnings, plastic stools, low table, food cart, parked scooter, plant pots) and
+"""Builds the Saigon sidewalk props (awnings, plastic stools, low table, food cart, parked scooter, plant pots, the
+ride reference's wooden café chair, round pedestal table and potted shrub) and
 exports one FBX per piece.
 
 Run headless from the repository root:
@@ -29,6 +30,8 @@ PALETTE = os.path.join(ROOT, "Assets", "Art", "Textures", "Palette.png")
 CREAM, PINK, BLUE_GREY, STAIN, GLASS, METAL = 0, 3, 4, 5, 6, 7
 RED, YELLOW, BLUE, TARP_BLUE, TARP_ORANGE, STOOL_RED, WOOD, DARK = 8, 9, 10, 12, 13, 14, 15, 16
 OFF_WHITE, GREY, LEAF, LEAF_DARK, BLACK = 18, 19, 21, 22, 23
+GREEN = 11   # sign green: the third tarp colour
+WOOD_DARK, IRON = 37, 38   # the houses' awning brown and frame dark (build_tube_houses.py): the café furniture's wood and iron
 COL = "col"   # face int layer: palette index + 1 (0 = not painted yet)
 
 
@@ -345,18 +348,22 @@ class Piece:
 
 
 def awning(name, tarp):
-    """Tarp 4 m wide on a wall batten at 3.2 m, projecting 2 m (+Z) down to ~2.6 m, sagging between its frame;
-    hemmed valance at the front, two poles at the front corners, three brace arms to the wall."""
+    """Tarp 4 m wide on a wall batten at 3.5 m, sloping steeply out 1.9 m (+Z) down to ~2.3 m with a sharp fold where
+    the brace arms push it up, a little sag between them; hemmed valance at the front, three brace arms to the wall
+    and no poles, as in the menu reference."""
     p = Piece(name, view=(1.1, 0.35, 1.6))
-    width, depth, back_y, front_y = 4.0, 2.0, 3.2, 2.6
+    width, depth, back_y, front_y = 4.0, 1.9, 3.5, 2.3
 
     def surface(u, v, below=0.0):
         x = -width / 2 + width * u
-        sag = 0.14 * math.sin(math.pi * v) * (0.5 + 0.5 * abs(math.sin(2 * math.pi * u)))   # bellies between arms
-        sag += 0.05 * v * abs(math.sin(2 * math.pi * u))                                     # front edge droops
-        return Vector((x, back_y + (front_y - back_y) * v - sag - below, depth * v))
+        fold = 0.12 * max(0.0, 1 - abs(v - 0.5) / 0.5)                                   # the crease over the arms
+        sag = 0.16 * math.sin(math.pi * v) * abs(math.sin(2 * math.pi * u)) ** 0.7       # bellies between arms
+        wrinkle = 0.025 * math.sin(9 * u + 5 * v) * math.sin(math.pi * v)                 # loose cloth
+        tilt = lean * (u - 0.5) * v                                                       # hung a little crooked
+        return Vector((x, back_y + (front_y - back_y) * v + fold - sag + wrinkle + tilt - below, depth * v))
 
-    p.add(sheet(lambda u, v: surface(u, v), lambda u, v: surface(u, v, 0.025), 4, 4, tarp))
+    lean = (sum(map(ord, name)) % 7 - 3) * 0.03
+    p.add(sheet(lambda u, v: surface(u, v), lambda u, v: surface(u, v, 0.025), 16, 8, tarp))
     # Valance: a flap hanging from the front edge, scalloped hem.
     drop = 0.24
 
@@ -364,17 +371,11 @@ def awning(name, tarp):
         top = surface(u, 1.0)
         return Vector((top.x, top.y - 0.01 - drop * v, depth + 0.012 - back))
 
-    p.add(sheet(lambda u, v: flap(u, v), lambda u, v: flap(u, v, 0.02), 4, 1, tarp))
-    p.add(tube([flap(i / 4, 1.0) - Vector((0, 0, 0.01)) for i in range(5)], 0.022, 5, OFF_WHITE))   # rolled hem
-    # Frame: wall batten, poles, brace arms.
+    p.add(sheet(lambda u, v: flap(u, v), lambda u, v: flap(u, v, 0.02), 16, 1, tarp))
+    p.add(tube([flap(i / 16, 1.0) - Vector((0, 0, 0.01)) for i in range(17)], 0.022, 5, OFF_WHITE))   # rolled hem
+    # Frame: wall batten, brace arms.
     p.add(box((-width / 2 - 0.05, back_y - 0.06, 0), (width / 2 + 0.05, back_y + 0.04, 0.06), DARK,
               bevel_axis=(1, 0, 0), bevel_off=0.015))
-    for x in (-width / 2 + 0.05, width / 2 - 0.05):
-        u = (x + width / 2) / width
-        top = surface(u, 0.97, 0.03)
-        p.add(cyl((x, 0, top.z), (x, top.y, top.z), 0.028, 0.022, 6, METAL),
-              box((x - 0.07, 0, top.z - 0.07), (x + 0.07, 0.025, top.z + 0.07), DARK, bevel_axis=(0, 1, 0),
-                  bevel_off=0.02))
     for x in (-width / 2 + 0.05, 0.0, width / 2 - 0.05):
         u = (x + width / 2) / width
         p.add(bar((x, back_y - 0.75, 0.02), surface(u, 0.62, 0.035), 0.03, METAL))
@@ -569,11 +570,70 @@ def plant_pot(name, size, glaze, band, sides, seed):
     return p
 
 
+def street_lamp():
+    """Grey street lamp, 7.5 m: a plinth, a tapered pole and an arm curving out 1.6 m along -Z (the builder turns it
+    90° so the arm reaches over the road) to a flat head with a pale lens underneath. Pivot: base of the pole."""
+    p = Piece("StreetLamp", view=(1.4, 0.5, 1.4))
+    p.add(box((-0.16, 0, -0.16), (0.16, 0.5, 0.16), GREY, bevel_axis=(0, 1, 0), bevel_off=0.03))
+    p.add(cyl((0, 0.5, 0), (0, 7.0, 0), 0.09, 0.06, 8, METAL))
+    arc = [(0, 7.0 + 0.5 * math.sin(t * math.pi / 2), -1.6 * (1 - math.cos(t * math.pi / 2)) ** 0.7)
+           for t in (k / 6 for k in range(7))]
+    p.add(tube([(0, 6.9, 0)] + arc, 0.05, 6, METAL))
+    tip = arc[-1]
+    p.add(box((-0.16, tip[1] - 0.12, tip[2] - 0.5), (0.16, tip[1] + 0.02, tip[2] + 0.1), METAL,
+              bevel_axis=(0, 0, 1), bevel_off=0.03))
+    p.add(box((-0.12, tip[1] - 0.14, tip[2] - 0.45), (0.12, tip[1] - 0.12, tip[2] + 0.05), OFF_WHITE))
+    return p
+
+
+def cafe_chair():
+    """The ride reference's sidewalk-café chair (measured on reference_hud.jpg, 2026-11-22: 0.88 m tall, seat at 0.46 m,
+    about 0.42 m square): dark-brown wood, four square legs, the back legs running on up as the uprights of a back with
+    a deep top rail and a mid rail, side stretchers. Faces +Z (the sitter looks +Z). Pivot: floor centre."""
+    p = Piece("CafeChairWood", view=(1.0, 0.8, 1.3))
+    w, d, h, t = 0.21, 0.2, 0.46, 0.035
+    p.add(box((-w, h - 0.04, -d), (w, h, d + 0.01), WOOD_DARK, bevel_axis=(0, 1, 0), bevel_off=0.015))   # seat
+    for sx in (-1, 1):
+        x = sx * (w - 0.03)
+        p.add(bar((x, 0.0, d - 0.03), (x, h - 0.04, d - 0.03), t, WOOD_DARK))            # front leg
+        p.add(bar((x, 0.0, -d + 0.03), (x, h - 0.04, -d + 0.02), t, WOOD_DARK))          # back leg...
+        p.add(bar((x, h - 0.04, -d + 0.02), (x, 0.88, -d - 0.03), t, WOOD_DARK))          # ...on up, leaning back
+        p.add(bar((x, 0.15, -d + 0.03), (x, 0.15, d - 0.03), 0.022, WOOD_DARK))          # side stretcher
+    p.add(box((-w + 0.01, 0.74, -d - 0.04), (w - 0.01, 0.86, -d - 0.01), WOOD_DARK, bevel_axis=(1, 0, 0), bevel_off=0.01))
+    p.add(box((-w + 0.01, 0.58, -d - 0.025), (w - 0.01, 0.63, 0.005 - d), WOOD_DARK))   # mid rail
+    return p
+
+
+def cafe_table():
+    """The ride reference's round café table: a 0.7 m dark-wood top at 0.74 m on one iron post, a cross foot.
+    Pivot: floor centre."""
+    p = Piece("CafeTableRound", view=(1.0, 0.9, 1.3))
+    p.add(lathe([(0, 0.705), (0.35, 0.705), (0.35, 0.74), (0, 0.74)], 12, [WOOD_DARK, WOOD_DARK, WOOD_DARK]))
+    p.add(cyl((0, 0.03, 0), (0, 0.705, 0), 0.035, 0.03, 6, IRON))
+    p.add(cyl((0, 0.66, 0), (0, 0.705, 0), 0.09, 0.09, 6, IRON))                             # the plate under the top
+    for a in (0.0, math.pi / 2):
+        dx, dz = 0.26 * math.cos(a), 0.26 * math.sin(a)
+        p.add(bar((-dx, 0.025, -dz), (dx, 0.025, dz), 0.05, IRON))                           # the cross foot
+    return p
+
+
+def pot_shrub():
+    """The ride reference's potted shrub by a shop front: a plain pale pot 0.4 m tall under a round faceted shrub,
+    about 1.05 m in all. Pivot: base centre."""
+    p = Piece("PotShrub", view=(1.0, 0.8, 1.4))
+    p.add(lathe([(0, 0), (0.14, 0), (0.18, 0.37), (0.195, 0.4), (0.175, 0.41), (0, 0.39)], 10,
+                [OFF_WHITE, OFF_WHITE, OFF_WHITE, OFF_WHITE, DARK], phase=math.pi / 10))
+    p.add(blob((0, 0.7, 0), 0.27, 1.2, [LEAF, LEAF_DARK, LEAF], 31, jitter=0.2, subdivisions=1),
+          blob((0.06, 0.9, 0.03), 0.17, 1.0, [LEAF, LEAF, LEAF_DARK], 32, jitter=0.2, subdivisions=1))
+    return p
+
+
 def pieces():
     return [awning("AwningTarpBlue", TARP_BLUE), awning("AwningTarpOrange", TARP_ORANGE),
+            awning("AwningTarpGreen", GREEN), street_lamp(),
             stool("StoolPlasticRed", STOOL_RED), stool("StoolPlasticBlue", BLUE), table(), food_cart(), motorbike(),
             plant_pot("PlantPotLarge", 1.0, TARP_BLUE, OFF_WHITE, 10, 7),
-            plant_pot("PlantPotSmall", 0.62, TARP_ORANGE, CREAM, 8, 11)]
+            plant_pot("PlantPotSmall", 0.62, TARP_ORANGE, CREAM, 8, 11), cafe_chair(), cafe_table(), pot_shrub()]
 
 
 # ---------------------------------------------------------------- export and preview
@@ -644,7 +704,7 @@ def preview(objs, views, out_dir):
 
     for o in objs:
         shoot([o], views[o.name], os.path.join(out_dir, o.name + ".png"))
-    # Sidewalk café: wall, awning, table, four stools, a pot.
+    # Sidewalk café as in the ride reference: wall, awning, a round table, three wooden chairs, a potted shrub.
     by = {o.name: o for o in objs}
     wall = Piece("PreviewWall")
     wall.add(box((-3, 0, -0.3), (3, 4.2, 0), PINK))
@@ -660,12 +720,10 @@ def preview(objs, views, out_dir):
         group.append(o)
 
     place("AwningTarpBlue", (0, 0, 0))
-    place("TableLowMetal", (0.2, 0, 1.1), 5)
-    for (x, z, yaw, n) in ((-0.35, 1.1, 0, "StoolPlasticRed"), (0.75, 1.15, 10, "StoolPlasticBlue"),
-                           (0.2, 0.55, -8, "StoolPlasticRed"), (0.25, 1.65, 20, "StoolPlasticRed")):
-        place(n, (x, 0, z), yaw)
-    place("PlantPotLarge", (-1.5, 0, 0.35))
-    place("PlantPotSmall", (1.6, 0, 0.3))
+    place("CafeTableRound", (0.2, 0, 1.1))
+    for (x, z, yaw) in ((-0.4, 1.1, -90), (0.8, 1.15, 95), (0.2, 1.7, 180)):   # yaw: the chair faces the table
+        place("CafeChairWood", (x, 0, z), yaw)
+    place("PotShrub", (-1.5, 0, 0.35))
     shoot(group, (1.0, 0.45, 1.5), os.path.join(out_dir, "SidewalkCafe.png"))
 
 

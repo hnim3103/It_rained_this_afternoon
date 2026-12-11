@@ -333,9 +333,9 @@ def shophouse_b():
 
 
 def villa():
-    """A 9 m lot: a two-storey pink villa behind a low wall with iron railings and a pillared gate, a projecting
+    """A 9 m lot: a two-storey ochre villa behind a low wall with iron railings and a pillared gate, a projecting
     centre bay with a pediment, blue shutters, a hipped tile roof, a frangipani in the yard."""
-    h = House("ColonialVilla", 9.0, PINK, WHITE, WOOD, IRON, side=PINK)
+    h = House("ColonialVilla", 9.0, YELLOW, WHITE, WOOD, IRON, side=YELLOW)
     hw, yard = h.hw, 3.8
     wall_c = CREAM
     # the front wall: a low wall, iron railings on it, pillars, the gate
