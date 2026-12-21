@@ -43,6 +43,8 @@ namespace ItRained.Weather {
         [Header("Lightning")]
         [SerializeField, Min(1f), Tooltip("× the sun and ambient light during a flash")] private float _flashBoost = 3f;
         [SerializeField, Min(0.01f), Tooltip("s a flash lasts")] private float _flashTime = 0.1f;
+        [SerializeField, Min(0f), Tooltip("s after the flash: a second, weaker strike and the glow fading (follow-through)")] private float _flashTail = 0.45f;
+        [SerializeField, Range(0f, 1f), Tooltip("share of the boost the second strike reaches")] private float _flashAfterStrike = 0.6f;
 
         [Header("Clouds")]
         [SerializeField, Min(1), Tooltip("cloud slots in the sky")] private int _cloudCount = 36;
@@ -81,6 +83,8 @@ namespace ItRained.Weather {
         public float VisorSlidePerSpeed => _visorSlidePerSpeed;
         public float FlashBoost => _flashBoost;
         public float FlashTime => _flashTime;
+        public float FlashTail => _flashTail;
+        public float FlashAfterStrike => _flashAfterStrike;
 
         public int MaxRainParticles => _maxRainParticles;
         public float RainLifetime => _rainLifetime;

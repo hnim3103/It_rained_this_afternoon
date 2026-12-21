@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Core.GameTuning
   _bike:
     _laneMaxSpeeds:
-    - 7
-    - 11
-    - 16
-    _acceleration: 3
-    _braking: 8
-    _coasting: 1
-    _laneDeceleration: 6
+    - 8.75
+    - 13.75
+    - 20
+    _acceleration: 3.75
+    _braking: 10
+    _coasting: 1.25
+    _laneDeceleration: 7.5
     _stopSpeed: 0.5
     _turnRate: 60
     _returnRate: 90
@@ -49,7 +49,7 @@ MonoBehaviour:
     - 0.4
     - 0
     - 0
-    _speedFactor: 0.03
+    _speedFactor: 0.024
   _raincoat:
     _putOnTime: 4
     _takeOffTime: 2
@@ -71,7 +71,8 @@ MonoBehaviour:
     _walkInTime: 2.5
     _cardTime: 4.5
     _approachDistance: 30
-    _approachSpeed: 8
+    _approachSpeed: 10
+    _funRaceRestartTime: 8
   _streetLife:
     _drizzleShare: 0.1
     _rainShare: 0.25

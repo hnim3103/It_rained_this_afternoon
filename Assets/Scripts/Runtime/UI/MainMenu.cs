@@ -18,6 +18,7 @@ namespace ItRained.UI {
 
         [SerializeField] private MenuText _text;
         [SerializeField, Tooltip("levels 1–7 in order")] private LevelConfig[] _levels;
+        [SerializeField, Tooltip("Đua Vui, the children's race: its button, and ?volunteer in the Web address")] private LevelConfig _funRace;
         [SerializeField] private BikeCatalog _bikes;
         [SerializeField, Tooltip("the button click")] private AudioMix _mix;
 
@@ -53,6 +54,7 @@ namespace ItRained.UI {
         [SerializeField] private UnityEngine.UI.Button _levelsButton;
         [SerializeField] private UnityEngine.UI.Button _bikeButton;
         [SerializeField] private UnityEngine.UI.Button _settingsButton;
+        [SerializeField, Tooltip("starts the Fun Race")] private UnityEngine.UI.Button _funRaceButton;
 
         [Header("Levels")]
         [SerializeField] private LevelCard[] _levelCards;
@@ -78,6 +80,7 @@ namespace ItRained.UI {
         private Progress _progress;
         private AudioSource _clicks;
         private LevelConfig _pending;   // the level the input screens lead to; null when opened from the settings
+        private static bool _kioskOpened;   // ?volunteer opens the Fun Race once per page, not on every return to the menu
 
         internal static IProgressStore StoreOverride { get; set; }   // tests swap in a memory store
         internal Progress Progress => _progress;
@@ -117,6 +120,9 @@ namespace ItRained.UI {
             Wire(_levelsButton, _text.Levels, () => { FillLevels(); _screens.Push(_levelScreen); });
             Wire(_bikeButton, _text.Bike, () => { FillBikes(); _screens.Push(_bikeScreen); });
             Wire(_settingsButton, _text.Settings, () => { FillSettings(); _screens.Push(_settingsScreen); });
+            if (_funRaceButton != null && _funRace != null) {   // null until the menu is rebuilt
+                Wire(_funRaceButton, _text.FunRace, () => Choose(_funRace));
+            }
             foreach (UnityEngine.UI.Button back in _backButtons) {
                 Wire(back, _text.Back, () => _screens.Back());
             }
@@ -149,6 +155,10 @@ namespace ItRained.UI {
 
         private void Start() {
             Open(_titleScreen);
+            if (!_kioskOpened && _funRace != null && UrlFlag.Has(Application.absoluteURL, "volunteer")) {
+                _kioskOpened = true;
+                Choose(_funRace);
+            }
             if (_titleDrop != null) {   // after the layout: the title's last letter has its place by now
                 Canvas.ForceUpdateCanvases();
                 _gameTitle.ForceMeshUpdate();
@@ -199,8 +209,9 @@ namespace ItRained.UI {
         private void OpenGuide(bool replay) {
             if (_progress.UseCamera) {
                 bool firstTime = replay || !_progress.CameraGuideDone;
+                bool funRace = _pending != null && _pending.IsFunRace;   // no calibration or practice: hands up and tilt
                 _cameraScreen.Begin(_text, _handTuning, MenuChoice.Tracker, firstTime, grip => {
-                    if (firstTime) {
+                    if (firstTime && !funRace) {   // the practice was skipped: the story levels still owe it
                         _progress.CameraGuideDone = true;
                     }
                     if (_pending != null) {
@@ -210,7 +221,7 @@ namespace ItRained.UI {
                     else {
                         _screens.Back();   // a replay from the settings: the camera closes
                     }
-                }, UseKeyboardInstead);
+                }, UseKeyboardInstead, calibrate: !funRace);
                 _screens.Push(_cameraScreen.gameObject);
             }
             else if (replay || !_progress.KeyboardCardSeen) {

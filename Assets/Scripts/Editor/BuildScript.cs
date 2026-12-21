@@ -9,32 +9,43 @@ namespace ItRained.EditorTools {
     /// The Web build (phase 2 plan, task 9): the scenes enabled in Build Settings into Builds/Web, or into the folder
     /// after -buildOutput. Menu It Rained/Build/Web, or headless:
     /// unity build . --target WebGL --execute-method ItRained.EditorTools.BuildScript.BuildWeb
+    /// The Windows build: the same scenes into Builds/Windows/ItRained.exe (Mono, x64, so it builds on any OS), for
+    /// playing offline. It rides on the keyboard: the hand tracker runs only in a browser (WebHandTracker).
+    /// unity build . --target StandaloneWindows64 --execute-method ItRained.EditorTools.BuildScript.BuildWindows
     /// A build that does not succeed throws, so batch mode exits non-zero and CI goes red.
     /// </summary>
     public static class BuildScript {
         private const string DefaultOutput = "Builds/Web";
+        private const string WindowsOutput = "Builds/Windows/ItRained.exe";
         private const string Template = "PROJECT:ItRainedThisAfternoon";   // Assets/WebGLTemplates/ItRainedThisAfternoon
 
         [MenuItem("It Rained/Build/Web")]
         public static void BuildWeb() {
+            PlayerSettings.WebGL.template = Template;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;   // an update never mixes with files a browser has cached
+            Build("Web", BuildTarget.WebGL, Argument("-buildOutput") ?? DefaultOutput);
+        }
+
+        [MenuItem("It Rained/Build/Windows")]
+        public static void BuildWindows() => Build("Windows", BuildTarget.StandaloneWindows64, Argument("-buildOutput") ?? WindowsOutput);
+
+        private static void Build(string name, BuildTarget target, string output) {
             string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
             if (scenes.Length == 0) {
                 throw new InvalidOperationException("No scene is enabled in Build Settings.");
             }
-            PlayerSettings.WebGL.template = Template;
-            PlayerSettings.WebGL.nameFilesAsHashes = true;   // an update never mixes with files a browser has cached
             var options = new BuildPlayerOptions {
                 scenes = scenes,
-                locationPathName = Argument("-buildOutput") ?? DefaultOutput,
-                target = BuildTarget.WebGL,
+                locationPathName = output,
+                target = target,
                 options = BuildOptions.None,
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
             if (summary.result != BuildResult.Succeeded) {
-                throw new Exception($"Web build {summary.result}: {summary.totalErrors} errors");
+                throw new Exception($"{name} build {summary.result}: {summary.totalErrors} errors");
             }
-            Debug.Log($"Web build: {summary.totalSize / (1024f * 1024f):0.0} MB in {summary.totalTime} → {options.locationPathName}");
+            Debug.Log($"{name} build: {summary.totalSize / (1024f * 1024f):0.0} MB in {summary.totalTime} → {output}");
         }
 
         /// <summary>The value after `name` on the command line, or null.</summary>

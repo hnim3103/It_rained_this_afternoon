@@ -23,7 +23,7 @@ MonoBehaviour:
     ra \u0111\u01B0\u1EDDng y chang m\xECnh."
   - "L\xE0n ngo\xE0i ch\u1EA1y l\u1EB9 h\u01A1n, nh\u1EDB ng\xF3 g\u01B0\u01A1ng.
     Th\u1EED vi\u1EC7c m\xE0 tr\u1EC5 b\u1EEFa \u0111\u1EA7u l\xE0 toi."
-  _distance: 1200
+  _distance: 1500
   _timeLimit: 108
   _wetLimit: 70
   _embarrassmentLimit: 50
@@ -51,3 +51,4 @@ MonoBehaviour:
     - 3
     - 1
   _story: {fileID: 11400000, guid: 08222b1beb62d8e47b73b50b3c3f12d2, type: 2}
+  _funRace: 0

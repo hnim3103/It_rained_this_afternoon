@@ -25,7 +25,7 @@ MonoBehaviour:
     m\u01B0a. Th\xF4i k\u1EC7, \u0111em th\xEC \u0111em."
   - "V\u1EC1 l\u1EB9 l\u1EB9 c\xF2n n\xE9 n\u1ED9i, ch\u1EE9 n\u1ED9i h\u1ECFi chuy\u1EC7n
     \u0111i l\xE0m ho\xE0i, m\u1EC7t gh\xEA."
-  _distance: 800
+  _distance: 1000
   _timeLimit: 120
   _wetLimit: 70
   _embarrassmentLimit: 60
@@ -53,3 +53,4 @@ MonoBehaviour:
     - 3
     - 1
   _story: {fileID: 11400000, guid: 129a336ace779e14499d35637f5dcaee, type: 2}
+  _funRace: 0

@@ -69,7 +69,7 @@ namespace ItRained.Tests {
             Assert.That((low.QualityLevel, low.RainShare, low.VisorDrops, low.MirrorEvery), Is.EqualTo(("Mobile", 0.5f, false, 2)));
         }
 
-        [TestCase("Assets/Settings/PC_RPAsset.asset", 60f)]
+        [TestCase("Assets/Settings/PC_RPAsset.asset", 80f)]   // 60 → 80 m for Windows (development plan §0, 2026-12-21)
         [TestCase("Assets/Settings/Mobile_RPAsset.asset", 30f)]
         public void Shadows_ReachThePlannedDistance(string path, float metres) {
             Object pipeline = AssetDatabase.LoadMainAssetAtPath(path);

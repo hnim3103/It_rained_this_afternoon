@@ -19,6 +19,8 @@ namespace ItRained.Core {
         [SerializeField, Min(0f), Tooltip("s a story card stays on screen, its fade to black included")] private float _cardTime = 4.5f;
         [SerializeField, Min(0f), Tooltip("m before the parking spot where a loss puts the bike back on the road")] private float _approachDistance = 30f;
         [SerializeField, Min(0f), Tooltip("m/s the bike rides in at after a loss's fade")] private float _approachSpeed = 8f;
+        [SerializeField, Min(0f), Tooltip("s the Fun Race's result shows before it goes back to the start card for the next child")]
+        private float _funRaceRestartTime = 8f;
 
         public float CountdownTime => _countdownTime;
         public float TimeWarning => _timeWarning;
@@ -34,5 +36,6 @@ namespace ItRained.Core {
         public float CardTime => _cardTime;
         public float ApproachDistance => _approachDistance;
         public float ApproachSpeed => _approachSpeed;
+        public float FunRaceRestartTime => _funRaceRestartTime;
     }
 }

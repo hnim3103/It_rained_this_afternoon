@@ -74,6 +74,17 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void ARunThatCannotBeLost_IgnoresLimitsAndClock_UntilTheFinish() {   // the Fun Race
+            var run = new LevelRun(800f, 60f, new StarTuning(), canLose: false);
+            run.Tick(90f, 700f, SoakedAndEmbarrassed());
+            Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Playing));
+            Assert.That(run.TimeLeft, Is.EqualTo(0f));
+            run.Tick(1f, 800f, SoakedAndEmbarrassed());
+            Assert.That(run.Outcome, Is.EqualTo(RunOutcome.Won));
+            Assert.That(run.Stars, Is.EqualTo(1), "finished, out of time, wet");
+        }
+
+        [Test]
         public void TickZero_ChangesNothing() {
             var run = new LevelRun(800f, 120f, new StarTuning());
             run.Tick(0f, 0f, Dry());

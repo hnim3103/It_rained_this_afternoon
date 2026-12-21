@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ItRained::ItRained.Cameras.CameraTuning
   _eyeHeight: 1.42
   _restFov: 60
-  _fastFov: 70
+  _fastFov: 76
   _maxRoll: 8
   _pitch: 15
   _handlebarTurn: 12
@@ -29,6 +29,17 @@ MonoBehaviour:
   _shakeOffset: 0.06
   _shakeRoll: 3
   _shakeFrequency: 25
+  _rumbleOffset: 0.004
+  _rumbleFrequency: 9
+  _speedLinesFrom: 0.6
+  _speedLinesRate: 70
+  _speedLineLife: 0.4
+  _speedLineAhead: 16
+  _speedLineRadius:
+    _min: 3
+    _max: 6.5
+  _speedLineStretch: 0.08
+  _speedLineAlpha: 0.35
   _arrivalFov: 50
   _arrivalFrom: {x: 5, y: 0.7, z: 0.5}
   _arrivalPushIn: 0.6

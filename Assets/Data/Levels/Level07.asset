@@ -25,7 +25,7 @@ MonoBehaviour:
     li\u1EC1n, t\u1EA1nh l\xE0 c\u1EDFi ra."
   - "N\u01B0\u1EDBc ng\u1EADp c\u1EE1 n\xE0o c\u0169ng ph\u1EA3i ch\u1EDF Lan v\u1EC1
     kh\xF4 r\xE1o. \u0110i th\xF4i!"
-  _distance: 1800
+  _distance: 2250
   _timeLimit: 160
   _wetLimit: 55
   _embarrassmentLimit: 60
@@ -53,3 +53,4 @@ MonoBehaviour:
     - 3
     - 1
   _story: {fileID: 11400000, guid: a1528a5d7923edf47979be3d39f01351, type: 2}
+  _funRace: 0

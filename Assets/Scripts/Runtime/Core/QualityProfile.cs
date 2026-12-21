@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ItRained.Core {
     /// <summary>What one quality level costs in the ride; Data/Tuning/QualityHigh.asset and QualityLow.asset. Shadow distance lives in each level's URP asset.</summary>
@@ -8,11 +9,17 @@ namespace ItRained.Core {
         [SerializeField, Range(0f, 1f), Tooltip("share of the rain particles: their cap and their rate")] private float _rainShare = 1f;
         [SerializeField, Tooltip("drops on the visor")] private bool _visorDrops = true;
         [SerializeField, Min(1), Tooltip("the mirror renders every this many frames")] private int _mirrorEvery = 1;
+        [SerializeField, Tooltip("post-processing laid over the street's look at this level (bloom); none = the street's look only")]
+        private VolumeProfile _look;
+        [SerializeField, Tooltip("blended in with speed from the speed lines' share: a tighter vignette, motion blur (staging, exaggeration); none = off")]
+        private VolumeProfile _speedLook;
 
         public string QualityLevel => _qualityLevel;
         public float RainShare => _rainShare;
         public bool VisorDrops => _visorDrops;
         public int MirrorEvery => _mirrorEvery;
+        public VolumeProfile Look => _look;
+        public VolumeProfile SpeedLook => _speedLook;
 
         public bool RendersMirror(int frame) => frame % _mirrorEvery == 0;
 

@@ -30,6 +30,7 @@ namespace ItRained.Core {
         [SerializeField] private RaincoatController _raincoat;
         [SerializeField] private PlayerStatus _status;
         [SerializeField] private FirstPersonCamera _camera;
+        [SerializeField, Tooltip("streaks at the edges of the view near the top speed")] private SpeedLines _speedLines;
         [SerializeField] private StreetTreadmill _street;
         [SerializeField, Tooltip("people sheltering under the awnings when it rains")] private SidewalkLife _life;
         [SerializeField] private WeatherSystem _weather;
@@ -69,6 +70,8 @@ namespace ItRained.Core {
         private InputAction _menu;
         private int _monologueLine = -1;   // the intro line Minh is saying; -1 = none, the goals show
         private CameraRideInput _hands;    // camera mode; null on the keyboard
+        private float _resultTime;         // s on the result screen, for the Fun Race's restart
+        private UnityEngine.Rendering.Volume _speedLook;   // null when the quality level has none
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -174,16 +177,24 @@ namespace ItRained.Core {
         private void Start() {
             _quality = QualityProfile.Pick(_qualities, QualitySettings.names[QualitySettings.GetQualityLevel()]);
             _weatherView.UseQuality(_quality.RainShare);
+            AddVolume("QualityLook", _quality.Look, 1f);
+            _speedLook = AddVolume("SpeedLook", _quality.SpeedLook, 0f);
             bool stress = UrlFlag.Has(Application.absoluteURL, "stress");
             _perf.gameObject.SetActive(stress);
+            LevelConfig level = stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level;
             if (MenuChoice.Calibration != null && _handTuning != null) {
-                UseHands(MenuChoice.Tracker, MenuChoice.Calibration.GripHeight);
+                UseHands(MenuChoice.Tracker, MenuChoice.Calibration.GripHeight, level.IsFunRace);
             }
-            StartLevel(stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level);
+            StartLevel(level);
         }
 
         private void Update() {
             RideCommands commands = _input.Read();   // first: camera mode's gestures drive the session too
+            if (_level.IsFunRace) {   // the bike rides itself: steering is a child's only control
+                commands.Throttle = true;
+                commands.Brake = false;
+                commands.HoldRaincoat = false;
+            }
             HandleSessionKeys();
             if (_hands != null) {
                 HandleHands();
@@ -229,6 +240,13 @@ namespace ItRained.Core {
             else {
                 _camera.Apply(_bike.Motion, dt);
             }
+            if (_speedLook != null) {   // the arrival's shots are not ridden
+                _speedLook.weight = _flow.State == SessionState.Arriving ? 0f
+                    : CameraFeel.FastShare(_bike.Motion.Speed, _tuning.Bike.LaneMaxSpeed(BikeTuning.LaneCount - 1), _camera.Tuning);
+            }
+            if (_speedLines != null) {   // none while filming the arrival
+                _speedLines.Apply(_flow.State == SessionState.Playing ? dt : 0f, _bike.Motion.Speed, _tuning.Bike.LaneMaxSpeed(BikeTuning.LaneCount - 1));
+            }
             // heading + is a left turn (BikeController); the bars turn right for a positive share
             _cockpit.Apply(dt, _bike.Motion.Speed, commands.Throttle, _raincoat.Change.IsWorn,
                 -_bike.Motion.Heading / _tuning.Bike.MaxHeading);
@@ -248,6 +266,7 @@ namespace ItRained.Core {
             _statusBars.Apply(_status.Meter);
             _dialogue.Apply(Time.deltaTime);
             string hint = _flow.State != SessionState.Playing ? string.Empty
+                : _level.IsFunRace ? UsesHands ? _text.FunRaceSteerHintHands : _text.FunRaceSteerHint
                 : _hints != null ? _hintTuning.TextFor(_hints.Current, _text, UsesHands)
                 : _weather.Machine.Phase == WeatherPhase.Raining && !_raincoat.Change.IsWorn
                     ? UsesHands ? _text.PullOverHintHands : _text.PullOverHint   // levels 2-7
@@ -266,10 +285,23 @@ namespace ItRained.Core {
             });
         }
 
+        // A global volume over the street's look (priority 0), or null when the quality level has no such profile.
+        private UnityEngine.Rendering.Volume AddVolume(string name, UnityEngine.Rendering.VolumeProfile profile, float weight) {
+            if (profile == null) {
+                return null;
+            }
+            var volume = new GameObject(name).AddComponent<UnityEngine.Rendering.Volume>();
+            volume.isGlobal = true;
+            volume.priority = 1f;
+            volume.sharedProfile = profile;
+            volume.weight = weight;
+            return volume;
+        }
+
         /// <summary>Camera mode: the hands on the handlebar ride, merged with the keyboard.</summary>
-        internal void UseHands(IHandTracker tracker, float gripHeight) {
+        internal void UseHands(IHandTracker tracker, float gripHeight, bool handsUp = false) {
             _hands = gameObject.AddComponent<CameraRideInput>();
-            _hands.Begin(tracker, _handTuning, gripHeight, _input);
+            _hands.Begin(tracker, _handTuning, gripHeight, _input, handsUp);
             _input = _hands;
         }
 
@@ -306,8 +338,8 @@ namespace ItRained.Core {
             _clouds.Begin(seed, time != null ? time.SkyTint : Color.white);
             _traffic.Begin(_level, _tuning.Bike, seed);
             _flash.Begin();
-            _hints = _level.Number == 1 ? new HintSequencer(_hintTuning.ThrottleDoneSpeed, _hintTuning.OutwardDoneLane) : null;
-            _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars);
+            _hints = _level.Number == 1 && !_level.IsFunRace ? new HintSequencer(_hintTuning.ThrottleDoneSpeed, _hintTuning.OutwardDoneLane) : null;
+            _run = new LevelRun(_level.Distance, _level.TimeLimit, _tuning.Stars, canLose: !_level.IsFunRace);
             _park = new AutoPark(_tuning.Bike);
             _arrival = null;
             _director.Begin();
@@ -322,7 +354,11 @@ namespace ItRained.Core {
                     }
                     break;
                 case SessionState.Result:
-                    if (_restart.WasPressedThisFrame()) {
+                    _resultTime += Time.unscaledDeltaTime;
+                    if (_level.IsFunRace && _resultTime >= _tuning.Session.FunRaceRestartTime) {
+                        StartLevel(_level);   // back to the start card: the next child's hands or Enter start the race
+                    }
+                    else if (_restart.WasPressedThisFrame()) {
                         Restart();
                     }
                     else if (_next.WasPressedThisFrame()) {
@@ -361,7 +397,7 @@ namespace ItRained.Core {
                     }
                     break;
                 case SessionState.Playing:
-                    if (_hands.WentAway) {
+                    if (_hands.WentAway && !_level.IsFunRace) {   // a child who lets go rides on, straight
                         _flow.TogglePause();
                         HandPaused = true;
                     }
@@ -410,7 +446,7 @@ namespace ItRained.Core {
         // The run is over, won or lost: the game takes the bike to the curb and plays the outcome's scene; the clock, the
         // stats and crashes stay frozen from here. A loss first fades to black and puts the bike just before the spot.
         private void BeginArrival() {
-            if (_run.Outcome == RunOutcome.Won && _level != _stressLevel) {
+            if (_run.Outcome == RunOutcome.Won && System.Array.IndexOf(_levels, _level) >= 0) {   // not the stress level or the Fun Race
                 _progress.Record(_level.Number, _run.Stars); // the best stars stay; stars on this level open the next one
             }
             _flow.Arrive();
@@ -468,6 +504,7 @@ namespace ItRained.Core {
             }
             if (_arrival.Done) {
                 _flow.Finish();
+                _resultTime = 0f;
             }
         }
 

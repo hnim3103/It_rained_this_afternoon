@@ -5,11 +5,12 @@ namespace ItRained.UI {
     /// The camera setup screen's rules (camera-control plan §12): the first time, why the camera and the privacy line,
     /// then the browser's prompt, the tracker loading, calibration, and a practice of each gesture, ticked off when
     /// performed (grip, tilt both ways, open palms, raised hands, hands away, fists held). Later Plays only ask, load and
-    /// calibrate. Any tracker error stops it as a Problem, which the screen explains, offering the keyboard.
+    /// calibrate; the Fun Race only asks and loads (its gestures need no grip height). Any tracker error stops it as a Problem, which the screen explains, offering the keyboard.
     /// </summary>
     public sealed class CameraSetup {
         private readonly HandControlTuning _tuning;
         private readonly bool _practise;
+        private readonly bool _calibrate;
         private HandlebarGestures _gestures;
         private float _held;   // s the current gesture has been held
         private bool _steeredToCurb;
@@ -17,9 +18,11 @@ namespace ItRained.UI {
 
         /// <param name="explain">start on Why, waiting for Accept (the first time)</param>
         /// <param name="practise">practise each gesture after the calibration (the first time)</param>
-        public CameraSetup(HandControlTuning tuning, bool explain, bool practise) {
+        /// <param name="calibrate">false for the Fun Race: done as soon as the tracker runs</param>
+        public CameraSetup(HandControlTuning tuning, bool explain, bool practise, bool calibrate = true) {
             _tuning = tuning;
-            _practise = practise;
+            _practise = practise && calibrate;
+            _calibrate = calibrate;
             Calibration = new HandCalibration(tuning);
             Step = explain ? CameraSetupStep.Why : CameraSetupStep.Asking;
         }
@@ -48,7 +51,7 @@ namespace ItRained.UI {
             switch (Step) {
                 case CameraSetupStep.Asking:
                 case CameraSetupStep.Loading:
-                    Step = state == TrackerState.Running ? CameraSetupStep.Calibrating
+                    Step = state == TrackerState.Running ? _calibrate ? CameraSetupStep.Calibrating : CameraSetupStep.Done
                         : state == TrackerState.Loading ? CameraSetupStep.Loading : CameraSetupStep.Asking;
                     Progress = Step == CameraSetupStep.Calibrating ? 0f : loadProgress;
                     return;

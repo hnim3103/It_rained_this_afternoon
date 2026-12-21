@@ -7,6 +7,7 @@ namespace ItRained.UI {
         [SerializeField] private string _gameTitle = "It rained this afternoon";
         [SerializeField] private string _play = "Chơi";
         [SerializeField] private string _levels = "Chọn màn";
+        [SerializeField, Tooltip("the Fun Race button: for children, the bike rides itself and every ride wins")] private string _funRace = "Đua Vui";
         [SerializeField] private string _bike = "Chọn xe";
         [SerializeField] private string _settings = "Cài đặt";
         [SerializeField] private string _back = "Quay lại";
@@ -96,6 +97,7 @@ namespace ItRained.UI {
             }
         }
         public string Play => _play;
+        public string FunRace => _funRace;
         public string Levels => _levels;
         public string Bike => _bike;
         public string Settings => _settings;
