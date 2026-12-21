@@ -8,6 +8,8 @@ namespace ItRained.Tests {
         public TrackerState State { get; set; } = TrackerState.Running;
         public float LoadProgress { get; set; }
         public bool IsStarted { get; private set; }
+        public string[] Cameras { get; set; } = System.Array.Empty<string>();
+        public string CameraName { get; set; } = string.Empty;
         public bool IsPreviewShown { get; private set; }
 
         public void Start(HandControlTuning tuning) => IsStarted = true;

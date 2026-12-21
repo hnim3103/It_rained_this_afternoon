@@ -55,6 +55,7 @@ namespace ItRained.UI {
         [SerializeField] private string _cameraReady = "Xong! Lên đường thôi.";
         [SerializeField] private string _retry = "Thử lại";
         [SerializeField] private string _useKeyboard = "Dùng bàn phím";
+        [SerializeField, Tooltip("{0}: the webcam's name")] private string _cameraSwitch = "Đổi camera ({0})";
 
         [Header("Camera problems (drafts)")]
         [SerializeField] private string _cameraDenied = "Trình duyệt chưa cho game dùng camera. Bấm vào biểu tượng camera trên thanh địa chỉ, chọn Cho phép, rồi thử lại.";
@@ -86,6 +87,7 @@ namespace ItRained.UI {
         public string CameraReady => _cameraReady;
         public string Retry => _retry;
         public string UseKeyboard => _useKeyboard;
+        public string CameraSwitch(string name) => string.Format(_cameraSwitch, name);
 
         public string CameraProblem(Player.TrackerState state) {
             switch (state) {
