@@ -183,7 +183,8 @@ namespace ItRained.Core {
             _perf.gameObject.SetActive(stress);
             LevelConfig level = stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level;
             if (MenuChoice.Calibration != null && _handTuning != null) {
-                UseHands(MenuChoice.Tracker, MenuChoice.Calibration.GripHeight, level.IsFunRace);
+                HandCalibration grip = MenuChoice.Calibration;
+                UseHands(MenuChoice.Tracker, grip.GripHeight, level.IsFunRace, grip.IsDone ? grip.TurnBaseline : 0f);
             }
             StartLevel(level);
         }
@@ -299,9 +300,9 @@ namespace ItRained.Core {
         }
 
         /// <summary>Camera mode: the hands on the handlebar ride, merged with the keyboard.</summary>
-        internal void UseHands(IHandTracker tracker, float gripHeight, bool handsUp = false) {
+        internal void UseHands(IHandTracker tracker, float gripHeight, bool handsUp = false, float turnBaseline = 0f) {
             _hands = gameObject.AddComponent<CameraRideInput>();
-            _hands.Begin(tracker, _handTuning, gripHeight, _input, handsUp);
+            _hands.Begin(tracker, _handTuning, gripHeight, _input, handsUp, turnBaseline);
             _input = _hands;
         }
 

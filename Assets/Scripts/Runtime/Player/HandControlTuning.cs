@@ -8,6 +8,10 @@ namespace ItRained.Player {
         [SerializeField, Range(0f, 45f), Tooltip("degrees of handlebar tilt that still ride straight")] private float _deadZone = 5f;
         [SerializeField, Range(1f, 90f), Tooltip("degrees of tilt that steer fully")] private float _fullSteer = 25f;
         [SerializeField, Min(0.001f), Tooltip("s, time constant of the steer smoothing")] private float _steerSmoothing = 0.08f;
+        [SerializeField, Tooltip("steer also by turning the handlebar like a real one: the hand pushed toward the camera looks bigger")]
+        private bool _turnSteering = true;
+        [SerializeField, Range(0f, 1f), Tooltip("ln of right-over-left hand size that still rides straight (0.08 ≈ 8 % bigger)")] private float _turnDeadZone = 0.08f;
+        [SerializeField, Range(0.01f, 2f), Tooltip("ln of right-over-left hand size that steers fully (0.3 ≈ 35 % bigger)")] private float _fullTurn = 0.3f;
 
         [Header("Grip")]
         [SerializeField, Range(0f, 1f), Tooltip("openness at most that counts as a fist")] private float _fistBelow = 0.35f;
@@ -37,6 +41,9 @@ namespace ItRained.Player {
         public float DeadZone => _deadZone;
         public float FullSteer => _fullSteer;
         public float SteerSmoothing => _steerSmoothing;
+        public bool TurnSteering => _turnSteering;
+        public float TurnDeadZone => _turnDeadZone;
+        public float FullTurn => _fullTurn;
         public float FistBelow => _fistBelow;
         public float OpenAbove => _openAbove;
         public float CurledRatio => _curledRatio;
