@@ -39,6 +39,9 @@ namespace ItRained.Tests {
             yield return WaitUntil(() => _game.Flow.State == SessionState.Playing, "the countdown");
         }
 
+        [Test]
+        public void ARide_ShowsTheCameraPreview() => Assert.That(_tracker.IsPreviewShown, Is.True);
+
         [UnityTest]
         public IEnumerator FistsInTheIntro_StartTheLevel() {
             Assert.That(_game.UsesHands, Is.True);

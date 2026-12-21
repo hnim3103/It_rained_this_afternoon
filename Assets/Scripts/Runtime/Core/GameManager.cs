@@ -304,6 +304,7 @@ namespace ItRained.Core {
             _hands = gameObject.AddComponent<CameraRideInput>();
             _hands.Begin(tracker, _handTuning, gripHeight, _input, handsUp, turnBaseline);
             _input = _hands;
+            tracker.ShowPreview(true);   // the rider sees their hands stay in the picture; the menu's Stop hides it
         }
 
         public void StartLevel(LevelConfig level) {

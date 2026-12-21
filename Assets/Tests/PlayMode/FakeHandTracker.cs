@@ -8,10 +8,11 @@ namespace ItRained.Tests {
         public TrackerState State { get; set; } = TrackerState.Running;
         public float LoadProgress { get; set; }
         public bool IsStarted { get; private set; }
+        public bool IsPreviewShown { get; private set; }
 
         public void Start(HandControlTuning tuning) => IsStarted = true;
-        public void Stop() => IsStarted = false;
-        public void ShowPreview(bool show) { }
+        public void Stop() => IsStarted = IsPreviewShown = false;
+        public void ShowPreview(bool show) => IsPreviewShown = show;
 
         public bool Read(HandFrame frame) {
             frame.CopyFrom(Frame);
