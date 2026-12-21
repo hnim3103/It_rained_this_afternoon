@@ -148,7 +148,7 @@ namespace ItRained.UI {
                     _introLine.SetText(level.Monologue.Count > 0 ? string.Empty : level.Intro);   // the monologue says it instead
                     break;
                 case SessionState.Countdown:
-                    _title.SetText(string.Format(_text.LevelNumber, level.Number));
+                    _title.SetText(level.IsFunRace ? level.Title : string.Format(_text.LevelNumber, level.Number));
                     break;
                 case SessionState.Paused:
                     selected = _resume.gameObject;
@@ -157,7 +157,7 @@ namespace ItRained.UI {
                     }
                     break;
                 case SessionState.Result:
-                    ShowResult(run, status);
+                    ShowResult(run, status, level);
                     break;
             }
             if (EventSystem.current != null) {
@@ -167,14 +167,15 @@ namespace ItRained.UI {
 
         // Emptied rather than hidden, so the title does not move when they appear.
         private void ShowGoals(bool show, LevelConfig level) {
-            _introGoals.SetText(show ? string.Format(_text.Goals, level.Distance, level.TimeLimit, level.WetLimit, level.EmbarrassmentLimit)
-                : string.Empty);
-            _introStart.SetText(show ? _game.UsesHands ? _text.StartHintHands : _text.StartHint : string.Empty);
+            _introGoals.SetText(show && !level.IsFunRace   // a child's race has no limits to meet
+                ? string.Format(_text.Goals, level.Distance, level.TimeLimit, level.WetLimit, level.EmbarrassmentLimit) : string.Empty);
+            string start = !_game.UsesHands ? _text.StartHint : level.IsFunRace ? _text.FunRaceStartHintHands : _text.StartHintHands;
+            _introStart.SetText(show ? start : string.Empty);
         }
 
-        private void ShowResult(LevelRun run, StatusMeter status) {
+        private void ShowResult(LevelRun run, StatusMeter status, LevelConfig level) {
             bool won = run.Outcome == RunOutcome.Won;
-            _outcome.SetText(_text.ForOutcome(run.Outcome));
+            _outcome.SetText(level.IsFunRace ? _text.FunRaceWon : _text.ForOutcome(run.Outcome));
             _winInfo.SetActive(won);
             _next.gameObject.SetActive(_game.CanGoNext);
             if (!won) {

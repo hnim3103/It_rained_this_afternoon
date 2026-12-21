@@ -21,6 +21,7 @@ namespace ItRained.EditorTools {
     public static class MenuSceneBuilder {
         private const string ScenePath = "Assets/Scenes/Menu.unity";
         private const string MainPath = "Assets/Scenes/Main.unity";
+        internal const string FunRacePath = "Assets/Data/Levels/FunRace.asset";   // SpeedAndFunRaceWiring creates it
         private const string TextPath = "Assets/Data/Text/MenuText.asset";
         private const string BikesPath = "Assets/Data/Bikes/BikeCatalog.asset";
         private const string FontPath = "Assets/Fonts/BeVietnamPro-Bold SDF.asset";
@@ -327,6 +328,12 @@ namespace ItRained.EditorTools {
             muteRt.anchorMin = muteRt.anchorMax = muteRt.pivot = new Vector2(1f, 0f);
             muteRt.anchoredPosition = new Vector2(-36f, 36f);
             muteRt.sizeDelta = new Vector2(92f, 92f);
+            // The children's race: a pill of its own beside the mute button, so the title column keeps its four.
+            UnityEngine.UI.Button funRaceButton = TitleButton(title, "FunRaceButton", rounded, glow);
+            var funRaceRt = (RectTransform)funRaceButton.transform;
+            funRaceRt.anchorMin = funRaceRt.anchorMax = funRaceRt.pivot = new Vector2(1f, 0f);
+            funRaceRt.anchoredPosition = new Vector2(-36f - 92f - 30f, 36f);
+            funRaceRt.sizeDelta = new Vector2(360f, 92f);
             var muteImage = mute.GetComponent<UnityEngine.UI.Image>();
             muteImage.sprite = rounded;
             muteImage.pixelsPerUnitMultiplier = 2f;
@@ -455,6 +462,8 @@ namespace ItRained.EditorTools {
             so.FindProperty("_levelsButton").objectReferenceValue = levelsButton;
             so.FindProperty("_bikeButton").objectReferenceValue = bikeButton;
             so.FindProperty("_settingsButton").objectReferenceValue = settingsButton;
+            so.FindProperty("_funRaceButton").objectReferenceValue = funRaceButton;
+            so.FindProperty("_funRace").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LevelConfig>(FunRacePath);
             Array(so, "_levelCards", cards);
             Array(so, "_bikeChoices", bikeButtons);
             so.FindProperty("_bikeHint").objectReferenceValue = bikeHint;

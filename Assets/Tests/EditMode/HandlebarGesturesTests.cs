@@ -173,6 +173,49 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void HandsUp_OpenHandsShownFor1Second_StartTheRace() {   // the Fun Race
+            _gestures = new HandlebarGestures(_tuning, 0f, handsUp: true);
+            TestHands.Both(_frame, TestHands.Open, TestHands.Open);
+            Hold(_tuning.GripHold - 0.1f);
+            Assert.That(_gestures.IsGripHeld, Is.False);
+            bool started = false;
+            for (float t = 0f; t < 0.2f; t += Step) {
+                _gestures.Tick(Step, _frame, true);
+                started |= _gestures.GripStarted;
+            }
+            Assert.That(started, Is.True);
+        }
+
+        [Test]
+        public void HandsUp_RaisedOpenHands_StillSteer_AndNeverHoldTheRaincoat() {
+            _gestures = new HandlebarGestures(_tuning, 0f, handsUp: true);
+            TestHands.Both(_frame, TestHands.Open, TestHands.Open, tilt: 15f, lift: _tuning.RaisedBy + 0.5f);
+            RideCommands commands = Hold();
+            Assert.That(commands.Steer, Is.GreaterThan(0.4f));
+            Assert.That(commands.HoldRaincoat, Is.False);
+        }
+
+        [Test]
+        public void HandsUp_TheNextStart_NeedsTheHandsToLeaveFirst() {   // the last child's hands start nothing
+            _gestures = new HandlebarGestures(_tuning, 0f, handsUp: true);
+            TestHands.Both(_frame);
+            Hold(_tuning.GripHold + 0.2f);
+            TestHands.Both(_frame, TestHands.Open, TestHands.Open);
+            Hold(0.2f);
+            Hold(_tuning.GripHold + 0.2f);
+            Assert.That(_gestures.GripStarted, Is.False);
+            TestHands.None(_frame);
+            Hold(_tuning.AwayAfter + 0.1f);
+            TestHands.Both(_frame);
+            bool started = false;
+            for (float t = 0f; t < _tuning.GripHold + 0.2f; t += Step) {
+                _gestures.Tick(Step, _frame, true);
+                started |= _gestures.GripStarted;
+            }
+            Assert.That(started, Is.True);
+        }
+
+        [Test]
         public void TheSamePoseFurtherAway_GivesTheSameCommands() {
             TestHands.Both(_frame, TestHands.Fist, TestHands.Fist, tilt: -15f);
             RideCommands near = Hold();

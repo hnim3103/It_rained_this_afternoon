@@ -7,11 +7,14 @@ namespace ItRained.Core {
         private readonly float _distance;
         private readonly float _timeLitmit;
         private readonly StarTuning _stars;
+        private readonly bool _canLose;
 
-        public LevelRun(float distance, float timeLimit, StarTuning stars) {
+        /// <param name="canLose">false for the Fun Race: no limit or clock ends the ride, only the finish line does</param>
+        public LevelRun(float distance, float timeLimit, StarTuning stars, bool canLose = true) {
             _distance = distance;
             _timeLitmit = timeLimit;
             _stars = stars;
+            _canLose = canLose;
             TimeLeft = timeLimit;
             DistanceLeft = distance;
         }
@@ -30,10 +33,10 @@ namespace ItRained.Core {
             DistanceLeft = Mathf.Max(0f, _distance - distanceTravelled);
 
             // Limits beat the finish line, and the finish line beats the clock.
-            if (status.IsSoaked) {
+            if (_canLose && status.IsSoaked) {
                 Outcome = RunOutcome.Soaked;
             }
-            else if (status.IsEmbarrassed) {
+            else if (_canLose && status.IsEmbarrassed) {
                 Outcome = RunOutcome.Embarressed;
             }
             else if (DistanceLeft <= 0) {
@@ -41,7 +44,7 @@ namespace ItRained.Core {
                 Stars = StarRating.Count(TimeLeft, _timeLitmit, status.Wetness, status.WetLimit,
                     status.Embarrassment, status.EmbarrassmentLimit, _stars);
             }
-            else if (TimeLeft <= 0f) {
+            else if (_canLose && TimeLeft <= 0f) {
                 Outcome = RunOutcome.Late;
             }
         }

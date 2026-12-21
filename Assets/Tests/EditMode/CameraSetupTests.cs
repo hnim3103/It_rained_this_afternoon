@@ -50,6 +50,15 @@ namespace ItRained.Tests {
             Assert.That(setup.Step, Is.EqualTo(CameraSetupStep.Calibrating));
         }
 
+        [Test]
+        public void WithoutCalibration_TheSetupIsDoneOnceTheTrackerRuns() {   // the Fun Race
+            var setup = new CameraSetup(_tuning, explain: false, practise: true, calibrate: false);
+            setup.Tick(Step, TrackerState.Loading, 0.5f, _frame, false);
+            Assert.That(setup.Step, Is.EqualTo(CameraSetupStep.Loading));
+            setup.Tick(Step, TrackerState.Running, 1f, _frame, false);
+            Assert.That(setup.Step, Is.EqualTo(CameraSetupStep.Done), "no calibration, no practice");
+        }
+
         [TestCase(TrackerState.Denied)]
         [TestCase(TrackerState.NoCamera)]
         [TestCase(TrackerState.Insecure)]

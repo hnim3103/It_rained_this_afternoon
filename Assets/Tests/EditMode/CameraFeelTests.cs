@@ -35,6 +35,22 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void SpeedLines_StartAtTheirShare_AndPeakAtTopSpeed() {
+            float from = _camera.SpeedLinesFrom * MaxSpeed;
+            Assert.That(CameraFeel.SpeedLineRate(from - 0.5f, MaxSpeed, _camera), Is.EqualTo(0f));
+            Assert.That(CameraFeel.SpeedLineRate(MaxSpeed, MaxSpeed, _camera), Is.EqualTo(_camera.SpeedLinesRate).Within(1e-3f));
+            Assert.That(CameraFeel.SpeedLineRate(MaxSpeed * 2f, MaxSpeed, _camera), Is.EqualTo(_camera.SpeedLinesRate).Within(1e-3f), "clamped");
+        }
+
+        [Test]
+        public void Rumble_IsStillAtAStop_AndStaysWithinItsSizeAtTopSpeed() {
+            for (float t = 0f; t < 5f; t += 0.05f) {
+                Assert.That(CameraFeel.Rumble(0f, MaxSpeed, t, _camera), Is.EqualTo(Vector3.zero));
+                Assert.That(CameraFeel.Rumble(MaxSpeed, MaxSpeed, t, _camera).magnitude, Is.LessThanOrEqualTo(_camera.RumbleOffset * 1.5f));
+            }
+        }
+
+        [Test]
         public void Fov_GrowsWithSpeed() {
             Assert.That(CameraFeel.Fov(8f, MaxSpeed, _camera), Is.EqualTo(65f).Within(1e-4f));
         }

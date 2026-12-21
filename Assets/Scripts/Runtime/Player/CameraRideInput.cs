@@ -14,10 +14,11 @@ namespace ItRained.Player {
         public bool GripStarted => _gestures.GripStarted;   // start the level, resume a pause the hands caused
         public bool WentAway => _gestures.WentAway;         // pause the ride
 
-        public void Begin(IHandTracker tracker, HandControlTuning tuning, float gripHeight, RideInputSource keyboard) {
+        /// <param name="handsUp">the Fun Race: two hands in view start, tilting them steers (HandlebarGestures)</param>
+        public void Begin(IHandTracker tracker, HandControlTuning tuning, float gripHeight, RideInputSource keyboard, bool handsUp = false) {
             _tracker = tracker;
             _keyboard = keyboard;
-            _gestures = new HandlebarGestures(tuning, gripHeight);
+            _gestures = new HandlebarGestures(tuning, gripHeight, handsUp);
         }
 
         // Real time: the hands are read while the ride is paused, to resume it.

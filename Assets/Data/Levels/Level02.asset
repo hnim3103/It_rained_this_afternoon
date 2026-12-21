@@ -25,7 +25,7 @@ MonoBehaviour:
     m\xE0 tr\u1EDDi S\xE0i G\xF2n ai bi\u1EBFt \u0111\u01B0\u1EE3c."
   - "Th\u1EA5y m\xE2y l\xE0 t\u1EA5p v\xF4 m\u1EB7c \xE1o m\u01B0a li\u1EC1n. L\u1EA7n
     n\xE0y ph\u1EA3i \u0111\u1EADu."
-  _distance: 1000
+  _distance: 1250
   _timeLimit: 110
   _wetLimit: 40
   _embarrassmentLimit: 50
@@ -53,3 +53,4 @@ MonoBehaviour:
     - 3
     - 1
   _story: {fileID: 11400000, guid: fbce871a52bb96f4e9b6cdbcafec8b8a, type: 2}
+  _funRace: 0

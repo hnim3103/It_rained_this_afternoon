@@ -25,6 +25,7 @@ namespace ItRained.UI {
         private CameraSetup _setup;
         private readonly HandFrame _frame = new HandFrame();
         private bool _practise;
+        private bool _calibrate;
         private bool _handedOff;
         private int _shown = -1;   // step × 1000 + percent, so labels change only when what they show does
         private Action<HandCalibration> _done;
@@ -63,12 +64,14 @@ namespace ItRained.UI {
         /// <param name="firstTime">explain, then practise each gesture after the calibration</param>
         /// <param name="done">the calibration, once the setup is through</param>
         /// <param name="useKeyboard">the player gave up on the camera</param>
+        /// <param name="calibrate">false for the Fun Race: no calibration and no practice, the race starts once the camera runs</param>
         public void Begin(MenuText text, HandControlTuning tuning, IHandTracker tracker, bool firstTime,
-            Action<HandCalibration> done, Action useKeyboard) {
+            Action<HandCalibration> done, Action useKeyboard, bool calibrate = true) {
             _text = text;
             _tuning = tuning;
             _tracker = tracker;
-            _practise = firstTime;
+            _practise = firstTime && calibrate;
+            _calibrate = calibrate;
             _done = done;
             _handedOff = false;
             _keyboard.GetComponentInChildren<TMP_Text>().SetText(text.UseKeyboard);
@@ -83,7 +86,7 @@ namespace ItRained.UI {
         public void HandOff() => _handedOff = true;
 
         private void Restart(bool explain) {
-            _setup = new CameraSetup(_tuning, explain, _practise);
+            _setup = new CameraSetup(_tuning, explain, _practise, _calibrate);
             _shown = -1;
             if (!explain) {
                 _tracker.Start(_tuning);

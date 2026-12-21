@@ -24,7 +24,7 @@ MonoBehaviour:
     mu\u1ED1n x\u1EC9u."
   - "M\xE2y \u0111en d\u1ECDa n\xE3y gi\u1EDD m\xE0 h\u1ED5ng th\u1EA5y m\u01B0a.
     Ch\u1EAFc l\u1EA1i h\xF9 n\u1EEFa th\xF4i\u2026 h\xF4ng bi\u1EBFt n\u1EEFa."
-  _distance: 1500
+  _distance: 1850
   _timeLimit: 130
   _wetLimit: 45
   _embarrassmentLimit: 35
@@ -52,3 +52,4 @@ MonoBehaviour:
     - 3
     - 1
   _story: {fileID: 11400000, guid: 0932da0d2abedac49a33ab7beeef0359, type: 2}
+  _funRace: 0

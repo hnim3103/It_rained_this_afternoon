@@ -18,6 +18,7 @@ namespace ItRained.Cameras {
         private float _roll;
         private CameraShake _shake;
         private Vector3 _mountDrop;
+        private float _rideTime;   // s of riding, for the road buzz's noise
 
         internal CameraShake ShakeState => _shake;   // tests
 
@@ -32,6 +33,7 @@ namespace ItRained.Cameras {
             _maxSpeed = bike.LaneMaxSpeed(BikeTuning.LaneCount - 1);
             _maxHeading = bike.MaxHeading;
             _roll = 0f;
+            _rideTime = 0f;
             _shake = new CameraShake(_tuning.ShakeTime, _tuning.ShakeOffset, _tuning.ShakeRoll, _tuning.ShakeFrequency);
             _camera.fieldOfView = _tuning.RestFov;
             Place(Vector3.zero, 0f);
@@ -42,8 +44,9 @@ namespace ItRained.Cameras {
             _camera.fieldOfView = Mathf.Lerp(_camera.fieldOfView, CameraFeel.Fov(bike.Speed, _maxSpeed, _tuning), t);
             _roll = Mathf.Lerp(_roll, CameraFeel.Roll(bike.Heading, _maxHeading, _tuning), t);
             _shake.Tick(dt);
-            // the shake rides on top of the eased lean: an offset, never the follow itself (camera-systems skill)
-            Place(_shake.Offset, _roll + _shake.Roll);
+            _rideTime += dt;
+            // the shake and the road buzz ride on top of the eased lean: offsets, never the follow itself (camera-systems skill)
+            Place(_shake.Offset + CameraFeel.Rumble(bike.Speed, _maxSpeed, _rideTime, _tuning), _roll + _shake.Roll);
         }
 
         private void Place(Vector3 offset, float roll) {

@@ -1,3 +1,4 @@
+using ItRained.Core;
 using UnityEngine;
 
 namespace ItRained.Cameras {
@@ -24,6 +25,17 @@ namespace ItRained.Cameras {
         [SerializeField, Min(0f), Tooltip("m the eye moves at most, sideways and up")] private float _shakeOffset = 0.06f;
         [SerializeField, Range(0f, 15f), Tooltip("degrees of roll at most")] private float _shakeRoll = 3f;
         [SerializeField, Min(0.1f), Tooltip("how fast the shake wobbles (noise steps a second)")] private float _shakeFrequency = 25f;
+
+        [Header("Speed feel")]
+        [SerializeField, Min(0f), Tooltip("m the eye buzzes at most at top speed (grows with the square of the speed)")] private float _rumbleOffset = 0.004f;
+        [SerializeField, Min(0.1f), Tooltip("how fast the road buzz wobbles (noise steps a second)")] private float _rumbleFrequency = 9f;
+        [SerializeField, Range(0f, 1f), Tooltip("share of the top speed where the speed lines start")] private float _speedLinesFrom = 0.6f;
+        [SerializeField, Min(0f), Tooltip("speed lines a second at top speed")] private float _speedLinesRate = 70f;
+        [SerializeField, Min(0.05f), Tooltip("s a speed line lives")] private float _speedLineLife = 0.4f;
+        [SerializeField, Min(1f), Tooltip("m ahead of the eye where speed lines appear")] private float _speedLineAhead = 16f;
+        [SerializeField, Tooltip("m from the view's centre line: the lines stay out of the road ahead")] private FloatRange _speedLineRadius = new FloatRange(3f, 6.5f);
+        [SerializeField, Min(0f), Tooltip("m of streak per m/s of the eye's speed")] private float _speedLineStretch = 0.08f;
+        [SerializeField, Range(0f, 1f)] private float _speedLineAlpha = 0.35f;
 
         [Header("Arrival scenes (Docs/story_plan.md §7)")]
         [SerializeField, Range(10f, 100f), Tooltip("degrees: the wide shot of the bike riding in and Minh getting off")] private float _arrivalFov = 50f;
@@ -67,6 +79,15 @@ namespace ItRained.Cameras {
         public float ThrottleTwistTime => _throttleTwistTime;
         public float SpeedoMaxKmh => _speedoMaxKmh;
         public float NeedleLag => _needleLag;
+        public float RumbleOffset => _rumbleOffset;
+        public float RumbleFrequency => _rumbleFrequency;
+        public float SpeedLinesFrom => _speedLinesFrom;
+        public float SpeedLinesRate => _speedLinesRate;
+        public float SpeedLineLife => _speedLineLife;
+        public float SpeedLineAhead => _speedLineAhead;
+        public FloatRange SpeedLineRadius => _speedLineRadius;
+        public float SpeedLineStretch => _speedLineStretch;
+        public float SpeedLineAlpha => _speedLineAlpha;
         public float ArrivalFov => _arrivalFov;
         public Vector3 ArrivalFrom => _arrivalFrom;
         public float ArrivalPushIn => _arrivalPushIn;

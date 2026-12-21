@@ -30,6 +30,16 @@ namespace ItRained.Tests.Balance {
             }
         }
 
+        [Test]
+        public void TheFunRace_IsWonByAChildWhoNeverSteers_WithinAMinuteAndAHalf() {   // the bike rides itself in the curb lane
+            LevelConfig race = TestAssets.FunRace();
+            foreach (int seed in Seeds) {
+                SimResult result = BalanceSim.Run(race, TestAssets.Tuning(), RiderPolicies.ThrottleOnly, seed);
+                Assert.That(result.Outcome, Is.EqualTo(RunOutcome.Won), $"seed {seed}");
+                Assert.That(race.TimeLimit - result.TimeLeft, Is.LessThanOrEqualTo(90f), $"seed {seed}: the ride must fit the queue");
+            }
+        }
+
         [Test, Explicit("Writes Logs/balance-report.md; run on demand")]
         public void WriteReport() {
             var policies = new (string Name, IRiderPolicy Policy, bool IgnoreLimits)[] {

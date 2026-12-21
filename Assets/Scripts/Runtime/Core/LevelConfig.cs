@@ -20,6 +20,8 @@ namespace ItRained.Core {
         [SerializeField] private WeatherSettings _weather = new WeatherSettings();
         [SerializeField] private TrafficSettings _traffic = new TrafficSettings();
         [SerializeField] private LevelStory _story;
+        [SerializeField, Tooltip("Đua Vui, for children: the bike rides itself, steering is the only control, every ride ends at the finish, and the race starts over for the next child")]
+        private bool _funRace;
 
         public int Number => _number;
         public string Title => _title;
@@ -33,6 +35,7 @@ namespace ItRained.Core {
         public WeatherSettings Weather => _weather;
         public TrafficSettings Traffic => _traffic;
         public LevelStory Story => _story;
+        public bool IsFunRace => _funRace;
 
         // Only the editor seeder fills assets from the GDD tables.
         internal void Configure(int number, string title, string intro, float distance, float timeLimit,

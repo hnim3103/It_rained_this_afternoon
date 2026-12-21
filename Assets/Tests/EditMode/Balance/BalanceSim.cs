@@ -13,7 +13,7 @@ namespace ItRained.Tests.Balance {
             var status = new StatusMeter(tuning.Status,
                 ignoreLimits ? float.MaxValue : level.WetLimit,
                 ignoreLimits ? float.MaxValue : level.EmbarrassmentLimit);
-            var run = new LevelRun(level.Distance, level.TimeLimit, tuning.Stars);
+            var run = new LevelRun(level.Distance, level.TimeLimit, tuning.Stars, canLose: !level.IsFunRace);
 
             while (run.Outcome == RunOutcome.Playing) {
                 RiderInput input = policy.Decide(bike, weather, raincoat);

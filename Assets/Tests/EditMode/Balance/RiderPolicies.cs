@@ -6,6 +6,9 @@ using UnityEngine;
 namespace ItRained.Tests.Balance {
     /// <summary>The scripted riders the balance tests compare.</summary>
     public static class RiderPolicies {
+        // The Fun Race's bike with nobody steering: full throttle wherever it starts (the curb lane, the slowest).
+        public static readonly IRiderPolicy ThrottleOnly = new Policy((bike, weather, raincoat) => new RiderInput { Throttle = true });
+
         // Lane 1 at full throttle, never touches the raincoat.
         public static readonly IRiderPolicy MiddleLaneNoStops = new Policy((bike, weather, raincoat) =>
             new RiderInput { Throttle = true, Steer = SteerToward(bike, 1f) });

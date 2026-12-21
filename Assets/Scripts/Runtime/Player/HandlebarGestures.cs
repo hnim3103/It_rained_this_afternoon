@@ -5,11 +5,13 @@ namespace ItRained.Player {
     /// The two hands on an invisible handlebar as ride commands (Docs/plans/2026-11-12-camera-control.md §1): both fists
     /// throttle, the tilt of the fist-to-fist line steers, both palms open brake, both hands raised above the grip hold
     /// the raincoat. One hand in view presses nothing; a hand lost briefly keeps the last commands; no hand for a while
-    /// is "away" (the ride pauses); fists held for a while are a "grip" (start or resume).
+    /// is "away" (the ride pauses); fists held for a while are a "grip" (start or resume). In the Fun Race's hands-up mode
+    /// any two hands in view are the grip and they never count as raised, so a child only shows both hands and tilts them.
     /// </summary>
     public sealed class HandlebarGestures {
         private readonly HandControlTuning _tuning;
         private readonly float _gripHeight;
+        private readonly bool _handsUp;
         private float _sinceBoth = float.PositiveInfinity;   // s since a result with both hands
         private float _sinceAny;                             // s since a result with any hand
         private float _tilt;                                 // degrees, right fist lower is negative
@@ -22,10 +24,13 @@ namespace ItRained.Player {
         private bool _armed;     // a grip only counts after the hands have let go, so fists carried over from the menu start nothing
         private bool _wasAway;
 
-        /// <param name="gripHeight">from HandCalibration, in image widths</param>
-        public HandlebarGestures(HandControlTuning tuning, float gripHeight) {
+        /// <param name="gripHeight">from HandCalibration, in image widths; unused in hands-up mode</param>
+        /// <param name="handsUp">the Fun Race: both hands in view are the grip, armed from the start, never raised</param>
+        public HandlebarGestures(HandControlTuning tuning, float gripHeight, bool handsUp = false) {
             _tuning = tuning;
             _gripHeight = gripHeight;
+            _handsUp = handsUp;
+            _armed = handsUp;   // no calibration came before: the first child's hands start the race
         }
 
         public RideCommands Commands { get; private set; }
@@ -46,13 +51,13 @@ namespace ItRained.Player {
                     _sinceBoth = 0f;
                     Measure(frame);
                 }
-                if (!frame.HasBoth || _openLeft > _tuning.FistBelow || _openRight > _tuning.FistBelow) {
+                if (!_handsUp && (!frame.HasBoth || _openLeft > _tuning.FistBelow || _openRight > _tuning.FistBelow)) {
                     _armed = true;
                 }
             }
 
             bool hasGrip = _sinceBoth <= _tuning.KeepLost;
-            bool raised = hasGrip && _palmHeight - _gripHeight >= _tuning.RaisedBy * _size;
+            bool raised = !_handsUp && hasGrip && _palmHeight - _gripHeight >= _tuning.RaisedBy * _size;
             bool riding = hasGrip && !raised;
             bool fists = riding && _openLeft <= _tuning.FistBelow && _openRight <= _tuning.FistBelow;
             bool open = riding && _openLeft >= _tuning.OpenAbove && _openRight >= _tuning.OpenAbove;
@@ -61,7 +66,7 @@ namespace ItRained.Player {
             Commands = new RideCommands { Throttle = fists, Brake = open, Steer = _steer, HoldRaincoat = raised };
 
             bool wasHeld = IsGripHeld;
-            _gripTime = fists ? _gripTime + dt : 0f;
+            _gripTime = (_handsUp ? riding : fists) ? _gripTime + dt : 0f;
             GripStarted = _armed && IsGripHeld && !wasHeld;
             if (GripStarted) {
                 _armed = false;

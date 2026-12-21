@@ -24,7 +24,7 @@ MonoBehaviour:
   - "Chi\u1EC1u th\u1EE9 S\xE1u tr\u1EDDi \u0111\u1ED5i m\u1EB7t l\u1EB9 h\u01A1n
     ng\u01B0\u1EDDi y\xEAu c\u0169. M\xE2y k\xE9o t\u1EDBi l\xE0 m\u01B0a li\u1EC1n
     \u0111\xF3."
-  _distance: 1300
+  _distance: 1600
   _timeLimit: 115
   _wetLimit: 50
   _embarrassmentLimit: 50
@@ -52,3 +52,4 @@ MonoBehaviour:
     - 3
     - 1
   _story: {fileID: 11400000, guid: 42b35fba505164140b27b6ec50172c1b, type: 2}
+  _funRace: 0
