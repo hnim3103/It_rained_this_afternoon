@@ -59,7 +59,7 @@ namespace ItRained.UI {
                     Calibration.Tick(dt, frame, isNew);
                     Progress = Calibration.Progress;
                     if (Calibration.IsDone) {
-                        _gestures = new HandlebarGestures(_tuning, Calibration.GripHeight);
+                        _gestures = new HandlebarGestures(_tuning, Calibration.GripHeight, turnBaseline: Calibration.TurnBaseline);
                         Step = _practise ? CameraSetupStep.Go : CameraSetupStep.Done;
                     }
                     return;

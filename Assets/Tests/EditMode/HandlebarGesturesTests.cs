@@ -52,6 +52,39 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TurningTheBarLeft_RightGripForward_SteersOutward() {   // like a real handlebar
+            TestHands.Both(_frame, turn: _tuning.FullTurn);
+            Assert.That(Hold().Steer, Is.EqualTo(1f).Within(0.02f));
+        }
+
+        [Test]
+        public void TurningTheBarRight_LeftGripForward_SteersTowardTheCurb() {
+            TestHands.Both(_frame, turn: -(_tuning.TurnDeadZone + _tuning.FullTurn) / 2f);
+            RideCommands commands = Hold();
+            Assert.That(commands.Steer, Is.LessThan(-0.3f).And.GreaterThan(-0.7f), "half way: half the steer");
+            Assert.That(commands.Throttle, Is.True, "still gripping");
+        }
+
+        [Test]
+        public void ASmallSizeDifference_RidesStraight() {
+            TestHands.Both(_frame, turn: _tuning.TurnDeadZone * 0.8f);
+            Assert.That(Hold().Steer, Is.EqualTo(0f).Within(1e-4f));
+        }
+
+        [Test]
+        public void TheCalibratedBaseline_IsStraight() {   // an off-centre camera sees one hand bigger
+            _gestures = new HandlebarGestures(_tuning, TestHands.GripHeight(), turnBaseline: 0.2f);
+            TestHands.Both(_frame, turn: 0.2f);
+            Assert.That(Hold().Steer, Is.EqualTo(0f).Within(1e-4f));
+        }
+
+        [Test]
+        public void TiltAndTurnTogether_TheStrongerSteers() {
+            TestHands.Both(_frame, tilt: -(_tuning.FullSteer + 10f), turn: (_tuning.TurnDeadZone + _tuning.FullTurn) / 2f);
+            Assert.That(Hold().Steer, Is.LessThan(-0.9f), "the full tilt toward the curb beats the half turn outward");
+        }
+
+        [Test]
         public void TiltInsideTheDeadZone_DoesNotSteer() {
             TestHands.Both(_frame, tilt: _tuning.DeadZone - 1f);
             Assert.That(Hold().Steer, Is.EqualTo(0f).Within(1e-4f));

@@ -51,7 +51,7 @@ namespace ItRained.Core {
         [SerializeField, Tooltip("the result's line: every Fun Race ends at the finish")] private string _funRaceWon = "Tới nơi rồi! Giỏi quá!";
         [SerializeField] private string _funRaceStartHintHands = "Giơ hai tay lên trước camera để bắt đầu";
         [SerializeField, Tooltip("on the hint bar during the ride")] private string _funRaceSteerHint = "Xe tự chạy! Bấm phím trái, phải để lái, né xe khác nha";
-        [SerializeField, Tooltip("on the hint bar during the ride")] private string _funRaceSteerHintHands = "Xe tự chạy! Nghiêng hai tay như cầm tay lái để lái";
+        [SerializeField, Tooltip("on the hint bar during the ride")] private string _funRaceSteerHintHands = "Xe tự chạy! Xoay hoặc nghiêng hai tay như cầm tay lái để lái";
 
         public string FunRaceWon => _funRaceWon;
         public string FunRaceStartHintHands => _funRaceStartHintHands;

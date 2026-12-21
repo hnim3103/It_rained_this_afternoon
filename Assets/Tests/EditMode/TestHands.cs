@@ -31,16 +31,17 @@ namespace ItRained.Tests {
             }
         }
 
-        /// <summary>Two hands on the handlebar. Positive tilt: left fist lower. Lift in hand sizes above the grip.
+        /// <summary>Two hands on the handlebar. Positive tilt: left fist lower. Lift in hand sizes above the grip. Turn:
+        /// ln of the right hand's size over the left's (positive: the bar turned left, the right grip toward the camera).
         /// Everything scales with the size, as when the player sits nearer or further.</summary>
         public static HandFrame Both(HandFrame frame, float leftRatio = Fist, float rightRatio = Fist, float tilt = 0f,
-            float lift = 0f, float size = Size) {
+            float lift = 0f, float size = Size, float turn = 0f) {
             float scale = size / Size;
             var centre = new Vector2(0.5f, Height * scale + lift * size);
             float radians = tilt * Mathf.Deg2Rad;   // left fist lower = the right end up
             Vector2 half = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * 2f * size;
-            Hand(frame.Left, centre - half, size, leftRatio);
-            Hand(frame.Right, centre + half, size, rightRatio);
+            Hand(frame.Left, centre - half, size * Mathf.Exp(-turn / 2f), leftRatio);
+            Hand(frame.Right, centre + half, size * Mathf.Exp(turn / 2f), rightRatio);
             return frame;
         }
 

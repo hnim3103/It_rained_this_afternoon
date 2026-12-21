@@ -15,10 +15,12 @@ namespace ItRained.Player {
         public bool WentAway => _gestures.WentAway;         // pause the ride
 
         /// <param name="handsUp">the Fun Race: two hands in view start, tilting them steers (HandlebarGestures)</param>
-        public void Begin(IHandTracker tracker, HandControlTuning tuning, float gripHeight, RideInputSource keyboard, bool handsUp = false) {
+        /// <param name="turnBaseline">HandCalibration.TurnBaseline; 0 without a calibration</param>
+        public void Begin(IHandTracker tracker, HandControlTuning tuning, float gripHeight, RideInputSource keyboard, bool handsUp = false,
+            float turnBaseline = 0f) {
             _tracker = tracker;
             _keyboard = keyboard;
-            _gestures = new HandlebarGestures(tuning, gripHeight, handsUp);
+            _gestures = new HandlebarGestures(tuning, gripHeight, handsUp, turnBaseline);
         }
 
         // Real time: the hands are read while the ride is paused, to resume it.

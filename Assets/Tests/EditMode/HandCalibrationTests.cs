@@ -56,5 +56,18 @@ namespace ItRained.Tests {
             Assert.That(_calibration.IsDone, Is.False);
             Assert.That(_calibration.Progress, Is.EqualTo(0f));
         }
+
+        [Test]
+        public void Calibration_RecordsTheHandsSizeRatio_AsTheStraightTurn() {
+            var tuning = ScriptableObject.CreateInstance<HandControlTuning>();
+            var calibration = new HandCalibration(tuning);
+            var frame = TestHands.Both(new HandFrame(), turn: 0.15f);
+            for (float t = 0f; t < tuning.CalibrationTime + 0.2f; t += 1f / 30f) {
+                calibration.Tick(1f / 30f, frame, true);
+            }
+            Assert.That(calibration.IsDone, Is.True);
+            Assert.That(calibration.TurnBaseline, Is.EqualTo(0.15f).Within(1e-3f));
+            Object.DestroyImmediate(tuning);
+        }
     }
 }

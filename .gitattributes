@@ -63,6 +63,8 @@ RawAssets/** filter=lfs diff=lfs merge=lfs -text
 # Build scripts and their small JSON outputs (joint lists) stay plain text, so their diffs are readable.
 RawAssets/**/*.py !filter !diff !merge text
 RawAssets/**/*.json !filter !diff !merge text
+# The offline package's launcher (BuildScript.BuildOffline copies it): Windows text files, so CRLF.
+RawAssets/OfflineKit/** !filter !diff !merge text eol=crlf
 RawAssets/Audio/CREDITS.md !text !filter !merge !diff
 # The hand tracker runtime and model (Docs/plans/2026-11-12-camera-control.md section 3); out of Git until LFS is
 # installed everywhere (Assets/StreamingAssets/HandTracking/NOTICE.md).
