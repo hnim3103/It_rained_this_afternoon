@@ -28,7 +28,8 @@ namespace ItRained.UI {
         }
 
         private void Show() {
-            Alpha = _tuning.CrashFlashTime > 0f ? _tuning.CrashFlashAlpha * _left / _tuning.CrashFlashTime : 0f;
+            float left = _tuning.CrashFlashTime > 0f ? _left / _tuning.CrashFlashTime : 0f;
+            Alpha = _tuning.CrashFlashAlpha * left * left;   // slow out: the red snaps on and melts away
             Color color = _image.color;
             color.a = Alpha;
             _image.color = color;

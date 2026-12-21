@@ -14,6 +14,10 @@ namespace ItRained.Cameras {
         [SerializeField, Range(0f, 45f), Tooltip("degrees the handlebar turns at full heading, round its steering axis")]
         private float _handlebarTurn = 12f;
         [SerializeField, Min(0f), Tooltip("s to ease FOV and lean")] private float _smoothing = 0.15f;
+        [SerializeField, Min(0.1f), Tooltip("Hz of the lean's spring: the view leans in, swings a little past on letting go, and settles (follow-through)")]
+        private float _leanFrequency = 2.2f;
+        [SerializeField, Range(0.1f, 1f), Tooltip("the lean spring's damping: 1 never overshoots, 0.55 swings about 12 % past")] private float _leanDamping = 0.55f;
+        [SerializeField, Min(0f), Tooltip("degrees the FOV punches out on a crash, easing back with the shake (exaggeration)")] private float _crashFovPunch = 6f;
         [SerializeField, Range(0f, 90f), Tooltip("degrees the throttle grip turns (Phase 2 hands)")] private float _throttleTwist = 25f;
         [SerializeField, Min(0.01f), Tooltip("s for the grip to twist or spring back")] private float _throttleTwistTime = 0.08f;
         [SerializeField, Min(1f), Tooltip("km/h at the end of the speedometer scale")] private float _speedoMaxKmh = 120f;
@@ -69,6 +73,9 @@ namespace ItRained.Cameras {
         public float Pitch => _pitch;
         public float HandlebarTurn => _handlebarTurn;
         public float Smoothing => _smoothing;
+        public float LeanFrequency => _leanFrequency;
+        public float LeanDamping => _leanDamping;
+        public float CrashFovPunch => _crashFovPunch;
         public float ThrottleTwist => _throttleTwist;
         public float CrashFlashAlpha => _crashFlashAlpha;
         public float CrashFlashTime => _crashFlashTime;

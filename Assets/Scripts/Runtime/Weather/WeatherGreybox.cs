@@ -43,7 +43,7 @@ namespace ItRained.Weather {
             RenderSettings.fogMode = FogMode.Exponential;
 
             _wetness = new RoadWetness(_look.WetTime, _look.DryTime);
-            _lightning = new LightningFlash(_look.FlashBoost, _look.FlashTime);
+            _lightning = new LightningFlash(_look.FlashBoost, _look.FlashTime, _look.FlashTail, _look.FlashAfterStrike);
 
             ParticleSystem.MainModule main = _rain.main;
             main.maxParticles = _look.MaxRainParticles;

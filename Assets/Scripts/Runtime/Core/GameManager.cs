@@ -71,6 +71,7 @@ namespace ItRained.Core {
         private int _monologueLine = -1;   // the intro line Minh is saying; -1 = none, the goals show
         private CameraRideInput _hands;    // camera mode; null on the keyboard
         private float _resultTime;         // s on the result screen, for the Fun Race's restart
+        private UnityEngine.Rendering.Volume _speedLook;   // null when the quality level has none
 
         internal RideInputSource Input { set => _input = value; }   // tests swap in a scripted rider
         internal SessionFlow Flow => _flow;
@@ -176,6 +177,8 @@ namespace ItRained.Core {
         private void Start() {
             _quality = QualityProfile.Pick(_qualities, QualitySettings.names[QualitySettings.GetQualityLevel()]);
             _weatherView.UseQuality(_quality.RainShare);
+            AddVolume("QualityLook", _quality.Look, 1f);
+            _speedLook = AddVolume("SpeedLook", _quality.SpeedLook, 0f);
             bool stress = UrlFlag.Has(Application.absoluteURL, "stress");
             _perf.gameObject.SetActive(stress);
             LevelConfig level = stress ? _stressLevel : MenuChoice.Level != null ? MenuChoice.Level : _level;
@@ -237,6 +240,10 @@ namespace ItRained.Core {
             else {
                 _camera.Apply(_bike.Motion, dt);
             }
+            if (_speedLook != null) {   // the arrival's shots are not ridden
+                _speedLook.weight = _flow.State == SessionState.Arriving ? 0f
+                    : CameraFeel.FastShare(_bike.Motion.Speed, _tuning.Bike.LaneMaxSpeed(BikeTuning.LaneCount - 1), _camera.Tuning);
+            }
             if (_speedLines != null) {   // none while filming the arrival
                 _speedLines.Apply(_flow.State == SessionState.Playing ? dt : 0f, _bike.Motion.Speed, _tuning.Bike.LaneMaxSpeed(BikeTuning.LaneCount - 1));
             }
@@ -276,6 +283,19 @@ namespace ItRained.Core {
                 EngineOn = _arrival == null || _arrival.Phase <= CutscenePhase.RideIn,   // switched off once parked
                 ChangingCoat = _raincoat.Change.IsChanging,
             });
+        }
+
+        // A global volume over the street's look (priority 0), or null when the quality level has no such profile.
+        private UnityEngine.Rendering.Volume AddVolume(string name, UnityEngine.Rendering.VolumeProfile profile, float weight) {
+            if (profile == null) {
+                return null;
+            }
+            var volume = new GameObject(name).AddComponent<UnityEngine.Rendering.Volume>();
+            volume.isGlobal = true;
+            volume.priority = 1f;
+            volume.sharedProfile = profile;
+            volume.weight = weight;
+            return volume;
         }
 
         /// <summary>Camera mode: the hands on the handlebar ride, merged with the keyboard.</summary>

@@ -35,6 +35,17 @@ namespace ItRained.Tests {
         }
 
         [Test]
+        public void TheLeanSpring_SwingsALittlePast_ThenSettles() {   // follow-through
+            float roll = 0f, speed = 0f, most = 0f;
+            for (int i = 0; i < 120; i++) {
+                CameraFeel.Spring(ref roll, ref speed, 8f, _camera.LeanFrequency, _camera.LeanDamping, 1f / 60f);
+                most = Mathf.Max(most, roll);
+            }
+            Assert.That(most, Is.GreaterThan(8.2f).And.LessThan(10f), "a small overshoot, not a wobble");
+            Assert.That(roll, Is.EqualTo(8f).Within(0.1f), "settled after 2 s");
+        }
+
+        [Test]
         public void SpeedLines_StartAtTheirShare_AndPeakAtTopSpeed() {
             float from = _camera.SpeedLinesFrom * MaxSpeed;
             Assert.That(CameraFeel.SpeedLineRate(from - 0.5f, MaxSpeed, _camera), Is.EqualTo(0f));

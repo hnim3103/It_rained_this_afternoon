@@ -16,3 +16,5 @@ MonoBehaviour:
   _rainShare: 1
   _visorDrops: 1
   _mirrorEvery: 1
+  _look: {fileID: 11400000, guid: ca45eed509089dcd68ba137ca8890f60, type: 2}
+  _speedLook: {fileID: 11400000, guid: 852eaeb46ee4ae22ba143f50e8d42180, type: 2}
