@@ -7,6 +7,9 @@ namespace ItRained.Player {
     /// player it reports Unsupported (the Windows player uses NativeHandTracker), so the Editor and the tests ride on the keyboard.
     /// </summary>
     public sealed class WebHandTracker : IHandTracker {
+        public string[] Cameras => System.Array.Empty<string>();   // the browser picks the camera
+        public string CameraName { get => string.Empty; set { } }
+
 #if UNITY_WEBGL && !UNITY_EDITOR
         private readonly float[] _buffer = new float[HandFrame.Floats];
         private float _lastResult = -1f;

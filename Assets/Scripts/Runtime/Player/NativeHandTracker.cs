@@ -17,7 +17,8 @@ namespace ItRained.Player {
         public const string DetectorFile = "hand_detector.sentis";
         public const string LandmarkerFile = "hand_landmarks_detector.sentis";
         private const float CameraWaitSeconds = 10f;   // a webcam with no picture by then is taken or broken
-        private const int NoPicture = 16;             // WebCamTexture's size until the first picture arrives
+        private const int NoPicture = 16;
+        private const string CameraKey = "HandCamera";   // PlayerPrefs: the player's pick             // WebCamTexture's size until the first picture arrives
 
         private readonly string _modelFolder;
         private readonly float[] _buffer = new float[HandFrame.Floats];
@@ -36,6 +37,7 @@ namespace ItRained.Player {
         private int _session;
         private float _lastResult = -1f;
         private HandPreviewOverlay _overlay;
+        private string _opened;
 
         /// <param name="modelFolder">where the .sentis files are; null: StreamingAssets/HandModels</param>
         public NativeHandTracker(string modelFolder = null) {
@@ -44,6 +46,17 @@ namespace ItRained.Player {
 
         public TrackerState State => _state;
         public float LoadProgress => _detector == null ? 0f : 0.5f;   // the rest is the webcam's first picture
+
+        public string[] Cameras => Array.ConvertAll(WebCamTexture.devices, device => device.name);
+
+        public string CameraName {
+            get => _opened ?? PlayerPrefs.GetString(CameraKey, string.Empty);
+            set {
+                _opened = value;
+                PlayerPrefs.SetString(CameraKey, value);
+                PlayerPrefs.Save();
+            }
+        }
 
         internal Texture Picture => _camera;
         internal float[] Points => _buffer;   // the preview's dots
@@ -65,7 +78,9 @@ namespace ItRained.Player {
                 _state = TrackerState.Failed;
                 return;
             }
-            _camera = new WebCamTexture(devices[0].name, tuning.CameraWidth, tuning.CameraHeight, tuning.MaxRate);
+            string picked = PlayerPrefs.GetString(CameraKey, string.Empty);
+            _opened = Array.Exists(devices, device => device.name == picked) ? picked : devices[0].name;
+            _camera = new WebCamTexture(_opened, tuning.CameraWidth, tuning.CameraHeight, tuning.MaxRate);
             _camera.Play();
             Run(++_session, 1f / tuning.MaxRate);
         }

@@ -6,7 +6,8 @@ using UnityEngine;
 namespace ItRained.UI {
     /// <summary>
     /// The menu's camera setup screen (camera-control plan §12): shows the CameraSetup steps, starts the tracker when the
-    /// player agrees, and shows the camera preview while calibrating and practising. Leaving the screen closes the camera
+    /// player agrees, shows the camera preview once the camera sends a picture, and lets the player switch webcams
+    /// (Đổi camera). Leaving the screen closes the camera
     /// unless the level was started with it.
     /// </summary>
     public sealed class CameraSetupScreen : MonoBehaviour {
@@ -24,6 +25,7 @@ namespace ItRained.UI {
         private IHandTracker _tracker;
         private CameraSetup _setup;
         private bool _previewOn;
+        private UnityEngine.UI.Button _switch;   // a copy of _keyboard, so the scene needs no new button
         private readonly HandFrame _frame = new HandFrame();
         private bool _practise;
         private bool _calibrate;
@@ -83,6 +85,13 @@ namespace ItRained.UI {
             _keyboard.onClick.AddListener(() => useKeyboard());
             _primary.onClick.RemoveAllListeners();
             _primary.onClick.AddListener(OnPrimary);
+            if (_switch == null) {
+                _switch = Instantiate(_keyboard, _keyboard.transform.parent);
+                _switch.name = "CameraSwitchButton";
+                _switch.transform.SetSiblingIndex(_keyboard.transform.GetSiblingIndex());   // above Dùng bàn phím
+            }
+            _switch.onClick.RemoveAllListeners();
+            _switch.onClick.AddListener(OnSwitch);
             Restart(explain: firstTime);
         }
 
@@ -107,6 +116,14 @@ namespace ItRained.UI {
                 _tracker.Stop();
                 Restart(explain: false);
             }
+        }
+
+        /// <summary>The next webcam: the player judges each one by the preview.</summary>
+        private void OnSwitch() {
+            string[] cameras = _tracker.Cameras;
+            _tracker.CameraName = cameras[(Array.IndexOf(cameras, _tracker.CameraName) + 1) % cameras.Length];
+            _tracker.Stop();
+            Restart(explain: false);
         }
 
         private void Show() {
@@ -142,6 +159,8 @@ namespace ItRained.UI {
             _primary.gameObject.SetActive(step == CameraSetupStep.Why || retry);
             _primary.GetComponentInChildren<TMP_Text>().SetText(step == CameraSetupStep.Why ? _text.CameraOn : _text.Retry);
             _keyboard.gameObject.SetActive(step == CameraSetupStep.Why || step == CameraSetupStep.Problem);
+            _switch.gameObject.SetActive(step != CameraSetupStep.Why && _tracker.Cameras.Length > 1);
+            _switch.GetComponentInChildren<TMP_Text>().SetText(_text.CameraSwitch(_tracker.CameraName));
         }
     }
 }
