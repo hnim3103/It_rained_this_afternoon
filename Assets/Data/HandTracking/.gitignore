@@ -1,0 +1,4 @@
+# Downloaded by RawAssets/HandTracking/fetch_hand_tracker.py (pinned, SHA-256 checked; see
+# Assets/StreamingAssets/HandTracking/NOTICE.md). Out of Git like the Web tracker's files.
+*.onnx
+*.onnx.meta

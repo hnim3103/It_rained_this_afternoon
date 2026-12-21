@@ -8,6 +8,11 @@ namespace ItRained.Core {
     public static class MenuChoice {
         public static LevelConfig Level { get; set; }
         public static HandCalibration Calibration { get; set; }
-        public static IHandTracker Tracker { get; set; } = new WebHandTracker();   // tests swap in a fake
+        public static IHandTracker Tracker { get; set; } =   // tests swap in a fake
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            new NativeHandTracker();
+#else
+            new WebHandTracker();
+#endif
     }
 }

@@ -4,6 +4,8 @@
     "references": [
         "ItRained",
         "Unity.TextMeshPro",
+        "Unity.InferenceEngine",
+        "Unity.Mathematics",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
