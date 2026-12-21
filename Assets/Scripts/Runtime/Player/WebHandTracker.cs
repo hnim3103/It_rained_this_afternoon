@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ItRained.Player {
     /// <summary>
     /// The browser's hand tracker through HandTracking.jslib (StreamingAssets/HandTracking/hand-tracker.js). Outside a Web
-    /// player it reports Unsupported, so the Editor and the tests ride on the keyboard.
+    /// player it reports Unsupported (the Windows player uses NativeHandTracker), so the Editor and the tests ride on the keyboard.
     /// </summary>
     public sealed class WebHandTracker : IHandTracker {
 #if UNITY_WEBGL && !UNITY_EDITOR

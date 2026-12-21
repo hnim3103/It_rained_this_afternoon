@@ -8,7 +8,7 @@ namespace ItRained.Player {
         NoCamera = 4,
         Insecure = 5,      // not HTTPS or localhost: no getUserMedia
         Failed = 6,        // the files did not load, or the worker failed
-        Unsupported = 7,   // the Editor or a non-Web player
+        Unsupported = 7,   // the Editor, or a player that is neither Web nor Windows
         Asking = 8,        // waiting for the browser's camera permission
     }
 }

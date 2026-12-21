@@ -1,5 +1,6 @@
 namespace ItRained.Player {
-    /// <summary>The webcam hand tracker: the browser's in a Web build (WebHandTracker), a fake in tests.</summary>
+    /// <summary>The webcam hand tracker: the browser's in a Web build (WebHandTracker), the game's own in the
+    /// Windows player (NativeHandTracker), a fake in tests.</summary>
     public interface IHandTracker {
         TrackerState State { get; }
         float LoadProgress { get; }   // 0–1 while Loading

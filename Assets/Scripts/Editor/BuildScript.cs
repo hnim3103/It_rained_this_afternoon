@@ -10,7 +10,8 @@ namespace ItRained.EditorTools {
     /// after -buildOutput. Menu It Rained/Build/Web, or headless:
     /// unity build . --target WebGL --execute-method ItRained.EditorTools.BuildScript.BuildWeb
     /// The Windows build: the same scenes into Builds/Windows/ItRained.exe (Mono, x64, so it builds on any OS), for
-    /// playing offline. It rides on the keyboard: the hand tracker runs only in a browser (WebHandTracker).
+    /// playing offline. Its camera mode runs MediaPipe's hand models in the game (NativeHandTracker); WindowsHandModels
+    /// puts them into every Windows build, this one or File > Build.
     /// unity build . --target StandaloneWindows64 --execute-method ItRained.EditorTools.BuildScript.BuildWindows
     /// The offline package: the Web build into Builds/Offline/game plus RawAssets/OfflineKit (Play.bat, Fun Race (kids).bat,
     /// serve.ps1, README.txt), a little server on localhost, so the camera works in the browser without internet.

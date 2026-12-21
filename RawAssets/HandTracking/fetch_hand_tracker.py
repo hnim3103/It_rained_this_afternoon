@@ -1,6 +1,6 @@
 """Downloads the pinned MediaPipe hand tracker into Assets/StreamingAssets/HandTracking/ and checks every file's SHA-256
 (Docs/plans/2026-11-12-camera-control.md). The files stay out of Git until Git LFS is set up (NOTICE.md there): run this
-before a Web build, or camera mode reports that the tracker failed to load and offers the keyboard.
+before a Web or Windows build, or camera mode reports that the tracker failed to load and offers the keyboard.
 
 Run from the repository root, with any Python 3.8+:
     python RawAssets/HandTracking/fetch_hand_tracker.py
@@ -30,6 +30,14 @@ FILES = [
      "2e326b9d9584ac22e230c263f47e6fe694a7df1ce22a8546c72df0e5c0fc1066"),
 ]
 MODEL_SHA256 = "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+# The Windows player's models (NativeHandTracker): MediaPipe's palm detector and hand landmarker as ONNX, from Unity's
+# BlazeHand sample (Apache 2.0). Imported by Inference Engine; BuildScript.BuildWindows turns them into .sentis files.
+NATIVE_OUT = os.path.join(ROOT, "Assets", "Data", "HandTracking")
+NATIVE = "https://huggingface.co/unity/inference-engine-blaze-hand/resolve/main/models/"
+NATIVE_FILES = [
+    ("hand_detector.onnx", "c620c7c17de68a6568d0ce9e1ee1335531b7c7a6567dfd1150856e20921cbba9"),
+    ("hand_landmarks_detector.onnx", "e18a95135b40c732ea53d2dd6af66cbec6d3f8bf0296bb529a4c4be0e8349ec1"),
+]
 
 
 def download(url, sha256):
@@ -41,10 +49,10 @@ def download(url, sha256):
     return data
 
 
-def write(relative, data, sha256):
+def write(relative, data, sha256, out=OUT):
     if hashlib.sha256(data).hexdigest() != sha256:
         sys.exit(f"{relative}: SHA-256 mismatch")
-    path = os.path.join(OUT, relative)
+    path = os.path.join(out, relative)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
         f.write(data)
@@ -56,6 +64,8 @@ def main():
         for inside, relative, sha256 in FILES:
             write(relative, package.extractfile(inside).read(), sha256)
     write("hand_landmarker.task", download(MODEL, MODEL_SHA256), MODEL_SHA256)
+    for name, sha256 in NATIVE_FILES:
+        write(name, download(NATIVE + name, sha256), sha256, NATIVE_OUT)
 
 
 if __name__ == "__main__":

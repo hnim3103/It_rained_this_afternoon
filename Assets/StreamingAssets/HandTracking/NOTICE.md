@@ -11,6 +11,18 @@ with the game.
 | `wasm/vision_wasm_module_internal.wasm` (14,466,676 B) | same package | 1.2.0 | `2e326b9d9584ac22e230c263f47e6fe694a7df1ce22a8546c72df0e5c0fc1066` | Apache 2.0 |
 | `hand_landmarker.task` (7,819,105 B) | `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task` | float16, 1 | `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` | see the model card (checked in task 5) |
 
+The Windows player runs the same two models in the game instead (`NativeHandTracker`), from ONNX files in
+`Assets/Data/HandTracking/` that the same script downloads and that stay out of Git too:
+
+| File | Source | SHA-256 | Licence |
+|---|---|---|---|
+| `hand_detector.onnx` (4,589,374 B) | `https://huggingface.co/unity/inference-engine-blaze-hand/resolve/main/models/hand_detector.onnx` | `c620c7c17de68a6568d0ce9e1ee1335531b7c7a6567dfd1150856e20921cbba9` | Apache 2.0 |
+| `hand_landmarks_detector.onnx` (10,903,207 B) | `https://huggingface.co/unity/inference-engine-blaze-hand/resolve/main/models/hand_landmarks_detector.onnx` | `e18a95135b40c732ea53d2dd6af66cbec6d3f8bf0296bb529a4c4be0e8349ec1` | Apache 2.0 |
+
+`BlazeHands.cs` follows Unity's BlazeDetectionSample/Hand (github.com/Unity-Technologies/sentis-samples) for the
+anchors, the crops and the decoding. The test picture `Assets/Tests/EditMode/Images/hand.png` is that sample's
+`hand_landmarker_input.png` (Apache 2.0).
+
 Apache License 2.0: <https://www.apache.org/licenses/LICENSE-2.0>.
 
 **Getting them:** `python RawAssets/HandTracking/fetch_hand_tracker.py` from the repository root downloads all four and
