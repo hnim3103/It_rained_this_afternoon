@@ -23,6 +23,7 @@ namespace ItRained.UI {
         private HandControlTuning _tuning;
         private IHandTracker _tracker;
         private CameraSetup _setup;
+        private bool _previewOn;
         private readonly HandFrame _frame = new HandFrame();
         private bool _practise;
         private bool _calibrate;
@@ -42,8 +43,10 @@ namespace ItRained.UI {
             bool isNew = _setup.Step != CameraSetupStep.Why && _tracker.Read(_frame);
             CameraSetupStep before = _setup.Step;
             _setup.Tick(Time.unscaledDeltaTime, _tracker.State, _tracker.LoadProgress, _frame, isNew);
-            if (_setup.Step == CameraSetupStep.Calibrating && before != CameraSetupStep.Calibrating) {
-                _tracker.ShowPreview(true);   // the page script is loaded by now
+            bool preview = _setup.Step > CameraSetupStep.Loading && _setup.Step != CameraSetupStep.Problem;
+            if (preview != _previewOn) {
+                _previewOn = preview;
+                _tracker.ShowPreview(preview);   // from the camera's first picture on, the Fun Race too
             }
             Show();
             if (_setup.Step == CameraSetupStep.Done && before != CameraSetupStep.Done) {
@@ -55,6 +58,7 @@ namespace ItRained.UI {
             if (_tracker == null) {
                 return;
             }
+            _previewOn = false;
             _tracker.ShowPreview(false);
             if (!_handedOff) {
                 _tracker.Stop();   // the camera's light goes off
